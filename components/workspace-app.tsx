@@ -190,6 +190,7 @@ import {
   Check,
   X,
   ArrowRight,
+  ArrowClockwise,
   FileText,
   Table,
   Tray,
@@ -300,6 +301,9 @@ import TrashView from "./trash-view";
 import { FocusBar } from "./focus-bar";
 import { PageGraph } from "./page-graph";
 import { QuickCapture } from "./quick-capture";
+import { ResumePanel } from "./recovery/resume-panel";
+import { SyncIndicator } from "./recovery/sync-indicator";
+import { scheduleCapture, syncPendingCheckpoints } from "@/lib/recovery/capture";
 import { printPage } from "./print-page";
 import { PrintDialogHost, requestPrint } from "./print-dialog";
 import { PageToRecord } from "./page-to-record";
@@ -645,6 +649,7 @@ export default function WorkspaceApp({
     [aiCreate, setAiCreate] = useState(false),
     [aiProposal, setAiProposal] = useState<DatabaseProposal | null>(null),
     [capture, setCapture] = useState(false),
+    [resumeWork, setResumeWork] = useState(false),
     // Raised to open the start page's editor (command palette).
     [customizeHome, setCustomizeHome] = useState(0),
     [toRecord, setToRecord] = useState(false),
@@ -740,6 +745,31 @@ export default function WorkspaceApp({
     const pages = withLocalPages(b.pages, offlineQueue.queue, offlineQueue.failed, b.workspace.id, b.user.id);
     return pages === b.pages ? b : { ...b, pages };
   }, [bootState, layers, offlineQueue.queue, offlineQueue.failed]);
+  // Keep a local-first recovery point as the person moves through the real
+  // workspace. The checkpoint stores navigation context, never document text.
+  useEffect(() => {
+    scheduleCapture(boot.user.id, () => ({
+      route: `${location.pathname}${location.search}${location.hash}`,
+      workspaceId: boot.workspace.id,
+      ...(pageId ? { pageId } : {}),
+      scroll: { x: window.scrollX, y: window.scrollY },
+    }));
+  }, [boot.user.id, boot.workspace.id, pageId, screen]);
+  useEffect(() => {
+    const capturePosition = () => scheduleCapture(boot.user.id, () => ({
+      route: `${location.pathname}${location.search}${location.hash}`,
+      workspaceId: boot.workspace.id,
+      ...(pageId ? { pageId } : {}),
+      scroll: { x: window.scrollX, y: window.scrollY },
+    }), 900);
+    window.addEventListener("scroll", capturePosition, { passive: true });
+    return () => window.removeEventListener("scroll", capturePosition);
+  }, [boot.user.id, boot.workspace.id, pageId]);
+  useEffect(() => {
+    const reconnect = () => void syncPendingCheckpoints();
+    window.addEventListener("online", reconnect);
+    return () => window.removeEventListener("online", reconnect);
+  }, []);
   // The workspace's automatic link rules (#202) for every editor; set while
   // rendering so editors created in this render already have them.
   setAutoLinkRules(boot.linkRules);
@@ -4275,6 +4305,7 @@ export default function WorkspaceApp({
     const commandActions: CommandAction[] = [
       { label: t("Neue Seite", "New page"), keywords: t("dokument anlegen erstellen notiz", "dokument anlegen erstellen notiz document new create note page"), icon: FileText, run: () => addPage() },
       { label: t("Erfassen", "Capture"), keywords: t("eingang inbox notiz schnell erfassen", "eingang inbox notiz schnell erfassen inbox note quick capture"), icon: Tray, run: () => setCapture(true) },
+      { label: t("Arbeit fortsetzen", "Resume your work"), keywords: "resume checkpoint another device recovery", icon: ArrowClockwise, run: () => setResumeWork(true) },
       { label: t("Neue Datenbank", "New database"), keywords: t("tabelle projekt anlegen", "tabelle projekt anlegen table project create database"), icon: Table, run: () => addPage("database") },
       { label: t("Neues Whiteboard", "New whiteboard"), keywords: "board canvas zeichnen", icon: PresentationChart, run: () => addPage("whiteboard"), module: PAGE_KIND_MODULE.whiteboard },
       { label: t("Neues Journal", "New journal"), keywords: t("tagebuch tag", "tagebuch tag diary day journal"), icon: Notebook, run: () => addPage("journal"), module: PAGE_KIND_MODULE.journal },
@@ -5478,6 +5509,7 @@ export default function WorkspaceApp({
           </div>
           {/* Offline: a small icon instead of a banner over the page (#296). */}
           {!online && <OfflineStatus />}
+          <SyncIndicator compact />
           {screen === "page" && data?.offlineNew && localOpen ? (
             <span className="topbar-note journal-draft-note">
               <OfflineMark state={localOpen.state} />
@@ -7090,6 +7122,11 @@ export default function WorkspaceApp({
             void rowId;
           }}
         />
+      )}
+      {resumeWork && (
+        <Modal open onClose={() => setResumeWork(false)} title={t("Arbeit fortsetzen", "Resume your work")}>
+          <ResumePanel onClose={() => setResumeWork(false)} />
+        </Modal>
       )}
       <OfflineConflicts
         conflicts={offlineQueue.conflicts}

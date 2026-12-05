@@ -59,7 +59,7 @@ export async function createSampleSpace(user: Identity, workspaceId: string) {
     "INSERT INTO spaces(id,workspace_id,name,visibility,owner_id,icon,icon_color) VALUES(?,?,?,?,?,?,?)",
     sid,
     workspaceId,
-    ct("Beispielbereich", "Sample space"),
+    ct("UNPAUSE Engineering", "UNPAUSE Engineering"),
     "private",
     user.id,
     "🧪",

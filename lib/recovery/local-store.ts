@@ -60,6 +60,25 @@ export async function getLatestLocalCheckpoint(): Promise<RecoveryCheckpointV1 |
   return all[0] ?? null;
 }
 
+export async function markLocalCheckpointSynced(checkpointId: string, revision: number, synchronizedAt: string): Promise<void> {
+  try {
+    const db = await openDb();
+    const tx = db.transaction(STORE_NAME, "readwrite");
+    const store = tx.objectStore(STORE_NAME);
+    const request = store.get(checkpointId);
+    request.onsuccess = () => {
+      const checkpoint = request.result as RecoveryCheckpointV1 | undefined;
+      if (checkpoint) store.put({ ...checkpoint, revision, synchronizedAt });
+    };
+    await new Promise<void>((resolve, reject) => {
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => reject(tx.error);
+    });
+  } catch {
+    // The server copy is authoritative; a local bookkeeping failure is safe.
+  }
+}
+
 export async function clearOldLocalCheckpoints(keepCount = 5): Promise<void> {
   try {
     const db = await openDb();

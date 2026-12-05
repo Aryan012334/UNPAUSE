@@ -25,6 +25,27 @@ export function ResumePanel({ onClose, onRestored }: ResumePanelProps) {
 
   useEffect(() => {
     void loadCheckpoints();
+    const timer = window.setInterval(async () => {
+      if (document.visibilityState !== "visible") return;
+      try {
+        const res = await fetch("/api/recovery/checkpoints?limit=10");
+        if (!res.ok) return;
+        const data = await res.json() as { checkpoints: CheckpointSummary[] };
+        setState((current) => {
+          if (current.phase === "list") {
+            return data.checkpoints.length
+              ? { ...current, checkpoints: data.checkpoints, selected: data.checkpoints.some((cp) => cp.checkpointId === current.selected) ? current.selected : null }
+              : { phase: "empty" };
+          }
+          return current.phase === "empty" && data.checkpoints.length
+            ? { phase: "list", checkpoints: data.checkpoints, selected: null }
+            : current;
+        });
+      } catch {
+        // Keep the current list visible when a background refresh is offline.
+      }
+    }, 15_000);
+    return () => window.clearInterval(timer);
   }, []);
 
   async function loadCheckpoints() {
@@ -44,14 +65,15 @@ export function ResumePanel({ onClose, onRestored }: ResumePanelProps) {
   }
 
   async function handleResume(checkpointId: string) {
+    setState((current) => current.phase === "list"
+      ? { ...current, selected: checkpointId }
+      : current);
     try {
-      const res = await fetch(`/api/recovery/checkpoints`, {
+      const res = await fetch(`/api/recovery/checkpoints/${encodeURIComponent(checkpointId)}`, {
         headers: { Accept: "application/json" },
       });
-      // Retrieve the full candidate with permission validation
-      const latestRes = await fetch("/api/recovery/checkpoints/latest");
-      if (!latestRes.ok) throw new Error("Could not retrieve checkpoint");
-      const candidate = await latestRes.json() as RecoveryCandidate;
+      if (!res.ok) throw new Error(res.status === 404 ? "This checkpoint is no longer available." : "Could not retrieve checkpoint");
+      const candidate = await res.json() as RecoveryCandidate;
       setState({ phase: "confirming", candidate });
     } catch (err) {
       setState({ phase: "error", message: err instanceof Error ? err.message : "Unknown error" });
@@ -60,11 +82,25 @@ export function ResumePanel({ onClose, onRestored }: ResumePanelProps) {
 
   async function confirmRestore(candidate: RecoveryCandidate) {
     try {
-      await fetch(`/api/recovery/checkpoints/${candidate.checkpoint.checkpointId}/restore`, {
+      const res = await fetch(`/api/recovery/checkpoints/${encodeURIComponent(candidate.checkpoint.checkpointId)}/restore`, {
         method: "POST",
       });
-      setState({ phase: "restored", candidate });
-      onRestored?.(candidate);
+      if (!res.ok) throw new Error(res.status === 403 ? "You no longer have access to this workspace." : "Could not restore this checkpoint.");
+      const result = await res.json() as { candidate?: RecoveryCandidate };
+      // Permissions are checked again at the moment of restoration.
+      const restored = result.candidate ?? candidate;
+      if (!restored.workspaceAccessible) throw new Error("You no longer have access to this workspace.");
+      setState({ phase: "restored", candidate: restored });
+      if (onRestored) onRestored(restored);
+      else if (
+        restored.workspaceAccessible &&
+        (!restored.checkpoint.context.pageId || restored.pageAccessible) &&
+        restored.checkpoint.context.route.startsWith("/") &&
+        !restored.checkpoint.context.route.startsWith("//") &&
+        !restored.checkpoint.context.route.includes("\\")
+      ) {
+        window.location.assign(restored.checkpoint.context.route);
+      }
     } catch (err) {
       setState({ phase: "error", message: err instanceof Error ? err.message : "Unknown error" });
     }
@@ -82,8 +118,8 @@ export function ResumePanel({ onClose, onRestored }: ResumePanelProps) {
         width: "100%",
         position: "relative",
       }}
-      role="dialog"
-      aria-label="Resume your work"
+      role="region"
+      aria-label="Resume your work checkpoints"
     >
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 16 }}>
         <div>

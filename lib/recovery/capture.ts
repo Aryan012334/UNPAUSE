@@ -11,7 +11,7 @@
 import type { RecoveryCheckpointV1, RecoveryContext } from "./types";
 import type { CheckpointStatus } from "./types";
 export type { CheckpointStatus };
-import { saveLocalCheckpoint, clearOldLocalCheckpoints } from "./local-store";
+import { saveLocalCheckpoint, clearOldLocalCheckpoints, getLocalCheckpoints, markLocalCheckpointSynced } from "./local-store";
 import { DEVICE_SESSION_KEY } from "./device-session";
 
 // --- Device session ID ---
@@ -158,8 +158,9 @@ export async function syncCheckpoint(checkpoint: RecoveryCheckpointV1): Promise<
     });
 
     if (res.ok) {
-      const data = await res.json() as { revision?: number };
+      const data = await res.json() as { revision?: number; synchronizedAt?: string };
       lastRevision = data.revision ?? lastRevision + 1;
+      await markLocalCheckpointSynced(checkpoint.checkpointId, lastRevision, data.synchronizedAt ?? new Date().toISOString());
       setStatus("synced");
       return true;
     } else {
@@ -171,6 +172,15 @@ export async function syncCheckpoint(checkpoint: RecoveryCheckpointV1): Promise<
     console.warn("[recovery] Sync error:", err);
     setStatus("sync_failed");
     return false;
+  }
+}
+
+// Flush the latest local-first checkpoints after connectivity returns.
+export async function syncPendingCheckpoints(): Promise<void> {
+  if (typeof navigator === "undefined" || !navigator.onLine) return;
+  const pending = (await getLocalCheckpoints()).filter((checkpoint) => !checkpoint.synchronizedAt);
+  for (const checkpoint of pending) {
+    if (!(await syncCheckpoint(checkpoint))) break;
   }
 }
 
