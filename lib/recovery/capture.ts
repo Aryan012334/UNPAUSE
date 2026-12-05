@@ -42,16 +42,30 @@ let retryDelayMs = 2000;
 let currentStatus: CheckpointStatus = "local";
 let activeEditorPosition: { pageId: string; anchor: number; head: number } | null = null;
 
-function checkpointIdFor(userId: string, workspaceId: string): string {
+function newCheckpointId(): string {
+  if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") return crypto.randomUUID();
+  return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, (character) => {
+    const random = Math.floor(Math.random() * 16);
+    return (character === "x" ? random : (random & 0x3) | 0x8).toString(16);
+  });
+}
+
+function checkpointIdFor(userId: string, workspaceId: string, source: RecoveryCheckpointV1["metadata"]["source"]): string {
+  // Manual captures represent distinct timeline entries (for example the
+  // pre-restore state), while automatic captures update the device/workspace
+  // slot and remain naturally idempotent.
+  if (source === "manual") {
+    return newCheckpointId();
+  }
   const key = `unpause:recovery:checkpoint:${userId}:${workspaceId}`;
   try {
     const existing = localStorage.getItem(key);
-    if (existing) return existing;
-    const id = typeof crypto !== "undefined" && crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+    if (existing && /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(existing)) return existing;
+    const id = newCheckpointId();
     localStorage.setItem(key, id);
     return id;
   } catch {
-    return typeof crypto !== "undefined" && crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+    return newCheckpointId();
   }
 }
 
@@ -108,7 +122,7 @@ export function buildCheckpoint(
   const appVersion: string | undefined = (typeof window !== "undefined" && (window as { __NEXT_DATA__?: { buildId?: string } }).__NEXT_DATA__?.buildId) || undefined;
   return {
     schemaVersion: 1,
-    checkpointId: checkpointIdFor(userId, context.workspaceId),
+    checkpointId: checkpointIdFor(userId, context.workspaceId, source),
     userId,
     workspaceId: context.workspaceId,
     deviceSessionId: deviceSession,
@@ -141,7 +155,7 @@ export async function captureCheckpoint(
 ): Promise<void> {
   // Dirty check: skip if context is unchanged.
   const contextStr = JSON.stringify(context);
-  if (contextStr === lastCapturedContext) return;
+  if (contextStr === lastCapturedContext && source !== "manual") return;
   lastCapturedContext = contextStr;
 
   const checkpoint = buildCheckpoint(userId, context, source);
@@ -157,12 +171,13 @@ export async function captureCheckpoint(
 // Debounced capture: coalesces rapid changes into a single capture.
 export function scheduleCapture(
   userId: string,
-  getContext: () => RecoveryContext,
+  getContext: () => RecoveryContext | null,
   delayMs = 2000,
 ): void {
   if (debounceTimer) clearTimeout(debounceTimer);
   debounceTimer = setTimeout(() => {
-    void captureCheckpoint(userId, getContext(), "automatic");
+    const context = getContext();
+    if (context) void captureCheckpoint(userId, context, "automatic");
   }, delayMs);
 }
 

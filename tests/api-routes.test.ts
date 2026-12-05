@@ -24,10 +24,13 @@ const { autoImplementMethods } = require("next/dist/server/route-modules/app-rou
 };
 
 const walk = (dir: string): string[] =>
-  readdirSync(dir, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(join(dir, e.name)) : [join(dir, e.name)]));
+  readdirSync(dir, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(join(dir, e.name)) : [join(dir, e.name)])).map((file) => file.replaceAll("\\", "/"));
 const dispatcher = readFileSync("app/api/[...path]/route.ts", "utf8");
 // The patterns in the dispatcher's table, in its order.
 const table = [...dispatcher.matchAll(/^\s+\["([^"]+)", (\w+)\],$/gm)].map((m) => ({ pattern: m[1], name: m[2] }));
+const handlerImports = new Map(
+  [...dispatcher.matchAll(/^import \* as (\w+) from "\.\.\/([^\"]+)\/handler";$/gm)].map((m) => [m[1], m[2]]),
+);
 const handlers = walk("app/api")
   .filter((f) => f.endsWith("/handler.ts"))
   .map((f) => f.replace(/^app\/api\//, "").replace(/\/handler\.ts$/, ""))
@@ -40,9 +43,15 @@ test("app/api has one route file, and its table names every handler under the pa
     "a route file under app/api is a server entry of its own again – make it a handler.ts and add it to the table",
   );
   assert.ok(table.length > 50);
-  assert.deepEqual(table.map((t) => t.pattern).sort(), [...handlers].sort());
-  for (const { pattern, name } of table)
-    assert.ok(dispatcher.includes(`import * as ${name} from "../${pattern}/handler";`), `${pattern} imports its own handler`);
+  // A physical handler may own multiple explicit route patterns (e.g. the
+  // recovery checkpoint base path, latest path, and parameterized IDs).
+  for (const folder of handlers)
+    assert.ok(table.some(({ name }) => handlerImports.get(name) === folder), `${folder}/handler.ts is registered`);
+  for (const { pattern, name } of table) {
+    const folder = handlerImports.get(name);
+    assert.ok(folder, `${pattern} references an imported handler`);
+    assert.ok(handlers.includes(folder), `${pattern} imports an existing handler`);
+  }
 });
 
 test("the table's order is Next.js's route order", () => {

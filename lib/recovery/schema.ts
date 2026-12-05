@@ -2,6 +2,7 @@
 // Validates checkpoint payloads on both client submission and server retrieval.
 // All unknown fields are stripped; oversized payloads are rejected.
 import { z } from "zod";
+import { MAX_EDITOR_DRAFT_BYTES } from "./editor-draft";
 
 // Maximum serialised context size (bytes). Prevents unbounded storage and
 // avoids storing large document copies inside checkpoints.
@@ -12,8 +13,8 @@ const FORBIDDEN_KEYS = new Set([
   "password", "token", "accesstoken", "refreshtoken", "secret",
   "apikey", "privatekey", "sessionsecret", "cookie",
 ]);
-const MAX_CONTEXT_DEPTH = 8;
-const MAX_NESTED_ARRAY_ITEMS = 100;
+const MAX_CONTEXT_DEPTH = 24;
+const MAX_NESTED_ARRAY_ITEMS = 5000;
 
 function unsafeContext(value: unknown, depth = 0): string | null {
   if (depth > MAX_CONTEXT_DEPTH) return `Context nesting exceeds ${MAX_CONTEXT_DEPTH} levels`;
@@ -51,6 +52,15 @@ const RecoveryContextSchema = z.object({
   scroll: z.object({ x: z.number(), y: z.number() }).nullable().optional(),
   layout: z.unknown().optional(),
   editorPosition: z.unknown().optional(),
+  editorDraft: z.object({
+    type: z.literal("doc"),
+    content: z.array(z.unknown()).max(5000).optional(),
+  }).passthrough().optional().superRefine((draft, ctx) => {
+    if (new TextEncoder().encode(JSON.stringify(draft) ?? "").byteLength > MAX_EDITOR_DRAFT_BYTES) {
+      ctx.addIssue({ code: "custom", message: `Editor draft exceeds ${MAX_EDITOR_DRAFT_BYTES} bytes` });
+    }
+  }),
+  editorDraftOmitted: z.boolean().optional(),
   draftReferences: z.array(z.string().uuid()).max(20).optional(),
   workflowStage: z.string().max(200).optional(),
   temporaryState: z.unknown().optional(),

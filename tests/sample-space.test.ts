@@ -23,15 +23,16 @@ test("one click creates a private space with sample pages; a second click answer
   const wid = await createWorkspace(ada.id, "Ada");
   const before = await count("SELECT count(*) n FROM pages WHERE workspace_id=?", wid);
   const sample = (await command(ada, { action: "sample.create", workspaceId: wid })) as { spaceId: string; pages: number };
-  assert.equal(sample.pages, 10);
+  assert.equal(sample.pages, 14);
   const space = await one<{ visibility: string; owner_id: string; name: string }>("SELECT * FROM spaces WHERE id=?", sample.spaceId);
   assert.equal(space?.visibility, "private");
   assert.equal(space?.owner_id, ada.id);
   const pages = await all<{ title: string; kind: string; parent_id: string | null }>("SELECT title,kind,parent_id FROM pages WHERE space_id=? ORDER BY position", sample.spaceId);
-  assert.deepEqual(pages.map((p) => p.kind).sort(), ["database", "database", "database", "document", "document", "document", "document", "document", "document", "whiteboard"]);
+  assert.deepEqual(pages.map((p) => p.kind).sort(), ["database", "database", "database", "document", "document", "document", "document", "document", "document", "document", "document", "document", "document", "whiteboard"]);
   assert.deepEqual(new Set(pages.map((p) => p.title)), new Set([
     "Welcome to UNPAUSE Engineering", "Project planning", "Sprint planning", "Engineering decision log",
     "Team wiki", "Meeting note", "System architecture", "Cross-device recovery drill", "API authentication", "Ideas whiteboard",
+    "UNPAUSE product requirements", "Recovery Engine design", "Cross-device synchronization", "Demo and release runbook",
   ]));
   // The project database comes with its example records, the welcome page with text.
   const project = await one<{ id: string }>("SELECT p.id FROM pages p JOIN databases d ON d.page_id=p.id WHERE p.space_id=?", sample.spaceId);
@@ -44,14 +45,22 @@ test("one click creates a private space with sample pages; a second click answer
   assert.match(architecture?.html ?? "", /data-mermaid=/, "architecture diagram is stored as a rendered Mermaid block");
   const drill = await one<{ html: string }>("SELECT d.html FROM pages p JOIN documents d ON d.page_id=p.id WHERE p.space_id=? AND p.title='Cross-device recovery drill'", sample.spaceId);
   assert.match(drill?.html ?? "", /Device A/);
+  const requirements = await one<{ html: string }>("SELECT d.html FROM pages p JOIN documents d ON d.page_id=p.id WHERE p.space_id=? AND p.title='UNPAUSE product requirements'", sample.spaceId);
+  assert.match(requirements?.html ?? "", /Primary journey/);
+  const engine = await one<{ html: string }>("SELECT d.html FROM pages p JOIN documents d ON d.page_id=p.id WHERE p.space_id=? AND p.title='Recovery Engine design'", sample.spaceId);
+  assert.match(engine?.html ?? "", /48 KB/);
+  const sync = await one<{ html: string }>("SELECT d.html FROM pages p JOIN documents d ON d.page_id=p.id WHERE p.space_id=? AND p.title='Cross-device synchronization'", sample.spaceId);
+  assert.match(sync?.html ?? "", /server-sent event stream/);
+  const runbook = await one<{ html: string }>("SELECT d.html FROM pages p JOIN documents d ON d.page_id=p.id WHERE p.space_id=? AND p.title='Demo and release runbook'", sample.spaceId);
+  assert.match(runbook?.html ?? "", /wait for the recovery status/);
   assert.ok(pages.some((p) => p.parent_id), "a sub-page shows nesting");
-  assert.equal(await count("SELECT count(*) n FROM pages WHERE workspace_id=?", wid), before + 10);
+  assert.equal(await count("SELECT count(*) n FROM pages WHERE workspace_id=?", wid), before + 14);
   const again = (await command(ada, { action: "sample.create", workspaceId: wid })) as { spaceId: string };
   assert.equal(again.spaceId, sample.spaceId);
   assert.equal((await bootstrap(ada, wid)).sampleSpace?.spaceId, sample.spaceId);
   // Removing takes the space with it when nothing else is in it.
   const removed = (await command(ada, { action: "sample.remove", workspaceId: wid })) as { removedPages: number; keptPages: number; spaceRemoved: boolean };
-  assert.deepEqual(removed, { removedPages: 10, keptPages: 0, spaceRemoved: true });
+  assert.deepEqual(removed, { removedPages: 14, keptPages: 0, spaceRemoved: true });
   assert.equal(await one("SELECT 1 FROM spaces WHERE id=?", sample.spaceId), undefined);
   assert.equal(await count("SELECT count(*) n FROM pages WHERE workspace_id=?", wid), before);
   assert.equal((await bootstrap(ada, wid)).sampleSpace, null);
@@ -71,7 +80,7 @@ test("removing leaves what the person added: own pages keep the space, moved pag
   await command(ben, { action: "page.move", workspaceId: wid, pageId: board.id, spaceId: home, placement: "inside" });
   assert.equal((await one<{ space_id: string }>("SELECT space_id FROM pages WHERE id=?", board.id))?.space_id, home);
   const removed = (await command(ben, { action: "sample.remove", workspaceId: wid })) as { removedPages: number; keptPages: number; spaceRemoved: boolean };
-  assert.deepEqual(removed, { removedPages: 9, keptPages: 1, spaceRemoved: false });
+  assert.deepEqual(removed, { removedPages: 13, keptPages: 1, spaceRemoved: false });
   // The own page stays, now at the top of the space; the moved board too.
   const left = await one<{ space_id: string; parent_id: string | null }>("SELECT space_id,parent_id FROM pages WHERE id=?", own.id);
   assert.deepEqual(left, { space_id: sample.spaceId, parent_id: null });

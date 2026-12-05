@@ -10,6 +10,7 @@ import { useT } from "./i18n";
 import { StatusBadge } from "./settings-ui";
 import { api } from "./ui";
 import { clearAccountData } from "./sign-out";
+import { productText } from "@/lib/product-brand";
 
 type Session = {
   id: string;
@@ -94,7 +95,8 @@ export function MySessions({ onError }: { onError: (message: string) => void }) 
           {sessions.map((s) => {
             const Icon = s.app === "Flowplan desktop" ? Desktop : ["iPhone", "Android"].includes(s.system) || s.app ? DeviceMobile : Globe;
             // Sessions from before this list have no device details.
-            const name = s.app || s.browser || s.system ? [s.app || s.browser, s.system].filter(Boolean).join(t(" auf ", " on ")) : t("Unbekanntes Gerät", "Unknown device");
+            const rawName = s.app || s.browser || s.system ? [s.app || s.browser, s.system].filter(Boolean).join(t(" auf ", " on ")) : t("Unbekanntes Gerät", "Unknown device");
+            const name = productText(rawName);
             return (
               <li key={s.id}>
                 <Icon size={20} aria-hidden />

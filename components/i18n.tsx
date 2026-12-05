@@ -9,6 +9,7 @@ import { CaretDown, Check } from "@phosphor-icons/react";
 import { LANGUAGES, LOCALES, LOCALE_COOKIE, isLocale, translate, type Locale } from "@/lib/i18n";
 import { translateLabel } from "@/lib/i18n-labels";
 import { saveStatusLabel, saveStatusOf, type SaveStatus } from "@/lib/save-status";
+import { productText } from "@/lib/product-brand";
 
 const LocaleContext = createContext<Locale>("de");
 
@@ -28,7 +29,7 @@ export function useT() {
   const locale = useContext(LocaleContext);
   return useMemo(() => {
     const pick = translate(locale);
-    return (de: string, en?: string) => (en === undefined ? translateLabel(de, locale) : pick(de, en));
+    return (de: string, en?: string) => productText(en === undefined ? translateLabel(de, locale) : pick(de, en));
   }, [locale]);
 }
 // Stores the language for this address. Copies of the cookie for parent

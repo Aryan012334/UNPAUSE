@@ -7,6 +7,7 @@ import { ArrowClockwise, ArrowRight, CheckCircle, Warning, X } from "@phosphor-i
 import type { CheckpointSummary, RecoveryCandidate } from "@/lib/recovery/types";
 import { setRecoveryBaseRevision } from "@/lib/recovery/capture";
 import { CheckpointCard } from "./checkpoint-card";
+import { openRecoveryAvailability } from "./availability-live";
 
 interface ResumePanelProps {
   onClose?: () => void;
@@ -26,7 +27,7 @@ export function ResumePanel({ onClose, onRestored }: ResumePanelProps) {
 
   useEffect(() => {
     void loadCheckpoints();
-    const timer = window.setInterval(async () => {
+    const refreshIfVisible = async () => {
       if (document.visibilityState !== "visible") return;
       try {
         const res = await fetch("/api/recovery/checkpoints?limit=10");
@@ -45,8 +46,17 @@ export function ResumePanel({ onClose, onRestored }: ResumePanelProps) {
       } catch {
         // Keep the current list visible when a background refresh is offline.
       }
-    }, 15_000);
-    return () => window.clearInterval(timer);
+    };
+    const closeLive = openRecoveryAvailability((event) => {
+      if (event === "ready" || event === "changed") void refreshIfVisible();
+    });
+    // EventSource reconnects automatically; this slow check catches up if the
+    // browser or network keeps the stream unavailable for a longer period.
+    const fallback = window.setInterval(() => void refreshIfVisible(), 30_000);
+    return () => {
+      closeLive();
+      window.clearInterval(fallback);
+    };
   }, []);
 
   async function loadCheckpoints() {
@@ -119,6 +129,8 @@ export function ResumePanel({ onClose, onRestored }: ResumePanelProps) {
           sessionStorage.setItem("unpause:recovery:restore", JSON.stringify({
             pageId: restored.checkpoint.context.pageId,
             editorPosition: restored.checkpoint.context.editorPosition,
+            editorDraft: restored.checkpoint.context.editorDraft,
+            editorDraftOmitted: restored.checkpoint.context.editorDraftOmitted,
             scroll: restored.checkpoint.context.scroll,
             createdAt: Date.now(),
           }));

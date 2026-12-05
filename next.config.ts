@@ -37,6 +37,17 @@ function deploymentId(): string | undefined {
   return id ? id.replace(/[^A-Za-z0-9_-]/g, "-").slice(0, 64) : undefined;
 }
 const deployment = deploymentId();
+// Allow one explicitly selected private IPv4 address for laptop-to-phone
+// development. Never allow arbitrary LAN hosts by default.
+function privateLanHost(): string | undefined {
+  if (process.env.NODE_ENV !== "development") return undefined;
+  const host = (process.env.UNPAUSE_LAN_HOST || "").trim();
+  const octets = host.split(".").map(Number);
+  if (octets.length !== 4 || octets.some((part) => !Number.isInteger(part) || part < 0 || part > 255)) return undefined;
+  const [a, b] = octets;
+  return a === 10 || (a === 172 && b >= 16 && b <= 31) || (a === 192 && b === 168) ? host : undefined;
+}
+const lanHost = privateLanHost();
 
 // The browser specs' build (lib/e2e-build.ts, scripts/build-e2e.mjs) takes
 // the demo sign-in. Never in an image: every image build sets
@@ -46,6 +57,7 @@ if (e2eBuild && process.env.FLOWPLAN_CHANNEL)
   throw new Error("FLOWPLAN_E2E_BUILD=1 is for the browser specs' build only, not for an image (FLOWPLAN_CHANNEL is set).");
 
 const config: NextConfig = {
+  ...(lanHost ? { allowedDevOrigins: [lanHost] } : {}),
   // The CI checks types; image builds there set FLOWPLAN_SKIP_TYPECHECK=1 so
   // the check does not run again per architecture.
   typescript: { ignoreBuildErrors: process.env.FLOWPLAN_SKIP_TYPECHECK === "1" },
@@ -98,7 +110,10 @@ const config: NextConfig = {
   // about 1.2 MB) was in the image dozens of times (with the one API route,
   // app/api/[...path]/route.ts: 34 copies instead of 77). The browser's
   // chunks do this by default.
-  experimental: { turbopackServerSideNestedAsyncChunking: true },
+  experimental: {
+    turbopackServerSideNestedAsyncChunking: true,
+    ...(lanHost ? { serverActions: { allowedOrigins: [`${lanHost}:3000`] } } : {}),
+  },
   // next/image is not used: no image optimisation on the server. sharp is
   // used only to draw the pictures of link cards anew (lib/link-pictures.ts,
   // #455) – its glibc build goes into the image (scripts/standalone-arch.mjs
@@ -262,6 +277,7 @@ const config: NextConfig = {
       ...[
         "/api/live",
         "/api/documents/live",
+        "/api/recovery/events",
         "/api/whiteboards/:id/cursors",
         "/api/share/:token/live",
         "/api/share/:token/board",

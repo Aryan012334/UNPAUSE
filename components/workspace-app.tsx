@@ -302,6 +302,7 @@ import { FocusBar } from "./focus-bar";
 import { PageGraph } from "./page-graph";
 import { QuickCapture } from "./quick-capture";
 import { ResumePanel } from "./recovery/resume-panel";
+import { RecoveryLab } from "./recovery/recovery-lab";
 import { SyncIndicator } from "./recovery/sync-indicator";
 import { editorPositionFor, scheduleCapture, syncPendingCheckpoints } from "@/lib/recovery/capture";
 import { printPage } from "./print-page";
@@ -650,6 +651,7 @@ export default function WorkspaceApp({
     [aiProposal, setAiProposal] = useState<DatabaseProposal | null>(null),
     [capture, setCapture] = useState(false),
     [resumeWork, setResumeWork] = useState(false),
+    [recoveryLab, setRecoveryLab] = useState(false),
     // Raised to open the start page's editor (command palette).
     [customizeHome, setCustomizeHome] = useState(0),
     [toRecord, setToRecord] = useState(false),
@@ -874,7 +876,14 @@ export default function WorkspaceApp({
     try {
       const raw = sessionStorage.getItem("unpause:recovery:restore");
       if (!raw) return;
-      const saved = JSON.parse(raw) as { pageId?: string; scroll?: { x?: number; y?: number }; createdAt?: number };
+      const saved = JSON.parse(raw) as {
+        pageId?: string;
+        scroll?: { x?: number; y?: number };
+        editorPosition?: unknown;
+        editorDraft?: unknown;
+        editorDraftOmitted?: boolean;
+        createdAt?: number;
+      };
       if (saved.createdAt && Date.now() - saved.createdAt > 5 * 60_000) {
         sessionStorage.removeItem("unpause:recovery:restore");
         return;
@@ -883,7 +892,12 @@ export default function WorkspaceApp({
       const { x, y } = saved.scroll;
       const frame = requestAnimationFrame(() => {
         window.scrollTo({ left: x, top: y, behavior: "auto" });
-        sessionStorage.removeItem("unpause:recovery:restore");
+        const { scroll: _scroll, ...remaining } = saved;
+        if (remaining.editorPosition || remaining.editorDraft || remaining.editorDraftOmitted) {
+          sessionStorage.setItem("unpause:recovery:restore", JSON.stringify(remaining));
+        } else {
+          sessionStorage.removeItem("unpause:recovery:restore");
+        }
       });
       return () => cancelAnimationFrame(frame);
     } catch {
@@ -4329,6 +4343,7 @@ export default function WorkspaceApp({
       { label: t("Neue Seite", "New page"), keywords: t("dokument anlegen erstellen notiz", "dokument anlegen erstellen notiz document new create note page"), icon: FileText, run: () => addPage() },
       { label: t("Erfassen", "Capture"), keywords: t("eingang inbox notiz schnell erfassen", "eingang inbox notiz schnell erfassen inbox note quick capture"), icon: Tray, run: () => setCapture(true) },
       { label: t("Arbeit fortsetzen", "Resume your work"), keywords: "resume checkpoint another device recovery", icon: ArrowClockwise, run: () => setResumeWork(true) },
+      { label: "Recovery Lab", keywords: "recovery lab two device cross device restore continuity demo", icon: ArrowClockwise, run: () => setRecoveryLab(true) },
       { label: t("Neue Datenbank", "New database"), keywords: t("tabelle projekt anlegen", "tabelle projekt anlegen table project create database"), icon: Table, run: () => addPage("database") },
       { label: t("Neues Whiteboard", "New whiteboard"), keywords: "board canvas zeichnen", icon: PresentationChart, run: () => addPage("whiteboard"), module: PAGE_KIND_MODULE.whiteboard },
       { label: t("Neues Journal", "New journal"), keywords: t("tagebuch tag", "tagebuch tag diary day journal"), icon: Notebook, run: () => addPage("journal"), module: PAGE_KIND_MODULE.journal },
@@ -7159,6 +7174,21 @@ export default function WorkspaceApp({
       {resumeWork && (
         <Modal open onClose={() => setResumeWork(false)} title={t("Arbeit fortsetzen", "Resume your work")}>
           <ResumePanel onClose={() => setResumeWork(false)} />
+        </Modal>
+      )}
+      {recoveryLab && (
+        <Modal open wide onClose={() => setRecoveryLab(false)} title="Recovery Lab">
+          <RecoveryLab
+            userId={boot.user.id}
+            context={{
+              route: typeof window === "undefined" ? "/" : `${window.location.pathname}${window.location.search}${window.location.hash}`,
+              workspaceId: boot.workspace.id,
+              ...(pageId ? { pageId } : {}),
+              ...(editorPositionFor(pageId) ? { editorPosition: editorPositionFor(pageId) } : {}),
+              ...(typeof window !== "undefined" ? { scroll: { x: window.scrollX, y: window.scrollY } } : {}),
+            }}
+            onClose={() => setRecoveryLab(false)}
+          />
         </Modal>
       )}
       <OfflineConflicts

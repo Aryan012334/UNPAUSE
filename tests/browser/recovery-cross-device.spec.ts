@@ -29,6 +29,7 @@ function createFixture() {
       .run(spaceId, workspaceId, "Engineering", userId);
     db.prepare("INSERT INTO pages(id,workspace_id,space_id,title,kind,created_by) VALUES(?,?,?,?,'document',?)")
       .run(pageId, workspaceId, spaceId, "Sprint Planning", userId);
+    db.prepare("INSERT INTO documents(page_id,html) VALUES(?, '<p></p>')").run(pageId);
     const insertSession = db.prepare("INSERT INTO sessions(token,user_id,groups_json,expires) VALUES(?,?,?,?)");
     for (const token of sessions) insertSession.run(hash(token), userId, "[]", Date.now() + 10 * 60_000);
   } catch (error) {
@@ -101,6 +102,10 @@ test("a second authenticated device retrieves and restores the synchronized chec
         route: `/#page=${fixture.pageId}`,
         workspaceId: fixture.workspaceId,
         pageId: fixture.pageId,
+        editorDraft: {
+          type: "doc",
+          content: [{ type: "paragraph", content: [{ type: "text", text: "Recovered editor draft from Device A" }] }],
+        },
         filters: { status: ["in progress"] },
         panels: { taskDetails: "api-authentication" },
         scroll: { x: 0, y: 540 },
@@ -129,10 +134,43 @@ test("a second authenticated device retrieves and restores the synchronized chec
     expect(candidate.pageAccessible).toBe(true);
     expect(candidate.checkpoint.context).toMatchObject({
       pageId: fixture.pageId,
+      editorDraft: {
+        type: "doc",
+        content: [{ type: "paragraph", content: [{ type: "text", text: "Recovered editor draft from Device A" }] }],
+      },
       filters: { status: ["in progress"] },
       panels: { taskDetails: "api-authentication" },
       scroll: { x: 0, y: 540 },
     });
+
+    // Open the Lab on both contexts before creating a new checkpoint so the
+    // second device proves it receives availability without a page reload.
+    await pageA.goto(origin);
+    const paletteInputA = pageA.getByLabel("Search or command");
+    await expect(async () => {
+      if (!(await paletteInputA.isVisible())) await pageA.keyboard.press("ControlOrMeta+k");
+      await expect(paletteInputA).toBeVisible({ timeout: 3_000 });
+    }).toPass({ timeout: 30_000 });
+    await paletteInputA.fill("> recovery lab");
+    await pageA.locator(".palette-option").filter({ hasText: "Recovery Lab" }).click();
+    await expect(pageA.locator("#recovery-lab-title")).toBeVisible();
+
+    await pageB.goto(origin);
+    const paletteInputB = pageB.getByLabel("Search or command");
+    await expect(async () => {
+      if (!(await paletteInputB.isVisible())) await pageB.keyboard.press("ControlOrMeta+k");
+      await expect(paletteInputB).toBeVisible({ timeout: 3_000 });
+    }).toPass({ timeout: 30_000 });
+    await paletteInputB.fill("> recovery lab");
+    await pageB.locator(".palette-option").filter({ hasText: "Recovery Lab" }).click();
+    await expect(pageB.locator("#recovery-lab-title")).toBeVisible();
+    const deviceBCheckpoints = pageB.locator(".recovery-lab-checkpoints li");
+    await expect(deviceBCheckpoints.first()).toBeVisible({ timeout: 12_000 });
+    const checkpointCountBefore = await deviceBCheckpoints.count();
+
+    await pageA.getByRole("button", { name: "Capture this session" }).click();
+    await expect(pageA.getByText("Checkpoint saved locally and confirmed by the server.")).toBeVisible({ timeout: 15_000 });
+    await expect.poll(() => deviceBCheckpoints.count(), { timeout: 12_000 }).toBeGreaterThan(checkpointCountBefore);
 
     // Exercise the actual Device B Resume flow after verifying the API
     // response: open the command, select Device A's checkpoint, and confirm.
@@ -153,6 +191,7 @@ test("a second authenticated device retrieves and restores the synchronized chec
     await pageB.getByRole("button", { name: "Resume", exact: true }).click();
     await pageB.waitForURL(new RegExp(`#page=${fixture.pageId}`));
     await expect(pageB.getByLabel("Document content", { exact: true })).toBeVisible({ timeout: 20_000 });
+    await expect(pageB.locator('[contenteditable="true"]').getByText("Recovered editor draft from Device A")).toBeVisible({ timeout: 20_000 });
   } finally {
     await deviceA.close();
     await deviceB.close();

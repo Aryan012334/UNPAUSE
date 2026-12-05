@@ -1,6 +1,7 @@
 "use client";
 import { announcePageSaved } from "@/lib/page-saved";
-import { scheduleCapture, setActiveEditorPosition } from "@/lib/recovery/capture";
+import { captureNow, scheduleCapture, setActiveEditorPosition } from "@/lib/recovery/capture";
+import { snapshotEditorDraft } from "@/lib/recovery/editor-draft";
 import { useKeyboardHints } from "@/lib/keyboard-hints";
 import { safeCollisionPadding } from "./safe-area";
 import { TaskStatusMenu, type TaskStatusTarget } from "./task-status-menu";
@@ -300,6 +301,30 @@ import { fileBlock } from "@/lib/file-blocks";
 import { useDatabaseEntries } from "./database-picker";
 import { useMedia } from "./use-media";
 import { TOUCH_PHONE_MEDIA } from "@/lib/phone-media";
+
+type RecoveryEditor = {
+  isDestroyed: boolean;
+  getJSON: () => unknown;
+  state: { selection: { anchor: number; head: number } };
+};
+
+function scheduleEditorRecoveryCapture(userId: string, pageId: string, workspaceId: string, editor: RecoveryEditor): void {
+  scheduleCapture(userId, () => {
+    if (editor.isDestroyed) return null;
+    const selection = editor.state.selection;
+    const position = { pageId, anchor: selection.anchor, head: selection.head };
+    const draft = snapshotEditorDraft(editor.getJSON());
+    return {
+      route: `${location.pathname}${location.search}${location.hash}`,
+      workspaceId,
+      pageId,
+      editorPosition: position,
+      ...draft,
+      scroll: { x: window.scrollX, y: window.scrollY },
+    };
+  }, 1200);
+}
+
 // Blocks of the toolbar (#292) that go in at the caret, not in a block of
 // their own: they belong in the sentence.
 // Delay of a save after a change: with others in the document, and alone (#515).
@@ -437,6 +462,7 @@ export default function DocumentEditor({
   // and cursor moves back to it.
   const liveId = useMemo(() => crypto.randomUUID(), [pageId, rowId, generation]);
   const ready = useRef(false),
+    recoveryRestoreAttempt = useRef<number | undefined>(undefined),
     dirty = useRef(false),
     // The device refused to store this document (no room, #370).
     notKept = useRef(false),
@@ -1327,6 +1353,8 @@ export default function DocumentEditor({
         ) {
           dirty.current = true;
           onStatus(navigator.onLine ? "unsaved" : notKept.current ? "not-kept" : "saved-offline");
+          const page = pages.find((item) => item.id === pageId);
+          if (page && !embedded) scheduleEditorRecoveryCapture(userId, pageId, page.workspace_id, editor);
         }
         slashFollow.current(editor);
       },
@@ -1335,16 +1363,10 @@ export default function DocumentEditor({
         slashFollow.current(editor);
         const page = pages.find((item) => item.id === pageId);
         if (page) {
-          const { from, to } = editor.state.selection;
-          const position = { pageId, anchor: from, head: to };
+          const { anchor, head } = editor.state.selection;
+          const position = { pageId, anchor, head };
           setActiveEditorPosition(position);
-          scheduleCapture(userId, () => ({
-            route: `${location.pathname}${location.search}${location.hash}`,
-            workspaceId: page.workspace_id,
-            pageId,
-            editorPosition: position,
-            scroll: { x: window.scrollX, y: window.scrollY },
-          }), 1200);
+          if (!embedded) scheduleEditorRecoveryCapture(userId, pageId, page.workspace_id, editor);
         }
       },
       // Toggling a format without a selection only changes the marks for the
@@ -1386,27 +1408,97 @@ export default function DocumentEditor({
   }, [editor, numberCaptions]);
   useEffect(() => {
     if (!editor || editor.isDestroyed) return;
-    try {
-      const raw = sessionStorage.getItem("unpause:recovery:restore");
-      if (!raw) return;
-      const saved = JSON.parse(raw) as { pageId?: string; editorPosition?: { pageId?: string; anchor?: number; head?: number }; scroll?: unknown; createdAt?: number };
-      if (saved.createdAt && Date.now() - saved.createdAt > 5 * 60_000) {
-        sessionStorage.removeItem("unpause:recovery:restore");
+    let cancelled = false;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    let attempts = 0;
+    const restore = async () => {
+      if (cancelled || editor.isDestroyed) return;
+      if (!ready.current) {
+        if (++attempts >= 200) return;
+        timer = setTimeout(restore, 50);
         return;
       }
-      const position = saved.editorPosition;
-      if (saved.pageId !== pageId || position?.pageId !== pageId || typeof position.anchor !== "number" || typeof position.head !== "number") return;
-      const max = editor.state.doc.content.size;
-      const from = Math.max(1, Math.min(max, position.anchor));
-      const to = Math.max(1, Math.min(max, position.head));
-      editor.commands.setTextSelection({ from, to });
-      editor.commands.focus();
-      if (saved.scroll) sessionStorage.setItem("unpause:recovery:restore", JSON.stringify({ ...saved, editorPosition: undefined }));
-      else sessionStorage.removeItem("unpause:recovery:restore");
-    } catch {
-      sessionStorage.removeItem("unpause:recovery:restore");
-    }
-  }, [editor, pageId]);
+      try {
+        const raw = sessionStorage.getItem("unpause:recovery:restore");
+        if (!raw) return;
+        const saved = JSON.parse(raw) as {
+          pageId?: string;
+          editorPosition?: { pageId?: string; anchor?: number; head?: number };
+          editorDraft?: unknown;
+          editorDraftOmitted?: boolean;
+          scroll?: unknown;
+          createdAt?: number;
+        };
+        if (saved.createdAt && Date.now() - saved.createdAt > 5 * 60_000) {
+          sessionStorage.removeItem("unpause:recovery:restore");
+          recoveryRestoreAttempt.current = undefined;
+          return;
+        }
+        if (saved.pageId !== pageId || embedded) return;
+        // Capturing the current draft can rerender the workspace while this
+        // async effect is awaiting IndexedDB. Do not let that rerender cancel
+        // the in-flight restore or start a duplicate checkpoint capture.
+        if (saved.createdAt !== undefined && recoveryRestoreAttempt.current === saved.createdAt) return;
+        recoveryRestoreAttempt.current = saved.createdAt ?? Date.now();
+
+        const draft = saved.editorDraft === undefined ? undefined : snapshotEditorDraft(saved.editorDraft).editorDraft;
+        if (saved.editorDraftOmitted) {
+          showToast({ text: t("Der Entwurf war zu groß für diesen Wiederherstellungspunkt; das aktuelle Dokument bleibt unverändert.", "The draft exceeded this checkpoint's size limit, so the current document was left unchanged.") });
+        } else if (saved.editorDraft !== undefined && !draft) {
+          showToast({ text: t("Der gespeicherte Entwurf konnte nicht geprüft werden; das aktuelle Dokument bleibt unverändert.", "The saved draft could not be validated, so the current document was left unchanged.") });
+        } else if (draft && !editable) {
+          showToast({ text: t("Diese Seite ist schreibgeschützt; der gespeicherte Entwurf wurde nicht angewendet.", "This page is read-only, so the saved draft was not applied.") });
+        } else if (draft) {
+          const page = pages.find((item) => item.id === pageId);
+          if (!page) return;
+          // Preserve the live state as its own manual checkpoint before
+          // applying an older draft to the collaborative document.
+          const currentDraft = snapshotEditorDraft(editor.getJSON());
+          const selection = editor.state.selection;
+          await captureNow(userId, {
+            route: `${location.pathname}${location.search}${location.hash}`,
+            workspaceId: page.workspace_id,
+            pageId,
+            editorPosition: { pageId, anchor: selection.anchor, head: selection.head },
+            ...currentDraft,
+            scroll: { x: window.scrollX, y: window.scrollY },
+          }, "manual");
+          // The effect may have been cleaned up by the checkpoint-triggered
+          // rerender. The editor remains valid, so finish applying the draft.
+          if (editor.isDestroyed || !editable) return;
+          // Collaboration owns the editor document; setContent is disabled by
+          // the Yjs extension. Reconcile the validated ProseMirror snapshot
+          // into the shared fragment so it updates the view and syncs normally.
+          const { prosemirrorJSONToYXmlFragment } = await import("@tiptap/y-tiptap");
+          prosemirrorJSONToYXmlFragment(editor.schema, draft, doc.getXmlFragment("default"));
+        }
+
+        const position = saved.editorPosition;
+        if (position?.pageId === pageId && typeof position.anchor === "number" && typeof position.head === "number") {
+          const max = editor.state.doc.content.size;
+          const anchor = Math.max(1, Math.min(max, position.anchor));
+          const head = Math.max(1, Math.min(max, position.head));
+          editor.commands.setTextSelection({ from: Math.min(anchor, head), to: Math.max(anchor, head) });
+          editor.commands.focus();
+        }
+        if (saved.scroll) sessionStorage.setItem("unpause:recovery:restore", JSON.stringify({ ...saved, editorPosition: undefined, editorDraft: undefined }));
+        else {
+          sessionStorage.removeItem("unpause:recovery:restore");
+          recoveryRestoreAttempt.current = undefined;
+        }
+      } catch (error) {
+        console.error("[recovery] Could not apply the saved editor draft", error);
+        showToast({ text: t("Der gespeicherte Entwurf konnte nicht angewendet werden; der aktuelle Text bleibt erhalten.", "The saved draft could not be applied; the current document was preserved.") });
+        sessionStorage.removeItem("unpause:recovery:restore");
+        recoveryRestoreAttempt.current = undefined;
+      }
+    };
+    timer = setTimeout(restore, 0);
+    return () => {
+      cancelled = true;
+      if (timer) clearTimeout(timer);
+    };
+  }, [editor, pageId, editable, embedded, pages, userId, t]);
   // The caret follows the keyboard as it comes up and moves (#181).
   useEffect(() => {
     if (!editor || editor.isDestroyed || !editable || !keyboardOpen) return;

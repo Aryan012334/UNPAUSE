@@ -143,7 +143,7 @@ test("nested secret-shaped keys are rejected", () => {
 
 test("overly deep nested context is rejected", () => {
   let temporaryState: unknown = "value";
-  for (let i = 0; i < 10; i++) temporaryState = { nested: temporaryState };
+  for (let i = 0; i < 30; i++) temporaryState = { nested: temporaryState };
   const result = validateCheckpointInput({ ...validCheckpoint, context: { ...validCheckpoint.context, temporaryState } });
   assert.equal(result.ok, false);
   if (!result.ok) assert.ok(result.error.includes("nesting"));

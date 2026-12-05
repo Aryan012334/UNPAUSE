@@ -12,6 +12,7 @@ import { translateLabel } from "./i18n-labels";
 import { currentUser } from "./auth";
 import { fixedLanguage } from "./user-locale";
 import { ensureCatalog } from "./i18n-catalogs-server";
+import { productText } from "./product-brand";
 
 // UNPAUSE enforces English-only in the UI by restricting what requestLocale
 // returns to "en" or "en-US".
@@ -46,5 +47,5 @@ export async function serverT() {
   const locale = await requestLocale();
   const pick = translate(locale);
   return (de: string, en?: string) =>
-    en === undefined ? translateLabel(de, locale) : pick(de, en);
+    productText(en === undefined ? translateLabel(de, locale) : pick(de, en));
 }

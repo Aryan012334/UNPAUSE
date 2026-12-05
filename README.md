@@ -2,7 +2,7 @@
 
 **Never lose your flow.**
 
-UNPAUSE is a cross-device workspace continuity product directed and transformed by Aryan Yewale. It builds on the inherited Flowplan application and its existing workspace capabilities. The Recovery Engine captures selected interface context — such as workspace, page, navigation, filters, selection, scroll position, and editor position where available — so an authenticated user can resume their workflow on another device.
+UNPAUSE is a cross-device workspace continuity product directed by Aryan Yewale. It preserves the productivity workspace while adding a Recovery Engine that captures the active workspace, page, route, scroll position, editor selection, and a bounded TipTap document snapshot for authenticated cross-device resume.
 
 Built for WD-01 StateSync Web: Websites That Resume Themselves.
 
@@ -18,9 +18,9 @@ UNPAUSE addresses this by capturing, synchronizing, and restoring supported work
 
 ## How it works
 
-1. **Capture** — UNPAUSE saves supported context locally: workspace, page, database view, filters, selected record, open panels, scroll position, and editor position where available.
+1. **Capture** — UNPAUSE saves supported context locally, including workspace, page, route, scroll position, cursor/selection, and a bounded serialized editor draft when available.
 2. **Synchronize** — When online, the checkpoint is sent to the server and acknowledged. Only authenticated devices belonging to your account can retrieve it.
-3. **Resume** — On another device, sign in and choose a checkpoint. UNPAUSE revalidates your permissions and restores the supported context. Checkpoints may contain draft references, but do not store draft text; draft restoration has not been verified here.
+3. **Resume** — On another device, sign in and choose a checkpoint. UNPAUSE revalidates your permissions and restores the supported editor draft and location when the resource remains accessible. Oversized drafts are omitted rather than truncated; the current document is left unchanged if the saved draft cannot be validated.
 
 ### The offline truth
 
@@ -38,15 +38,15 @@ The Recovery Engine is the core of UNPAUSE's StateSync implementation.
 - Route and navigation location
 - Scroll position
 - Editor selection where available
+- TipTap document JSON up to 48 KB; larger snapshots are explicitly omitted
 
-The checkpoint schema can represent other context such as database views, filters, records and panels, but those fields are not all wired into automatic capture yet. Draft text is not stored.
+The checkpoint schema can represent other context such as database views, filters, records and panels, but those fields are not all wired into automatic capture yet. Editor snapshots are stored only inside an authenticated checkpoint, are limited to 48 KB, and omit sensitive form fields.
 
 ### Never persisted
 
 - Passwords, tokens, API keys, secrets
 - Authentication cookies
 - Sensitive form fields
-- Draft text
 
 ### Checkpoint lifecycle
 
@@ -90,6 +90,20 @@ App starts at: **http://127.0.0.1:3000**
 
 No external services required. SQLite initializes automatically on first request.
 
+### Test on a phone over your private Wi-Fi
+
+The laptop runs the only server and owns the shared SQLite database. Keep the laptop and phone on the same trusted Wi-Fi network. Find the laptop's private IPv4 address with `ipconfig` on Windows or `ip addr` on Linux/macOS. Then start a LAN-only development server, replacing the example address with that private IPv4 address:
+
+```powershell
+$env:UNPAUSE_LAN_HOST = "192.168.1.42"
+$env:APP_URL = "http://192.168.1.42:3000"
+npm run dev:lan
+```
+
+Open that same `http://192.168.1.42:3000` address on both laptop and phone, create/sign in to the same authorized account, and use the Recovery Center. If Windows Firewall prompts, allow Node.js only on the **Private** network. Stop the server with Ctrl+C when finished. The regular `npm run dev` remains bound to localhost.
+
+Plain HTTP on a LAN is for a trusted local demo only. Passkeys/WebAuthn and other secure-context browser APIs may require HTTPS and may not work at the phone's private-IP origin. Authentication and origin checks remain enabled; do not expose this development server to public networks.
+
 ---
 
 ## First-run setup
@@ -98,7 +112,7 @@ On first visit, create the initial administrator account through the secure setu
 
 ### Try the sample workspace
 
-After signing in, choose **Create sample space** from the getting-started flow to add a private **UNPAUSE Engineering** space with a project database, wiki, meeting note, and whiteboard. It uses regular workspace records and works with the normal editor and database features. Creating it again returns the existing sample space instead of duplicating it. You can remove the sample later; pages you added yourself are kept.
+After signing in, choose **Create sample space** from the getting-started flow to add a private **UNPAUSE Engineering** space with project and sprint databases, engineering decisions, a wiki, architecture and recovery documents, a whiteboard, and a guided runbook. It uses regular workspace records and works with the normal editor and database features. Creating it again returns the existing sample space instead of duplicating it. You can remove the sample later; pages you added yourself are kept.
 
 The sample space is optional. It is not a demo account and does not bypass authentication or workspace permissions.
 
@@ -107,11 +121,11 @@ The sample space is optional. It is not a demo account and does not bypass authe
 ## Cross-device recovery walkthrough
 
 1. Open UNPAUSE in Browser A and sign in.
-2. Navigate to a workspace, open a database, apply filters, select a record.
-3. Wait for the sync indicator to confirm the server acknowledged the checkpoint.
-4. Open UNPAUSE in Browser B (different profile or device), sign in with the same account.
-5. The Resume panel lists available synchronized checkpoints.
-6. Choose a checkpoint and resume — accessible workspace and page context is restored after permissions are checked again.
+2. Open an editable document and make a visible text change.
+3. Wait for the debounced local capture and server sync indicator.
+4. Open UNPAUSE in Browser B (different profile or device), sign in with the same account, and open Recovery Lab or Resume.
+5. Select the checkpoint from Browser A and preview its actual saved context.
+6. Resume; the app rechecks permissions, preserves the current draft as a separate local checkpoint, and restores the saved editor content and location where supported.
 
 The Device A to Device B Resume flow is covered by `tests/browser/recovery-cross-device.spec.ts`.
 

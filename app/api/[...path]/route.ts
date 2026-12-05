@@ -109,6 +109,7 @@ import * as whiteboardsIdFacilitation from "../whiteboards/[id]/facilitation/han
 import * as whiteboardsIdLinks from "../whiteboards/[id]/links/handler";
 import * as workflowHooksToken from "../workflow-hooks/[token]/handler";
 import * as recoveryCheckpoints from "../recovery/checkpoints/handler";
+import * as recoveryEvents from "../recovery/events/handler";
 
 // Every handler ran as nodejs and dynamic (most said so, the others are
 // dynamic by their [params] and use the request); none sets more route
@@ -203,6 +204,7 @@ const routes = apiRoutes([
   ["whiteboards/[id]/links", whiteboardsIdLinks],
   ["workflow-hooks/[token]", workflowHooksToken],
   ["recovery/checkpoints", recoveryCheckpoints],
+  ["recovery/events", recoveryEvents],
   ["recovery/checkpoints/latest", recoveryCheckpoints],
   ["recovery/checkpoints/[id]", recoveryCheckpoints],
   ["recovery/checkpoints/[id]/restore", recoveryCheckpoints],

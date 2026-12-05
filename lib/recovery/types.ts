@@ -28,6 +28,8 @@ export interface RecoveryContext {
   scroll?: { x: number; y: number } | null;
   layout?: unknown;
   editorPosition?: unknown;
+  editorDraft?: import("./editor-draft").RecoveryEditorDraft;
+  editorDraftOmitted?: boolean;
   draftReferences?: string[];
   workflowStage?: string;
   temporaryState?: unknown;
