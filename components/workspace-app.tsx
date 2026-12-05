@@ -303,7 +303,7 @@ import { PageGraph } from "./page-graph";
 import { QuickCapture } from "./quick-capture";
 import { ResumePanel } from "./recovery/resume-panel";
 import { SyncIndicator } from "./recovery/sync-indicator";
-import { scheduleCapture, syncPendingCheckpoints } from "@/lib/recovery/capture";
+import { editorPositionFor, scheduleCapture, syncPendingCheckpoints } from "@/lib/recovery/capture";
 import { printPage } from "./print-page";
 import { PrintDialogHost, requestPrint } from "./print-dialog";
 import { PageToRecord } from "./page-to-record";
@@ -752,6 +752,7 @@ export default function WorkspaceApp({
       route: `${location.pathname}${location.search}${location.hash}`,
       workspaceId: boot.workspace.id,
       ...(pageId ? { pageId } : {}),
+      ...(editorPositionFor(pageId) ? { editorPosition: editorPositionFor(pageId) } : {}),
       scroll: { x: window.scrollX, y: window.scrollY },
     }));
   }, [boot.user.id, boot.workspace.id, pageId, screen]);
@@ -760,6 +761,7 @@ export default function WorkspaceApp({
       route: `${location.pathname}${location.search}${location.hash}`,
       workspaceId: boot.workspace.id,
       ...(pageId ? { pageId } : {}),
+      ...(editorPositionFor(pageId) ? { editorPosition: editorPositionFor(pageId) } : {}),
       scroll: { x: window.scrollX, y: window.scrollY },
     }), 900);
     window.addEventListener("scroll", capturePosition, { passive: true });
@@ -867,6 +869,27 @@ export default function WorkspaceApp({
     () => (dataState ? layers.reduce((d, layer) => (layer.page ? safeLayer(layer.page, d) : d), dataState) : null),
     [dataState, layers],
   );
+  useEffect(() => {
+    if (!pageId || data?.page.id !== pageId || !routeSettled) return;
+    try {
+      const raw = sessionStorage.getItem("unpause:recovery:restore");
+      if (!raw) return;
+      const saved = JSON.parse(raw) as { pageId?: string; scroll?: { x?: number; y?: number }; createdAt?: number };
+      if (saved.createdAt && Date.now() - saved.createdAt > 5 * 60_000) {
+        sessionStorage.removeItem("unpause:recovery:restore");
+        return;
+      }
+      if (saved.pageId !== pageId || typeof saved.scroll?.x !== "number" || typeof saved.scroll?.y !== "number") return;
+      const { x, y } = saved.scroll;
+      const frame = requestAnimationFrame(() => {
+        window.scrollTo({ left: x, top: y, behavior: "auto" });
+        sessionStorage.removeItem("unpause:recovery:restore");
+      });
+      return () => cancelAnimationFrame(frame);
+    } catch {
+      sessionStorage.removeItem("unpause:recovery:restore");
+    }
+  }, [pageId, data?.page.id, routeSettled]);
   // "Mit KI zusammenfassen" in the page menu: on the server, or in the apps
   // on Apple devices on the device – there also in encrypted spaces.
   const summaryRoute = useAiRoute("summarize", data?.page.id, { status: uiAi || null, encrypted: !!data?.encrypted });

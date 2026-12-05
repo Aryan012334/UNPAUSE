@@ -99,6 +99,14 @@ export function ResumePanel({ onClose, onRestored }: ResumePanelProps) {
         !restored.checkpoint.context.route.startsWith("//") &&
         !restored.checkpoint.context.route.includes("\\")
       ) {
+        try {
+          sessionStorage.setItem("unpause:recovery:restore", JSON.stringify({
+            pageId: restored.checkpoint.context.pageId,
+            editorPosition: restored.checkpoint.context.editorPosition,
+            scroll: restored.checkpoint.context.scroll,
+            createdAt: Date.now(),
+          }));
+        } catch {}
         window.location.assign(restored.checkpoint.context.route);
       }
     } catch (err) {

@@ -33,8 +33,18 @@ function getDeviceSessionId(): string {
 let lastCapturedContext: string | null = null;
 let debounceTimer: ReturnType<typeof setTimeout> | null = null;
 let syncTimer: ReturnType<typeof setTimeout> | null = null;
+let retryDelayMs = 2000;
 let currentStatus: CheckpointStatus = "local";
 let lastRevision = 0;
+let activeEditorPosition: { pageId: string; anchor: number; head: number } | null = null;
+
+export function setActiveEditorPosition(position: { pageId: string; anchor: number; head: number }): void {
+  activeEditorPosition = position;
+}
+
+export function editorPositionFor(pageId: string | null): { pageId: string; anchor: number; head: number } | undefined {
+  return pageId && activeEditorPosition?.pageId === pageId ? activeEditorPosition : undefined;
+}
 
 // Listeners for status changes (e.g. the sync indicator component).
 type StatusListener = (status: CheckpointStatus) => void;
@@ -161,18 +171,27 @@ export async function syncCheckpoint(checkpoint: RecoveryCheckpointV1): Promise<
       const data = await res.json() as { revision?: number; synchronizedAt?: string };
       lastRevision = data.revision ?? lastRevision + 1;
       await markLocalCheckpointSynced(checkpoint.checkpointId, lastRevision, data.synchronizedAt ?? new Date().toISOString());
+      retryDelayMs = 2000;
       setStatus("synced");
       return true;
     } else {
       console.warn("[recovery] Sync failed:", res.status);
       setStatus("sync_failed");
+      if (res.status === 429 || res.status >= 500) retryCheckpoint(checkpoint);
       return false;
     }
   } catch (err) {
     console.warn("[recovery] Sync error:", err);
     setStatus("sync_failed");
+    retryCheckpoint(checkpoint);
     return false;
   }
+}
+
+function retryCheckpoint(checkpoint: RecoveryCheckpointV1): void {
+  if (syncTimer) clearTimeout(syncTimer);
+  syncTimer = setTimeout(() => void syncCheckpoint(checkpoint), retryDelayMs);
+  retryDelayMs = Math.min(60_000, retryDelayMs * 2);
 }
 
 // Flush the latest local-first checkpoints after connectivity returns.

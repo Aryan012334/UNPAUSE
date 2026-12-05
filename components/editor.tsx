@@ -1,5 +1,6 @@
 "use client";
 import { announcePageSaved } from "@/lib/page-saved";
+import { scheduleCapture, setActiveEditorPosition } from "@/lib/recovery/capture";
 import { useKeyboardHints } from "@/lib/keyboard-hints";
 import { safeCollisionPadding } from "./safe-area";
 import { TaskStatusMenu, type TaskStatusTarget } from "./task-status-menu";
@@ -1332,6 +1333,19 @@ export default function DocumentEditor({
       onSelectionUpdate: ({ editor }) => {
         tickSoon.current();
         slashFollow.current(editor);
+        const page = pages.find((item) => item.id === pageId);
+        if (page) {
+          const { from, to } = editor.state.selection;
+          const position = { pageId, anchor: from, head: to };
+          setActiveEditorPosition(position);
+          scheduleCapture(userId, () => ({
+            route: `${location.pathname}${location.search}${location.hash}`,
+            workspaceId: page.workspace_id,
+            pageId,
+            editorPosition: position,
+            scroll: { x: window.scrollX, y: window.scrollY },
+          }), 1200);
+        }
       },
       // Toggling a format without a selection only changes the marks for the
       // next character; the toolbar has to show that right away.
@@ -1370,6 +1384,29 @@ export default function DocumentEditor({
   useEffect(() => {
     if (editor && !editor.isDestroyed) refreshCaptions(editor.view);
   }, [editor, numberCaptions]);
+  useEffect(() => {
+    if (!editor || editor.isDestroyed) return;
+    try {
+      const raw = sessionStorage.getItem("unpause:recovery:restore");
+      if (!raw) return;
+      const saved = JSON.parse(raw) as { pageId?: string; editorPosition?: { pageId?: string; anchor?: number; head?: number }; scroll?: unknown; createdAt?: number };
+      if (saved.createdAt && Date.now() - saved.createdAt > 5 * 60_000) {
+        sessionStorage.removeItem("unpause:recovery:restore");
+        return;
+      }
+      const position = saved.editorPosition;
+      if (saved.pageId !== pageId || position?.pageId !== pageId || typeof position.anchor !== "number" || typeof position.head !== "number") return;
+      const max = editor.state.doc.content.size;
+      const from = Math.max(1, Math.min(max, position.anchor));
+      const to = Math.max(1, Math.min(max, position.head));
+      editor.commands.setTextSelection({ from, to });
+      editor.commands.focus();
+      if (saved.scroll) sessionStorage.setItem("unpause:recovery:restore", JSON.stringify({ ...saved, editorPosition: undefined }));
+      else sessionStorage.removeItem("unpause:recovery:restore");
+    } catch {
+      sessionStorage.removeItem("unpause:recovery:restore");
+    }
+  }, [editor, pageId]);
   // The caret follows the keyboard as it comes up and moves (#181).
   useEffect(() => {
     if (!editor || editor.isDestroyed || !editable || !keyboardOpen) return;
