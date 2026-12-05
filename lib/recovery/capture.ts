@@ -119,7 +119,7 @@ export async function captureCheckpoint(
   await clearOldLocalCheckpoints(5);
 
   // Schedule background sync.
-  scheduleSync(checkpoint);
+  scheduleSync();
 }
 
 // Debounced capture: coalesces rapid changes into a single capture.
@@ -145,11 +145,13 @@ export async function captureNow(
 }
 
 // --- Sync ---
-function scheduleSync(checkpoint: RecoveryCheckpointV1) {
+function scheduleSync() {
   if (syncTimer) clearTimeout(syncTimer);
   // Sync after a short delay to batch multiple rapid saves.
   syncTimer = setTimeout(() => {
-    void syncCheckpoint(checkpoint);
+    // A newer capture may have replaced this timer; flush every local-first
+    // checkpoint so offline work is not stranded behind the newest one.
+    void syncPendingCheckpoints();
   }, 3000);
 }
 
