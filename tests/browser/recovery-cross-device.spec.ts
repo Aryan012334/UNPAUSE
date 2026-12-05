@@ -71,9 +71,16 @@ test("a second authenticated device retrieves and restores the synchronized chec
   test.setTimeout(120_000);
 
   const fixture = createFixture();
+  const publicContext = await browser.newContext({ locale: "en-US", viewport: { width: 1440, height: 1000 } });
   const deviceA = await browser.newContext({ locale: "en-US" });
   const deviceB = await browser.newContext({ locale: "en-US" });
   try {
+    const publicPage = await publicContext.newPage();
+    await publicPage.goto(origin);
+    await expect(publicPage.locator("#hero-headline")).toBeVisible();
+    await expect(publicPage.locator("canvas").first()).toBeVisible({ timeout: 15_000 });
+    await publicPage.screenshot({ path: join(info.outputDir, "unpause-landing.png") });
+
     await signIn(deviceA, fixture.sessions[0]);
     await signIn(deviceB, fixture.sessions[1]);
     await deviceA.addInitScript(() => localStorage.setItem("device-marker", "A"));
@@ -119,7 +126,13 @@ test("a second authenticated device retrieves and restores the synchronized chec
       data: checkpoint,
     });
     expect(saved.status()).toBe(201);
-    expect((await saved.json()).status).toBe("synced");
+    const savedCheckpoint = await saved.json() as { status: string; revision: number };
+    expect(savedCheckpoint.status).toBe("synced");
+    for (const page of [pageA, pageB]) {
+      await page.evaluate(({ userId, workspaceId, revision }) => {
+        localStorage.setItem(`unpause:recovery:base:${userId}:${workspaceId}`, String(revision));
+      }, { userId: fixture.userId, workspaceId: fixture.workspaceId, revision: savedCheckpoint.revision });
+    }
 
     const listed = await pageB.request.get(`${origin}/api/recovery/checkpoints?limit=10`);
     expect(listed.ok()).toBe(true);
@@ -146,6 +159,8 @@ test("a second authenticated device retrieves and restores the synchronized chec
     // Open the Lab on both contexts before creating a new checkpoint so the
     // second device proves it receives availability without a page reload.
     await pageA.goto(origin);
+    await expect(pageA.getByRole("region", { name: "Your work, connected." })).toBeVisible();
+    await pageA.screenshot({ path: join(info.outputDir, "unpause-command-center.png") });
     const paletteInputA = pageA.getByLabel("Search or command");
     await expect(async () => {
       if (!(await paletteInputA.isVisible())) await pageA.keyboard.press("ControlOrMeta+k");
@@ -154,6 +169,7 @@ test("a second authenticated device retrieves and restores the synchronized chec
     await paletteInputA.fill("> recovery lab");
     await pageA.locator(".palette-option").filter({ hasText: "Recovery Lab" }).click();
     await expect(pageA.locator("#recovery-lab-title")).toBeVisible();
+    await pageA.screenshot({ path: join(info.outputDir, "unpause-recovery-lab.png") });
 
     await pageB.goto(origin);
     const paletteInputB = pageB.getByLabel("Search or command");
@@ -164,7 +180,7 @@ test("a second authenticated device retrieves and restores the synchronized chec
     await paletteInputB.fill("> recovery lab");
     await pageB.locator(".palette-option").filter({ hasText: "Recovery Lab" }).click();
     await expect(pageB.locator("#recovery-lab-title")).toBeVisible();
-    const deviceBCheckpoints = pageB.locator(".recovery-lab-checkpoints li");
+    const deviceBCheckpoints = pageB.getByRole("region", { name: "Server checkpoints" }).getByRole("listitem");
     await expect(deviceBCheckpoints.first()).toBeVisible({ timeout: 12_000 });
     const checkpointCountBefore = await deviceBCheckpoints.count();
 
@@ -193,6 +209,7 @@ test("a second authenticated device retrieves and restores the synchronized chec
     await expect(pageB.getByLabel("Document content", { exact: true })).toBeVisible({ timeout: 20_000 });
     await expect(pageB.locator('[contenteditable="true"]').getByText("Recovered editor draft from Device A")).toBeVisible({ timeout: 20_000 });
   } finally {
+    await publicContext.close();
     await deviceA.close();
     await deviceB.close();
     fixture.cleanup();

@@ -273,7 +273,9 @@ async function advanceWorkspaceHead(userId: string, workspaceId: string, baseRev
 // Prune old checkpoints for a user, keeping only the most recent N.
 async function pruneOldCheckpoints(userId: string) {
   const rows = await all<{ id: string }>(
-    "SELECT id FROM recovery_checkpoints WHERE user_id=? ORDER BY captured_at DESC",
+    // Unresolved conflict branches are user work, not ordinary history. Keep
+    // them until the user resolves or deletes them explicitly.
+    "SELECT id FROM recovery_checkpoints WHERE user_id=? AND status<>'conflict' ORDER BY captured_at DESC",
     userId,
   );
   const toDelete = rows.slice(MAX_CHECKPOINTS_PER_USER);

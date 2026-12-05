@@ -152,20 +152,26 @@ export async function captureCheckpoint(
   userId: string,
   context: RecoveryContext,
   source: RecoveryCheckpointV1["metadata"]["source"] = "automatic",
-): Promise<void> {
+): Promise<RecoveryCheckpointV1 | null> {
   // Dirty check: skip if context is unchanged.
   const contextStr = JSON.stringify(context);
-  if (contextStr === lastCapturedContext && source !== "manual") return;
-  lastCapturedContext = contextStr;
+  if (contextStr === lastCapturedContext && source !== "manual") return null;
 
   const checkpoint = buildCheckpoint(userId, context, source);
   setStatus("local");
 
-  await saveLocalCheckpoint(checkpoint);
+  try {
+    await saveLocalCheckpoint(checkpoint);
+  } catch (error) {
+    setStatus("sync_failed");
+    throw error;
+  }
+  lastCapturedContext = contextStr;
   await clearOldLocalCheckpoints(5);
 
   // Schedule background sync.
   scheduleSync(userId);
+  return checkpoint;
 }
 
 // Debounced capture: coalesces rapid changes into a single capture.
@@ -177,7 +183,9 @@ export function scheduleCapture(
   if (debounceTimer) clearTimeout(debounceTimer);
   debounceTimer = setTimeout(() => {
     const context = getContext();
-    if (context) void captureCheckpoint(userId, context, "automatic");
+    if (context) void captureCheckpoint(userId, context, "automatic").catch((error) => {
+      console.warn("[recovery] Automatic local capture failed:", error);
+    });
   }, delayMs);
 }
 
@@ -186,9 +194,11 @@ export async function captureNow(
   userId: string,
   context: RecoveryContext,
   source: RecoveryCheckpointV1["metadata"]["source"] = "manual",
-): Promise<void> {
+): Promise<RecoveryCheckpointV1> {
   if (debounceTimer) clearTimeout(debounceTimer);
-  await captureCheckpoint(userId, context, source);
+  const checkpoint = await captureCheckpoint(userId, context, source);
+  if (!checkpoint) throw new Error("Checkpoint capture did not produce a new local checkpoint.");
+  return checkpoint;
 }
 
 // --- Sync ---
@@ -217,17 +227,22 @@ export async function syncCheckpoint(checkpoint: RecoveryCheckpointV1): Promise<
     });
 
     if (res.ok) {
-      const data = await res.json() as { revision?: number; synchronizedAt?: string; status?: "synced" | "conflict" };
+      const data = await res.json() as { checkpointId?: string; revision?: number; synchronizedAt?: string; status?: "synced" | "conflict" };
       const revision = data.revision ?? checkpoint.revision;
       await markLocalCheckpointSynced(
         checkpoint.checkpointId,
         revision,
         data.synchronizedAt ?? new Date().toISOString(),
         checkpoint.capturedAt,
+        data.status === "conflict" ? "conflict" : "synced",
+        data.checkpointId ?? checkpoint.checkpointId,
       );
       if (data.status === "conflict") {
         setStatus("conflict");
-        return false;
+        // The server accepted and retained this branch. Keep flushing other
+        // pending checkpoints; a conflict is not a transport failure.
+        retryDelayMs = 2000;
+        return true;
       }
       setRecoveryBaseRevision(checkpoint.userId, checkpoint.workspaceId, revision);
       retryDelayMs = 2000;

@@ -97,6 +97,9 @@ export function HeroSceneClient() {
       const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
       renderer.setPixelRatio(dpr);
       renderer.setClearColor(0x000000, 0);
+      renderer.outputColorSpace = THREE.SRGBColorSpace;
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1.08;
 
       // --- Scene & Camera ---
       const scene = new THREE.Scene();
@@ -107,13 +110,16 @@ export function HeroSceneClient() {
       scene.add(heroGroup);
 
       // --- Lights ---
-      scene.add(new THREE.AmbientLight(0x1a1a2e, 1));
-      const pointA = new THREE.PointLight(0x6366f1, 60, 20);
-      pointA.position.set(-3, 2, 3);
+      scene.add(new THREE.HemisphereLight(0xc6deff, 0x101523, 1.45));
+      const pointA = new THREE.PointLight(0x6e88ff, 95, 22);
+      pointA.position.set(-3, 3.3, 4);
       scene.add(pointA);
-      const pointB = new THREE.PointLight(0x8b5cf6, 40, 20);
-      pointB.position.set(3, 1, 2);
+      const pointB = new THREE.PointLight(0x48d4c9, 65, 18);
+      pointB.position.set(3, 1.2, 3);
       scene.add(pointB);
+      const rimLight = new THREE.DirectionalLight(0xb5d3ff, 2.3);
+      rimLight.position.set(1, 5, -4);
+      scene.add(rimLight);
 
       // --- Device geometries ---
       // Laptop body
@@ -122,6 +128,26 @@ export function HeroSceneClient() {
       const laptopBody = new THREE.Mesh(laptopBodyGeo, laptopBodyMat);
       laptopBody.position.set(-2.2, 0, 0);
       heroGroup.add(laptopBody);
+
+      // Low-profile keys and a glass trackpad give the device a readable
+      // physical silhouette even when the interface card floats above it.
+      const keyboardGeo = new THREE.BoxGeometry(0.09, 0.012, 0.052);
+      const keyboardMat = new THREE.MeshStandardMaterial({ color: 0x566782, metalness: 0.3, roughness: 0.56, emissive: 0x111e35, emissiveIntensity: 0.3 });
+      const keyboard = new THREE.Group();
+      for (let row = 0; row < 4; row++) {
+        for (let col = 0; col < 11; col++) {
+          const key = new THREE.Mesh(keyboardGeo, keyboardMat);
+          key.position.set(-0.52 + col * 0.104, 0, -0.31 + row * 0.084);
+          keyboard.add(key);
+        }
+      }
+      keyboard.position.set(-2.2, 0.047, 0.13);
+      heroGroup.add(keyboard);
+      const trackpadGeo = new THREE.BoxGeometry(0.48, 0.008, 0.25);
+      const trackpadMat = new THREE.MeshStandardMaterial({ color: 0x24354d, metalness: 0.48, roughness: 0.38, transparent: true, opacity: 0.86 });
+      const trackpad = new THREE.Mesh(trackpadGeo, trackpadMat);
+      trackpad.position.set(-2.2, 0.047, 0.47);
+      heroGroup.add(trackpad);
 
       // Laptop screen
       const laptopScreenGeo = new THREE.BoxGeometry(1.8, 1.1, 0.06);
@@ -167,6 +193,16 @@ export function HeroSceneClient() {
       const phoneScreen = new THREE.Mesh(phoneScreenGeo, phoneScreenMat);
       phoneScreen.position.set(2.2, 0.3, 0.041);
       heroGroup.add(phoneScreen);
+      const phoneNotchGeo = new THREE.BoxGeometry(0.15, 0.018, 0.009);
+      const phoneNotchMat = new THREE.MeshBasicMaterial({ color: 0x0b1020 });
+      const phoneNotch = new THREE.Mesh(phoneNotchGeo, phoneNotchMat);
+      phoneNotch.position.set(2.2, 0.64, 0.052);
+      heroGroup.add(phoneNotch);
+      const phoneResumeGeo = new THREE.BoxGeometry(0.28, 0.075, 0.01);
+      const phoneResumeMat = new THREE.MeshBasicMaterial({ color: 0x86e3d8, transparent: true, opacity: 0.85 });
+      const phoneResume = new THREE.Mesh(phoneResumeGeo, phoneResumeMat);
+      phoneResume.position.set(2.2, 0.04, 0.052);
+      heroGroup.add(phoneResume);
       const phoneUi = new THREE.Group();
       const phoneLineGeo = new THREE.BoxGeometry(0.27, 0.025, 0.008);
       const phoneLineMat = new THREE.MeshBasicMaterial({ color: 0xa8b3e4, transparent: true, opacity: 0.8 });
@@ -366,8 +402,8 @@ export function HeroSceneClient() {
         resizeObserver.disconnect();
 
         // Dispose geometries and materials
-        [laptopBodyGeo, laptopScreenGeo, glowGeo, uiLineGeo, phoneBodyGeo, phoneScreenGeo, phoneLineGeo, checkpointGeo, checkpointRingGeo, cardGeo, cardLineGeo, bridgeGeo, particleGeo].forEach((g) => g.dispose());
-        [laptopBodyMat, laptopScreenMat, glowMat, uiLineMat, uiAccentMat, phoneBodyMat, phoneScreenMat, phoneLineMat, checkpointMat, checkpointRingMat, cardMat, cardLineMat, bridgeMat, particleMat].forEach((m) => m.dispose());
+        [laptopBodyGeo, keyboardGeo, trackpadGeo, laptopScreenGeo, glowGeo, uiLineGeo, phoneBodyGeo, phoneScreenGeo, phoneNotchGeo, phoneResumeGeo, phoneLineGeo, checkpointGeo, checkpointRingGeo, cardGeo, cardLineGeo, bridgeGeo, particleGeo].forEach((g) => g.dispose());
+        [laptopBodyMat, keyboardMat, trackpadMat, laptopScreenMat, glowMat, uiLineMat, uiAccentMat, phoneBodyMat, phoneScreenMat, phoneNotchMat, phoneResumeMat, phoneLineMat, checkpointMat, checkpointRingMat, cardMat, cardLineMat, bridgeMat, particleMat].forEach((m) => m.dispose());
         renderer.dispose();
       }
 

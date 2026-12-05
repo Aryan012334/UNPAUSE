@@ -4723,7 +4723,7 @@ export default function WorkspaceApp({
             }}
           >
             <BrandMark size={28} />
-            <span>flowplan</span>
+            <span>UNPAUSE</span>
             {boot.instance?.name && (
               <small className="instance-name">{boot.instance.name}</small>
             )}
@@ -6093,6 +6093,8 @@ export default function WorkspaceApp({
               openPage={(id, target) => void openPage(id, target)}
               addPage={(kind) => addPage(kind)}
               openCapture={() => setCapture(true)}
+              onResume={() => setResumeWork(true)}
+              onRecoveryLab={() => setRecoveryLab(true)}
               go={go}
               mutate={mutate}
               notify={notify}
@@ -7177,7 +7179,7 @@ export default function WorkspaceApp({
         </Modal>
       )}
       {recoveryLab && (
-        <Modal open wide onClose={() => setRecoveryLab(false)} title="Recovery Lab">
+        <Modal open wide className="recovery-lab-modal" onClose={() => setRecoveryLab(false)} title="Recovery Lab">
           <RecoveryLab
             userId={boot.user.id}
             context={{

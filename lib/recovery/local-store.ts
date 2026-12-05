@@ -36,8 +36,10 @@ export async function saveLocalCheckpoint(checkpoint: RecoveryCheckpointV1): Pro
       tx.onerror = () => reject(tx.error);
     });
   } catch (err) {
-    // Storage quota or init failure: log but do not break the app.
+    // The local copy is the only guaranteed recovery copy when offline. Let
+    // capture report the failure instead of claiming a save that did not occur.
     console.warn("[recovery] Could not save local checkpoint:", err);
+    throw err;
   }
 }
 
@@ -68,6 +70,8 @@ export async function markLocalCheckpointSynced(
   revision: number,
   synchronizedAt: string,
   acknowledgedCaptureAt: string,
+  status: "synced" | "conflict" = "synced",
+  serverCheckpointId = checkpointId,
 ): Promise<void> {
   try {
     const db = await openDb();
@@ -80,7 +84,8 @@ export async function markLocalCheckpointSynced(
       // this request was in flight. Never mark that newer local context synced
       // when the server acknowledged an older payload.
       if (checkpoint && checkpoint.capturedAt === acknowledgedCaptureAt) {
-        store.put({ ...checkpoint, revision, synchronizedAt });
+        if (serverCheckpointId !== checkpointId) store.delete(checkpointId);
+        store.put({ ...checkpoint, checkpointId: serverCheckpointId, revision, synchronizedAt, status });
       }
     };
     await new Promise<void>((resolve, reject) => {

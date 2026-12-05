@@ -22,6 +22,7 @@ import { HOME_WIDGET_MODULE, moduleShownIn } from "@/lib/feature-modules";
 import { placeShownIn, widgetPlace } from "@/lib/workspace-navigation";
 import { useHiddenModules } from "@/lib/feature-modules-client";
 import { useMasonry } from "../use-masonry";
+import { CommandCenter } from "./command-center";
 
 const HomeEditor = dynamic(() => loadView(() => import("./home-editor")), { ssr: false });
 
@@ -35,6 +36,8 @@ export type HomeProps = {
   openPage: (id: string, target?: PageLocation) => void;
   addPage: (kind?: PageKind) => void;
   openCapture: () => void;
+  onResume: () => void;
+  onRecoveryLab?: () => void;
   go: (screen: "inbox" | "tasks") => void;
   mutate: (body: Record<string, unknown>) => Promise<unknown>;
   notify: (message: string) => void;
@@ -228,6 +231,14 @@ export default function HomeScreen(props: HomeProps) {
                   {t("Anpassen", "Customize")}
                 </button>
               </div>
+              <CommandCenter
+                boot={boot}
+                pages={props.pages}
+                clock={clock}
+                openPage={(id) => props.openPage(id)}
+                onResume={props.onResume}
+                onRecoveryLab={props.onRecoveryLab}
+              />
               {(cover || look.icon) && (
                 <div className={`home-header${cover ? " with-cover" : ""}`}>
                   {cover && <div className="home-cover" style={cover} aria-hidden />}

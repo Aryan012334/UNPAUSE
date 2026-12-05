@@ -37,6 +37,7 @@ import { SearchTagFilter, useTagSuggest } from "./tag-suggestions";
 import { isPdfName, openPdfPanel } from "./pdf-viewer";
 import { prefetchPage, prefetchRecord, INTENT_DELAY } from "./prefetch";
 import { ListSkeleton } from "./skeleton";
+import paletteStyles from "./command-palette.module.css";
 
 export type CommandAction = {
   label: string;
@@ -212,7 +213,7 @@ export function CommandPalette(props: CommandPaletteProps) {
       open={open}
       onClose={close}
       title={t("Schnellsuche", "Quick search")}
-      className="command-palette"
+      className={`command-palette ${paletteStyles.dialog}`}
       onCloseAutoFocus={(e) => {
         // Back to where the search was opened from, not to <body>.
         e.preventDefault();
@@ -471,7 +472,7 @@ function PaletteBody({
     </div>
   );
   return (
-    <>
+    <div className={paletteStyles.body}>
       <div className="command-search">
         <MagnifyingGlass size={22} />
         <input
@@ -756,7 +757,7 @@ function PaletteBody({
           </div>
         )}
       </div>
-    </>
+    </div>
   );
 }
 

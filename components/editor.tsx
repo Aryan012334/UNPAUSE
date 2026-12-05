@@ -1,6 +1,6 @@
 "use client";
 import { announcePageSaved } from "@/lib/page-saved";
-import { captureNow, scheduleCapture, setActiveEditorPosition } from "@/lib/recovery/capture";
+import { captureNow, scheduleCapture, setActiveEditorPosition, syncCheckpoint } from "@/lib/recovery/capture";
 import { snapshotEditorDraft } from "@/lib/recovery/editor-draft";
 import { useKeyboardHints } from "@/lib/keyboard-hints";
 import { safeCollisionPadding } from "./safe-area";
@@ -1455,7 +1455,7 @@ export default function DocumentEditor({
           // applying an older draft to the collaborative document.
           const currentDraft = snapshotEditorDraft(editor.getJSON());
           const selection = editor.state.selection;
-          await captureNow(userId, {
+          const safetyCheckpoint = await captureNow(userId, {
             route: `${location.pathname}${location.search}${location.hash}`,
             workspaceId: page.workspace_id,
             pageId,
@@ -1463,6 +1463,16 @@ export default function DocumentEditor({
             ...currentDraft,
             scroll: { x: window.scrollX, y: window.scrollY },
           }, "manual");
+          // When online, require the server to retain the current editor state
+          // (as either the head or a conflict branch) before overwriting this
+          // editor with the older checkpoint. Offline capture is still durable
+          // in IndexedDB and stays queued for reconnection.
+          if (navigator.onLine && !(await syncCheckpoint(safetyCheckpoint))) {
+            showToast({ text: t("Der aktuelle Text bleibt erhalten. Die Sicherung konnte noch nicht mit dem Server abgeglichen werden; bitte später erneut fortsetzen.", "The current text was preserved. Its safety checkpoint has not been confirmed by the server yet; try resuming again later.") });
+            sessionStorage.removeItem("unpause:recovery:restore");
+            recoveryRestoreAttempt.current = undefined;
+            return;
+          }
           // The effect may have been cleaned up by the checkpoint-triggered
           // rerender. The editor remains valid, so finish applying the draft.
           if (editor.isDestroyed || !editable) return;

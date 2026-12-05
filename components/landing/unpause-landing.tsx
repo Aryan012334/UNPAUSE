@@ -7,6 +7,7 @@ import { FeatureShowcase } from "./feature-showcase";
 import { ArchitectureSection } from "./architecture-section";
 import { ClosingCTA } from "./closing-cta";
 import { LandingFooter } from "./landing-footer";
+import styles from "./premium-landing.module.css";
 
 // UNPAUSE public landing page — shown to anonymous visitors.
 // All sections are static server components; the Three.js hero
@@ -35,33 +36,16 @@ export function UnpauseLanding() {
 
 function LandingNav() {
   return (
-    <nav
-      aria-label="Main navigation"
-      style={{
-        position: "fixed",
-        top: 0,
-        left: 0,
-        right: 0,
-        zIndex: 100,
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "space-between",
-        padding: "0 24px",
-        height: 56,
-        background: "rgba(13,13,20,0.85)",
-        backdropFilter: "blur(12px)",
-        borderBottom: "1px solid rgba(99,102,241,0.15)",
-      }}
-    >
-      <a href="/" aria-label="UNPAUSE home" style={{ display: "flex", alignItems: "center", gap: 10, textDecoration: "none" }}>
-        <UnpauseLogoMark size={28} />
-        <span style={{ fontWeight: 700, fontSize: 15, letterSpacing: 3, color: "#f4f3ff" }}>UNPAUSE</span>
-      </a>
-      <div style={{ display: "flex", alignItems: "center", gap: 16 }}>
-        <a href="#how-it-works" style={navLinkStyle}>How it works</a>
-        <a href="/login" className="button" style={ctaButtonStyle}>
-          Resume your work →
+    <nav aria-label="Main navigation" className={styles.siteNav}>
+      <div className={styles.navInner}>
+        <a href="/" aria-label="UNPAUSE home" className={styles.brand}>
+          <span className={styles.brandMark}><UnpauseLogoMark size={28} /></span>
+          <span className={styles.brandName}>UNPAUSE</span>
         </a>
+        <div className={styles.navLinks}>
+          <a href="#how-it-works" className={styles.navLink}>How continuity works</a>
+          <a href="/login" className={styles.navAction}>Open workspace <span aria-hidden="true">↗</span></a>
+        </div>
       </div>
     </nav>
   );
@@ -91,7 +75,6 @@ const rootStyle: CSSProperties = {
   fontFamily: "var(--font-ui, system-ui, sans-serif)",
   overflowX: "hidden",
 };
-
 const skipLinkStyle: CSSProperties = {
   position: "absolute",
   top: -60,
@@ -104,27 +87,4 @@ const skipLinkStyle: CSSProperties = {
   fontSize: 14,
   zIndex: 9999,
   transition: "top 0.2s",
-};
-
-const navLinkStyle: CSSProperties = {
-  color: "#a5b4fc",
-  textDecoration: "none",
-  fontSize: 14,
-  fontWeight: 500,
-};
-
-const ctaButtonStyle: CSSProperties = {
-  background: "#6366f1",
-  color: "#fff",
-  border: "none",
-  borderRadius: 8,
-  padding: "8px 18px",
-  fontSize: 14,
-  fontWeight: 600,
-  textDecoration: "none",
-  display: "inline-flex",
-  alignItems: "center",
-  gap: 6,
-  cursor: "pointer",
-  letterSpacing: 0.3,
 };
