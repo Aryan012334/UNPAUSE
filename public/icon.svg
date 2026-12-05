@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#6366f1"/>
+      <stop offset="1" stop-color="#8b5cf6"/>
+    </linearGradient>
+  </defs>
+  <!-- Rounded square tile -->
+  <rect width="32" height="32" rx="8" fill="url(#g)"/>
+  <!-- Pause symbol: two vertical bars, slightly offset to suggest "resuming" -->
+  <rect x="9" y="8" width="4.5" height="16" rx="1.5" fill="#ffffff"/>
+  <rect x="18.5" y="8" width="4.5" height="16" rx="1.5" fill="#ffffff" opacity="0.75"/>
+  <!-- A small rightward arrow tip beneath, hinting at forward motion / resume -->
+  <path d="M9 26.5 L16 29 L23 26.5" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" fill="none" opacity="0.5"/>
+</svg>

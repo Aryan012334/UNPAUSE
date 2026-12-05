@@ -1,0 +1,197 @@
+{{- include "flowplan.check" . }}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "flowplan.fullname" . }}
+  labels:
+    {{- include "flowplan.labels" . | nindent 4 }}
+    app.kubernetes.io/component: server
+spec:
+  {{- if .Values.cluster.enabled }}
+  # Cluster mode: several pods; a rolling update keeps the old ones serving
+  # until new ones are ready (schema changes are additive).
+  replicas: {{ .Values.cluster.replicas }}
+  revisionHistoryLimit: 3
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 0
+      maxSurge: 1
+  {{- else }}
+  # SQLite on a volume: exactly one instance, and the old pod stops before
+  # the new one starts (no rolling update with two writers).
+  replicas: 1
+  revisionHistoryLimit: 3
+  strategy:
+    type: Recreate
+  {{- end }}
+  selector:
+    matchLabels:
+      {{- include "flowplan.selectorLabels" . | nindent 6 }}
+  template:
+    metadata:
+      annotations:
+        checksum/config: {{ include (print $.Template.BasePath "/configmap.yaml") . | sha256sum }}
+        {{- with .Values.podAnnotations }}
+        {{- toYaml . | nindent 8 }}
+        {{- end }}
+      labels:
+        {{- include "flowplan.labels" . | nindent 8 }}
+        app.kubernetes.io/component: server
+        {{- with .Values.podLabels }}
+        {{- toYaml . | nindent 8 }}
+        {{- end }}
+    spec:
+      {{- with .Values.imagePullSecrets }}
+      imagePullSecrets:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      serviceAccountName: {{ include "flowplan.serviceAccountName" . }}
+      automountServiceAccountToken: {{ .Values.serviceAccount.automount }}
+      # No FLOWPLAN_PORT=tcp://… and similar variables from Services.
+      enableServiceLinks: false
+      securityContext:
+        {{- toYaml .Values.podSecurityContext | nindent 8 }}
+      terminationGracePeriodSeconds: {{ .Values.terminationGracePeriodSeconds }}
+      containers:
+        - name: flowplan
+          image: {{ include "flowplan.image" . | quote }}
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          securityContext:
+            {{- toYaml .Values.securityContext | nindent 12 }}
+          ports:
+            - name: http
+              containerPort: 3000
+              protocol: TCP
+          envFrom:
+            - configMapRef:
+                name: {{ include "flowplan.fullname" . }}
+            {{- if .Values.existingSecret }}
+            # Its values win over the plain settings above.
+            - secretRef:
+                name: {{ .Values.existingSecret }}
+            {{- end }}
+            {{- with .Values.extraEnvFrom }}
+            {{- toYaml . | nindent 12 }}
+            {{- end }}
+          env:
+            # Ends before Kubernetes kills the pod (lib/cluster/runtime.ts).
+            - name: FLOWPLAN_SHUTDOWN_SECONDS
+              value: {{ include "flowplan.shutdownSeconds" . | quote }}
+            {{- if and .Values.localLogin (or .Values.setupToken.existingSecret .Values.setupToken.generate) }}
+            # setupToken.existingSecret, else the Secret the chart made.
+            - name: FLOWPLAN_SETUP_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: {{ include "flowplan.setupTokenSecret" . }}
+                  key: {{ include "flowplan.setupTokenKey" . }}
+            {{- end }}
+            {{- with include "flowplan.s3Env" . | trim }}
+            {{- . | nindent 12 }}
+            {{- end }}
+            {{- if .Values.metrics.tokenSecret.name }}
+            - name: FLOWPLAN_METRICS_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.metrics.tokenSecret.name }}
+                  key: {{ .Values.metrics.tokenSecret.key }}
+            {{- end }}
+            {{- if .Values.cluster.enabled }}
+            # The pod name: the instance in the administration's system view
+            # and the instance_id of its metrics.
+            - name: FLOWPLAN_INSTANCE_ID
+              valueFrom:
+                fieldRef:
+                  fieldPath: metadata.name
+            {{- include "flowplan.clusterEnv" . | nindent 12 }}
+            {{- end }}
+            {{- with .Values.extraEnv }}
+            {{- toYaml . | nindent 12 }}
+            {{- end }}
+          {{- if .Values.cluster.enabled }}
+          lifecycle:
+            preStop:
+              exec:
+                command: ["sleep", "{{ .Values.cluster.preStopSeconds }}"]
+          {{- end }}
+          {{- if .Values.startupProbe.enabled }}
+          startupProbe:
+            httpGet:
+              path: {{ ternary "/api/health/live" "/api/health" .Values.cluster.enabled }}
+              port: http
+            periodSeconds: {{ .Values.startupProbe.periodSeconds }}
+            timeoutSeconds: {{ .Values.startupProbe.timeoutSeconds }}
+            failureThreshold: {{ .Values.startupProbe.failureThreshold }}
+          {{- end }}
+          {{- if .Values.livenessProbe.enabled }}
+          livenessProbe:
+            httpGet:
+              path: {{ ternary "/api/health/live" "/api/health" .Values.cluster.enabled }}
+              port: http
+            periodSeconds: {{ .Values.livenessProbe.periodSeconds }}
+            timeoutSeconds: {{ .Values.livenessProbe.timeoutSeconds }}
+            failureThreshold: {{ .Values.livenessProbe.failureThreshold }}
+          {{- end }}
+          {{- if .Values.readinessProbe.enabled }}
+          readinessProbe:
+            httpGet:
+              path: {{ ternary "/api/health/ready" "/api/health" .Values.cluster.enabled }}
+              port: http
+            periodSeconds: {{ .Values.readinessProbe.periodSeconds }}
+            timeoutSeconds: {{ .Values.readinessProbe.timeoutSeconds }}
+            failureThreshold: {{ .Values.readinessProbe.failureThreshold }}
+          {{- end }}
+          resources:
+            {{- toYaml .Values.resources | nindent 12 }}
+          volumeMounts:
+            - name: data
+              mountPath: /app/data
+            # The read-only root file system's writable places.
+            - name: tmp
+              mountPath: /tmp
+            - name: next-cache
+              mountPath: /app/.next/cache
+            - name: home
+              mountPath: /home/node
+      volumes:
+        - name: data
+          {{- if .Values.cluster.enabled }}
+          # A cache of the bucket per pod (cluster mode keeps no state here).
+          emptyDir:
+            sizeLimit: {{ .Values.cluster.cacheSizeLimit }}
+          {{- else if .Values.persistence.enabled }}
+          persistentVolumeClaim:
+            claimName: {{ include "flowplan.claimName" . }}
+          {{- else }}
+          emptyDir: {}
+          {{- end }}
+        - name: tmp
+          emptyDir:
+            sizeLimit: {{ .Values.scratch.tmpSizeLimit }}
+        - name: next-cache
+          emptyDir:
+            sizeLimit: {{ .Values.scratch.nextCacheSizeLimit }}
+        - name: home
+          emptyDir:
+            sizeLimit: {{ .Values.scratch.homeSizeLimit }}
+      {{- with .Values.nodeSelector }}
+      nodeSelector:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.affinity }}
+      affinity:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- if and .Values.cluster.enabled .Values.cluster.spreadOverNodes }}
+      topologySpreadConstraints:
+        - maxSkew: 1
+          topologyKey: kubernetes.io/hostname
+          whenUnsatisfiable: ScheduleAnyway
+          labelSelector:
+            matchLabels:
+              {{- include "flowplan.selectorLabels" . | nindent 14 }}
+      {{- end }}
+      {{- with .Values.tolerations }}
+      tolerations:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}

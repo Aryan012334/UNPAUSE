@@ -1,0 +1,101 @@
+{
+  "views": 11,
+  "fieldTypes": 24,
+  "questionTypes": 19,
+  "languages": 7,
+  "calloutTypes": 5,
+  "exportFormats": 2,
+  "templates": 30,
+  "templateCategories": 6,
+  "names": {
+    "views": [
+      "table",
+      "board",
+      "calendar",
+      "gallery",
+      "list",
+      "timeline",
+      "form",
+      "chart",
+      "feed",
+      "sprint",
+      "study"
+    ],
+    "fieldTypes": [
+      "text",
+      "number",
+      "date",
+      "select",
+      "multiselect",
+      "checkbox",
+      "url",
+      "email",
+      "phone",
+      "checklist",
+      "person",
+      "relation",
+      "rollup",
+      "formula",
+      "created_at",
+      "updated_at",
+      "created_by",
+      "updated_by",
+      "files",
+      "id",
+      "progress",
+      "time",
+      "sprint",
+      "aliases"
+    ],
+    "questionTypes": [
+      "short",
+      "long",
+      "single",
+      "dropdown",
+      "multiple",
+      "yesno",
+      "rating",
+      "nps",
+      "scale",
+      "slider",
+      "number",
+      "email",
+      "phone",
+      "url",
+      "date",
+      "time",
+      "file",
+      "matrix",
+      "ranking"
+    ],
+    "languages": {
+      "de": "Deutsch",
+      "en": "English",
+      "en-US": "English (US)",
+      "fr": "Français",
+      "pl": "Polski",
+      "pt": "Português",
+      "zh": "简体中文",
+      "ru": "Русский"
+    },
+    "calloutTypes": [
+      "note",
+      "tip",
+      "important",
+      "warning",
+      "caution"
+    ],
+    "exportFormats": [
+      "markdown",
+      "zip"
+    ],
+    "templateCategories": [
+      "projects",
+      "meetings",
+      "knowledge",
+      "planning",
+      "personal",
+      "other"
+    ]
+  }
+}

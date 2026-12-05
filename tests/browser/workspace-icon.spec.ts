@@ -1,0 +1,79 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { test, expect } from "@playwright/test";
+import { openSidebarTool } from "./sidebar-tools";
+
+const png = readFileSync(join(process.cwd(), "tests/fixtures/scan.png"));
+
+test("workspaces get an emoji or an image as their symbol", async ({
+  page,
+}) => {
+  const errors: string[] = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  const origin = process.env.TEST_BASE_URL || "http://127.0.0.1:3000";
+  await page.request.post("/api/auth/demo", { headers: { origin } });
+  const boot = await (await page.request.get("/api/bootstrap")).json();
+  const icon = async () =>
+    (await (await page.request.get("/api/bootstrap")).json()).workspace.icon;
+  const previous = boot.workspace.icon;
+  // Unsafe values are refused.
+  const bad = await page.request.post("/api/command", {
+    headers: { origin },
+    data: {
+      action: "workspace.update",
+      workspaceId: boot.workspace.id,
+      icon: "<script>",
+    },
+  });
+  expect(bad.status()).toBe(400);
+  await page.goto("/");
+  if (await page.locator(".topbar").getByRole("button", { name: "Navigation öffnen" }).isVisible())
+    await page.locator(".topbar").getByRole("button", { name: "Navigation öffnen" }).click();
+  await openSidebarTool(page, "Einstellungen");
+  // Name and icon of the workspace: Settings → Arbeitsbereich → Allgemein.
+  await page.getByRole("link", { name: /^Allgemein/ }).click();
+  await page.getByRole("button", { name: "Emoji oder Symbol" }).click();
+  const picker = page.getByRole("dialog", {
+    name: "Symbol für den Arbeitsbereich",
+  });
+  await picker.getByPlaceholder(/Rakete/).fill("Rakete");
+  await picker.getByRole("button", { name: /🚀/ }).first().click();
+  await expect.poll(icon).toBe("🚀");
+  await expect(
+    page.locator(".workspace-switch .workspace-letter"),
+  ).toContainText("🚀");
+  // Symbols come from the icon library (#788), not from the emoji tab.
+  await page.getByRole("button", { name: "Emoji oder Symbol" }).click();
+  await expect(picker.getByText("Symbole statt Emojis")).toHaveCount(0);
+  await expect(picker.getByRole("tab")).toHaveText(["Emoji", "Symbole"]);
+  await picker.getByRole("tab", { name: "Symbole", exact: true }).click();
+  await picker.getByRole("radio", { name: "Farbe Grün" }).click();
+  await picker.getByRole("option", { name: "Symbol Rocket" }).click();
+  await expect.poll(icon).toBe("icon:Rocket:#448361");
+  await expect(
+    page.locator('.workspace-switch .workspace-letter svg[fill="#448361"]'),
+  ).toBeVisible();
+  await page.getByLabel("Bild für den Arbeitsbereich").setInputFiles({
+    name: "logo.png",
+    mimeType: "image/png",
+    buffer: png,
+  });
+  await expect.poll(icon).toMatch(/^data:image\/(webp|png);base64,/);
+  await expect(
+    page.locator(".workspace-switch .workspace-letter img"),
+  ).toBeVisible();
+  await page.getByRole("button", { name: "Entfernen" }).click();
+  await expect.poll(icon).toBe("");
+  await expect(page.locator(".workspace-switch .workspace-letter")).toHaveText(
+    boot.workspace.name.slice(0, 1).toUpperCase(),
+  );
+  await page.request.post("/api/command", {
+    headers: { origin },
+    data: {
+      action: "workspace.update",
+      workspaceId: boot.workspace.id,
+      icon: previous && /^[A-Za-z]$/.test(previous) ? "" : previous,
+    },
+  });
+  expect(errors).toEqual([]);
+});

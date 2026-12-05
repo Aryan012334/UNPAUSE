@@ -1,0 +1,11 @@
+node_modules
+.next
+.next-*
+data
+.git
+.env*
+test-results
+playwright-report
+integrations
+deploy
+vendor

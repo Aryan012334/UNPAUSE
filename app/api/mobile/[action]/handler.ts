@@ -1,0 +1,122 @@
+import { readTextLimited } from "@/lib/request-body";
+import { serverError } from "@/lib/request-context";
+import { NextResponse } from "next/server";
+import { cookies, headers } from "next/headers";
+import { ZodError } from "zod";
+import { activeUser, checkOrigin, cookieName, hash, HttpError, refuseWhileReadOnly } from "@/lib/auth";
+import { withRequestLocale } from "@/lib/content-locale";
+import {
+  identityFromDeviceToken,
+  mobilePushEnabled,
+  mobileSummary,
+  pushRelayInfo,
+  registerMobileDevice,
+  setDevicePush,
+  setLiveActivityToken,
+  setWidgetPushToken,
+  unregisterByDeviceToken,
+  unregisterMobileDevice,
+} from "@/lib/mobile-devices";
+import { isInstanceAdmin, mobileAdminSummary } from "@/lib/mobile-admin";
+import { updateStatus } from "@/lib/update-check";
+
+export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
+
+// The apps for iPhone, iPad and Android (lib/mobile-devices.ts):
+// POST /api/mobile/register    from the app's web view, with the session cookie
+// POST /api/mobile/unregister  likewise, or with the device token (Bearer fpd_…)
+//                              when the app leaves the instance
+// POST /api/mobile/live-activity  with the device token: the relay token of a
+//                              Live Activity that started or ended on the phone
+//                              { kind: "focus" | "timer", relayToken | null,
+//                                relayUrl?, labels? (the views' texts) }
+// POST /api/mobile/widget-push  with the device token: the relay token of the
+//                              app's widget push registration (iOS 26,
+//                              "ios-widgets" at the relay) { relayToken | null,
+//                              relayUrl? }; DELETE removes it
+// POST /api/mobile/device      with the device token: { push: boolean } – false
+//                              while the app shows another profile (summary and
+//                              widgets only, no notifications)
+// GET  /api/mobile/summary     in the background, with the device token
+// GET  /api/mobile/admin-summary  likewise, for the administrators' widgets
+//                              (lib/mobile-admin.ts): 403 for everyone else
+function failure(e: unknown) {
+  const status = e instanceof HttpError ? e.status : e instanceof ZodError || e instanceof SyntaxError ? 400 : serverError(e);
+  return NextResponse.json(
+    { error: status === 500 ? "Fehler" : e instanceof ZodError ? "Ungültige Anfrage." : (e as Error).message },
+    { status, headers: { "Cache-Control": "no-store" } },
+  );
+}
+
+export const GET = withRequestLocale(handleGET);
+async function handleGET(req: Request, { params }: { params: Promise<{ action: string }> }) {
+  try {
+    const { action } = await params;
+    if (action !== "summary" && action !== "admin-summary") throw new HttpError(404, "Nicht gefunden");
+    const user = await identityFromDeviceToken((await headers()).get("authorization"));
+    if (!user) throw new HttpError(401, "Bitte melde dich an.");
+    if (action === "admin-summary") {
+      // Checked on every call: the admin group of the device's session now.
+      if (!isInstanceAdmin(user)) throw new HttpError(403, "Administrator-Gruppe erforderlich.");
+      const update = await updateStatus().catch(() => null);
+      return NextResponse.json(await mobileAdminSummary(Date.now(), update), { headers: { "Cache-Control": "no-store" } });
+    }
+    const query = new URL(req.url).searchParams;
+    return NextResponse.json(await mobileSummary(user, query.get("today"), query.get("zone")), {
+      headers: { "Cache-Control": "no-store" },
+    });
+  } catch (e) {
+    return failure(e);
+  }
+}
+
+export const POST = withRequestLocale(handlePOST);
+async function handlePOST(req: Request, { params }: { params: Promise<{ action: string }> }) {
+  try {
+    const { action } = await params;
+    // Every action here changes something; the device-token branches below
+    // skip checkOrigin, so the read-only check of a move comes first.
+    await refuseWhileReadOnly(req);
+    // Browsers never send this header by themselves: no origin check needed.
+    const authorization = req.headers.get("authorization");
+    if (action === "unregister" && authorization?.startsWith("Bearer fpd_"))
+      return NextResponse.json({ ok: await unregisterByDeviceToken(authorization) });
+    if (action === "live-activity" || action === "widget-push" || action === "device") {
+      const text = await readTextLimited(req, 4_000);
+      const body = JSON.parse(text || "{}");
+      const answer =
+        action === "live-activity" ? await setLiveActivityToken(authorization, body) : action === "widget-push" ? await setWidgetPushToken(authorization, body) : await setDevicePush(authorization, body);
+      return NextResponse.json(answer, { headers: { "Cache-Control": "no-store" } });
+    }
+    await checkOrigin(req);
+    const user = await activeUser();
+    if (!user) throw new HttpError(401, "Bitte melde dich an.");
+    const text = await readTextLimited(req, 10_000);
+    const body = JSON.parse(text || "{}");
+    if (action === "register") {
+      const sessionToken = hash((await cookies()).get(cookieName)?.value || "");
+      return NextResponse.json(
+        { ...(await registerMobileDevice(user, sessionToken, body)), pushAvailable: mobilePushEnabled(), pushRelay: pushRelayInfo() },
+        { headers: { "Cache-Control": "no-store" } },
+      );
+    }
+    if (action === "unregister") return NextResponse.json(await unregisterMobileDevice(user, body.installationId));
+    throw new HttpError(404, "Nicht gefunden");
+  } catch (e) {
+    return failure(e);
+  }
+}
+
+// DELETE /api/mobile/widget-push: the app's widget push registration goes.
+export const DELETE = withRequestLocale(handleDELETE);
+async function handleDELETE(req: Request, { params }: { params: Promise<{ action: string }> }) {
+  try {
+    const { action } = await params;
+    if (action !== "widget-push") throw new HttpError(404, "Nicht gefunden");
+    await refuseWhileReadOnly(req);
+    return NextResponse.json(await setWidgetPushToken(req.headers.get("authorization"), { relayToken: null }), { headers: { "Cache-Control": "no-store" } });
+  } catch (e) {
+    return failure(e);
+  }
+}

@@ -1,0 +1,1276 @@
+/* Phones and touch: sheets that are dragged down to close, hit areas of at
+   least 44 × 44 px, figures that keep their width and headlines that wrap
+   in balance. Kept apart from globals.css (loaded after it, app/layout.tsx),
+   so the rules are found in one place. */
+
+/* ===== Sheets (components/sheet-drag.ts, Modal `sheet` in components/ui.tsx).
+   Up to 600 px a dialog with `sheet` rises from the bottom edge with a grab
+   handle; it follows the finger down and closes when let go far or fast
+   enough. The handle stays at the top while the content scrolls. ===== */
+.sheet-handle {
+  display: none;
+}
+@media (max-width: 600px) {
+  .modal.modal-sheet {
+    inset: auto 0 0;
+    margin: 0;
+    width: 100%;
+    max-width: none;
+    max-height: min(92dvh, calc(100dvh - var(--safe-top) - 12px));
+    /* The plain border, not the dialog's thick one (globals.css, #205): the
+       grab handle sits right at the top edge, and phones show scrollbars
+       only while scrolling, over the content. */
+    --modal-edge: 0px;
+    border-color: var(--border);
+    border-top-width: 1px;
+    border-bottom-width: 0;
+    outline: none;
+    border-radius: 16px 16px 0 0;
+    --modal-pad-top: 0px;
+    padding: 0 calc(20px + var(--safe-right)) calc(20px + var(--safe-bottom)) calc(20px + var(--safe-left));
+    overscroll-behavior-y: contain;
+    /* Backwards only: a held translate would capture fixed children (#75). */
+    animation: sheet-in var(--motion-slow) var(--ease-standard) backwards;
+  }
+  /* Room at the end for "Tastatur ausblenden" (components/hide-keyboard-
+     button.tsx) while it shows: it sat on the sheet's main button at the
+     bottom right ("Erfassen", "Speichern", …). */
+  html.hide-keyboard-fab-shown .modal.modal-sheet {
+    padding-bottom: calc(76px + var(--safe-bottom));
+  }
+  .modal.modal-sheet > .sheet-handle {
+    display: block;
+    position: sticky;
+    top: 0;
+    z-index: 3;
+    height: 18px;
+    margin: 0 calc(-20px - var(--safe-right)) 0 calc(-20px - var(--safe-left));
+    background: var(--bg);
+    touch-action: none;
+    cursor: grab;
+  }
+  .modal.modal-sheet > .sheet-handle::before {
+    content: "";
+    position: absolute;
+    top: 7px;
+    left: 50%;
+    width: 36px;
+    height: 5px;
+    margin-left: -18px;
+    border-radius: 3px;
+    background: var(--muted);
+    opacity: 0.45;
+  }
+  /* Room for the close button's focus ring below the handle; the heading
+     stays right below the handle while the content scrolls (#139). */
+  .modal.modal-sheet > .sheet-handle + .modal-heading {
+    top: 18px;
+    padding-top: 4px;
+  }
+  .modal.modal-sheet[data-sheet-dragging] > .sheet-handle {
+    cursor: grabbing;
+  }
+  /* A record's formatting toolbar, docked at the screen's bottom edge or
+     above the keyboard (globals.css, #648), stays there while the sheet is
+     moved and goes along with it: shifted back by how far the moved sheet's
+     box lies from the screen (components/sheet-gesture.ts, pin). */
+  .modal.modal-sheet[data-sheet-moved] .editor-toolbar.record-toolbar {
+    translate: var(--sheet-pin-x, 0px) var(--sheet-pin-bottom, 0px);
+  }
+  html.keyboard-docked .modal.modal-sheet[data-sheet-moved] .editor-toolbar.record-toolbar {
+    translate: var(--sheet-pin-x, 0px) var(--sheet-pin-top, 0px);
+  }
+}
+/* The tools sheet of the whiteboard on phones has a handle as well. */
+.wb-sheet > .sheet-handle {
+  display: block;
+  position: sticky;
+  top: -10px;
+  z-index: 1;
+  height: 18px;
+  margin: -10px -8px 0;
+  background: var(--bg);
+  touch-action: none;
+}
+.wb-sheet > .sheet-handle::before {
+  content: "";
+  position: absolute;
+  top: 6px;
+  left: 50%;
+  width: 36px;
+  height: 5px;
+  margin-left: -18px;
+  border-radius: 3px;
+  background: var(--muted);
+  opacity: 0.45;
+}
+/* While a finger holds a sheet nothing in it reacts to hovering. */
+[data-sheet-dragging] {
+  user-select: none;
+  -webkit-user-select: none;
+}
+/* Slides up from the bottom edge (#260); with "Reduziert" it only fades. */
+@keyframes sheet-in {
+  from {
+    opacity: 0;
+    translate: 0 calc(100% * var(--motion-move));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .modal.modal-sheet {
+    animation: fade-in 0.01s both;
+  }
+}
+
+/* ===== Figures keep their width (tabular-nums) where they line up in
+   columns or change while one looks at them: counters, clocks, dates in
+   lists, statistics and the push relay's state. Prose keeps proportional
+   figures. ===== */
+:is(
+  .push-status-value,
+  .push-status-spark,
+  .offline-copy-age,
+  .suggestion-count,
+  .settings-results-count,
+  .settings-tile-value,
+  .graph-count,
+  .feed-count,
+  .table-count,
+  .dashboard-number,
+  .journal-day-number,
+  .public-calendar-date,
+  .public-calendar-weekday,
+  .survey-rank,
+  .live-strip-state,
+  .home-agenda-day,
+  .home-progress,
+  .calendar-hour,
+  .calendar-hours-heading,
+  .calendar-day > button:first-child,
+  .timeline-axis,
+  .time-report-entries,
+  .record-time-entries,
+  time,
+  .kpi-grid,
+  .admin-list-card td,
+  .responsive-table td,
+  .mobile-tab-badge,
+  .status-badge,
+  .live-badge
+) {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ===== Headlines wrap in balance (no last line with a single word);
+   short descriptions avoid a lonely last word. Browsers without text-wrap
+   (Safari before 17.5, Firefox before 121 for balance; pretty: Chromium
+   117+, Safari 26) wrap as before. Editable titles (inputs) are left alone:
+   balancing while typing makes lines jump. ===== */
+:is(
+  .modal-heading h2,
+  .settings-home-head h1,
+  .settings-detail-head h1,
+  .settings-tile-group h2,
+  .settings-tile-text strong,
+  .home-greeting h1,
+  .home-widget-head h2,
+  .home-agenda-day h3,
+  .home-board-column h3,
+  .home-gallery h3,
+  .empty-state :is(h2, h3),
+  .login-card h1,
+  .public-page h1,
+  .onboarding-body h2,
+  .onboarding-feature h3,
+  .template-grid strong,
+  .record-card > strong,
+  .not-found h1
+) {
+  text-wrap: balance;
+}
+:is(
+  .empty-state p,
+  .modal p.muted,
+  .settings-home-head p,
+  .settings-detail-head p,
+  .settings-tile-text small,
+  .setting-text small,
+  .login-card > p,
+  .onboarding-body > section > p,
+  .onboarding-feature p,
+  .onboarding-tip,
+  .home-unconfigured
+) {
+  text-wrap: pretty;
+}
+
+/* ===== Hit areas: on touch screens every button, link, tab, checkbox and
+   handle can be hit in at least 44 × 44 px (tests/browser/hit-areas.spec.ts
+   measures it at 390 px, and at 810 and 932 px below). Where there is room
+   the area grows invisibly (an ::after around the element); where
+   neighbours stand closer than that, phones give them the room. ===== */
+/* A label around a lone checkbox (its touch area): none of a form label's
+   own spacing. */
+label.hit-check {
+  display: inline-flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 0;
+  margin: 0;
+  font-weight: inherit;
+  vertical-align: middle;
+}
+@media (pointer: coarse) {
+  /* An invisible area around small targets that have room around them. */
+  :where(
+      .document-block-handle,
+      .document-block-pick,
+      .hit-check,
+      .home-customize,
+      .inline-comment-tools > .button,
+      .row-document-heading > :is(.icon-button, .button),
+      .document-editor ul[data-type="taskList"] > li > label
+    )::after {
+    content: "";
+    position: absolute;
+    inset: min(0px, calc((100% - 44px) / 2));
+  }
+  :where(
+      .hit-check,
+      .home-customize,
+      .inline-comment-tools > .button,
+      .row-document-heading > :is(.icon-button, .button),
+      .document-editor ul[data-type="taskList"] > li > label
+    ) {
+    position: relative;
+  }
+  /* Around a checkbox, not over it: the box itself stays the target. */
+  :where(.hit-check, .document-editor ul[data-type="taskList"] > li > label) {
+    z-index: 0;
+  }
+  :where(.hit-check, .document-editor ul[data-type="taskList"] > li > label)::after {
+    z-index: -1;
+  }
+  /* Block handles reach out into the margin left of the text, not over it. */
+  .document-block-handle::after {
+    inset: -8px 0 -8px -20px;
+  }
+  /* Text buttons and the title links of table rows: 44 px high to hit,
+     the layout stays as it is. */
+  :where(.text-button:not(.add-cover), .row-title-link) {
+    position: relative;
+  }
+  :where(.text-button, .row-title-link)::after {
+    content: "";
+    position: absolute;
+    inset: min(0px, calc((100% - 44px) / 2)) 0;
+  }
+  /* The fold arrows of headings and the "Tag" / "Eigenschaft" buttons of
+     the page properties (side by side, so they only grow upwards and
+     downwards). */
+  .page-properties-add {
+    position: relative;
+  }
+  /* "+" after the last column of a table: the whole header cell (44 px,
+     its <col> in components/database-view.tsx). */
+  .data-table .add-property {
+    padding: 0;
+  }
+  .data-table .add-property > button {
+    width: 100%;
+    min-height: 44px;
+    justify-content: center;
+  }
+  .heading-fold::after {
+    content: "";
+    position: absolute;
+    inset: min(0px, calc((100% - 44px) / 2));
+  }
+  .page-properties-add::after {
+    content: "";
+    position: absolute;
+    inset: min(0px, calc((100% - 44px) / 2)) 0;
+  }
+}
+/* ===== Hit areas on touch screens of any width (#681): an iPad, a phone in
+   landscape. From 768 px they keep the layout of a desktop window – its
+   drawn sizes and its density; only the areas to hit grow, invisibly, to
+   44 px where there is room, and up to the neighbour where controls stand
+   closer. An area never lies over another control: in a row of tools the
+   row is a layer of its own (isolation) and the areas lie in it below the
+   controls (z-index: -1), so they fill the room around and between them
+   while every control's own box stays its own; elsewhere an area reaches
+   out only into free room – downwards and to the right freely (a later
+   neighbour is drawn over it), upwards and to the left at most half the
+   gap. The rows of the page tree (31 px apart) keep their height. Phones
+   (below 768 px) keep their own sizes, above. ===== */
+@media (pointer: coarse) and (min-width: 768px) {
+  :is(
+      .sidebar-top,
+      .main-nav,
+      .nav-section-title,
+      .sidebar-tools,
+      .history-nav,
+      .page-top-actions,
+      .editor-toolbar,
+      .database-tabs,
+      .toolbar-right,
+      .row-selection-controls,
+      .modal-heading,
+      .modal-heading-actions,
+      .row-document-heading
+    ) {
+    isolation: isolate;
+  }
+  /* (Without specificity: a control placed absolutely, like the caret that
+     folds the navigation, stays where it is.) */
+  :where(
+      .sidebar-top,
+      .main-nav,
+      .nav-section-title,
+      .nav-section-tools,
+      .sidebar-tools,
+      .history-nav,
+      .page-top-actions,
+      .editor-toolbar,
+      .database-tabs,
+      .toolbar-right,
+      .row-selection-controls,
+      .modal-heading,
+      .modal-heading-actions,
+      .row-document-heading
+    )
+    > :where(button:enabled, a[href]) {
+    position: relative;
+  }
+  :where(
+      .sidebar-top,
+      .main-nav,
+      .nav-section-title,
+      .nav-section-tools,
+      .sidebar-tools,
+      .history-nav,
+      .page-top-actions,
+      .editor-toolbar,
+      .database-tabs,
+      .toolbar-right,
+      .row-selection-controls,
+      .modal-heading,
+      .modal-heading-actions,
+      .row-document-heading
+    )
+    > :where(button:enabled, a[href])::after {
+    content: "";
+    position: absolute;
+    inset: min(0px, calc((100% - 44px) / 2));
+    z-index: -1;
+  }
+  /* A row's checkbox puts its area into the row's layer as well. */
+  .row-selection-controls > .hit-check {
+    z-index: auto;
+  }
+  /* The empty part of the database's tool row lets taps through to the
+     areas of the chips below it. */
+  .toolbar-right {
+    pointer-events: none;
+  }
+  .toolbar-right > * {
+    pointer-events: auto;
+  }
+  /* Room for the areas inside the boxes that clip them: the views' tabs
+     (they scroll sideways, the last one keeps 9 px to the edge), the
+     sidebar's list (up to the workspace's name), the breadcrumb (the bar's
+     height; its links stay centred in it). Padding and margin cancel out:
+     nothing moves. */
+  .database-tabs {
+    padding-block: 2px;
+    margin-block: -2px;
+    scroll-padding-inline: 9px;
+  }
+  .database-tabs::after {
+    content: "";
+    flex: none;
+    width: 9px;
+  }
+  .sidebar-scroll {
+    padding-top: 4px;
+    margin-top: -4px;
+  }
+  .topbar > .breadcrumb {
+    align-self: stretch;
+    margin-inline-start: -8px;
+    padding-inline-start: 8px;
+  }
+  .breadcrumb-path {
+    padding-block: 13px;
+    margin-block: -13px;
+  }
+  /* Controls with room above and below: 44 px high to hit. Those that cut
+     off their text (overflow) let the area reach out of them. */
+  :where(
+    .workspace-switch,
+    .breadcrumb-link,
+    .add-space,
+    .page-nav > .tree-toggle,
+    .toolbar-chip,
+    .configurable-table th > button,
+    .column-calculation,
+    .data-table .new-record,
+    .record-properties-toggle,
+    .record-properties-summary,
+    .related-pages-toggle,
+    .related-page,
+    .record-property-handle,
+    .record-value,
+    .button
+  ) {
+    position: relative;
+  }
+  :is(
+      .workspace-switch,
+      .breadcrumb-link,
+      .add-space,
+      .configurable-table th > button,
+      .column-calculation,
+      .data-table .new-record,
+      .record-properties-toggle,
+      .record-properties-summary,
+      .related-pages-toggle,
+      .button
+    )::after {
+    content: "";
+    position: absolute;
+    inset: min(0px, calc((100% - 44px) / 2)) 0;
+  }
+  :is(.configurable-table th > button, .record-properties-toggle, .record-properties-summary, .related-pages-toggle) {
+    overflow: clip;
+    overflow-clip-margin: 13px;
+  }
+  /* A page's fold arrow at the sidebar's left edge: out to the edge. */
+  .page-nav > .tree-toggle::after {
+    content: "";
+    position: absolute;
+    inset: 0 0 0 -7px;
+  }
+  /* The database's chips, in rows 6 px apart. */
+  .toolbar-chip::after {
+    content: "";
+    position: absolute;
+    inset: -8px 0 -10px;
+  }
+  .toolbar-chip.toolbar-chip-icon::after {
+    inset: -8px -9px -10px -3px;
+  }
+  /* A row's title from the left edge of its cell, beside the checkbox. */
+  .title-cell .row-title-link::after {
+    left: -9px;
+  }
+  /* A record's properties and its related pages: lists of rows. */
+  .record-value::after,
+  .related-page::after {
+    content: "";
+    position: absolute;
+    inset: -3px 0 -7px;
+  }
+  .row-property-sortable:not(.row-property-sortable + .row-property-sortable) .record-value::after,
+  li:first-child > .related-page::after {
+    top: -6px;
+  }
+  .record-property-handle::after {
+    content: "";
+    position: absolute;
+    inset: -4px -10px -8px;
+  }
+  /* The start page's recently visited pills (34 px, 6 px apart): a row of
+     tools of their own – each area 44 px around its pill, below the pills,
+     so it fills the room above the first row and below the last, and the
+     gaps between neighbours. */
+  .visited-list {
+    isolation: isolate;
+  }
+  .visited-list > button {
+    position: relative;
+  }
+  .visited-list > button::after {
+    content: "";
+    position: absolute;
+    inset: min(0px, calc((100% - 44px) / 2));
+    z-index: -1;
+  }
+  /* The sidebar's favourites (34 px, 4 px apart) and a space's "Bibliothek
+     öffnen" are drawn over the areas of their section's title row above
+     them – "Bibliothek öffnen" also over those of the next title, 4 px
+     below it in a folded space (still under the sticky filter field). A
+     favourite reaches up to half the gap and 44 px down: below the last
+     one into free room, elsewhere the next one is drawn over it. */
+  .favorites-section .favorite-nav,
+  .favorite-nav.library-nav {
+    position: relative;
+  }
+  .favorite-nav.library-nav {
+    z-index: 1;
+  }
+  .favorites-section .favorite-nav::after {
+    content: "";
+    position: absolute;
+    inset: -2px 0 calc(100% - 42px);
+  }
+  /* The sidebar's collections: each row (38 px, the next drawn 38 px
+     below) is a layer of its own with the name and its menu (30 px). The
+     areas lie below the two and reach up to the row's top, the menu's to
+     the row's right edge, and 44 px down: below the last row into free
+     room, elsewhere the next row is drawn over them. The first shared row
+     reaches up over the "Geteilt" label. */
+  .collection-nav {
+    isolation: isolate;
+  }
+  .collection-nav > :is(.favorite-nav, .collection-nav-menu) {
+    position: relative;
+  }
+  .collection-nav > :is(.favorite-nav, .collection-nav-menu)::after {
+    content: "";
+    position: absolute;
+    z-index: -1;
+  }
+  .collection-nav > .favorite-nav::after {
+    inset: -2px 0 calc(100% - 42px);
+  }
+  .collection-nav > .collection-nav-menu::after {
+    inset: -4px -7px calc(100% - 40px);
+  }
+  .collection-nav-heading + .collection-nav > .favorite-nav::after {
+    top: -5px;
+  }
+  .collection-nav-heading + .collection-nav > .collection-nav-menu::after {
+    top: -7px;
+  }
+}
+@media (pointer: coarse) and (max-width: 767.98px) {
+  /* The sidebar button at the top left: 44 px to hit, drawn where it was.
+     The breadcrumb clips its overflow, so it takes the bar's height and
+     the room left of the button. */
+  .topbar > .breadcrumb {
+    align-self: stretch;
+    margin-inline-start: -7px;
+    padding-inline-start: 7px;
+  }
+  .topbar .mobile-menu {
+    width: 44px;
+    height: 44px;
+    margin: -7px;
+    padding: 11px;
+  }
+  /* Back beside it (#647): 44 px to hit as well. The menu button reaches
+     7 px past its drawn box, so back starts after that – the two areas
+     must not overlap, or a finger between them hits neither fully. */
+  .topbar .mobile-menu + .history-nav,
+  .topbar .mobile-menu ~ .history-nav {
+    margin-inline-start: 7px;
+  }
+  .topbar .history-button[data-direction="back"] {
+    width: 44px;
+    height: 44px;
+    margin: -8px -4px -8px 0;
+    padding: 11px;
+  }
+  /* "Suchen und Filter als Sammlung speichern" in an empty sidebar. */
+  .collection-nav-empty {
+    min-height: 44px;
+  }
+  /* Saved collections in the drawer: the row and its menu; a space shown
+     as a library ("Bibliothek öffnen") likewise. */
+  .collection-nav > .favorite-nav,
+  .favorite-nav.library-nav {
+    min-height: 44px;
+  }
+  /* A table's "Neue Zeile" and its calculations below the columns: only as
+     wide as their label (#606), but 44 px tall for a finger. */
+  .data-table .new-record,
+  .column-calculation {
+    min-height: 44px;
+  }
+  .collection-nav-menu {
+    width: 44px;
+    height: 44px;
+  }
+  /* The page bar: 44 px per tool; the saving state keeps its icon. */
+  .page-top-actions {
+    gap: 0;
+  }
+  .page-top-actions > :is(.icon-button, .share-button, .follow-button, .readers-button) {
+    width: 44px;
+    min-width: 44px;
+    height: 44px;
+  }
+  .save-status > span > span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  /* Headings leave room between their handle and the next block's. */
+  .document-editor :is(h1, h2, h3) {
+    padding-bottom: 6px;
+  }
+  /* The taller tools leave the end of the page visible above them – and,
+     with the keyboard open, room for the keyboard as well (#181,
+     app/globals.css): without it the pane could not scroll the last lines
+     of a document out from behind an iPhone's keyboard. */
+  .page-layout .editor-wrapper {
+    padding-bottom: calc(68px + max(var(--keyboard-inset, 0px), var(--keyboard-cover, 0px)));
+  }
+  .page-layout .page-content {
+    padding-bottom: 66px;
+  }
+  /* Recently visited pages: pills 38 px high, 44 px to hit. */
+  .visited-list {
+    gap: 8px;
+  }
+  .visited-list button {
+    position: relative;
+    min-height: 38px;
+  }
+  .visited-list button::after {
+    content: "";
+    position: absolute;
+    /* From the padding box: 1 px border, 3 px around it. */
+    inset: -4px;
+  }
+  /* Lists of the start page's widgets. */
+  .home-list li > :is(button, a, label) {
+    min-height: 44px;
+  }
+  .subpages > .text-button {
+    min-height: 44px;
+    margin-top: 0;
+  }
+  /* A record: icon and cover above the title, the time of a date. */
+  .row-title-tools {
+    margin-bottom: 10px;
+  }
+  .row-title-tools .text-button {
+    min-height: 44px;
+  }
+  /* Not the multi-select chips: they keep their height and reach their
+     hit area through an ::after (below, #677). */
+  label.checkbox-label:not(.multi-options > *) {
+    min-height: 44px;
+  }
+  .multi-options {
+    row-gap: 12px;
+  }
+  .multi-options > label.checkbox-label::after {
+    content: "";
+    position: absolute;
+    /* 40 px high to hit at least; 6 px between chips on a line, 12 px
+       between lines: neighbouring areas do not overlap. */
+    inset: min(-1px, calc((100% - 40px) / 2)) -3px;
+    /* Around the chip, not over it: its checkbox stays the target. */
+    z-index: -1;
+  }
+  .multi-options > label.checkbox-label {
+    z-index: 0;
+  }
+  .row-document-heading > .icon-button {
+    width: 44px;
+    height: 44px;
+  }
+  .row-detail > .button.danger {
+    min-height: 44px;
+  }
+  /* The formatting tools along the bottom edge, and above a record's
+     text. */
+  :is(.page-layout, .record-dialog) .editor-toolbar button {
+    width: 44px;
+    height: 44px;
+  }
+  /* The alignment menu's button is as wide as its icon and caret
+     (app/globals.css, #278): at least as wide as the others. */
+  :is(.page-layout, .record-dialog) .editor-toolbar button.toolbar-menu-button[type] {
+    min-width: 44px;
+  }
+  /* Lists in documents: a row per finger, so the checkbox and the block
+     handle of each item have their 44 px; the text keeps clear of the
+     checkbox's area. */
+  .document-editor li {
+    min-height: 44px;
+  }
+  .document-editor ul[data-type="taskList"] > li {
+    gap: 20px;
+  }
+  .document-editor ul[data-type="taskList"] > li > label::after {
+    inset: -11px -22px -11px -11px;
+  }
+  /* A quote's handle and the one of the text in it stand side by side. */
+  .document-editor blockquote {
+    padding-left: 42px;
+  }
+  /* Database: views, tools and chips. */
+  .database-tabs > button {
+    min-height: 44px;
+  }
+  .database-tabs > .icon-button {
+    width: 44px;
+  }
+  /* Chips: 38 px to see, 44 px to hit (rows 8 px apart). */
+  .toolbar-chip {
+    position: relative;
+    height: 38px;
+  }
+  .toolbar-chip:not(.toolbar-chip-search)::after {
+    content: "";
+    position: absolute;
+    /* From the padding box: 1 px border, 3 px around it. */
+    inset: -4px;
+  }
+  .toolbar-chip-icon {
+    width: 38px;
+  }
+  /* The database's search: 16 px like the other fields (iOS would zoom
+     into it below; the app sets 16 px anyway), centred in the chip (#650). */
+  .toolbar-chip-search input {
+    font-size: 16px;
+  }
+  .toolbar-left {
+    gap: 8px;
+  }
+  .toolbar-right button {
+    min-width: 44px;
+    min-height: 44px;
+  }
+  /* Selection and the drag handle of each row. */
+  .configurable-table {
+    --selection-column: 92px;
+  }
+  .configurable-table .selection-cell {
+    width: 92px;
+    min-width: 92px;
+    padding: 0;
+  }
+  .row-selection-controls {
+    gap: 0;
+  }
+  .row-order-handle {
+    width: 44px;
+    min-height: 44px;
+  }
+  /* "Select all" keeps the handle's room too (#676). */
+  .row-order-handle-spacer {
+    width: 44px;
+  }
+  .row-selection-controls .hit-check {
+    width: 44px;
+    height: 44px;
+    justify-content: center;
+    align-items: center;
+  }
+  .configurable-table th {
+    height: 44px;
+    padding-block: 0;
+  }
+  .configurable-table th > button {
+    min-height: 44px;
+  }
+  /* Dialogs: close and the tools in the heading. */
+  .modal-heading > .icon-button,
+  .modal-heading-actions .icon-button {
+    width: 44px;
+    height: 44px;
+  }
+  .modal-heading-actions {
+    gap: 0;
+  }
+  /* The navigation drawer: rows and their tools. */
+  .main-nav > button {
+    min-height: 44px;
+  }
+  /* The caret that folds the navigation (#452): 44 × 44 at the right end
+     of the first row ("Suchen", whose shortcut is hidden on touch), or of
+     the folded row of icons, which keeps the room free for it. Its right
+     edge stays where the rows end, clear of the drawer's scroll bar. */
+  .main-nav > .main-nav-toggle {
+    width: 44px;
+    height: 44px;
+    top: 2px;
+    right: 10px;
+  }
+  .main-nav.compact {
+    padding-right: 54px;
+  }
+  .page-nav {
+    height: 44px;
+  }
+  .page-nav .page-nav-title {
+    align-self: stretch;
+  }
+  .tree-toggle,
+  .nav-add,
+  .nav-drag,
+  .nav-section-title .nav-section-tools .icon-button {
+    width: 44px;
+    height: 44px;
+  }
+  .tree-toggle {
+    margin: 0 0 0 -14px;
+  }
+  .nav-add,
+  .nav-drag {
+    margin: 0;
+  }
+  .nav-section-title {
+    min-height: 44px;
+  }
+  /* A section's name stands at the foot of its 44 px row, close to its
+     first page like a heading (#627): the room in the row lies above the
+     name, none below it. The toggle keeps the whole row; the tools are
+     drawn 32 px high on the name's line and reach up to the row's top with
+     an invisible ::after – nothing reaches into the first page's row. */
+  .nav-section-title {
+    padding-bottom: 0;
+  }
+  .nav-section-title > .space-toggle {
+    padding-top: 12px;
+  }
+  .nav-section-title > .nav-section-tools {
+    align-self: flex-end;
+  }
+  .nav-section-title .nav-section-tools .icon-button {
+    position: relative;
+    height: 32px;
+  }
+  .nav-section-title .nav-section-tools .icon-button::after {
+    content: "";
+    position: absolute;
+    inset: -12px 0 0;
+  }
+  .sidebar-top .brand,
+  .add-space {
+    min-height: 44px;
+  }
+  .sidebar-hide {
+    width: 44px;
+    height: 44px;
+  }
+  .sidebar-tools > button {
+    height: 44px;
+    max-width: none;
+  }
+  /* Up to eight tools (with Tags and Administration) need more than the
+     drawer's width at 44 px each: two rows of four. */
+  .sidebar-tools {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(44px, 1fr));
+    gap: 0;
+  }
+}
+
+/* ===== The sidebar's less used places on phones (#185,
+   components/sidebar-tools.tsx): in the drawer (up to 767 px, the phone
+   layout of app/globals.css) one small "Mehr" button at the left of the
+   row where wider screens show the symbols opens them as a list in a
+   sheet – one compact row, no bar of its own (#613), the page tree keeps
+   the height. On a phone in the hand it is the last entry of the list
+   instead (#629, below). ===== */
+.sidebar-more {
+  display: none;
+}
+@media (max-width: 767.98px) {
+  .sidebar-tools {
+    display: none;
+  }
+  .sidebar-more {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+    min-height: 44px;
+    margin: 0;
+    padding-block: 0;
+    padding-inline: 12px 14px;
+    border-radius: 8px;
+    color: var(--secondary);
+    font-size: var(--text-md);
+    font-weight: 600;
+  }
+  .sidebar-more:hover,
+  .sidebar-more[aria-expanded="true"] {
+    background: var(--hover);
+    color: var(--text);
+  }
+  /* The bottom bar's "× Navigation" closes the drawer (#617): no second
+     close button at the top right while the bar is there (with the
+     keyboard open, or in focus mode, the bar is gone and it stays). */
+  .app-shell:not(.keyboard-open, .focus-mode) .sidebar-hide {
+    display: none;
+  }
+}
+/* ===== The drawer's list on a phone in the hand (#629): "Mehr" is its
+   last entry, right below the spaces and "Bereich hinzufügen" – no bar of
+   its own above the tab bar (components/workspace-app.tsx renders no
+   .sidebar-bottom there; "Erste Schritte" follows "Mehr"). Every entry –
+   Startseite, Posteingang, Meine Aufgaben, Favoriten, Sammlungen, the
+   spaces and their pages, "Bereich hinzufügen" and "Mehr" – is 16 px, as
+   the rows of the sheets and the filter field (#639, 15 px before; iOS
+   would zoom into a field below 16 px); the small labels ("Geteilt") stay
+   labels, at the type scale's 14 px. The rows keep their 44 px; only the room
+   between the groups is smaller. ===== */
+@media (pointer: coarse) and (max-width: 767.98px) {
+  .sidebar :is(.main-nav > button, .page-nav-title, .favorite-nav, .collection-nav-empty, .add-space, .sidebar-more),
+  .sidebar .nav-section-title > .space-toggle {
+    font-size: 16px;
+  }
+  /* Startseite, Posteingang, Meine Aufgaben: one 44 px row after the
+     other, the filter field close below. */
+  .main-nav {
+    padding-bottom: 4px;
+  }
+  .main-nav > button {
+    margin: 0;
+  }
+  .tree-filter {
+    margin-bottom: 4px;
+  }
+  /* An open section's last page and the next title: a little more than
+     between two pages, not a gap (the title's own 12 px above its name,
+     #627, stay). */
+  .nav-section:not(.space-collapsed) {
+    margin-bottom: 8px;
+  }
+  /* "Bereich hinzufügen" and "Mehr" as rows of the navigation: symbol and
+     name on the axes of Startseite and the others (20 px and 49 px in). */
+  .sidebar .add-space,
+  .sidebar-scroll > .sidebar-more {
+    display: flex;
+    justify-content: flex-start;
+    gap: 10px;
+    width: calc(100% - 20px);
+    min-height: 44px;
+    margin: 0 10px;
+    padding-block: 0;
+    padding-inline: 10px;
+    border-radius: 8px;
+    font-weight: 400;
+  }
+  .sidebar .add-space > svg,
+  .sidebar-scroll > .sidebar-more > svg {
+    flex-shrink: 0;
+    width: 19px;
+    height: 19px;
+  }
+  .sidebar-scroll > .getting-started {
+    margin-top: 8px;
+  }
+  /* The tab bar keeps the home indicator's room; without it (keyboard
+     open, focus mode) the end of the list does. */
+  .sidebar-scroll {
+    padding-bottom: 8px;
+  }
+  .app-shell:is(.keyboard-open, .focus-mode) .sidebar-scroll {
+    padding-bottom: calc(8px + var(--safe-bottom));
+  }
+}
+.sidebar-more-list,
+.sidebar-more-account-list {
+  list-style: none;
+  /* The symbols in line with the sheet's title. */
+  margin: 0 -12px;
+  padding: 0;
+  display: grid;
+  gap: 2px;
+}
+.sidebar-more-list button,
+.sidebar-more-account :is(button, a) {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 14px;
+  width: 100%;
+  min-height: 48px;
+  padding: 0 12px;
+  border-radius: 10px;
+  color: var(--text);
+  font-size: 16px;
+  text-align: start;
+}
+.sidebar-more-list button > svg,
+.sidebar-more-account :is(button, a) > svg {
+  flex-shrink: 0;
+  color: var(--secondary);
+}
+.sidebar-more-list button.selected > svg {
+  color: inherit;
+}
+.sidebar-more-list button:focus-visible,
+.sidebar-more-account :is(button, a):focus-visible {
+  outline-offset: -2px;
+}
+/* The account part (#197): below a line, signing out last and apart. */
+.sidebar-more-account {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+}
+.sidebar-more-account a {
+  text-decoration: none;
+}
+.sidebar-more-account .sidebar-more-sign-out {
+  margin-top: 18px;
+  justify-content: center;
+  border: 1px solid var(--border);
+  font-weight: 600;
+}
+.sidebar-more-account .sidebar-more-sign-out > svg {
+  color: inherit;
+}
+
+/* ===== Nothing widens the page sideways on phones (#98). The panes below
+   .main-scroll cut off what reaches past the screen's right edge; tables,
+   boards, timelines and the calendar keep their own sideways scrollers.
+   `clip`, not `hidden`: no scroll container, so sticky headers and pinned
+   columns still stick to .main-scroll, which keeps its vertical (momentum)
+   scrolling. ===== */
+@media (max-width: 767.98px), (pointer: coarse) and (max-height: 500px) {
+  .main-scroll > * {
+    overflow-x: clip;
+  }
+}
+
+/* ===== A database calendar's month on phones: a day is about 90 px wide.
+   The entry's time and title take the chip's first line, the drag handle
+   and the date button a line below it – beside them only "09:…" was left. ===== */
+@media (max-width: 767.98px) {
+  .calendar-day .calendar-chip {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+  .calendar-day .calendar-chip .calendar-event {
+    flex-basis: 100%;
+  }
+}
+
+/* ===== The page's top bar on phones (components/workspace-app.tsx): the
+   sidebar button, the title and ⋯. Follow, favourite, share and reading
+   mode are at the top of the ⋯ menu; comments show only when there are
+   open ones (with their count, else "Kommentare" in the menu); the saving
+   cloud only when there is something to report – while all is saved, and
+   offline (the offline icon says it, #332), it stays for screen readers
+   alone. Wider screens keep the full bar. ===== */
+.page-menu-quick,
+.comments-count {
+  display: none;
+}
+@media (max-width: 767.98px) {
+  .page-top-actions > .topbar-phone-hidden {
+    display: none;
+  }
+  .page-top-actions > .save-status-quiet {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .page-top-actions > .comments-button.has-count {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    width: auto;
+    padding: 0 6px;
+  }
+  .comments-count {
+    display: inline;
+    /* A count beside the symbol: keeps its size (#639). */
+    font-size: 11.5px;
+    font-variant-numeric: tabular-nums;
+    color: var(--secondary);
+  }
+  .page-menu-quick {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    gap: 4px;
+  }
+  .page-menu-quick-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    min-width: 44px;
+    min-height: 58px;
+    padding: 8px 4px;
+    border-radius: 7px;
+    font-size: var(--text-xs-plus);
+    line-height: 1.2;
+    text-align: center;
+    color: var(--secondary);
+    cursor: pointer;
+    outline: none;
+  }
+  .page-menu-quick-item[data-highlighted] {
+    background: var(--hover);
+    color: var(--text);
+  }
+  .page-menu-quick-item.favourite[data-state="checked"] svg {
+    color: #dcac49;
+  }
+  .page-menu-quick-item.follow[data-state="checked"] {
+    color: var(--blue);
+  }
+}
+
+/* ===== The page's ⋯ menu as a bottom sheet (components/page-menu.tsx, up
+   to 600 px): rows of at least 44 px, the symbols in line with the title,
+   the whole list scrolls to its last entry above the home indicator. ===== */
+.page-menu-sheet-list {
+  display: grid;
+  gap: 2px;
+  margin: 0 -12px;
+}
+.page-menu-sheet-list > .page-menu-quick {
+  margin-bottom: 4px;
+}
+.page-menu-sheet-list button.dropdown-item {
+  width: 100%;
+  min-height: 48px;
+  gap: 14px;
+  padding: 0 12px;
+  border-radius: 10px;
+  font-size: 16px;
+  text-align: start;
+  justify-content: flex-start;
+}
+.page-menu-sheet-list button.dropdown-item svg {
+  flex-shrink: 0;
+  width: 22px;
+  height: 22px;
+}
+.page-menu-sheet-list button.page-menu-quick-item {
+  width: 100%;
+}
+.page-menu-sheet-list button:is(.dropdown-item, .page-menu-quick-item):is(:hover, :focus-visible):not([aria-disabled="true"]) {
+  background: var(--hover);
+  color: var(--text);
+}
+.page-menu-sheet-list button:focus-visible {
+  outline-offset: -2px;
+}
+.page-menu-sheet-list > .dropdown-separator {
+  margin: 5px 12px;
+}
+.page-menu-sheet-list > .page-menu-section {
+  display: grid;
+  gap: 2px;
+}
+.page-menu-sheet-list > .page-menu-section:not(:first-child) {
+  margin: 5px 0 0;
+  padding-top: 5px;
+}
+.page-menu-sheet-list .page-menu-label {
+  padding: 8px 12px 4px;
+  font-size: var(--text-md);
+}
+
+/* ===== Comments on phones (≤ 767 px, the phone layout of app/globals.css):
+   the panel covers the page's whole width – a strip of the page beside it
+   only showed cut-off words. ===== */
+@media (max-width: 767.98px) {
+  .comments-panel {
+    left: 0;
+    width: 100%;
+    border-left: 0;
+    box-shadow: none;
+    padding-left: calc(20px + var(--safe-left));
+    padding-right: calc(20px + var(--safe-right));
+  }
+}
+
+/* ===== My tasks (components/my-tasks.tsx, #314, #612): on phones and
+   touch screens "Filter", its choices, the chips of the filters set and
+   the tools for records are at least 40 px high to hit. ===== */
+@media (max-width: 600px), (pointer: coarse) {
+  .my-tasks-filter label,
+  .my-tasks-filter-checks .my-tasks-done {
+    min-height: 40px;
+  }
+  .my-tasks-modes-row .my-tasks-more .toolbar-chip,
+  .toolbar-chip.my-tasks-more,
+  .my-tasks-active-filter {
+    height: 40px;
+  }
+  /* Choices in a chip's panel (date range, grouping): rows to hit. */
+  .chip-options > label {
+    min-height: 44px;
+    padding-block: 10px;
+  }
+  .record-filters :is(.fp-select, .button.compact),
+  .record-search input,
+  .record-view-name input,
+  .record-view-name .icon-button {
+    height: 40px;
+  }
+  .record-view-tabs .chip-button {
+    min-height: 40px;
+  }
+  .record-view-tabs .chip-remove {
+    width: 40px;
+    height: 40px;
+    margin-left: -8px;
+  }
+}
+/* Fields below 16 px make iOS zoom into the page when they take the focus
+   (#690): the record search, a saved view's name and a record's properties
+   (in a dialog, after its 16 px .modal input – app/globals.css). */
+@media (max-width: 767.98px), (pointer: coarse) {
+  .record-search input,
+  .record-view-name input,
+  .row-property input {
+    font-size: 16px;
+  }
+}
+
+/* My tasks on phones (design review, #612): "Filter (n)" next to "Liste /
+   Board", its choices in a bottom sheet (components/my-tasks.tsx). */
+.toolbar-chip.my-tasks-more {
+  display: inline-flex;
+  align-items: center;
+  padding: 0 12px;
+  font-size: var(--text-md);
+}
+.my-tasks-sheet .my-tasks-filter-checks .my-tasks-done {
+  min-height: 44px;
+}
+.my-tasks-sheet .my-tasks-page-link {
+  min-height: 44px;
+}
+
+/* ===== A page on a phone (and in a narrow column on a touch tablet): the
+   same margin left and right (#645). The page's column moves in by the
+   editor's gutter so its head starts where the text starts (#603,
+   app/globals.css) – 21 px of padding and 26 px of gutter on the left, 21
+   px on the right. A touch screen has no "+" and shows only the caret
+   block's handle (24 px, 25 px left of the text): it fits into the page's
+   own padding, so the column keeps no gutter and the padding is 25 px on
+   both sides. Fold arrows sit at the end of a heading here, and a block in
+   right-to-left text has its handle in the right padding. ===== */
+@media (pointer: coarse) {
+  @container main (max-width: 767.98px) {
+    .page-content.with-block-room {
+      padding-left: 25px;
+      padding-right: 25px;
+    }
+    .page-content.with-block-room > *,
+    .page-content.with-block-room > .editor-wrapper > .document-writing-surface > .editor-content-holder {
+      margin-left: 0;
+    }
+    .page-content.with-block-room > .editor-wrapper > .document-writing-surface > .editor-content-holder > .block-editor-surface.with-block-handles {
+      padding-left: 0;
+      padding-right: 0;
+    }
+  }
+}

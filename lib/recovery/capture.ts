@@ -1,0 +1,179 @@
+// Recovery Engine — context capture and checkpoint lifecycle (browser).
+// Integrates with existing navigation and workspace state to build a
+// typed checkpoint without duplicating stored content.
+//
+// Design principles:
+// - Debounce rapid state changes.
+// - Capture on important navigation events.
+// - Never block UI or store sensitive data.
+// - Use a dirty flag to avoid re-capturing identical state.
+
+import type { RecoveryCheckpointV1, RecoveryContext } from "./types";
+import type { CheckpointStatus } from "./types";
+export type { CheckpointStatus };
+import { saveLocalCheckpoint, clearOldLocalCheckpoints } from "./local-store";
+import { DEVICE_SESSION_KEY } from "./device-session";
+
+// --- Device session ID ---
+// Generated once per browser/device, persisted in localStorage.
+function getDeviceSessionId(): string {
+  if (typeof localStorage === "undefined") return "unknown";
+  let id = localStorage.getItem(DEVICE_SESSION_KEY);
+  if (!id) {
+    // Use the browser's crypto.randomUUID (polyfilled by uuid-polyfill.ts).
+    id = (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function")
+      ? crypto.randomUUID()
+      : `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+    localStorage.setItem(DEVICE_SESSION_KEY, id);
+  }
+  return id;
+}
+
+// --- State ---
+let lastCapturedContext: string | null = null;
+let debounceTimer: ReturnType<typeof setTimeout> | null = null;
+let syncTimer: ReturnType<typeof setTimeout> | null = null;
+let currentStatus: CheckpointStatus = "local";
+let lastRevision = 0;
+
+// Listeners for status changes (e.g. the sync indicator component).
+type StatusListener = (status: CheckpointStatus) => void;
+const statusListeners: Set<StatusListener> = new Set();
+
+export function onCheckpointStatusChange(listener: StatusListener): () => void {
+  statusListeners.add(listener);
+  listener(currentStatus);
+  return () => statusListeners.delete(listener);
+}
+
+function setStatus(status: CheckpointStatus) {
+  if (currentStatus === status) return;
+  currentStatus = status;
+  for (const l of statusListeners) l(status);
+}
+
+// --- Capture ---
+// Build a checkpoint from the current application context.
+// Caller provides the context fields they know about; the capture module
+// stamps the metadata and device info.
+export function buildCheckpoint(
+  userId: string,
+  context: RecoveryContext,
+  source: RecoveryCheckpointV1["metadata"]["source"] = "automatic",
+): RecoveryCheckpointV1 {
+  const deviceSession = getDeviceSessionId();
+  const appVersion: string | undefined = (typeof window !== "undefined" && (window as { __NEXT_DATA__?: { buildId?: string } }).__NEXT_DATA__?.buildId) || undefined;
+  const id = typeof crypto !== "undefined" && crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+
+  return {
+    schemaVersion: 1,
+    checkpointId: id,
+    userId,
+    workspaceId: context.workspaceId,
+    deviceSessionId: deviceSession,
+    capturedAt: new Date().toISOString(),
+    revision: lastRevision + 1,
+    context,
+    metadata: {
+      deviceLabel: undefined, // user can set this in settings
+      deviceClass: guessMobileClass(),
+      appVersion,
+      source,
+    },
+  };
+}
+
+function guessMobileClass(): RecoveryCheckpointV1["metadata"]["deviceClass"] {
+  if (typeof navigator === "undefined") return "unknown";
+  const ua = navigator.userAgent.toLowerCase();
+  if (/ipad|tablet/.test(ua)) return "tablet";
+  if (/mobile|android|iphone/.test(ua)) return "phone";
+  return "desktop";
+}
+
+// Save the checkpoint locally and schedule a server sync.
+export async function captureCheckpoint(
+  userId: string,
+  context: RecoveryContext,
+  source: RecoveryCheckpointV1["metadata"]["source"] = "automatic",
+): Promise<void> {
+  // Dirty check: skip if context is unchanged.
+  const contextStr = JSON.stringify(context);
+  if (contextStr === lastCapturedContext) return;
+  lastCapturedContext = contextStr;
+
+  const checkpoint = buildCheckpoint(userId, context, source);
+  setStatus("local");
+
+  await saveLocalCheckpoint(checkpoint);
+  await clearOldLocalCheckpoints(5);
+
+  // Schedule background sync.
+  scheduleSync(checkpoint);
+}
+
+// Debounced capture: coalesces rapid changes into a single capture.
+export function scheduleCapture(
+  userId: string,
+  getContext: () => RecoveryContext,
+  delayMs = 2000,
+): void {
+  if (debounceTimer) clearTimeout(debounceTimer);
+  debounceTimer = setTimeout(() => {
+    void captureCheckpoint(userId, getContext(), "automatic");
+  }, delayMs);
+}
+
+// Immediate capture (manual save or navigation event).
+export async function captureNow(
+  userId: string,
+  context: RecoveryContext,
+  source: RecoveryCheckpointV1["metadata"]["source"] = "manual",
+): Promise<void> {
+  if (debounceTimer) clearTimeout(debounceTimer);
+  await captureCheckpoint(userId, context, source);
+}
+
+// --- Sync ---
+function scheduleSync(checkpoint: RecoveryCheckpointV1) {
+  if (syncTimer) clearTimeout(syncTimer);
+  // Sync after a short delay to batch multiple rapid saves.
+  syncTimer = setTimeout(() => {
+    void syncCheckpoint(checkpoint);
+  }, 3000);
+}
+
+export async function syncCheckpoint(checkpoint: RecoveryCheckpointV1): Promise<boolean> {
+  if (!navigator.onLine) {
+    setStatus("local");
+    return false;
+  }
+
+  setStatus("syncing");
+  try {
+    const res = await fetch("/api/recovery/checkpoints", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(checkpoint),
+    });
+
+    if (res.ok) {
+      const data = await res.json() as { revision?: number };
+      lastRevision = data.revision ?? lastRevision + 1;
+      setStatus("synced");
+      return true;
+    } else {
+      console.warn("[recovery] Sync failed:", res.status);
+      setStatus("sync_failed");
+      return false;
+    }
+  } catch (err) {
+    console.warn("[recovery] Sync error:", err);
+    setStatus("sync_failed");
+    return false;
+  }
+}
+
+export function getCurrentStatus(): CheckpointStatus {
+  return currentStatus;
+}

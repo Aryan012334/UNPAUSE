@@ -1,0 +1,32 @@
+Flowplan {{ .Values.image.tag | default .Chart.AppVersion }} is being deployed as {{ include "flowplan.fullname" . }}.
+
+Public address (APP_URL): {{ include "flowplan.appUrl" . }}
+{{- if .Values.ingress.enabled }}
+It is served through the ingress for: {{ range .Values.ingress.hosts }}{{ .host }} {{ end }}
+{{- else }}
+
+Without an ingress, try it with a port forward:
+  kubectl --namespace {{ .Release.Namespace }} port-forward svc/{{ include "flowplan.fullname" . }} 3000:{{ .Values.service.port }}
+and open http://localhost:3000 (set appUrl to http://localhost:3000 for this).
+{{- end }}
+
+{{- if .Values.cluster.enabled }}
+
+Cluster mode: {{ .Values.cluster.replicas }} pods against PostgreSQL ({{ .Values.cluster.database.existingSecret }}), Redis ({{ .Values.cluster.redis.existingSecret }}) and the bucket {{ .Values.s3.bucket }}.
+Updates roll pod by pod{{ if .Values.cluster.migration.enabled }} after the schema Job{{ end }}; a pod is ready once its schema and data steps are
+done. The administration shows the pods, the leader and the connections under Monitoring → System.
+{{- else }}
+{{- if not .Values.persistence.enabled }}
+
+WARNING: persistence is disabled – the database and uploads are lost when the pod is replaced.
+{{- end }}
+
+Flowplan runs as a single pod with SQLite (strategy Recreate): updates have a short downtime.
+{{- end }}
+{{- if .Values.localLogin }}
+
+The first account registered with e-mail and password administers the instance.
+Create it with the setup link (FLOWPLAN_SETUP_TOKEN in the Secret {{ include "flowplan.setupTokenSecret" . }}):
+  echo "{{ include "flowplan.appUrl" . }}/register?setup=$(kubectl --namespace {{ .Release.Namespace }} get secret {{ include "flowplan.setupTokenSecret" . }} -o jsonpath='{.data.{{ include "flowplan.setupTokenKey" . }}}' | base64 -d)"
+{{- end }}
+Check it: helm test {{ .Release.Name }} --namespace {{ .Release.Namespace }}

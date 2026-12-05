@@ -1,0 +1,91 @@
+name: Bug report
+description: Something in Flowplan does not work as expected
+labels: ["bug", "status: triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time to report a bug! Please write in English if you can.
+        **Security problems:** please don't open an issue – report them privately (see the link on the previous page).
+        Problems that only happen in the [iPhone/Android app](https://github.com/yannicschuller/flowplan-app/issues) or the [desktop app](https://github.com/yannicschuller/flowplan-desktop/issues) are welcome in their repositories – if you are unsure, report them here.
+  - type: checkboxes
+    id: searched
+    attributes:
+      label: Before you start
+      options:
+        - label: I searched the [existing issues](https://github.com/yannicschuller/flowplan/issues?q=is%3Aissue) (open and closed) and this has not been reported yet.
+          required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: A clear description of the problem.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: The shortest way to make it happen again.
+      placeholder: |
+        1. Open a database in board view
+        2. Drag a card to another column
+        3. …
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: diagnostics
+    attributes:
+      label: Installation details
+      description: |
+        In Flowplan open **Settings → About Flowplan → Copy for bug report** and paste the line here. It holds the version, build, your browser or app and device – for admins also Node.js, database, storage and how it is installed – and nothing personal. Copy it on the device where the problem happens.
+        Before Flowplan 0.12.2 there is no button: write the version from **Settings → About Flowplan** (or the image tag), the database (SQLite/PostgreSQL) and your browser, device and operating system.
+      placeholder: "Flowplan 0.12.2 (release, build 28c0c38, built 2026-11-27T12:10Z) · Frontend: Firefox 140, Windows"
+      render: text
+    validations:
+      required: true
+  - type: dropdown
+    id: hosting
+    attributes:
+      label: Where does it run?
+      description: "On flowplan.org, please check [status.flowplan.org](https://status.flowplan.org) first – a disruption or maintenance shows there."
+      options:
+        - flowplan.org (hosted)
+        - Self-hosted with Docker / Docker Compose
+        - Self-hosted on Kubernetes (Helm chart)
+        - Self-hosted without Docker (Node.js)
+        - Development (npm run dev)
+    validations:
+      required: true
+  - type: dropdown
+    id: client
+    attributes:
+      label: Where do you see the problem?
+      multiple: true
+      options:
+        - Browser on a computer
+        - Browser on a phone or tablet
+        - iPhone / iPad app
+        - Android app
+        - Desktop app – macOS
+        - Desktop app – Windows
+        - Desktop app – Linux
+    validations:
+      required: true
+  - type: textarea
+    id: screenshots
+    attributes:
+      label: Screenshots or recordings
+      description: Drag images or videos in here. They help a lot.
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs
+      description: "Server logs (`docker compose logs flowplan`) or the browser console – please remove anything private."
+      render: text
