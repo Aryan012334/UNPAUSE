@@ -17,6 +17,7 @@ export function LandingFooter() {
             <ul style={linkList}>
               <li><a href="/login" style={linkStyle}>Sign in</a></li>
               <li><a href="/register" style={linkStyle}>Register</a></li>
+              <li><a href="/privacy" style={linkStyle}>Privacy</a></li>
               <li>
                 <a href="https://github.com/Aryan012334/UNPAUSE" style={linkStyle} target="_blank" rel="noopener noreferrer">
                   Source code
@@ -41,7 +42,6 @@ export function LandingFooter() {
             <a href="https://github.com/Aryan012334/UNPAUSE" style={inlineLinkStyle} target="_blank" rel="noopener noreferrer">
               UNPAUSE repository
             </a>.
-            Third-party notices are preserved in THIRD_PARTY_NOTICES.md.
           </p>
         </div>
       </div>

@@ -44,6 +44,7 @@ export interface RecoveryCheckpointV1 {
   synchronizedAt?: string; // ISO-8601 UTC, set after server ack
   baseRevision?: number;
   revision: number;
+  status?: CheckpointStatus;
   context: RecoveryContext;
   metadata: {
     deviceLabel?: string;

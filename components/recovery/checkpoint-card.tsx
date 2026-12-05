@@ -61,6 +61,11 @@ export function CheckpointCard({ checkpoint, onResume, selected }: CheckpointCar
           <span>{relativeTime(time)}</span>
           {checkpoint.pageId && <span>· Page saved</span>}
         </div>
+        {checkpoint.status === "conflict" && (
+          <span style={{ display: "inline-block", marginTop: 4, padding: "2px 6px", borderRadius: 5, fontSize: 10, color: "var(--color-warning, #b45309)", background: "var(--color-warning-bg, #f59e0b18)" }}>
+            Conflict · choose version
+          </span>
+        )}
       </div>
       {onResume && (
         <ArrowRight size={14} style={{ color: "var(--color-text-2)", flexShrink: 0 }} />

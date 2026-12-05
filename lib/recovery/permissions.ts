@@ -56,8 +56,19 @@ export async function validateForRestore(
   if (ctx.sorting && !workspaceAccessible) skipped.push("sorting");
   if (ctx.viewId && !workspaceAccessible) skipped.push("view");
 
+  let safeCheckpoint = checkpoint;
+  if (!workspaceAccessible || (ctx.pageId && !pageAccessible)) {
+    safeCheckpoint = {
+      ...checkpoint,
+      context: {
+        route: "/",
+        workspaceId: ctx.workspaceId,
+      },
+    };
+  }
+
   return {
-    checkpoint,
+    checkpoint: safeCheckpoint,
     workspaceAccessible,
     pageAccessible,
     skippedFields: skipped,

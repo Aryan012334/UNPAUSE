@@ -560,8 +560,8 @@ export function AskPanel({
               <p className="ai-ask-lead">{t("Was möchtest du wissen?", "What would you like to know?")}</p>
               <p className="ai-ask-hint">
                 {t(
-                  "Frag nach Inhalten deiner Seiten und Datenbanken – oder wie etwas in Flowplan geht. Antworten nennen ihre Quellen.",
-                  "Ask about the content of your pages and databases – or how something works in Flowplan. Answers name their sources.",
+                  "Frag nach Inhalten deiner Seiten und Datenbanken – oder wie etwas in UNPAUSE geht. Antworten nennen ihre Quellen.",
+                  "Ask about the content of your pages and databases – or how something works in UNPAUSE. Answers name their sources.",
                 )}
               </p>
               {!!suggestions.length && (
@@ -755,7 +755,7 @@ export function AskPanel({
                     </option>
                   ))}
                   <option value="all">{t("Alle meine Arbeitsbereiche", "All my workspaces")}</option>
-                  <option value="help">{t("Nur Flowplan-Hilfe", "Only the Flowplan help")}</option>
+                  <option value="help">{t("Nur UNPAUSE-Hilfe", "Only UNPAUSE help")}</option>
                 </Select>
               </span>
               {aiUsable(ai, "actions") && (
@@ -919,7 +919,7 @@ function SourceList({ text, sources, workspaceId, onOpen }: { text: string; sour
         {list.map((s, n) => (
           // Revealed chips stagger from the toggle on; the others as before.
           <li key={s.n} style={{ animationDelay: `${(hidden.includes(s) ? hidden.indexOf(s) : n) * 40}ms` }}>
-            <button type="button" className={`ai-source-chip${s.kind === "help" ? " help" : ""}`} onClick={() => onOpen(s)} title={s.pageTitle ? t(`Eintrag in ${s.pageTitle}`, `Record in ${s.pageTitle}`) : s.kind === "help" ? t("In der Flowplan-Hilfe öffnen", "Open in the Flowplan help") : undefined}>
+            <button type="button" className={`ai-source-chip${s.kind === "help" ? " help" : ""}`} onClick={() => onOpen(s)} title={s.pageTitle ? t(`Eintrag in ${s.pageTitle}`, `Record in ${s.pageTitle}`) : s.kind === "help" ? t("In der UNPAUSE-Hilfe öffnen", "Open in UNPAUSE help") : undefined}>
               <span className="ai-cite-number">{s.n}</span>
               <span className="ai-source-icon" aria-hidden="true">
                 {s.kind === "help" ? <Lifebuoy size={14} /> : <PageIcon name={s.kind === "row" ? "file" : s.kind === "database" ? "table" : "file"} size={14} />}
@@ -930,7 +930,7 @@ function SourceList({ text, sources, workspaceId, onOpen }: { text: string; sour
                   <span className="ai-source-meta">
                     {s.pageTitle && <small>{s.pageTitle}</small>}
                     {s.workspaceName && s.workspaceId !== workspaceId && <small className="ai-source-workspace">{s.workspaceName}</small>}
-                    {s.kind === "help" && <small className="ai-source-workspace">{t("Flowplan-Hilfe", "Flowplan help")}</small>}
+                    {s.kind === "help" && <small className="ai-source-workspace">{t("UNPAUSE-Hilfe", "UNPAUSE help")}</small>}
                     {s.kind === "page" && <small className="ai-source-workspace">{t("Diese Seite", "This page")}</small>}
                   </span>
                 )}

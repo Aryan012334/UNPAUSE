@@ -8,10 +8,10 @@ export const dynamic = "force-dynamic";
 export async function generateMetadata() {
   const t = await serverT();
   return {
-    title: t("Vorlagen · Flowplan", "Templates · Flowplan"),
+    title: t("Vorlagen · UNPAUSE", "Templates · UNPAUSE"),
     description: t(
-      "Fertige Seiten und Datenbanken für Flowplan: Projektplanung, Meeting-Notizen, Team-Wiki, OKRs, Kontakte und mehr – ansehen ohne Konto, mit einem Klick übernehmen.",
-      "Ready-made pages and databases for Flowplan: project plans, meeting notes, a team wiki, OKRs, contacts and more – view without an account, take over in one click.",
+      "Fertige Seiten und Datenbanken für UNPAUSE: Projektplanung, Meeting-Notizen, Team-Wiki, OKRs, Kontakte und mehr – ansehen ohne Konto, mit einem Klick übernehmen.",
+      "Ready-made pages and databases for UNPAUSE: project plans, meeting notes, a team wiki, OKRs, contacts and more – view without an account, take over in one click.",
     ),
     alternates: { canonical: "/templates" },
     robots: { index: true, follow: true },
@@ -33,7 +33,7 @@ export default async function Templates({
   return (
     <main className="public-page template-gallery-page">
       <a href="/" className="public-brand">
-        flowplan <span className="muted">/ {t("Vorlagen", "Templates")}</span>
+        UNPAUSE <span className="muted">/ {t("Vorlagen", "Templates")}</span>
       </a>
       <h1>{t("Vorlagengalerie", "Template gallery")}</h1>
       <p className="muted">
@@ -82,7 +82,7 @@ export default async function Templates({
         ))}
 
       </div>
-      <footer className="home-footnote">{t("Mit Flowplan veröffentlicht", "Published with Flowplan")}</footer>
+      <footer className="home-footnote">{t("Mit UNPAUSE veröffentlicht", "Published with UNPAUSE")}</footer>
     </main>
   );
 }

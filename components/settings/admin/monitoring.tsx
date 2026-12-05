@@ -762,7 +762,7 @@ function eventText(e: MonitoringEvent, t: T): { title: string; detail?: string }
     case "restore_pending":
       return { title: t("Wiederherstellung wartet auf den Neustart", "Restore waits for a restart") };
     case "started":
-      return { title: t("Flowplan gestartet", "Flowplan started"), detail: e.subject ? `v${e.subject}` : undefined };
+      return { title: t("Flowplan gestartet", "UNPAUSE started"), detail: e.subject ? `v${e.subject}` : undefined };
     case "restart":
       return { title: restartTitle(e.subject || "", t), detail: e.detail };
     case "admin": {

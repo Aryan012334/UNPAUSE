@@ -177,8 +177,8 @@ export function MessengerSettings({ overview, onChange }: { overview: MessengerO
             description={
               <>
                 {t(
-                  "An: Art, kurzer Auszug und Link – wie bei Push. Aus: nur „Neue Benachrichtigung in Flowplan“ mit dem Link. Seiten in Ende-zu-Ende-verschlüsselten Bereichen kommen immer ohne Inhalt.",
-                  "On: kind, a short excerpt and the link – as with push. Off: only “New notification in Flowplan” with the link. Pages in end-to-end encrypted spaces always arrive without content.",
+                  "An: Art, kurzer Auszug und Link – wie bei Push. Aus: nur „Neue Benachrichtigung in UNPAUSE“ mit dem Link. Seiten in Ende-zu-Ende-verschlüsselten Bereichen kommen immer ohne Inhalt.",
+                  "On: kind, a short excerpt and the link – as with push. Off: only “New notification in UNPAUSE” with the link. Pages in end-to-end encrypted spaces always arrive without content.",
                 )}
                 {notes.preview && (
                   <span className="messenger-note" data-tone={notes.preview.tone} role="alert">
@@ -322,7 +322,7 @@ function ConnectForm({
           </label>
           <label>
             {t("Thema", "Topic")}
-            <input required pattern="[A-Za-z0-9_-]{1,64}" placeholder="flowplan-ada-7f3k" value={fields.topic || ""} onChange={set("topic")} />
+            <input required pattern="[A-Za-z0-9_-]{1,64}" placeholder="unpause-ada-7f3k" value={fields.topic || ""} onChange={set("topic")} />
             <small>{t("Auf ntfy.sh ist jedes Thema öffentlich lesbar – wähle einen schwer zu ratenden Namen.", "On ntfy.sh every topic can be read by anyone – choose a name that is hard to guess.")}</small>
           </label>
           <label>

@@ -25,14 +25,14 @@ This document describes the actual implemented architecture of the running UNPAU
 │  │  - Zod validation                                          │ │
 │  │  - Size guard (64 KB max)                                  │ │
 │  │  - Forbidden key check                                     │ │
-│  │  - Upsert with revision counter                            │ │
+│  │  - Compare workspace revision and retain conflict branches│ │
 │  │  - Prune old checkpoints (max 20 per user)                 │ │
 │  └───────────────────────┬────────────────────────────────────┘ │
 │                          │                                       │
 │  ┌───────────────────────▼────────────────────────────────────┐ │
-│  │  Database: recovery_checkpoints (schema 146)               │ │
+│  │  Database: recovery_checkpoints + checkpoint heads         │ │
 │  │  SQLite (default) · PostgreSQL (optional)                  │ │
-│  │  Private per user_id · Indexed by user+workspace+time      │ │
+│  │  Private per user_id · revision head per user/workspace    │ │
 │  └───────────────────────┬────────────────────────────────────┘ │
 └──────────────────────────┼──────────────────────────────────────┘
                            │ GET /api/recovery/checkpoints/latest
@@ -183,10 +183,10 @@ lib/recovery/capture.ts: captureCheckpoint()
 
 ## Revision and conflict rules
 
-- Each upsert increments `revision`.
-- `base_revision` is the client's last known server revision.
-- Conflict detection: if `base_revision < current server revision`, the client's view is stale — a conflict is possible. Currently the server accepts the write but marks status `conflict` when two devices have diverged from the same base. The UI presents resolution options.
-- For automatic/background checkpoints, last-write-wins is acceptable for non-critical UI state (scroll position, panel state). For selected records or page navigation, the conflict UI is shown.
+- `base_revision` is the client's last known workspace-head revision.
+- A write advances the per-user, per-workspace head when its base revision matches. A stale write is stored as a separate `conflict` checkpoint instead of replacing the current head.
+- Retrying the same captured payload is idempotent. Resolving a conflict promotes the chosen branch while retaining the previously synchronized checkpoint.
+- Yjs continues to handle collaborative document edits; Recovery Engine revisions protect navigation and workspace context.
 
 ---
 
@@ -223,7 +223,7 @@ GET /api/recovery/checkpoints/latest
 ## Data lifecycle and retention
 
 - **Maximum checkpoints per user:** 20 (server-side pruning on new writes).
-- **Local checkpoints:** 5 retained in IndexedDB (pruned after each capture).
+- **Local checkpoints:** 5 synchronized entries are retained in IndexedDB; unsynchronized offline captures are kept until synchronization succeeds.
 - **Soft delete:** Checkpoints are hard-deleted (no soft-delete currently).
 - **User deletion:** `ON DELETE CASCADE` on `user_id` — all checkpoints purged when user is deleted.
 - **Workspace deletion:** Workspace ID is a reference only; deletion does not cascade (checkpoints remain with inaccessible workspace — marked at restore time).
@@ -233,13 +233,12 @@ GET /api/recovery/checkpoints/latest
 ## Known limitations
 
 - **No real-time push on new checkpoint:** Device B polls or manually opens the Resume panel; no WebSocket push for new checkpoint availability.
-- **Draft content:** Only draft references (IDs) are stored, not draft text. Full draft restoration requires the referenced draft to still exist in the application's existing draft storage.
-- **Conflict resolution UI:** Conflict detection is implemented; the full branch-diff UI is a placeholder (shows the two timestamps and device labels).
+- **Draft content:** Recovery checkpoints do not capture or restore draft text. They may carry optional references only.
+- **Conflict comparison:** The Resume panel lets the user choose a retained checkpoint branch. It does not yet show a field-by-field diff or merge independent context fields.
 - **Scroll restoration:** Best-effort; works when the target content loads at the same DOM height.
-- **Demo mode:** Fully removed from UNPAUSE — `app/demo` redirects to `/login`.
-- **Non-English locales:** UI always serves English. Catalogues remain on disk for server-side email/notification generation.
-- **Windows path separator:** `tests/api-routes.test.ts` has a pre-existing failure on Windows due to `\` vs `/` path separators in regex matching. This is not introduced by UNPAUSE changes.
+- **Public demo and locale routes:** `/demo` and `/i18n/[locale]` have been removed. The authenticated sample workspace remains available as ordinary persisted workspace data.
+- **Cross-device verification:** The Device A to Device B Resume path passed the browser E2E in `tests/browser/recovery-cross-device.spec.ts`.
 
 ---
 
-*Architecture reflects the state of UNPAUSE as of December 2025.*
+*Architecture reflects the implementation as of December 2026.*

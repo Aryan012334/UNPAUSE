@@ -19,7 +19,7 @@ export default async function TicketPage({ params }: { params: Promise<{ token: 
     return (
       <main className="public-page">
         <a className="public-brand" href="/">
-          flowplan
+          UNPAUSE
         </a>
         <h1>{t("Anfrage", "Request")}</h1>
         <p>

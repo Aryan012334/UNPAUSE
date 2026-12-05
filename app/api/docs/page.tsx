@@ -15,8 +15,8 @@ type Schemas = Record<string, Json>;
 export async function generateMetadata() {
   const t = await serverT();
   return {
-    title: t("API-Dokumentation · Flowplan", "API documentation · Flowplan"),
-    description: t("Die HTTP-API dieser Flowplan-Instanz: Endpunkte, Parameter und Antworten.", "The HTTP API of this Flowplan instance: endpoints, parameters and answers."),
+    title: t("API-Dokumentation · UNPAUSE", "API documentation · UNPAUSE"),
+    description: t("Die HTTP-API dieser UNPAUSE-Instanz: Endpunkte, Parameter und Antworten.", "The HTTP API of this UNPAUSE instance: endpoints, parameters and answers."),
     robots: { index: false, follow: false },
   };
 }
@@ -28,7 +28,7 @@ function Text({ text }: { text: string }) {
       {text.split(/\n\n+/).map((paragraph, i) => (
         <p key={i}>
           {paragraph.split(/(`[^`]+`)/).map((part, j) =>
-            part.startsWith("`") && part.endsWith("`") ? <code key={j}>{part.slice(1, -1)}</code> : <span key={j}>{part}</span>,
+            part.startsWith("`") && part.endsWith("`") ? <code key={j}>{part.slice(1, -1)}</code> : <span key={j}>{displayBrand(part)}</span>,
           )}
         </p>
       ))}
@@ -37,6 +37,8 @@ function Text({ text }: { text: string }) {
 }
 
 const refName = (schema: Json) => String(schema.$ref).split("/").pop() || "";
+// Keep compatibility identifiers intact; rebrand only ordinary prose.
+const displayBrand = (value: string) => value.replace(/\bFlowplan\b/g, "UNPAUSE");
 // A one-line type, as in a signature.
 function typeText(schema: Json | undefined): string {
   if (!schema) return "any";
@@ -119,7 +121,7 @@ export default async function ApiDocs() {
     return (
       <main className="public-page api-docs">
         <a href="/" className="public-brand">
-          flowplan
+          UNPAUSE
         </a>
         <h1>{t("API-Dokumentation", "API documentation")}</h1>
         <p>{t("Melde dich an, um die API-Dokumentation dieser Instanz zu lesen.", "Sign in to read the API documentation of this instance.")}</p>
@@ -147,19 +149,19 @@ export default async function ApiDocs() {
     <main className="public-page api-docs">
       <style>{css}</style>
       <a href="/" className="public-brand">
-        flowplan <span className="muted">/ API</span>
+        UNPAUSE <span className="muted">/ API</span>
       </a>
-      <h1>{String(info.title)}</h1>
+      <h1>{displayBrand(String(info.title))}</h1>
       <p className="muted">
         {t("Version", "Version")} {String(info.version)} · <a href="/api/openapi.json">openapi.json</a> ·{" "}
-        <a href={String((doc.externalDocs as Json).url)}>{t("Anleitung", "Guide")}</a> ·{" "}
+        {!String((doc.externalDocs as Json).url).includes("flowplan.org") && <><a href={String((doc.externalDocs as Json).url)}>{t("Anleitung", "Guide")}</a> ·{" "}</>}
         {t("Server", "Server")} <code>{server}</code>
       </p>
       <Text text={String(info.description)} />
       <nav className="api-nav" aria-label={t("Bereiche", "Sections")}>
         {tags.map((tag) => (
           <a key={tag.name} href={`#tag-${tag.name.replace(/\W+/g, "-")}`}>
-            {tag.name}
+            {displayBrand(tag.name)}
           </a>
         ))}
         <a href="#schemas">{t("Schemas", "Schemas")}</a>
@@ -169,7 +171,7 @@ export default async function ApiDocs() {
         if (!ops.length) return null;
         return (
           <section key={tag.name} id={`tag-${tag.name.replace(/\W+/g, "-")}`}>
-            <h2>{tag.name}</h2>
+            <h2>{displayBrand(tag.name)}</h2>
             {tag.description && <Text text={tag.description} />}
             {ops.map(({ path, method, op }) => {
               const params = (op.parameters as Json[]) || [];
@@ -184,7 +186,7 @@ export default async function ApiDocs() {
                     {!security.length ? <span className="api-badge">{labels.noAuth}</span> : null}
                   </h3>
                   <p>
-                    <strong>{String(op.summary)}</strong>
+                    <strong>{displayBrand(String(op.summary))}</strong>
                   </p>
                   {op.description ? <Text text={String(op.description)} /> : null}
                   {params.length > 0 && (

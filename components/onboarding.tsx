@@ -41,14 +41,13 @@ import {
   UsersThree,
   type Icon,
 } from "@phosphor-icons/react";
-import { LANGUAGES, LOCALES, docsLanguage, isLocale, type Locale } from "@/lib/i18n";
+import { docsLanguage, type Locale } from "@/lib/i18n";
 import type { ThemeChoice } from "@/lib/theme";
 import { ONBOARDING_GOALS, type OnboardingGoal, type OnboardingSource } from "@/lib/getting-started-items";
 import { STARTERS, starterCommand, startersFor, type StarterId } from "@/lib/onboarding-goals";
 import { migrationSource } from "@/lib/migration-sources";
-import { clearLocale, setLocale, useLocale, useT } from "./i18n";
+import { useLocale, useT } from "./i18n";
 import { Modal } from "./ui";
-import { Select } from "./select";
 import PushSettings from "./push-settings";
 import { ImportPanel, SourcePicker, TermsTable } from "./onboarding-import";
 import { AdminSetup } from "./onboarding-admin";
@@ -314,7 +313,7 @@ export function Onboarding({
       open
       wide
       className="onboarding"
-      title={t("Willkommen bei Flowplan", "Welcome to Flowplan")}
+      title={t("Willkommen bei UNPAUSE", "Welcome to UNPAUSE")}
       onClose={() => !importing && void finish()}
       onOpenAutoFocus={(e) => {
         e.preventDefault();
@@ -335,33 +334,11 @@ export function Onboarding({
             <h2 id="onboarding-welcome" tabIndex={-1} ref={heading}>{t(`Hallo ${boot.user.name.split(" ")[0]}!`, `Hello ${boot.user.name.split(" ")[0]}!`)}</h2>
             <p>
               {t(
-                "Flowplan ist dein Ort für Dokumente, Datenbanken, Whiteboards und ein Journal – in einem Seitenbaum, gemeinsam und live. In zwei Minuten richten wir das Wichtigste ein; alles lässt sich später in den Einstellungen ändern.",
-                "Flowplan is your place for documents, databases, whiteboards and a journal – in one page tree, together and live. Let's set up the essentials in two minutes; everything can be changed later in the settings.",
+                "UNPAUSE ist dein Ort für Dokumente, Datenbanken, Whiteboards und ein Journal – in einem Seitenbaum, gemeinsam und live. In zwei Minuten richten wir das Wichtigste ein; alles lässt sich später in den Einstellungen ändern.",
+                "UNPAUSE is your place for documents, databases, whiteboards and a journal – in one page tree, together and live. Let's set up the essentials in two minutes; everything can be changed later in the settings.",
               )}
             </p>
             <div className="onboarding-fields">
-              <label>
-                {t("Sprache", "Language")}
-                <Select
-                  aria-label={t("Sprache", "Language")}
-                  value={boot.language ?? ""}
-                  onChange={async (e) => {
-                    const value = isLocale(e.target.value) ? e.target.value : null;
-                    try {
-                      await mutate({ action: "profile.language", language: value });
-                      if (value) setLocale(value);
-                      else clearLocale();
-                    } catch (err) {
-                      setError((err as Error).message);
-                    }
-                  }}
-                >
-                  <option value="">{`🌐 ${inApp ? t("Automatisch (folgt dem Gerät)", "Automatic (follows the device)") : t("Automatisch (folgt dem Browser)", "Automatic (follows the browser)")}`}</option>
-                  {LOCALES.map((l) => (
-                    <option key={l} value={l} lang={l}>{`${LANGUAGES[l].flag} ${LANGUAGES[l].name}`}</option>
-                  ))}
-                </Select>
-              </label>
               <div>
                 <span className="onboarding-label">{t("Erscheinungsbild", "Appearance")}</span>
                 <div className="segmented" role="radiogroup" aria-label={t("Erscheinungsbild", "Appearance")}>
@@ -426,7 +403,7 @@ export function Onboarding({
         {current === "terms" && tool && (
           <section aria-labelledby="onboarding-terms">
             <h2 id="onboarding-terms" tabIndex={-1} ref={heading}>{t("So heißt das hier", "What it's called here")}</h2>
-            <p>{t(`Was du aus ${tool.name} kennst – und wie es in Flowplan heißt.`, `What you know from ${tool.name} – and what it is called in Flowplan.`)}</p>
+            <p>{t(`Was du aus ${tool.name} kennst – und wie es in UNPAUSE heißt.`, `What you know from ${tool.name} – and what it is called in UNPAUSE.`)}</p>
             <TermsTable source={tool.id} />
           </section>
         )}
@@ -441,7 +418,7 @@ export function Onboarding({
             )}
             {space && canCreate && (
               <>
-                <span className="onboarding-label" id="onboarding-goal-label">{t("Wofür nutzt du Flowplan vor allem?", "What do you mainly use Flowplan for?")}</span>
+                <span className="onboarding-label" id="onboarding-goal-label">{t("Wofür nutzt du UNPAUSE vor allem?", "What do you mainly use UNPAUSE for?")}</span>
                 <div className="segmented onboarding-goals" role="radiogroup" aria-labelledby="onboarding-goal-label">
                   {ONBOARDING_GOALS.map((g) => {
                     const Glyph = goals[g].icon;
@@ -520,7 +497,7 @@ export function Onboarding({
         )}
         {current === "tour" && (
           <section aria-labelledby="onboarding-tour" className="onboarding-tour">
-            <h2 id="onboarding-tour" tabIndex={-1} ref={heading}>{t("Das kann Flowplan", "What Flowplan does")}</h2>
+            <h2 id="onboarding-tour" tabIndex={-1} ref={heading}>{t("Das kann UNPAUSE", "What UNPAUSE does")}</h2>
             <div className="onboarding-tour-grid">
               <div role="tablist" aria-label={t("Funktionen", "Features")} aria-orientation="vertical" ref={featureTabs}>
                 {features.map((f, index) => (

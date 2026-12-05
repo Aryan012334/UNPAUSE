@@ -103,6 +103,8 @@ export function HeroSceneClient() {
       const camera = new THREE.PerspectiveCamera(45, 1, 0.1, 100);
       camera.position.set(0, 1.5, 7);
       camera.lookAt(0, 0, 0);
+      const heroGroup = new THREE.Group();
+      scene.add(heroGroup);
 
       // --- Lights ---
       scene.add(new THREE.AmbientLight(0x1a1a2e, 1));
@@ -119,7 +121,7 @@ export function HeroSceneClient() {
       const laptopBodyMat = new THREE.MeshStandardMaterial({ color: 0x1e1e2e, metalness: 0.8, roughness: 0.3 });
       const laptopBody = new THREE.Mesh(laptopBodyGeo, laptopBodyMat);
       laptopBody.position.set(-2.2, 0, 0);
-      scene.add(laptopBody);
+      heroGroup.add(laptopBody);
 
       // Laptop screen
       const laptopScreenGeo = new THREE.BoxGeometry(1.8, 1.1, 0.06);
@@ -127,7 +129,7 @@ export function HeroSceneClient() {
       const laptopScreen = new THREE.Mesh(laptopScreenGeo, laptopScreenMat);
       laptopScreen.position.set(-2.2, 0.62, -0.57);
       laptopScreen.rotation.x = -Math.PI * 0.08;
-      scene.add(laptopScreen);
+      heroGroup.add(laptopScreen);
 
       // Screen glow plane (emissive)
       const glowGeo = new THREE.PlaneGeometry(1.6, 0.9);
@@ -135,21 +137,46 @@ export function HeroSceneClient() {
       const glow = new THREE.Mesh(glowGeo, glowMat);
       glow.position.set(-2.2, 0.62, -0.54);
       glow.rotation.x = -Math.PI * 0.08;
-      scene.add(glow);
+      heroGroup.add(glow);
+
+      // Tiny, readable UI marks make the laptop feel like an active workspace.
+      const workspaceUi = new THREE.Group();
+      const uiLineGeo = new THREE.BoxGeometry(0.72, 0.035, 0.012);
+      const uiLineMat = new THREE.MeshBasicMaterial({ color: 0x9aa7d8, transparent: true, opacity: 0.72 });
+      const uiAccentMat = new THREE.MeshBasicMaterial({ color: 0x66d9ef, transparent: true, opacity: 0.92 });
+      for (let i = 0; i < 4; i++) {
+        const line = new THREE.Mesh(uiLineGeo, i === 0 ? uiAccentMat : uiLineMat);
+        line.position.set(-0.34, 0.91 - i * 0.15, 0);
+        line.scale.x = i === 2 ? 0.72 : 1;
+        workspaceUi.add(line);
+      }
+      workspaceUi.position.set(-2.2, 0, -0.515);
+      workspaceUi.rotation.x = -Math.PI * 0.08;
+      heroGroup.add(workspaceUi);
 
       // Phone body
       const phoneBodyGeo = new THREE.BoxGeometry(0.5, 0.95, 0.07);
       const phoneBodyMat = new THREE.MeshStandardMaterial({ color: 0x1e1e2e, metalness: 0.9, roughness: 0.2 });
       const phoneBody = new THREE.Mesh(phoneBodyGeo, phoneBodyMat);
       phoneBody.position.set(2.2, 0.3, 0);
-      scene.add(phoneBody);
+      heroGroup.add(phoneBody);
 
       // Phone screen
       const phoneScreenGeo = new THREE.PlaneGeometry(0.4, 0.75);
       const phoneScreenMat = new THREE.MeshBasicMaterial({ color: 0x0d0d14, transparent: true, opacity: 0.9 });
       const phoneScreen = new THREE.Mesh(phoneScreenGeo, phoneScreenMat);
       phoneScreen.position.set(2.2, 0.3, 0.041);
-      scene.add(phoneScreen);
+      heroGroup.add(phoneScreen);
+      const phoneUi = new THREE.Group();
+      const phoneLineGeo = new THREE.BoxGeometry(0.27, 0.025, 0.008);
+      const phoneLineMat = new THREE.MeshBasicMaterial({ color: 0xa8b3e4, transparent: true, opacity: 0.8 });
+      for (let i = 0; i < 4; i++) {
+        const line = new THREE.Mesh(phoneLineGeo, i === 0 ? uiAccentMat : phoneLineMat);
+        line.position.set(2.2, 0.56 - i * 0.13, 0.05);
+        phoneUi.add(line);
+      }
+      phoneUi.position.z = 0;
+      heroGroup.add(phoneUi);
 
       // --- Checkpoint node (floating sphere in center) ---
       const checkpointGeo = new THREE.SphereGeometry(0.14, 16, 16);
@@ -162,12 +189,47 @@ export function HeroSceneClient() {
       });
       const checkpoint = new THREE.Mesh(checkpointGeo, checkpointMat);
       checkpoint.position.set(0, 0.8, 0);
-      scene.add(checkpoint);
+      heroGroup.add(checkpoint);
+      const checkpointRingGeo = new THREE.TorusGeometry(0.28, 0.012, 8, 48);
+      const checkpointRingMat = new THREE.MeshBasicMaterial({ color: 0x80eaff, transparent: true, opacity: 0.72 });
+      const checkpointRing = new THREE.Mesh(checkpointRingGeo, checkpointRingMat);
+      checkpointRing.position.copy(checkpoint.position);
+      checkpointRing.rotation.x = Math.PI * 0.35;
+      heroGroup.add(checkpointRing);
+
+      // A suspended, compact representation of the page and selected task.
+      const contextCards = new THREE.Group();
+      const cardGeo = new THREE.BoxGeometry(0.48, 0.32, 0.035);
+      const cardMat = new THREE.MeshStandardMaterial({ color: 0x111a35, emissive: 0x1d2b5a, emissiveIntensity: 0.55, metalness: 0.4, roughness: 0.4, transparent: true, opacity: 0.92 });
+      const cardLineGeo = new THREE.BoxGeometry(0.29, 0.018, 0.012);
+      const cardLineMat = new THREE.MeshBasicMaterial({ color: 0xbac5f4, transparent: true, opacity: 0.76 });
+      const cardA = new THREE.Mesh(cardGeo, cardMat);
+      cardA.position.set(-0.34, 0.29, 0.12);
+      const cardB = new THREE.Mesh(cardGeo, cardMat);
+      cardB.position.set(0.34, -0.08, -0.08);
+      cardB.rotation.y = -0.16;
+      contextCards.add(cardA, cardB);
+      for (const [x, y, z] of [[-0.34, 0.32, 0.145], [-0.34, 0.24, 0.145], [0.34, -0.05, -0.055], [0.34, -0.13, -0.055]] as const) {
+        const line = new THREE.Mesh(cardLineGeo, cardLineMat);
+        line.position.set(x, y, z);
+        contextCards.add(line);
+      }
+      heroGroup.add(contextCards);
+
+      const bridgeCurve = new THREE.CatmullRomCurve3([
+        new THREE.Vector3(-2.2, 0.62, -0.5),
+        new THREE.Vector3(-1.25, 1.25, -0.18),
+        new THREE.Vector3(0, 1.32, -0.06),
+        new THREE.Vector3(1.22, 0.84, 0.02),
+        new THREE.Vector3(2.2, 0.3, 0.04),
+      ]);
+      const bridgeGeo = new THREE.TubeGeometry(bridgeCurve, 48, 0.012, 6, false);
+      const bridgeMat = new THREE.MeshBasicMaterial({ color: 0x7778ff, transparent: true, opacity: 0.52 });
+      heroGroup.add(new THREE.Mesh(bridgeGeo, bridgeMat));
 
       // --- Sync trail particles ---
       const PARTICLE_COUNT = 60;
       const positions = new Float32Array(PARTICLE_COUNT * 3);
-      const alphas = new Float32Array(PARTICLE_COUNT);
       const particleGeo = new THREE.BufferGeometry();
       particleGeo.setAttribute("position", new THREE.BufferAttribute(positions, 3));
       const particleMat = new THREE.PointsMaterial({
@@ -178,7 +240,7 @@ export function HeroSceneClient() {
         blending: THREE.AdditiveBlending,
       });
       const particles = new THREE.Points(particleGeo, particleMat);
-      scene.add(particles);
+      heroGroup.add(particles);
 
       // --- Particle state ---
       const particlePhase = Array.from({ length: PARTICLE_COUNT }, (_, i) => i / PARTICLE_COUNT);
@@ -196,8 +258,13 @@ export function HeroSceneClient() {
         if (!canvas) return;
         const w = canvas.clientWidth;
         const h = canvas.clientHeight;
+        if (!w || !h) return;
         renderer.setSize(w, h, false);
         camera.aspect = w / h;
+        // Keep both devices and the checkpoint visible in a portrait hero.
+        const portrait = w < h;
+        heroGroup.scale.setScalar(portrait ? 0.62 : 1);
+        camera.position.z = portrait ? 8.4 : 7;
         camera.updateProjectionMatrix();
       }
       resize();
@@ -209,7 +276,10 @@ export function HeroSceneClient() {
       let t = 0;
 
       function animate() {
-        if (!running || disposed) return;
+        if (!running || disposed) {
+          animId = undefined;
+          return;
+        }
         animId = requestAnimationFrame(animate);
         t += 0.008;
 
@@ -221,6 +291,9 @@ export function HeroSceneClient() {
         // Checkpoint pulse
         const pulse = 1 + 0.08 * Math.sin(t * 3);
         checkpoint.scale.setScalar(pulse);
+        checkpointRing.scale.setScalar(1 + 0.08 * Math.sin(t * 2.3));
+        contextCards.position.y = Math.sin(t * 0.7) * 0.035;
+        contextCards.rotation.y = Math.sin(t * 0.35) * 0.035;
         checkpointMat.emissiveIntensity = 1.2 + 0.6 * Math.sin(t * 2);
 
         // Particles travel from laptop → checkpoint → phone
@@ -245,9 +318,10 @@ export function HeroSceneClient() {
             z = 0;
           }
 
-          positions[i * 3] = x + (Math.random() - 0.5) * 0.05;
-          positions[i * 3 + 1] = y + (Math.random() - 0.5) * 0.03;
-          positions[i * 3 + 2] = z;
+          // Deterministic micro-drift avoids flicker while keeping the path alive.
+          positions[i * 3] = x + Math.sin(i * 17.13) * 0.018;
+          positions[i * 3 + 1] = y + Math.cos(i * 7.91) * 0.014;
+          positions[i * 3 + 2] = z + Math.sin(i * 3.7) * 0.012;
         }
         particleGeo.attributes.position.needsUpdate = true;
 
@@ -292,8 +366,8 @@ export function HeroSceneClient() {
         resizeObserver.disconnect();
 
         // Dispose geometries and materials
-        [laptopBodyGeo, laptopScreenGeo, glowGeo, phoneBodyGeo, phoneScreenGeo, checkpointGeo, particleGeo].forEach((g) => g.dispose());
-        [laptopBodyMat, laptopScreenMat, glowMat, phoneBodyMat, phoneScreenMat, checkpointMat, particleMat].forEach((m) => m.dispose());
+        [laptopBodyGeo, laptopScreenGeo, glowGeo, uiLineGeo, phoneBodyGeo, phoneScreenGeo, phoneLineGeo, checkpointGeo, checkpointRingGeo, cardGeo, cardLineGeo, bridgeGeo, particleGeo].forEach((g) => g.dispose());
+        [laptopBodyMat, laptopScreenMat, glowMat, uiLineMat, uiAccentMat, phoneBodyMat, phoneScreenMat, phoneLineMat, checkpointMat, checkpointRingMat, cardMat, cardLineMat, bridgeMat, particleMat].forEach((m) => m.dispose());
         renderer.dispose();
       }
 

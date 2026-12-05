@@ -73,9 +73,8 @@ test("the e-mail confirmation link signs in only where other sign-ins would (SSO
   assert.match(verify, /const here = [^;]*!\(await ssoOnlyAccount\(userId\)\)/);
 });
 
-test("starting a demo while signed in ends the previous session", () => {
-  const trial = block(authRoute(), 'if (action === "trial") {', 900);
-  const ends = trial.indexOf('run("DELETE FROM sessions WHERE token=?", hash(previous))');
-  assert.ok(ends > 0, "the previous session row is deleted");
-  assert.ok(ends < trial.indexOf("issueSession("), "before the demo session is issued");
+test("the public trial action is removed", () => {
+  const route = authRoute();
+  assert.doesNotMatch(route, /if \(action === "trial"\)/);
+  assert.match(route, /REMOVED: UNPAUSE has no public demo/);
 });

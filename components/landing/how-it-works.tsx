@@ -5,7 +5,7 @@ const steps = [
     number: "01",
     title: "Capture",
     description:
-      "UNPAUSE automatically captures your meaningful working context locally as you work — your current page, filters, selected item, open panels, scroll position, and unfinished draft.",
+      "UNPAUSE saves supported context locally as you work — your active workspace, page, route, scroll position, and editor selection where available. It does not store draft text.",
     color: "#6366f1",
     icon: "⬛",
   },
@@ -21,7 +21,7 @@ const steps = [
     number: "03",
     title: "Resume",
     description:
-      "On another device, sign in and choose Resume. UNPAUSE retrieves the last synchronized checkpoint, revalidates your permissions, and restores your workspace exactly where you left off.",
+      "On another device, sign in and choose Resume. UNPAUSE retrieves the last synchronized checkpoint, revalidates your permissions, and restores the supported workspace context.",
     color: "#a78bfa",
     icon: "⬛",
   },

@@ -41,13 +41,16 @@ export async function saveLocalCheckpoint(checkpoint: RecoveryCheckpointV1): Pro
   }
 }
 
-export async function getLocalCheckpoints(): Promise<RecoveryCheckpointV1[]> {
+export async function getLocalCheckpoints(userId?: string): Promise<RecoveryCheckpointV1[]> {
   try {
     const db = await openDb();
     return new Promise((resolve, reject) => {
       const tx = db.transaction(STORE_NAME, "readonly");
       const req = tx.objectStore(STORE_NAME).index("capturedAt").getAll();
-      req.onsuccess = () => resolve((req.result as RecoveryCheckpointV1[]).reverse());
+      req.onsuccess = () => {
+        const checkpoints = (req.result as RecoveryCheckpointV1[]).reverse();
+        resolve(userId ? checkpoints.filter((checkpoint) => checkpoint.userId === userId) : checkpoints);
+      };
       req.onerror = () => reject(req.error);
     });
   } catch {
@@ -60,7 +63,12 @@ export async function getLatestLocalCheckpoint(): Promise<RecoveryCheckpointV1 |
   return all[0] ?? null;
 }
 
-export async function markLocalCheckpointSynced(checkpointId: string, revision: number, synchronizedAt: string): Promise<void> {
+export async function markLocalCheckpointSynced(
+  checkpointId: string,
+  revision: number,
+  synchronizedAt: string,
+  acknowledgedCaptureAt: string,
+): Promise<void> {
   try {
     const db = await openDb();
     const tx = db.transaction(STORE_NAME, "readwrite");
@@ -68,7 +76,12 @@ export async function markLocalCheckpointSynced(checkpointId: string, revision: 
     const request = store.get(checkpointId);
     request.onsuccess = () => {
       const checkpoint = request.result as RecoveryCheckpointV1 | undefined;
-      if (checkpoint) store.put({ ...checkpoint, revision, synchronizedAt });
+      // A newer capture may have replaced the same stable workspace key while
+      // this request was in flight. Never mark that newer local context synced
+      // when the server acknowledged an older payload.
+      if (checkpoint && checkpoint.capturedAt === acknowledgedCaptureAt) {
+        store.put({ ...checkpoint, revision, synchronizedAt });
+      }
     };
     await new Promise<void>((resolve, reject) => {
       tx.oncomplete = () => resolve();
@@ -88,7 +101,11 @@ export async function clearOldLocalCheckpoints(keepCount = 5): Promise<void> {
       req.onsuccess = () => resolve((req.result as RecoveryCheckpointV1[]).reverse());
       req.onerror = () => reject(req.error);
     });
-    const toDelete = all.slice(keepCount);
+    // Unsynchronized entries are the only copy of offline work and must never
+    // be evicted by local history cleanup. Apply the retention limit only to
+    // checkpoints already acknowledged by the server.
+    const synchronized = all.filter((checkpoint) => checkpoint.synchronizedAt);
+    const toDelete = synchronized.slice(keepCount);
     if (!toDelete.length) return;
     const tx = db.transaction(STORE_NAME, "readwrite");
     for (const cp of toDelete) tx.objectStore(STORE_NAME).delete(cp.checkpointId);

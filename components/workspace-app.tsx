@@ -768,10 +768,10 @@ export default function WorkspaceApp({
     return () => window.removeEventListener("scroll", capturePosition);
   }, [boot.user.id, boot.workspace.id, pageId]);
   useEffect(() => {
-    const reconnect = () => void syncPendingCheckpoints();
+    const reconnect = () => void syncPendingCheckpoints(boot.user.id);
     window.addEventListener("online", reconnect);
     return () => window.removeEventListener("online", reconnect);
-  }, []);
+  }, [boot.user.id]);
   // The workspace's automatic link rules (#202) for every editor; set while
   // rendering so editors created in this render already have them.
   setAutoLinkRules(boot.linkRules);
@@ -5532,7 +5532,17 @@ export default function WorkspaceApp({
           </div>
           {/* Offline: a small icon instead of a banner over the page (#296). */}
           {!online && <OfflineStatus />}
-          <SyncIndicator compact />
+          <button
+            type="button"
+            className="icon-button"
+            aria-label={t("Wiederherstellung öffnen", "Open checkpoint recovery")}
+            aria-haspopup="dialog"
+            aria-expanded={resumeWork}
+            title={t("Gespeicherte Arbeit und Synchronisierungsstatus", "Saved work and synchronization status")}
+            onClick={() => setResumeWork(true)}
+          >
+            <SyncIndicator compact />
+          </button>
           {screen === "page" && data?.offlineNew && localOpen ? (
             <span className="topbar-note journal-draft-note">
               <OfflineMark state={localOpen.state} />

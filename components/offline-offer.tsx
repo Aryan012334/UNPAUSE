@@ -85,8 +85,8 @@ export function OfflineOfferPanel({
     <div className="offline-offer-panel">
       <p id={headingId ? `${headingId}-text` : undefined}>
         {t(
-          "Offline-Nutzung ist auf jedem Gerät zuerst aus. Eingeschaltet speichert Flowplan die App (einmal je Version, etwa 15–20 MB) und die Seiten dieses Arbeitsbereichs auf diesem Gerät, damit du sie ohne Verbindung öffnen kannst; Einträge in Datenbanken lassen sich auch offline ändern und werden nachgereicht, sobald du wieder online bist. Solange Flowplan geöffnet ist, bleibt die Kopie aktuell.",
-          "Offline use starts switched off on every device. Switched on, Flowplan stores the app (once per version, about 15–20 MB) and this workspace's pages on this device, so you can open them without a connection; database records can be changed offline too and are sent once you are back online. While Flowplan is open, the copy stays current.",
+          "Offline-Nutzung ist auf jedem Gerät zuerst aus. Eingeschaltet speichert UNPAUSE die App (einmal je Version, etwa 15–20 MB) und die Seiten dieses Arbeitsbereichs auf diesem Gerät, damit du sie ohne Verbindung öffnen kannst; Einträge in Datenbanken lassen sich auch offline ändern und werden nachgereicht, sobald du wieder online bist. Solange UNPAUSE geöffnet ist, bleibt die Kopie aktuell.",
+          "Offline use starts switched off on every device. Switched on, UNPAUSE stores the app (once per version, about 15–20 MB) and this workspace's pages on this device, so you can open them without a connection; database records can be changed offline too and are sent once you are back online. While UNPAUSE is open, the copy stays current.",
         )}
       </p>
       <p className="muted small">

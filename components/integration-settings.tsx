@@ -74,8 +74,8 @@ function McpSettings({ origin, token }: { origin: string; token: string }) {
       id="mcp"
       title={t("KI-Assistenten (MCP)", "AI assistants (MCP)")}
       description={t(
-        "Verbinde Claude, ChatGPT oder andere MCP-Clients mit deinem Flowplan. Sie suchen, lesen und – mit einem Schreib-Token – legen Seiten und Datensätze an, immer nur mit deinen Rechten. Lege dafür oben ein eigenes Token an.",
-        "Connect Claude, ChatGPT or other MCP clients to your Flowplan. They search, read and – with a write token – create pages and records, always with your permissions only. Create a dedicated token above.",
+        "Verbinde Claude, ChatGPT oder andere MCP-Clients mit deinem UNPAUSE-Arbeitsbereich. Sie suchen, lesen und – mit einem Schreib-Token – legen Seiten und Datensätze an, immer nur mit deinen Rechten. Lege dafür oben ein eigenes Token an.",
+        "Connect Claude, ChatGPT or other MCP clients to your UNPAUSE workspace. They search, read and – with a write token – create pages and records, always with your permissions only. Create a dedicated token above.",
       )}
     >
       <SettingRow label={t("Adresse", "Address")} description={t("Streamable HTTP; das Token kommt in die Kopfzeile Authorization.", "Streamable HTTP; the token goes into the Authorization header.")}>

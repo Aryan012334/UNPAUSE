@@ -60,14 +60,14 @@ async function readBody(req: Request) {
 }
 
 async function handlePOST(req: Request) {
-  // Browsers send an Origin; only Flowplan's own is accepted (DNS rebinding).
+  // Browsers send an Origin; only this instance's own is accepted (DNS rebinding).
   const origin = req.headers.get("origin");
   if (origin && origin !== new URL(appUrl()).origin) return rpcError(403, -32000, "Origin not allowed.");
   // Blocked addresses (Administration → Sicherheit) count as signed out, as
   // on every other route.
   const user = (await blockedRequest(req.headers)) ? null : await identityFromApiToken(req.headers.get("authorization"));
   if (!user || user.demo)
-    return rpcError(401, -32001, "A personal Flowplan API token is required (Authorization: Bearer fp_…).", {
+    return rpcError(401, -32001, "A personal UNPAUSE API token is required (Authorization: Bearer fp_…).", {
       "WWW-Authenticate": 'Bearer realm="flowplan"',
     });
   if (limited(user.id)) {

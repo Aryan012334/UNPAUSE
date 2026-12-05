@@ -152,8 +152,8 @@ export default function DatabaseStudy({
         <h3>{t("Lernkarten aus dieser Datenbank", "Flashcards from this database")}</h3>
         <p className="muted">
           {t(
-            "Jeder Eintrag wird zur Karte: Wähle, was auf die Vorderseite und was auf die Rückseite kommt. Flowplan plant die Wiederholungen für jede Person einzeln.",
-            "Every record becomes a card: choose what goes on the front and what on the back. Flowplan schedules the reviews for each person on their own.",
+            "Jeder Eintrag wird zur Karte: Wähle, was auf die Vorderseite und was auf die Rückseite kommt. UNPAUSE plant die Wiederholungen für jede Person einzeln.",
+            "Every record becomes a card: choose what goes on the front and what on the back. UNPAUSE schedules the reviews for each person on their own.",
           )}
         </p>
         {editable ? (
@@ -598,7 +598,7 @@ export function StudySetup({
         <p className="muted">
           {preview !== null
             ? t(`Vorschau: ${rows.length} Einträge → ${preview} Karten`, `Preview: ${rows.length} records → ${preview} cards`)
-            : t("Karten aus Dokumenten zählt Flowplan nach dem Speichern.", "Flowplan counts cards from documents after saving.")}
+            : t("Karten aus Dokumenten zählt UNPAUSE nach dem Speichern.", "UNPAUSE counts cards from documents after saving.")}
           {" · "}
           {t("Dein Lernstand und der aller anderen bleibt erhalten.", "Your learning state and everyone else's is kept.")}
         </p>

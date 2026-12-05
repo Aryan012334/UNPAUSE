@@ -103,8 +103,8 @@ export function DeadManSwitchSettings({ onError }: { onError: (message: string) 
       id="deadman"
       title={t("Nachricht bei Inaktivität", "Inactivity message")}
       description={t(
-        "Nutzt du Flowplan eine gewählte Zeit lang nicht, verschickt Flowplan eine Notiz von dir an Menschen, die du auswählst – etwa damit deine Familie weiß, wie sie an deine Daten kommt. Vorher erinnern wir dich 7, 3 und 1 Tag vorher; jede Nutzung setzt die Frist zurück.",
-        "If you do not use Flowplan for a chosen time, Flowplan sends a note of yours to people you choose – so your family knows how to reach your data, for example. We remind you 7, 3 and 1 day before; any use resets the period.",
+        "Nutzt du UNPAUSE eine gewählte Zeit lang nicht, verschickt UNPAUSE eine Notiz von dir an Menschen, die du auswählst – etwa damit deine Familie weiß, wie sie an deine Daten kommt. Vorher erinnern wir dich 7, 3 und 1 Tag vorher; jede Nutzung setzt die Frist zurück.",
+        "If you do not use UNPAUSE for a chosen time, UNPAUSE sends a note of yours to people you choose – so your family knows how to reach your data, for example. We remind you 7, 3 and 1 day before; any use resets the period.",
       )}
     >
       {/* Not available: said once, by the row below with its reason (#579). */}
@@ -117,8 +117,8 @@ export function DeadManSwitchSettings({ onError }: { onError: (message: string) 
                   "The administration switched the inactivity message off for this instance. Meanwhile no reminders and no messages are sent.",
                 )
               : t(
-                  "Auf dieser Instanz ist kein E-Mail-Versand eingerichtet. Ohne ihn kann Flowplan dich nicht erinnern und keine Nachricht verschicken.",
-                  "This instance has no e-mail delivery set up. Without it Flowplan can neither remind you nor send a message.",
+                  "Auf dieser Instanz ist kein E-Mail-Versand eingerichtet. Ohne ihn kann UNPAUSE dich nicht erinnern und keine Nachricht verschicken.",
+                  "This instance has no e-mail delivery set up. Without it UNPAUSE can neither remind you nor send a message.",
                 )}
           </p>
         </SettingRow>

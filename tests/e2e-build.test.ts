@@ -48,14 +48,16 @@ test("next.config.ts refuses the switch in an image build (FLOWPLAN_CHANNEL)", (
   assert.equal(JSON.parse(specs.stdout.trim().split("\n").at(-1)!).FLOWPLAN_E2E_BUILD, "1");
 });
 
-test("the demo sign-in outside production as before; in production only with both halves", async () => {
+test("demo sign-in is off outside the isolated browser-test build", async () => {
   const { demoSignInAllowed } = await import("../lib/e2e-build");
   const env = process.env as Record<string, string | undefined>;
   const before = { NODE_ENV: env.NODE_ENV, FLOWPLAN_E2E_DEMO: env.FLOWPLAN_E2E_DEMO };
   try {
     env.NODE_ENV = "development";
     delete env.FLOWPLAN_E2E_DEMO;
-    assert.equal(demoSignInAllowed(), true);
+    assert.equal(demoSignInAllowed(), false);
+    env.NODE_ENV = "test";
+    assert.equal(demoSignInAllowed(), false);
     // Under tsx nothing is compiled in: the module was loaded without
     // FLOWPLAN_E2E_BUILD=1, like a normal build.
     env.NODE_ENV = "production";

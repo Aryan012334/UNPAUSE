@@ -297,8 +297,8 @@ export function useNotebookAudio({
         name === "NotFoundError" || name === "OverconstrainedError"
           ? t("Kein Mikrofon gefunden.", "No microphone found.")
           : t(
-              "Kein Zugriff auf das Mikrofon. Erlaube es in den Einstellungen des Browsers oder – in der App – unter Einstellungen › Flowplan › Mikrofon.",
-              "No access to the microphone. Allow it in the browser settings or – in the app – under Settings › Flowplan › Microphone.",
+              "Kein Zugriff auf das Mikrofon. Erlaube es in den Einstellungen des Browsers oder – in der App – unter Einstellungen › UNPAUSE › Mikrofon.",
+              "No access to the microphone. Allow it in the browser settings or – in the app – under Settings › UNPAUSE › Microphone.",
             ),
       );
     }

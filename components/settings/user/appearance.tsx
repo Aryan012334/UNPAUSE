@@ -20,8 +20,7 @@ import { useKeyboardHints } from "@/lib/keyboard-hints";
 import { useInFlowplanApp } from "@/lib/native-app";
 import { CircleHalf, Gift, Keyboard, Moon, Sun } from "@phosphor-icons/react";
 import { useEffect, useRef, useState } from "react";
-import { LANGUAGES, LOCALES, isLocale } from "@/lib/i18n";
-import { clearLocale, setLocale, useT } from "../../i18n";
+import { useT } from "../../i18n";
 import { Select } from "../../select";
 import { CONTROL, SaveState, SettingGroup, SettingRow, Switch, SwitchRow, useSaveState } from "../../settings-ui";
 import { setLineNumbersByDefault, useLineNumbersByDefault } from "@/lib/code-block-prefs";
@@ -248,29 +247,7 @@ export default function AppearanceSection() {
   return (
     <>
       <AppearancePreview />
-      <SettingGroup id="language" title={t("Sprache und Erscheinungsbild", "Language and appearance")}>
-        <SettingRow anchor="ui-language" label={t("Sprache", "Language")} description={t("Gilt auf allen Geräten, auch für E-Mails und Push-Hinweise.", "Applies on all devices, also to e-mails and push notifications.")}>
-          <SaveState status={status} />
-          <Select
-            className={`language-select ${CONTROL.md}`}
-            name="profile-language"
-            aria-label={t("Sprache", "Language")}
-            value={boot.language ?? ""}
-            onChange={(e) => {
-              const value = isLocale(e.target.value) ? e.target.value : null;
-              void run(async () => {
-                await mutate({ action: "profile.language", language: value });
-                if (value) setLocale(value);
-                else clearLocale();
-              });
-            }}
-          >
-            <option value="">{`🌐 ${inApp ? t("Automatisch (folgt dem Gerät)", "Automatic (follows the device)") : t("Automatisch (folgt dem Browser)", "Automatic (follows the browser)")}`}</option>
-            {LOCALES.map((l) => (
-              <option key={l} value={l} lang={l}>{`${LANGUAGES[l].flag} ${LANGUAGES[l].name}`}</option>
-            ))}
-          </Select>
-        </SettingRow>
+      <SettingGroup id="appearance" title={t("Erscheinungsbild", "Appearance")}>
         <SettingRow
           anchor="color-theme"
           label={t("Erscheinungsbild", "Appearance")}
@@ -342,7 +319,7 @@ export default function AppearanceSection() {
           label={t("Schriftart", "Font")}
           description={t(
             "Die Schrift von Menüs, Texten und Seiten, auch in Einträgen und Kommentaren. Große Überschriften, Code und Seiten in Serif oder Mono behalten ihre Schrift. Standard: die Schrift des Arbeitsbereichs oder Flowplans eigene. Seiten, die du teilst oder veröffentlichst, sehen andere ebenso. Gilt auf allen Geräten.",
-            "The typeface of menus, text and pages, also in records and comments. Large headings, code and pages set in serif or mono keep theirs. Default: the workspace's typeface or Flowplan's own. Pages you share or publish look the same to others. Applies on all devices.",
+            "The typeface of menus, text and pages, also in records and comments. Large headings, code and pages set in serif or mono keep theirs. Default: the workspace's typeface or UNPAUSE's own. Pages you share or publish look the same to others. Applies on all devices.",
           )}
         >
           <SaveState status={fontStatus} />
@@ -435,7 +412,7 @@ export default function AppearanceSection() {
           label={t("Beim Öffnen auf dem Handy", "When opening on a phone")}
           description={t(
             "Schnellerfassung: Öffnest du Flowplan auf dem Handy (App, installierte Web-App oder Browser), erscheint zuerst das Erfassen – Titel antippen ist nicht nötig, die Tastatur ist da. Nach dem Sichern geht es mit „Noch eins“ weiter oder mit „Zur App“ in den Arbeitsbereich. Links, Mitteilungen und Teilen öffnen weiter ihr Ziel; Tablets und Computer zeigen immer die Startseite. Gilt auf allen Geräten.",
-            "Quick capture: when you open Flowplan on a phone (app, installed web app or browser), capturing comes first – no need to tap the title, the keyboard is up. After saving, “One more” goes on, “To the app” opens the workspace. Links, notifications and sharing still open their target; tablets and computers always show the home page. Applies on all devices.",
+            "Quick capture: when you open UNPAUSE on a phone (app, installed web app or browser), capturing comes first – no need to tap the title, the keyboard is up. After saving, “One more” goes on, “To the app” opens the workspace. Links, notifications and sharing still open their target; tablets and computers always show the home page. Applies on all devices.",
           )}
         >
           <SaveState status={startStatus} />
@@ -591,7 +568,7 @@ export default function AppearanceSection() {
           label={t("draw.io-Design", "draw.io theme")}
           description={t(
             "Hell oder dunkel beim Bearbeiten von draw.io-Diagrammen; Automatisch folgt Flowplan. Nur auf diesem Gerät.",
-            "Light or dark when editing draw.io diagrams; Automatic follows Flowplan. On this device only.",
+            "Light or dark when editing draw.io diagrams; Automatic follows UNPAUSE. On this device only.",
           )}
         >
           <div className="segmented" role="radiogroup" aria-label={t("draw.io-Design", "draw.io theme")}>
@@ -641,7 +618,7 @@ export default function AppearanceSection() {
             {t("Tastenkürzel anzeigen", "Show keyboard shortcuts")}
           </button>
         </SettingRow>
-        <SettingRow anchor="introduction" label={t("Einführung ansehen", "Show introduction")} description={t("Die kurze Tour durch Flowplan und die ersten Einstellungen, wie nach dem Anlegen des Kontos.", "The short tour of Flowplan and the first settings, as after creating your account.")}>
+        <SettingRow anchor="introduction" label={t("Einführung ansehen", "Show introduction")} description={t("Die kurze Tour durch UNPAUSE und die ersten Einstellungen, wie nach dem Anlegen des Kontos.", "The short tour of UNPAUSE and the first settings, as after creating your account.")}>
           <button type="button" className="button" onClick={() => window.dispatchEvent(new Event("flowplan:onboarding"))}>
             {t("Einführung starten", "Start introduction")}
           </button>
@@ -651,7 +628,7 @@ export default function AppearanceSection() {
           label={t("Neuigkeiten nach Updates", "What’s new after updates")}
           description={t(
             "Nach einem Update von Flowplan einmal zeigen, was sich geändert hat. Nur Breaking Changes: nur wenn sich etwas so ändert, dass du dich darauf einstellen musst. Gilt auf allen Geräten.",
-            "After Flowplan was updated, show once what changed. Only breaking changes: only when something changes in a way you need to adapt to. Applies on all devices.",
+            "After UNPAUSE was updated, show once what changed. Only breaking changes: only when something changes in a way you need to adapt to. Applies on all devices.",
           )}
         >
           <SaveState status={notesStatus} />
@@ -761,7 +738,7 @@ function LookChoiceRows({ boot, status, save }: { boot: Bootstrap; status: Retur
         label={label}
         description={t(
           "Die Darstellung, die Eigentümer für ihren Arbeitsbereich gewählt haben, Flowplans eigene oder deine eigene Akzentfarbe mit Hintergrund – nur für dich, in allen Arbeitsbereichen und auf allen Geräten.",
-          "The look owners chose for their workspace, Flowplan's own, or your own accent colour and background – just for you, in every workspace and on all devices.",
+          "The look owners chose for their workspace, UNPAUSE's own, or your own accent colour and background – just for you, in every workspace and on all devices.",
         )}
       >
         <SaveState status={status} />
@@ -769,7 +746,7 @@ function LookChoiceRows({ boot, status, save }: { boot: Bootstrap; status: Retur
           {(
             [
               ["workspace", t("Arbeitsbereich", "Workspace")],
-              ["flowplan", t("Flowplan", "Flowplan")],
+              ["flowplan", t("Flowplan", "UNPAUSE default")],
               ["own", t("Eigene", "Your own")],
             ] as const
           ).map(([value, text]) => (

@@ -70,7 +70,7 @@ export const GET = withRequestLocale(async (req: Request, { params }: { params: 
       return desktopPage(locale, {
         title: say("Kalender nicht verbunden", "Calendar not connected"),
         text,
-        body: `<a class="button" href="/#settings">${say("Zurück zu Flowplan", "Back to Flowplan")}</a>`,
+        body: `<a class="button" href="/#settings">${say("Zurück zu UNPAUSE", "Back to UNPAUSE")}</a>`,
       });
     }
   }

@@ -188,7 +188,7 @@ export default function Login({
   const passwordId = useId();
   // One line: "Stay signed in" on the left, "Forgot password?" on the right.
   const rememberBox = rememberAvailable && (!desktopApp || (passwordForm && !appKey)) && (
-    <label className="login-remember" title={t("Nur auf eigenen Geräten. Die Anmeldung bleibt bestehen, solange du Flowplan nutzt.", "Only on your own devices. You stay signed in while you use Flowplan.")}>
+    <label className="login-remember" title={t("Nur auf eigenen Geräten. Die Anmeldung bleibt bestehen, solange du UNPAUSE nutzt.", "Only on your own devices. You stay signed in while you use UNPAUSE.")}>
       <input type="checkbox" checked={remember} onChange={(e) => setRemember(e.target.checked)} />
       {t("Angemeldet bleiben", "Stay signed in")}
     </label>
@@ -383,8 +383,8 @@ export default function Login({
         failure.reason === "failed"
           ? `${t("Die App konnte die Anmeldung nicht öffnen", "The app could not open the sign-in")} (${failure.error || failure.stage}).`
           : t(
-              "Die App hat die Anmeldung nicht geöffnet. Aktualisiere die Flowplan-App und versuche es noch einmal. Passiert es wieder, melde es bitte – das Protokoll der Instanz enthält die Einzelheiten.",
-              "The app did not open the sign-in. Update the Flowplan app and try again. If it happens again, please report it – the instance's log has the details.",
+              "Die App hat die Anmeldung nicht geöffnet. Aktualisiere die installierte Begleit-App und versuche es noch einmal. Passiert es wieder, melde es bitte – das Protokoll der Instanz enthält die Einzelheiten.",
+              "The companion app did not open the sign-in. Update your installed app and try again. If it happens again, please report it – the instance's log has the details.",
             ),
       );
     });
@@ -414,7 +414,7 @@ export default function Login({
     ? [t("Aus einer Sicherung", "Restore from"), t("wiederherstellen.", "a backup.")]
     : mode === "register"
       ? firstAccount
-        ? [t("Willkommen bei", "Welcome to"), t("deinem Flowplan.", "your Flowplan.")]
+        ? [t("Willkommen bei", "Welcome to"), t("deinem UNPAUSE.", "UNPAUSE.")]
         : [t("Konto", "Create your"), t("erstellen.", "account.")]
       : mode === "confirm" || mode === "totp"
         ? [t("Fast", "Almost"), t("geschafft.", "there.")]
@@ -658,7 +658,7 @@ export default function Login({
           )}
           {desktopRequest && !notice && (
             <div role="status" className="login-notice">
-              {t("Melde dich an, um die Flowplan-App mit deinem Konto zu verbinden.", "Sign in to connect the Flowplan app to your account.")}
+              {t("Melde dich an, um die Begleit-App mit deinem Konto zu verbinden.", "Sign in to connect the companion app to your account.")}
             </div>
           )}
           {notice && (
@@ -782,8 +782,8 @@ export default function Login({
               {proxyOnly && !proxyName && !configured && (
                 <div className="callout">
                   {t(
-                    "Melde dich über das Portal an, über das du Flowplan erreichst – danach bist du hier automatisch angemeldet.",
-                    "Sign in through the portal you reach Flowplan from – you are then signed in here automatically.",
+                    "Melde dich über das Portal an, über das du diese UNPAUSE-Instanz erreichst – danach bist du hier automatisch angemeldet.",
+                    "Sign in through the portal you use to reach this UNPAUSE instance – you are then signed in here automatically.",
                   )}
                 </div>
               )}

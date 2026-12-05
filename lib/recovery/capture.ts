@@ -18,15 +18,20 @@ import { DEVICE_SESSION_KEY } from "./device-session";
 // Generated once per browser/device, persisted in localStorage.
 function getDeviceSessionId(): string {
   if (typeof localStorage === "undefined") return "unknown";
-  let id = localStorage.getItem(DEVICE_SESSION_KEY);
-  if (!id) {
-    // Use the browser's crypto.randomUUID (polyfilled by uuid-polyfill.ts).
-    id = (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function")
+  try {
+    let id = localStorage.getItem(DEVICE_SESSION_KEY);
+    if (!id) {
+      id = (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function")
+        ? crypto.randomUUID()
+        : `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+      localStorage.setItem(DEVICE_SESSION_KEY, id);
+    }
+    return id;
+  } catch {
+    return typeof crypto !== "undefined" && typeof crypto.randomUUID === "function"
       ? crypto.randomUUID()
       : `${Date.now()}-${Math.random().toString(36).slice(2)}`;
-    localStorage.setItem(DEVICE_SESSION_KEY, id);
   }
-  return id;
 }
 
 // --- State ---
@@ -35,8 +40,36 @@ let debounceTimer: ReturnType<typeof setTimeout> | null = null;
 let syncTimer: ReturnType<typeof setTimeout> | null = null;
 let retryDelayMs = 2000;
 let currentStatus: CheckpointStatus = "local";
-let lastRevision = 0;
 let activeEditorPosition: { pageId: string; anchor: number; head: number } | null = null;
+
+function checkpointIdFor(userId: string, workspaceId: string): string {
+  const key = `unpause:recovery:checkpoint:${userId}:${workspaceId}`;
+  try {
+    const existing = localStorage.getItem(key);
+    if (existing) return existing;
+    const id = typeof crypto !== "undefined" && crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+    localStorage.setItem(key, id);
+    return id;
+  } catch {
+    return typeof crypto !== "undefined" && crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+  }
+}
+
+function baseRevisionFor(userId: string, workspaceId: string): number {
+  try {
+    const value = Number(localStorage.getItem(`unpause:recovery:base:${userId}:${workspaceId}`) ?? 0);
+    return Number.isSafeInteger(value) && value >= 0 ? value : 0;
+  } catch {
+    return 0;
+  }
+}
+
+export function setRecoveryBaseRevision(userId: string, workspaceId: string, revision: number): void {
+  if (!Number.isSafeInteger(revision) || revision < 0) return;
+  try {
+    localStorage.setItem(`unpause:recovery:base:${userId}:${workspaceId}`, String(revision));
+  } catch {}
+}
 
 export function setActiveEditorPosition(position: { pageId: string; anchor: number; head: number }): void {
   activeEditorPosition = position;
@@ -73,16 +106,15 @@ export function buildCheckpoint(
 ): RecoveryCheckpointV1 {
   const deviceSession = getDeviceSessionId();
   const appVersion: string | undefined = (typeof window !== "undefined" && (window as { __NEXT_DATA__?: { buildId?: string } }).__NEXT_DATA__?.buildId) || undefined;
-  const id = typeof crypto !== "undefined" && crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(36).slice(2)}`;
-
   return {
     schemaVersion: 1,
-    checkpointId: id,
+    checkpointId: checkpointIdFor(userId, context.workspaceId),
     userId,
     workspaceId: context.workspaceId,
     deviceSessionId: deviceSession,
     capturedAt: new Date().toISOString(),
-    revision: lastRevision + 1,
+    baseRevision: baseRevisionFor(userId, context.workspaceId),
+    revision: baseRevisionFor(userId, context.workspaceId) + 1,
     context,
     metadata: {
       deviceLabel: undefined, // user can set this in settings
@@ -119,7 +151,7 @@ export async function captureCheckpoint(
   await clearOldLocalCheckpoints(5);
 
   // Schedule background sync.
-  scheduleSync();
+  scheduleSync(userId);
 }
 
 // Debounced capture: coalesces rapid changes into a single capture.
@@ -145,13 +177,13 @@ export async function captureNow(
 }
 
 // --- Sync ---
-function scheduleSync() {
+function scheduleSync(userId: string) {
   if (syncTimer) clearTimeout(syncTimer);
   // Sync after a short delay to batch multiple rapid saves.
   syncTimer = setTimeout(() => {
     // A newer capture may have replaced this timer; flush every local-first
     // checkpoint so offline work is not stranded behind the newest one.
-    void syncPendingCheckpoints();
+    void syncPendingCheckpoints(userId);
   }, 3000);
 }
 
@@ -170,9 +202,19 @@ export async function syncCheckpoint(checkpoint: RecoveryCheckpointV1): Promise<
     });
 
     if (res.ok) {
-      const data = await res.json() as { revision?: number; synchronizedAt?: string };
-      lastRevision = data.revision ?? lastRevision + 1;
-      await markLocalCheckpointSynced(checkpoint.checkpointId, lastRevision, data.synchronizedAt ?? new Date().toISOString());
+      const data = await res.json() as { revision?: number; synchronizedAt?: string; status?: "synced" | "conflict" };
+      const revision = data.revision ?? checkpoint.revision;
+      await markLocalCheckpointSynced(
+        checkpoint.checkpointId,
+        revision,
+        data.synchronizedAt ?? new Date().toISOString(),
+        checkpoint.capturedAt,
+      );
+      if (data.status === "conflict") {
+        setStatus("conflict");
+        return false;
+      }
+      setRecoveryBaseRevision(checkpoint.userId, checkpoint.workspaceId, revision);
       retryDelayMs = 2000;
       setStatus("synced");
       return true;
@@ -197,9 +239,9 @@ function retryCheckpoint(checkpoint: RecoveryCheckpointV1): void {
 }
 
 // Flush the latest local-first checkpoints after connectivity returns.
-export async function syncPendingCheckpoints(): Promise<void> {
+export async function syncPendingCheckpoints(userId: string): Promise<void> {
   if (typeof navigator === "undefined" || !navigator.onLine) return;
-  const pending = (await getLocalCheckpoints()).filter((checkpoint) => !checkpoint.synchronizedAt);
+  const pending = (await getLocalCheckpoints(userId)).filter((checkpoint) => !checkpoint.synchronizedAt);
   for (const checkpoint of pending) {
     if (!(await syncCheckpoint(checkpoint))) break;
   }

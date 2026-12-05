@@ -23,11 +23,8 @@ export function StorySection() {
               {[
                 ["Workspace", "Engineering"],
                 ["Page", "Sprint Planning"],
-                ["Task", "API Authentication"],
-                ["Filter", "In Progress"],
-                ["Details panel", "Open"],
                 ["Scroll", "65%"],
-                ["Draft", "Unfinished"],
+                ["Editor selection", "Saved locally"],
               ].map(([key, val]) => (
                 <div key={key} style={contextRow}>
                   <span style={keyStyle}>{key}</span>
@@ -52,11 +49,8 @@ export function StorySection() {
               {[
                 ["Workspace", "Engineering"],
                 ["Page", "Sprint Planning"],
-                ["Task", "API Authentication"],
-                ["Filter", "In Progress"],
-                ["Details panel", "Restored"],
                 ["Scroll", "65%"],
-                ["Draft", "Restored from server"],
+                ["Editor selection", "Restored"],
               ].map(([key, val]) => (
                 <div key={key} style={contextRow}>
                   <span style={keyStyle}>{key}</span>

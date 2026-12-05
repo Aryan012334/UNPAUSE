@@ -60,7 +60,7 @@ export function LitestreamWarning({ s, reload }: { s: SystemOverview; reload: ()
       confirm(
         t(
           "Flowplan jetzt neu starten? Alle sind für einen Moment getrennt. Der Container startet nur von selbst wieder, wenn er eine Neustart-Richtlinie hat (etwa restart: unless-stopped; in Coolify der Standard).",
-          "Restart Flowplan now? Everyone is disconnected for a moment. The container only starts again by itself if it has a restart policy (such as restart: unless-stopped; the default in Coolify).",
+          "Restart UNPAUSE now? Everyone is disconnected for a moment. The container only starts again by itself if it has a restart policy (such as restart: unless-stopped; the default in Coolify).",
         ),
       )
     )
@@ -99,7 +99,7 @@ export function LitestreamWarning({ s, reload }: { s: SystemOverview; reload: ()
     return (
       <p className="mon-note" role="status">
         <ArrowClockwise size={16} aria-hidden />
-        <span>{t("Flowplan startet neu und repariert dabei die Litestream-Replik. Die Seite verbindet sich danach von selbst wieder.", "Flowplan is restarting and repairs the Litestream replica on the way. The page reconnects by itself afterwards.")}</span>
+        <span>{t("Flowplan startet neu und repariert dabei die Litestream-Replik. Die Seite verbindet sich danach von selbst wieder.", "UNPAUSE is restarting and repairs the Litestream replica on the way. The page reconnects by itself afterwards.")}</span>
       </p>
     );
   if (!incident && !scheduled && memory)

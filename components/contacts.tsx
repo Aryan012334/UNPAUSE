@@ -721,8 +721,8 @@ function CardDavDialog({ pageId, active, onClose, onChange }: { pageId: string; 
       <section className="caldav-sync">
         <p className="muted small">
           {t(
-            "Die Kontakte erscheinen in Apple Kontakte, Thunderbird oder DAVx⁵ (Android) – nur lesend: Änderungen machst du hier in Flowplan. Du siehst dort nur, was du hier lesen darfst.",
-            "The contacts appear in Apple Contacts, Thunderbird or DAVx⁵ (Android) – read-only: you make changes here in Flowplan. You see there only what you may read here.",
+            "Die Kontakte erscheinen in Apple Kontakte, Thunderbird oder DAVx⁵ (Android) – nur lesend: Änderungen machst du hier in UNPAUSE. Du siehst dort nur, was du hier lesen darfst.",
+            "The contacts appear in Apple Contacts, Thunderbird or DAVx⁵ (Android) – read-only: you make changes here in UNPAUSE. You see there only what you may read here.",
           )}
         </p>
         {access ? (

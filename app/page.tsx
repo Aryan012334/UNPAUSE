@@ -26,7 +26,26 @@ import { loginOptions } from "@/lib/local-auth";
 import { marketplaceConfig } from "@/lib/marketplace-config";
 import { MarketplaceSignInReceiver } from "@/components/marketplace-signin-receiver";
 import { UnpauseLanding } from "@/components/landing/unpause-landing";
+import type { Metadata } from "next";
 export const dynamic = "force-dynamic";
+export async function generateMetadata({ searchParams }: {
+  searchParams: Promise<{ authError?: string; useTemplate?: string; invite?: string; join?: string; confirmed?: string; setup?: string }>;
+}): Promise<Metadata> {
+  const user = await currentUser();
+  const params = await searchParams;
+  const hasSpecialParam = !!(params.authError || params.useTemplate || params.invite || params.join || params.confirmed || params.setup);
+  // Only the anonymous marketing page is public and indexable. Authenticated
+  // workspaces and invitation/auth handoff URLs stay out of search results.
+  if (!user && !hasSpecialParam) {
+    return {
+      title: "UNPAUSE — Never lose your flow.",
+      description: "Save your working context, sync it securely, and resume your workflow across devices.",
+      alternates: { canonical: "/" },
+      robots: { index: true, follow: true },
+    };
+  }
+  return { robots: { index: false, follow: false } };
+}
 export default async function Home({
   searchParams,
 }: {

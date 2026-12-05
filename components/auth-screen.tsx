@@ -7,7 +7,7 @@
 import type { ReactNode } from "react";
 import { BrandMark } from "./brand-mark";
 import { AuthLayout } from "./auth-layout";
-import { LanguageSwitch, useLocale, useT } from "./i18n";
+import { useT } from "./i18n";
 import { LegalFooter } from "./legal-footer";
 import type { LegalLinks } from "@/lib/legal-links";
 import { GITHUB_URL, LICENSE_URL } from "@/lib/about";
@@ -17,11 +17,10 @@ import { serverMessage } from "@/lib/server-message";
 export function AuthFooter({ legal, sourceUrl = GITHUB_URL }: { legal?: LegalLinks; sourceUrl?: string }) {
   const t = useT();
   // Every render, whether or not there are legal links (#742).
-  const locale = useLocale();
   return (
     <footer className="login-footer">
       <div className="login-footer-links">
-        {legal && <LegalFooter links={legal} locale={locale} />}
+        {legal && <LegalFooter links={legal} locale="en" />}
         {/* AGPL-3.0: the licence and the source of what runs here. */}
         <nav className="legal-footer" aria-label={t("Lizenz und Quellcode", "Licence and source code")}>
           <a href={LICENSE_URL} rel="noopener license">
@@ -31,7 +30,6 @@ export function AuthFooter({ legal, sourceUrl = GITHUB_URL }: { legal?: LegalLin
             {t("Quellcode", "Source code")}
           </a>
         </nav>
-        <LanguageSwitch className="language-switch" />
       </div>
     </footer>
   );

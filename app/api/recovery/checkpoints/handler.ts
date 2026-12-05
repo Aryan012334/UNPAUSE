@@ -18,8 +18,9 @@ import {
   getLatestCheckpoint,
   deleteCheckpoint,
   recordRestoreEvent,
+  resolveCheckpoint,
 } from "@/lib/recovery/checkpoint-service";
-import { validateForRestore } from "@/lib/recovery/permissions";
+import { checkWorkspaceAccess, validateForRestore } from "@/lib/recovery/permissions";
 import { validateCheckpointInput } from "@/lib/recovery/schema";
 
 export const dynamic = "force-dynamic";
@@ -78,6 +79,19 @@ export async function POST(req: Request, { params }: Params) {
   const resolvedParams = await params;
   const id = typeof resolvedParams.id === "string" ? resolvedParams.id : undefined;
 
+  // POST /api/recovery/checkpoints/:id/resolve
+  if (id && new URL(req.url).pathname.endsWith("/resolve")) {
+    const checkpoint = await getCheckpoint(user.id, id);
+    if (!checkpoint) return notFound();
+    const candidate = await validateForRestore(user.id, checkpoint);
+    if (!candidate.workspaceAccessible || (checkpoint.context.pageId && !candidate.pageAccessible)) return forbidden();
+    const resolution = await resolveCheckpoint(user.id, id);
+    if (!resolution) return notFound();
+    const resolved = await getCheckpoint(user.id, id);
+    if (!resolved) return notFound();
+    return NextResponse.json({ ok: true, candidate: await validateForRestore(user.id, resolved), revision: resolution.revision });
+  }
+
   // POST /api/recovery/checkpoints/:id/restore
   if (id) {
     const checkpoint = await getCheckpoint(user.id, id);
@@ -97,6 +111,8 @@ export async function POST(req: Request, { params }: Params) {
 
   const validation = validateCheckpointInput(body);
   if (!validation.ok) return badRequest(validation.error);
+  if (validation.data.context.workspaceId !== validation.data.workspaceId) return badRequest("Workspace references do not match");
+  if (!(await checkWorkspaceAccess(user.id, validation.data.workspaceId))) return forbidden();
 
   // The workspaceId in the input must match the user's membership.
   // (Full validation happens at retrieve time; this is a quick sanity check.)

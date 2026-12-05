@@ -4,14 +4,9 @@ export function ProblemSection() {
   const contextItems = [
     "Active workspace",
     "Current page",
-    "Database view",
-    "Selected record or task",
-    "Active filters and sorting",
-    "Open tabs and side panels",
+    "Current route",
     "Scroll position",
-    "Selected editor block / cursor",
-    "Unfinished draft",
-    "Current workflow stage",
+    "Editor selection where available",
   ];
 
   return (
@@ -32,8 +27,9 @@ export function ProblemSection() {
             start over.
           </p>
           <p style={bodyStyle}>
-            UNPAUSE captures, synchronizes, and restores the full operational
-            context, not just a URL.
+            UNPAUSE synchronizes supported working context — the active
+            workspace, page, route, scroll position, and editor selection where
+            available — not just a URL.
           </p>
         </div>
         <div style={gridSideStyle}>

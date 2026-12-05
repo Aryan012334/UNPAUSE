@@ -220,7 +220,7 @@ export function LinkDialog({
           </label>
           <label>
             <input type="radio" name="notebook-link-kind" checked={kind === "page"} onChange={() => setKind("page")} />
-            {t("Seite in Flowplan", "Page in Flowplan")}
+            {t("Seite in UNPAUSE", "Page in UNPAUSE")}
           </label>
         </fieldset>
         {kind === "sheet" ? (

@@ -615,8 +615,8 @@ export function AdminAi({ onError, onChange }: { onError: (message: string) => v
         id="ai-device"
         title={t("KI auf dem Gerät (Apple)", "On-device AI (Apple)")}
         description={t(
-          "Optional und standardmäßig erlaubt: In den Flowplan-Apps für iPhone, iPad und Mac mit Apple Intelligence laufen der Schreibassistent und Zusammenfassungen offener Seiten auf dem Gerät – ohne Anbieter, der Text verlässt das Gerät nicht. Jede Person kann es für sich ausschalten; für die KI gesperrte Seiten und Bereiche bleiben gesperrt, die Schalter der Funktionen und „Wer darf KI nutzen“ gelten auch hier. Ausgeschaltet fragt Flowplan die Geräte nie.",
-          "Optional and allowed by default: in the Flowplan apps for iPhone, iPad and Mac with Apple Intelligence the writing assistant and summaries of open pages run on the device – no provider, the text does not leave the device. Everyone can switch it off for themselves; pages and spaces closed to the AI stay closed, the feature switches and “Who may use AI” apply here too. When off, Flowplan never asks the devices.",
+          "Optional und standardmäßig erlaubt: In kompatiblen Apps für iPhone, iPad und Mac mit Apple Intelligence laufen der Schreibassistent und Zusammenfassungen offener Seiten auf dem Gerät – ohne Anbieter, der Text verlässt das Gerät nicht. Jede Person kann es für sich ausschalten; für die KI gesperrte Seiten und Bereiche bleiben gesperrt, die Schalter der Funktionen und „Wer darf KI nutzen“ gelten auch hier. Ausgeschaltet fragt UNPAUSE die Geräte nie.",
+          "Optional and allowed by default: in compatible iPhone, iPad and Mac apps with Apple Intelligence, the writing assistant and summaries of open pages run on-device without a provider. The text does not leave the device. Everyone can switch this off; pages and spaces closed to AI stay closed, and feature switches and “Who may use AI” apply here too. When off, UNPAUSE never asks the device.",
         )}
       >
         <SwitchRow label={t("KI auf Apple-Geräten erlauben", "Allow AI on Apple devices")} checked={draft.device !== false} onChange={(device) => set({ device })} />
@@ -764,8 +764,8 @@ export function AdminAi({ onError, onChange }: { onError: (message: string) => v
         id="ai-prices"
         title={t("Preise für die Kostenschätzung", "Prices for the cost estimate")}
         description={t(
-          "Trag für jedes Modell ein, was dein Anbieter je eine Million Tokens berechnet. Die KI-Statistik schätzt damit die Kosten; ohne Preis zeigt sie nur Tokens. Flowplan lädt keine Preisliste.",
-          "Enter for each model what your provider charges per million tokens. The AI statistics estimate the costs with it; without a price they show tokens only. Flowplan fetches no price list.",
+          "Trag für jedes Modell ein, was dein Anbieter je eine Million Tokens berechnet. Die KI-Statistik schätzt damit die Kosten; ohne Preis zeigt sie nur Tokens. UNPAUSE lädt keine Preisliste.",
+          "Enter for each model what your provider charges per million tokens. The AI statistics estimate the costs with it; without a price they show tokens only. UNPAUSE fetches no price list.",
         )}
       >
         <PriceRows prices={draft.prices || []} currency={draft.currency || "EUR"} model={provider?.model} onChange={(prices, currency) => set({ prices, currency })} />
@@ -982,8 +982,8 @@ function DeviceAiSettings({
       title={t("Auf diesem Gerät (Apple)", "On this device (Apple)")}
       actions={readOnly ? undefined : <SaveState status={saving} />}
       description={t(
-        "Optional: In den Flowplan-Apps für iPhone, iPad und Mac kann Apple Intelligence den Schreibassistenten und Zusammenfassungen offener Seiten direkt auf dem Gerät ausführen – der Text verlässt das Gerät nicht, auch nicht in verschlüsselten Bereichen. Fragen an den Arbeitsbereich, KI in Datenbanken und KI-Aktionen laufen weiter auf dem Server.",
-        "Optional: in the Flowplan apps for iPhone, iPad and Mac, Apple Intelligence can run the writing assistant and summaries of open pages right on the device – the text does not leave the device, also in encrypted spaces. Asking the workspace, AI in databases and AI actions keep running on the server.",
+        "Optional: In kompatiblen Apps für iPhone, iPad und Mac kann Apple Intelligence den Schreibassistenten und Zusammenfassungen offener Seiten direkt auf dem Gerät ausführen – der Text verlässt das Gerät nicht, auch nicht in verschlüsselten Bereichen. Fragen an den Arbeitsbereich, KI in Datenbanken und KI-Aktionen laufen weiter auf dem Server.",
+        "Optional: in compatible iPhone, iPad and Mac apps, Apple Intelligence can run the writing assistant and summaries of open pages on-device; the text stays on the device, including in encrypted spaces. Workspace questions, database AI and AI actions continue to run on the server.",
       )}
     >
       {!view.instance.device ? (
@@ -1009,7 +1009,7 @@ function DeviceAiSettings({
                     ? t("Standard. Schreibassistent und Zusammenfassungen laufen auf dem Gerät, wenn es kann – sonst auf dem Server, falls dort KI verfügbar ist.", "Default. The writing assistant and summaries run on the device when it can – otherwise on the server, if AI is available there.")
                     : mode === "fallback"
                       ? t("Auf dem Gerät nur, wenn der Server keine KI anbietet (und in verschlüsselten Bereichen).", "On the device only when the server offers no AI (and in encrypted spaces).")
-                      : t("Aus: Flowplan fragt das Gerät nie nach KI.", "Off: Flowplan never asks the device for AI.")
+                      : t("Aus: UNPAUSE fragt das Gerät nie nach KI.", "Off: UNPAUSE never asks the device for AI.")
             }
           >
             <Select id="ai-device-mode" value={mode} disabled={readOnly || off} onChange={(e) => void command({ action: "ai.settings", device: e.target.value })}>

@@ -221,8 +221,8 @@ export function CalendarConnections({ onError }: { onError: (message: string) =>
             />
             <small className="muted">
               {t(
-                "Lege dafür beim Anbieter ein eigenes App-Passwort an (bei iCloud Pflicht). Flowplan speichert es verschlüsselt und nutzt es nur für die Synchronisierung.",
-                "Create an app password of its own for this at your provider (required for iCloud). Flowplan stores it encrypted and only uses it for the sync.",
+                "Lege dafür beim Anbieter ein eigenes App-Passwort an (bei iCloud Pflicht). UNPAUSE speichert es verschlüsselt und nutzt es nur für die Synchronisierung.",
+                "Create an app password of its own for this at your provider (required for iCloud). UNPAUSE stores it encrypted and only uses it for the sync.",
               )}
             </small>
           </label>

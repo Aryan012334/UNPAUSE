@@ -3527,6 +3527,19 @@ function migrateRecoveryCheckpoints(d: DatabaseSync) {
   );
   CREATE INDEX IF NOT EXISTS recovery_checkpoints_user ON recovery_checkpoints(user_id,captured_at DESC);
   CREATE INDEX IF NOT EXISTS recovery_checkpoints_device ON recovery_checkpoints(user_id,device_session_id,captured_at DESC);
-  CREATE INDEX IF NOT EXISTS recovery_checkpoints_workspace ON recovery_checkpoints(user_id,workspace_id,captured_at DESC);`);
+  CREATE INDEX IF NOT EXISTS recovery_checkpoints_workspace ON recovery_checkpoints(user_id,workspace_id,captured_at DESC);
+  CREATE TABLE IF NOT EXISTS recovery_checkpoint_heads(
+    user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    workspace_id TEXT NOT NULL REFERENCES workspaces(id) ON DELETE CASCADE,
+    revision INTEGER NOT NULL DEFAULT 0,
+    checkpoint_id TEXT,
+    PRIMARY KEY(user_id,workspace_id)
+  );
+  INSERT INTO recovery_checkpoint_heads(user_id,workspace_id,revision,checkpoint_id)
+  SELECT user_id,workspace_id,revision,id FROM (
+    SELECT user_id,workspace_id,revision,id,
+      ROW_NUMBER() OVER (PARTITION BY user_id,workspace_id ORDER BY synchronized_at DESC,captured_at DESC) AS row_number_value
+    FROM recovery_checkpoints WHERE status='synced' AND workspace_id IS NOT NULL
+  ) WHERE row_number_value=1 ON CONFLICT(user_id,workspace_id) DO NOTHING;`);
 }
 

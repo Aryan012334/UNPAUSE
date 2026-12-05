@@ -21,7 +21,7 @@ export default async function FormPage({
     return (
       <main className="public-page">
         <a className="public-brand" href="/">
-          flowplan
+          UNPAUSE
         </a>
         <h1>{t("Formular", "Form")}</h1>
         <p>{t("Dieses Formular ist nicht verfügbar: Formulare sind auf dieser Instanz ausgeschaltet.", "This form is not available: forms are switched off on this instance.")}</p>
@@ -54,7 +54,7 @@ export default async function FormPage({
     return (
       <main className="public-page">
         <a className="public-brand" href="/">
-          flowplan
+          UNPAUSE
         </a>
         <h1>{t("Formular", "Form")}</h1>
         <p>

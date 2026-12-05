@@ -24,10 +24,10 @@ export default async function ReportPage({ searchParams }: { searchParams: Promi
   const q = await searchParams;
   const t = await serverT();
   const settings = await instanceSettings();
-  const instance = settings.name || "Flowplan";
+  const instance = settings.name || "UNPAUSE";
   const header = (
     <a href="/" className="public-brand">
-      flowplan <span className="muted">/ {t("Inhalt melden", "Report content")}</span>
+      UNPAUSE <span className="muted">/ {t("Inhalt melden", "Report content")}</span>
     </a>
   );
   // After the plain form (without JavaScript): the confirmation.

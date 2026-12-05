@@ -23,27 +23,39 @@ test("one click creates a private space with sample pages; a second click answer
   const wid = await createWorkspace(ada.id, "Ada");
   const before = await count("SELECT count(*) n FROM pages WHERE workspace_id=?", wid);
   const sample = (await command(ada, { action: "sample.create", workspaceId: wid })) as { spaceId: string; pages: number };
-  assert.equal(sample.pages, 5);
+  assert.equal(sample.pages, 10);
   const space = await one<{ visibility: string; owner_id: string; name: string }>("SELECT * FROM spaces WHERE id=?", sample.spaceId);
   assert.equal(space?.visibility, "private");
   assert.equal(space?.owner_id, ada.id);
   const pages = await all<{ title: string; kind: string; parent_id: string | null }>("SELECT title,kind,parent_id FROM pages WHERE space_id=? ORDER BY position", sample.spaceId);
-  assert.deepEqual(pages.map((p) => p.kind).sort(), ["database", "document", "document", "document", "whiteboard"]);
+  assert.deepEqual(pages.map((p) => p.kind).sort(), ["database", "database", "database", "document", "document", "document", "document", "document", "document", "whiteboard"]);
+  assert.deepEqual(new Set(pages.map((p) => p.title)), new Set([
+    "Welcome to UNPAUSE Engineering", "Project planning", "Sprint planning", "Engineering decision log",
+    "Team wiki", "Meeting note", "System architecture", "Cross-device recovery drill", "API authentication", "Ideas whiteboard",
+  ]));
   // The project database comes with its example records, the welcome page with text.
   const project = await one<{ id: string }>("SELECT p.id FROM pages p JOIN databases d ON d.page_id=p.id WHERE p.space_id=?", sample.spaceId);
   assert.ok((await count("SELECT count(*) n FROM rows WHERE page_id=?", project!.id)) > 0);
+  const sprint = await one<{ id: string; fields: string; views: string }>("SELECT p.id,d.fields,d.views FROM pages p JOIN databases d ON d.page_id=p.id WHERE p.space_id=? AND p.title='Sprint planning'", sample.spaceId);
+  assert.ok(sprint);
+  assert.ok((await count("SELECT count(*) n FROM rows WHERE page_id=?", sprint!.id)) >= 5, "sprint stories are seeded");
+  assert.ok(JSON.parse(sprint!.views).some((view: { type?: string }) => view.type === "board"), "sprint board view is seeded");
+  const architecture = await one<{ html: string }>("SELECT d.html FROM pages p JOIN documents d ON d.page_id=p.id WHERE p.space_id=? AND p.title='System architecture'", sample.spaceId);
+  assert.match(architecture?.html ?? "", /data-mermaid=/, "architecture diagram is stored as a rendered Mermaid block");
+  const drill = await one<{ html: string }>("SELECT d.html FROM pages p JOIN documents d ON d.page_id=p.id WHERE p.space_id=? AND p.title='Cross-device recovery drill'", sample.spaceId);
+  assert.match(drill?.html ?? "", /Device A/);
   assert.ok(pages.some((p) => p.parent_id), "a sub-page shows nesting");
-  assert.equal(await count("SELECT count(*) n FROM pages WHERE workspace_id=?", wid), before + 5);
+  assert.equal(await count("SELECT count(*) n FROM pages WHERE workspace_id=?", wid), before + 10);
   const again = (await command(ada, { action: "sample.create", workspaceId: wid })) as { spaceId: string };
   assert.equal(again.spaceId, sample.spaceId);
   assert.equal((await bootstrap(ada, wid)).sampleSpace?.spaceId, sample.spaceId);
   // Removing takes the space with it when nothing else is in it.
   const removed = (await command(ada, { action: "sample.remove", workspaceId: wid })) as { removedPages: number; keptPages: number; spaceRemoved: boolean };
-  assert.deepEqual(removed, { removedPages: 5, keptPages: 0, spaceRemoved: true });
+  assert.deepEqual(removed, { removedPages: 10, keptPages: 0, spaceRemoved: true });
   assert.equal(await one("SELECT 1 FROM spaces WHERE id=?", sample.spaceId), undefined);
   assert.equal(await count("SELECT count(*) n FROM pages WHERE workspace_id=?", wid), before);
   assert.equal((await bootstrap(ada, wid)).sampleSpace, null);
-  await assert.rejects(async () => await command(ada, { action: "sample.remove", workspaceId: wid }), /Kein Beispielbereich/);
+  await assert.rejects(async () => await command(ada, { action: "sample.remove", workspaceId: wid }), /No sample space/);
 });
 
 test("removing leaves what the person added: own pages keep the space, moved pages stay where they are", async () => {
@@ -52,14 +64,14 @@ test("removing leaves what the person added: own pages keep the space, moved pag
   const home = (await one<{ id: string }>("SELECT id FROM spaces WHERE workspace_id=?", wid))!.id;
   const sample = (await command(ben, { action: "sample.create", workspaceId: wid })) as { spaceId: string };
   const tracked = await all<{ id: string; title: string; kind: string }>("SELECT id,title,kind FROM pages WHERE space_id=?", sample.spaceId);
-  const welcome = tracked.find((p) => p.kind === "document" && !p.title.includes("Wiki") && !p.title.includes("Besprechung"))!;
+  const welcome = tracked.find((p) => p.title === "Welcome to UNPAUSE Engineering")!;
   // Own page below a sample page, and a sample page moved to the first space.
-  const own = (await command(ben, { action: "page.create", workspaceId: wid, spaceId: sample.spaceId, parentId: welcome.id, title: "Meine Notiz" })) as { id: string };
+  const own = (await command(ben, { action: "page.create", workspaceId: wid, spaceId: sample.spaceId, parentId: welcome.id, title: "My note" })) as { id: string };
   const board = tracked.find((p) => p.kind === "whiteboard")!;
   await command(ben, { action: "page.move", workspaceId: wid, pageId: board.id, spaceId: home, placement: "inside" });
   assert.equal((await one<{ space_id: string }>("SELECT space_id FROM pages WHERE id=?", board.id))?.space_id, home);
   const removed = (await command(ben, { action: "sample.remove", workspaceId: wid })) as { removedPages: number; keptPages: number; spaceRemoved: boolean };
-  assert.deepEqual(removed, { removedPages: 4, keptPages: 1, spaceRemoved: false });
+  assert.deepEqual(removed, { removedPages: 9, keptPages: 1, spaceRemoved: false });
   // The own page stays, now at the top of the space; the moved board too.
   const left = await one<{ space_id: string; parent_id: string | null }>("SELECT space_id,parent_id FROM pages WHERE id=?", own.id);
   assert.deepEqual(left, { space_id: sample.spaceId, parent_id: null });
@@ -86,5 +98,5 @@ test("viewers and demo accounts cannot create one; each person has their own", a
   assert.ok(await one("SELECT 1 FROM spaces WHERE id=?", mine.spaceId));
   const demo = await person("Demo", { demo: true } as Partial<Identity>);
   const dwid = await createWorkspace(demo.id, "Demo");
-  await assert.rejects(async () => await command(demo, { action: "sample.create", workspaceId: dwid }), /Demo/);
+  await assert.rejects(async () => await command(demo, { action: "sample.create", workspaceId: dwid }), /Sample workspaces/);
 });

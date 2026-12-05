@@ -300,8 +300,8 @@ export function DrawioEditorDialog({
       {config?.external && (
         <p className="drawio-privacy">
           {t(
-            "Während du bearbeitest, wird der Inhalt des Diagramms an diagrams.net (draw.io) gesendet. Zum Anzeigen braucht Flowplan diagrams.net nicht.",
-            "While you edit, the diagram's content is sent to diagrams.net (draw.io). Flowplan does not need diagrams.net to show it.",
+            "Während du bearbeitest, wird der Inhalt des Diagramms an diagrams.net (draw.io) gesendet. Zum Anzeigen braucht UNPAUSE diagrams.net nicht.",
+            "While you edit, the diagram's content is sent to diagrams.net (draw.io). UNPAUSE does not need diagrams.net to show it.",
           )}
         </p>
       )}

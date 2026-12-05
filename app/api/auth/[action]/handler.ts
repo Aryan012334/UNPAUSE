@@ -426,7 +426,8 @@ async function handlePOST(
       return new Response(null, { status: 204 });
     }
     if (action === "demo") {
-      // Development only – and the browser specs' own build (lib/e2e-build.ts).
+      // Dedicated browser-test build only (lib/e2e-build.ts); normal
+      // development and production installations do not expose demo sign-in.
       if (!demoSignInAllowed())
         throw new HttpError(
           403,

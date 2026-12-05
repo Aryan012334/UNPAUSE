@@ -20,13 +20,13 @@ const titles = async (uid: string) =>
     uid,
   )).map((p) => p.title);
 
-test("the first workspace follows the reader's language", async () => {
+test("new product-created workspaces use English", async () => {
   const de = await user("Jana");
   await ensureWorkspace(de);
-  assert.ok((await titles(de)).includes("Willkommen bei Flowplan"));
+  assert.ok((await titles(de)).includes("Welcome to UNPAUSE"));
   const en = await user("Jane");
   await withContentLocale("en", async () => await ensureWorkspace(en));
-  assert.deepEqual(await titles(en), ["Meeting notes", "Product roadmap", "Team handbook", "Welcome to Flowplan"]);
+  assert.deepEqual(await titles(en), ["Meeting notes", "Product roadmap", "Team handbook", "Welcome to UNPAUSE"]);
   const fields = JSON.parse(
     (await one<{ fields: string }>(
       "SELECT d.fields FROM databases d JOIN pages p ON p.id=d.page_id JOIN members m ON m.workspace_id=p.workspace_id WHERE m.user_id=?",
@@ -36,10 +36,10 @@ test("the first workspace follows the reader's language", async () => {
   assert.deepEqual(fields[1].options, ["Not started", "In progress", "Done"]);
 });
 
-test("the language of a request: cookie first, then the browser", () => {
+test("request-created product content ignores legacy language preferences", () => {
   const req = (headers: Record<string, string>) => new Request("http://x/", { headers });
   assert.equal(localeOfRequest(req({ cookie: "a=1; flowplan-lang=en", "accept-language": "de" })), "en");
-  assert.equal(localeOfRequest(req({ "accept-language": "de-DE" })), "de");
+  assert.equal(localeOfRequest(req({ "accept-language": "de-DE" })), "en");
   assert.equal(localeOfRequest(req({})), "en");
 });
 

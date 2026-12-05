@@ -12,6 +12,28 @@ const FORBIDDEN_KEYS = new Set([
   "password", "token", "accesstoken", "refreshtoken", "secret",
   "apikey", "privatekey", "sessionsecret", "cookie",
 ]);
+const MAX_CONTEXT_DEPTH = 8;
+const MAX_NESTED_ARRAY_ITEMS = 100;
+
+function unsafeContext(value: unknown, depth = 0): string | null {
+  if (depth > MAX_CONTEXT_DEPTH) return `Context nesting exceeds ${MAX_CONTEXT_DEPTH} levels`;
+  if (Array.isArray(value)) {
+    if (value.length > MAX_NESTED_ARRAY_ITEMS) return `Context arrays cannot exceed ${MAX_NESTED_ARRAY_ITEMS} items`;
+    for (const item of value) {
+      const issue = unsafeContext(item, depth + 1);
+      if (issue) return issue;
+    }
+    return null;
+  }
+  if (!value || typeof value !== "object") return null;
+  for (const [key, child] of Object.entries(value)) {
+    const normalized = key.toLowerCase().replace(/[^a-z0-9]/g, "");
+    if (FORBIDDEN_KEYS.has(normalized)) return `Forbidden field in context: ${key}`;
+    const issue = unsafeContext(child, depth + 1);
+    if (issue) return issue;
+  }
+  return null;
+}
 
 const RecoveryContextSchema = z.object({
   route: z.string().min(1).max(2000),
@@ -48,6 +70,10 @@ export const RecoveryCheckpointInputSchema = z.object({
     appVersion: z.string().max(50).optional(),
     source: z.enum(["automatic", "manual", "lifecycle"]).optional(),
   }),
+}).superRefine((checkpoint, ctx) => {
+  if (checkpoint.workspaceId !== checkpoint.context.workspaceId) {
+    ctx.addIssue({ code: "custom", message: "Checkpoint workspace references do not match", path: ["context", "workspaceId"] });
+  }
 });
 
 export type RecoveryCheckpointInput = z.infer<typeof RecoveryCheckpointInputSchema>;
@@ -57,20 +83,15 @@ export type RecoveryCheckpointInput = z.infer<typeof RecoveryCheckpointInputSche
 export function validateCheckpointInput(raw: unknown): { ok: true; data: RecoveryCheckpointInput } | { ok: false; error: string } {
   if (!raw || typeof raw !== "object") return { ok: false, error: "Expected an object" };
 
-  // Reject forbidden keys anywhere in the context (top-level only check is enough
-  // for the defined schema since unknown keys are stripped by Zod).
+  // Reject secret-shaped keys recursively because several allowlisted fields
+  // intentionally carry structured filters, tabs and temporary UI state.
   const ctx = (raw as Record<string, unknown>).context;
-  if (ctx && typeof ctx === "object") {
-    for (const key of Object.keys(ctx as object)) {
-      if (FORBIDDEN_KEYS.has(key.toLowerCase())) {
-        return { ok: false, error: `Forbidden field in context: ${key}` };
-      }
-    }
-  }
+  const unsafe = unsafeContext(ctx);
+  if (unsafe) return { ok: false, error: unsafe };
 
   // Size guard before parsing.
   const serialised = JSON.stringify(raw);
-  if (serialised.length > MAX_CONTEXT_BYTES) {
+  if (new TextEncoder().encode(serialised).byteLength > MAX_CONTEXT_BYTES) {
     return { ok: false, error: `Checkpoint exceeds maximum size (${MAX_CONTEXT_BYTES} bytes)` };
   }
 

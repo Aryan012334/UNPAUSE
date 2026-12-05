@@ -22,11 +22,12 @@
 //    artifact; started by hand without it, it refuses the demo sign-in like
 //    any production server.
 //
-// Outside production (`next dev`, the unit tests) the demo sign-in stays as
-// it was.
+// Public/demo sign-in is unavailable in normal development, test, and release
+// builds. Only the isolated browser-test build can enable it, and only when
+// its e2e server supplies the runtime opt-in.
 export const e2eBuild = process.env.FLOWPLAN_E2E_BUILD === "1";
 
 export function demoSignInAllowed() {
-  if (process.env.NODE_ENV !== "production") return true;
+  if (process.env.NODE_ENV !== "production") return false;
   return e2eBuild && process.env.FLOWPLAN_E2E_DEMO === "1";
 }

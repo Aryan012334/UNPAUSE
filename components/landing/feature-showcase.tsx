@@ -3,11 +3,11 @@ import type { CSSProperties } from "react";
 // Only implemented capabilities are shown here.
 const features = [
   { title: "Cross-device context recovery", description: "Capture your working state on one device and resume it on any other authenticated device.", icon: "⇄" },
-  { title: "Local checkpoints", description: "Context is saved locally first, so you never lose your place even when offline.", icon: "⬛" },
+  { title: "Local checkpoints", description: "Supported context is saved locally first; unsynchronized checkpoints stay on that device until it reconnects.", icon: "⬛" },
   { title: "Offline editing", description: "Continue working without connectivity. Changes queue and sync when you reconnect.", icon: "✈" },
   { title: "Background synchronization", description: "Checkpoints sync automatically without blocking your work.", icon: "↻" },
   { title: "Conflict-aware restoration", description: "Concurrent changes from different devices are detected and offered for safe resolution.", icon: "⌥" },
-  { title: "Device-aware continuity", description: "Each device maintains its own session context. The right checkpoint is offered on each device.", icon: "⊙" },
+  { title: "Device-aware continuity", description: "Checkpoints record their source device class where the browser can identify it.", icon: "⊙" },
   { title: "Permission-aware recovery", description: "Workspace and page access is revalidated at restore time, not just at capture time.", icon: "🔒" },
   { title: "Recovery history", description: "Recent synchronized checkpoints are listed, with timestamps and device origin.", icon: "⏱" },
   { title: "Documents and databases", description: "Full rich-text documents, databases, tables, boards, timelines, and more.", icon: "📄" },

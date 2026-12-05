@@ -28,8 +28,8 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
       return { robots: { index: false, follow: false } };
     }
   return {
-    title: `${name} · ${t("Vorlage", "Template")} · Flowplan`,
-    description: description || t(`Vorlage „${name}“ für Flowplan – ansehen und übernehmen.`, `Template “${name}” for Flowplan – view it and take it over.`),
+    title: `${name} · ${t("Vorlage", "Template")} · UNPAUSE`,
+    description: description || t(`Vorlage „${name}“ für UNPAUSE – ansehen und übernehmen.`, `Template “${name}” for UNPAUSE – view it and take it over.`),
     alternates: { canonical: `/templates/${id}` },
     robots: { index: true, follow: true },
   };
@@ -54,7 +54,7 @@ export default async function TemplatePreview({
     return (
       <main className="public-page template-preview">
         <a href="/templates" className="public-brand">
-          flowplan <span className="muted">/ {t("Vorlagen", "Templates")}</span>
+          UNPAUSE <span className="muted">/ {t("Vorlagen", "Templates")}</span>
         </a>
         <p className="muted">
           {builtIn.kind === "database" ? t("Datenbank", "Database") : t("Dokument", "Document")} · {t(templateCategories[builtIn.category])}
@@ -111,7 +111,7 @@ export default async function TemplatePreview({
   return (
     <main className="public-page template-preview">
       <a href="/templates" className="public-brand">
-        flowplan <span className="muted">/ {t("Vorlagen", "Templates")}</span>
+        UNPAUSE <span className="muted">/ {t("Vorlagen", "Templates")}</span>
       </a>
       <p className="muted">
         {template.kind === "database" ? t("Datenbank", "Database") : t("Dokument", "Document")}

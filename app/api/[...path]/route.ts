@@ -206,6 +206,7 @@ const routes = apiRoutes([
   ["recovery/checkpoints/latest", recoveryCheckpoints],
   ["recovery/checkpoints/[id]", recoveryCheckpoints],
   ["recovery/checkpoints/[id]/restore", recoveryCheckpoints],
+  ["recovery/checkpoints/[id]/resolve", recoveryCheckpoints],
 ] as [string, RouteModule][]);
 
 type Context = { params: Promise<{ path: string[] }> };

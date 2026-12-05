@@ -94,7 +94,8 @@ function sources(dir: string): string[] {
 test("no hard-coded brand blue in components and libraries outside the listed content and brand places", () => {
   const found: string[] = [];
   for (const file of ["app", "components", "lib"].flatMap(sources)) {
-    if (CODE_ALLOWED[file] || CODE_ALLOWED_DIRS.some((d) => file.startsWith(d))) continue;
+    const portableFile = file.replaceAll("\\", "/");
+    if (CODE_ALLOWED[portableFile] || CODE_ALLOWED_DIRS.some((d) => portableFile.startsWith(d))) continue;
     readFileSync(file, "utf8")
       .split("\n")
       .forEach((text, i) => {

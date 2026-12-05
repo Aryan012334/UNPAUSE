@@ -3,17 +3,11 @@
 // without the app's styles and language provider, so the text follows the
 // browser's language and the look stays plain.
 import { useEffect } from "react";
-import { LOCALES, translate, type Locale } from "@/lib/i18n";
+import { translate } from "@/lib/i18n";
 import { CHECK_EVENT, STALE_CHUNK_EVENT } from "@/lib/stale-copy";
 
-function browserLocale(): Locale {
-  if (typeof navigator === "undefined") return "en";
-  const tag = (navigator.language || "en").slice(0, 2).toLowerCase();
-  return (LOCALES as string[]).includes(tag) ? (tag as Locale) : "en";
-}
-
 export default function GlobalError({ error, retry, reset }: { error: unknown; retry: () => void; reset: () => void }) {
-  const t = translate(browserLocale());
+  const t = translate("en");
   const offline = typeof navigator !== "undefined" && navigator.onLine === false;
   useEffect(() => {
     console.error(error);
@@ -23,9 +17,9 @@ export default function GlobalError({ error, retry, reset }: { error: unknown; r
     window.dispatchEvent(new Event(chunk ? STALE_CHUNK_EVENT : CHECK_EVENT));
   }, [error]);
   return (
-    <html lang={browserLocale()}>
+    <html lang="en">
       <body style={{ margin: 0, fontFamily: "system-ui, sans-serif", background: "Canvas", color: "CanvasText", colorScheme: "light dark" }}>
-        <title>Flowplan</title>
+        <title>UNPAUSE</title>
         <main role="alert" style={{ maxWidth: 420, margin: "18vh auto 0", padding: "0 20px", textAlign: "center", lineHeight: 1.5 }}>
           <h1 style={{ fontSize: 20, fontWeight: 600 }}>
             {offline

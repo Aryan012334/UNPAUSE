@@ -64,9 +64,9 @@ export function BannersSection() {
         ...EMPTY,
         tone: "promo",
         surface: "browser",
-        title: t("Flowplan als App", "Flowplan as an app"),
+        title: t("Flowplan als App", "UNPAUSE as an app"),
         message: t("Für iPhone, iPad, Android und den Computer – mit Widgets, Mitteilungen und Schnellerfassung.", "For iPhone, iPad, Android and your computer – with widgets, notifications and quick capture."),
-        linkUrl: "https://flowplan.org/download",
+        linkUrl: "https://github.com/Aryan012334/UNPAUSE",
         linkLabel: t("Apps ansehen", "See the apps"),
       },
     },
@@ -76,7 +76,7 @@ export function BannersSection() {
         ...EMPTY,
         tone: "promo",
         title: t("Komm in die Community", "Join the community"),
-        message: t("Fragen, Ideen und Neuigkeiten rund um Flowplan auf unserem Discord-Server.", "Questions, ideas and news about Flowplan on our Discord server."),
+        message: t("Fragen, Ideen und Neuigkeiten rund um Flowplan auf unserem Discord-Server.", "Questions, ideas and news about UNPAUSE on our Discord server."),
         linkUrl: "https://discord.gg/bCEdB6MPrR",
         linkLabel: t("Zum Discord", "Open Discord"),
       },
@@ -119,7 +119,7 @@ export function BannersSection() {
       title={t("Banner zum Wegklicken", "Banners to click away")}
       description={t(
         "Jede Person sieht den Banner beim nächsten Öffnen von Flowplan, bis sie ihn schließt oder dem Link folgt – danach nie wieder, auf keinem Gerät. Gut für Neuigkeiten wie die Apps oder eine Community.",
-        "Everyone sees the banner the next time they open Flowplan until they close it or follow its link – then never again, on no device. Good for news like the apps or a community.",
+        "Everyone sees the banner the next time they open UNPAUSE until they close it or follow its link – then never again, on no device. Good for news like the apps or a community.",
       )}
       actions={
         !draft && (

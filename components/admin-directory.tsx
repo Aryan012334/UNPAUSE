@@ -123,7 +123,7 @@ export function AdminDirectory({ directory }: { directory: Awaited<ReturnType<ty
             rowKey={(token) => token.id}
             empty={
               <EmptyState icon={<Key size={18} />} title={t("Noch kein SCIM-Token", "No SCIM token yet")}>
-                {t("Ohne Token nimmt Flowplan keine SCIM-Anfragen an.", "Without a token Flowplan accepts no SCIM requests.")}
+                {t("Ohne Token nimmt UNPAUSE keine SCIM-Anfragen an.", "Without a token UNPAUSE accepts no SCIM requests.")}
               </EmptyState>
             }
             columns={[
@@ -303,8 +303,8 @@ function AdminProxyAuth({ status }: { status: ProxyAuthStatus }) {
       description={
         status.enabled
           ? t(
-              `Ein Portal vor Flowplan (z. B. YunoHost, Authelia, Authentik) meldet Personen an und nennt sie im Header ${status.userHeader}. ${status.accounts} Konten melden sich so an.`,
-              `A portal in front of Flowplan (e.g. YunoHost, Authelia, Authentik) signs people in and names them in the header ${status.userHeader}. ${status.accounts} accounts sign in this way.`,
+              `Ein Portal vor UNPAUSE (z. B. YunoHost, Authelia, Authentik) meldet Personen an und nennt sie im Header ${status.userHeader}. ${status.accounts} Konten melden sich so an.`,
+              `A portal in front of UNPAUSE (e.g. YunoHost, Authelia, Authentik) signs people in and names them in the header ${status.userHeader}. ${status.accounts} accounts sign in this way.`,
             )
           : t(
               "Nicht eingerichtet. Wird über Umgebungsvariablen (AUTH_PROXY_USER_HEADER, AUTH_PROXY_TRUSTED_PROXIES …) konfiguriert.",
@@ -320,8 +320,8 @@ function AdminProxyAuth({ status }: { status: ProxyAuthStatus }) {
             description={
               status.wideProxies.length
                 ? t(
-                    `Nicht nur dieser Rechner: Wer Flowplans Port von ${status.wideProxies.join(", ")} aus erreicht, kann sich als beliebige Person ausgeben. Stelle sicher, dass der Port nur über den Proxy erreichbar ist.`,
-                    `Not only this machine: anyone who reaches Flowplan's port from ${status.wideProxies.join(", ")} can pose as anyone. Make sure the port is reachable only through the proxy.`,
+                    `Nicht nur dieser Rechner: Wer den UNPAUSE-Port von ${status.wideProxies.join(", ")} aus erreicht, kann sich als beliebige Person ausgeben. Stelle sicher, dass der Port nur über den Proxy erreichbar ist.`,
+                    `Not only this machine: anyone who reaches UNPAUSE's port from ${status.wideProxies.join(", ")} can pose as anyone. Make sure the port is reachable only through the proxy.`,
                   )
                 : t("Nur Verbindungen von diesem Rechner (AUTH_PROXY_TRUSTED_PROXIES).", "Only connections from this machine (AUTH_PROXY_TRUSTED_PROXIES).")
             }

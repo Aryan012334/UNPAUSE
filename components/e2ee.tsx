@@ -44,7 +44,7 @@ export const MIN_PASSPHRASE = 10;
 
 function recoverySheet(key: string, t: (de: string, en: string) => string) {
   return [
-    t("Flowplan – Wiederherstellungsschlüssel", "Flowplan – recovery key"),
+    t("UNPAUSE – Wiederherstellungsschlüssel", "UNPAUSE – recovery key"),
     "",
     key,
     "",
@@ -145,7 +145,7 @@ export function E2eeSetupDialog({ open, onClose, onDone }: { open: boolean; onCl
             {prepared.recoveryKey}
           </code>
           <div className="e2ee-actions">
-            <button type="button" className="button" onClick={() => download("flowplan-recovery-key.txt", recoverySheet(prepared.recoveryKey, t))}>
+            <button type="button" className="button" onClick={() => download("unpause-recovery-key.txt", recoverySheet(prepared.recoveryKey, t))}>
               <DownloadSimple size={16} /> {t("Herunterladen", "Download")}
             </button>
             <button type="button" className="button" onClick={() => print(prepared.recoveryKey)}>
@@ -658,7 +658,7 @@ export function E2eeKeySettings({ userId, onError }: { userId: string; onError: 
         {recoveryKey ? (
           <div className="e2ee-form">
             <code className="e2ee-recovery">{recoveryKey}</code>
-            <button type="button" className="button" onClick={() => download("flowplan-recovery-key.txt", recoverySheet(recoveryKey, t))}>
+            <button type="button" className="button" onClick={() => download("unpause-recovery-key.txt", recoverySheet(recoveryKey, t))}>
               <DownloadSimple size={16} /> {t("Herunterladen", "Download")}
             </button>
             <button className="button primary" onClick={close}>

@@ -61,7 +61,7 @@ function Shares({ label, items }: { label: string; items: { key: string; label: 
 
 // A process's name in the table and the sentences.
 export const processName = (p: Pick<ProcessMemory, "index" | "role">, t: T) =>
-  p.role === "supervisor" ? t("Steuerung", "Supervisor") : p.index > 0 ? t(`Nr. ${p.index}`, `No. ${p.index}`) : t("Flowplan", "Flowplan");
+  p.role === "supervisor" ? t("Steuerung", "Supervisor") : p.index > 0 ? t(`Nr. ${p.index}`, `No. ${p.index}`) : t("Flowplan", "UNPAUSE");
 
 // What uses the most of a process's memory, in words.
 function biggestPart(m: MonitoringServer["now"]["memory"], liveBytes: number, t: T) {

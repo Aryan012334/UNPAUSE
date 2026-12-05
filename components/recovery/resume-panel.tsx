@@ -2,9 +2,10 @@
 // Recovery Engine — resume panel.
 // Shows available synchronized checkpoints and lets the user choose one to restore.
 // Rendered on the workspace home or as a modal.
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useState, type CSSProperties } from "react";
 import { ArrowClockwise, ArrowRight, CheckCircle, Warning, X } from "@phosphor-icons/react";
 import type { CheckpointSummary, RecoveryCandidate } from "@/lib/recovery/types";
+import { setRecoveryBaseRevision } from "@/lib/recovery/capture";
 import { CheckpointCard } from "./checkpoint-card";
 
 interface ResumePanelProps {
@@ -16,7 +17,7 @@ type State =
   | { phase: "loading" }
   | { phase: "empty" }
   | { phase: "list"; checkpoints: CheckpointSummary[]; selected: string | null }
-  | { phase: "confirming"; candidate: RecoveryCandidate }
+  | { phase: "confirming"; candidate: RecoveryCandidate; currentHead?: RecoveryCandidate }
   | { phase: "restored"; candidate: RecoveryCandidate }
   | { phase: "error"; message: string };
 
@@ -74,7 +75,20 @@ export function ResumePanel({ onClose, onRestored }: ResumePanelProps) {
       });
       if (!res.ok) throw new Error(res.status === 404 ? "This checkpoint is no longer available." : "Could not retrieve checkpoint");
       const candidate = await res.json() as RecoveryCandidate;
-      setState({ phase: "confirming", candidate });
+      let currentHead: RecoveryCandidate | undefined;
+      if (candidate.checkpoint.status === "conflict") {
+        // Compare with the latest synchronized head, not another conflict branch.
+        const listResponse = await fetch("/api/recovery/checkpoints?limit=10");
+        if (listResponse.ok) {
+          const list = await listResponse.json() as { checkpoints: CheckpointSummary[] };
+          const head = list.checkpoints.find((item) => item.status === "synced" && item.workspaceId === candidate.checkpoint.workspaceId);
+          if (head) {
+            const headResponse = await fetch(`/api/recovery/checkpoints/${encodeURIComponent(head.checkpointId)}`, { headers: { Accept: "application/json" } });
+            if (headResponse.ok) currentHead = await headResponse.json() as RecoveryCandidate;
+          }
+        }
+      }
+      setState({ phase: "confirming", candidate, currentHead });
     } catch (err) {
       setState({ phase: "error", message: err instanceof Error ? err.message : "Unknown error" });
     }
@@ -82,14 +96,16 @@ export function ResumePanel({ onClose, onRestored }: ResumePanelProps) {
 
   async function confirmRestore(candidate: RecoveryCandidate) {
     try {
-      const res = await fetch(`/api/recovery/checkpoints/${encodeURIComponent(candidate.checkpoint.checkpointId)}/restore`, {
+      const resolving = candidate.checkpoint.status === "conflict";
+      const res = await fetch(`/api/recovery/checkpoints/${encodeURIComponent(candidate.checkpoint.checkpointId)}/${resolving ? "resolve" : "restore"}`, {
         method: "POST",
       });
       if (!res.ok) throw new Error(res.status === 403 ? "You no longer have access to this workspace." : "Could not restore this checkpoint.");
-      const result = await res.json() as { candidate?: RecoveryCandidate };
+      const result = await res.json() as { candidate?: RecoveryCandidate; revision?: number };
       // Permissions are checked again at the moment of restoration.
       const restored = result.candidate ?? candidate;
       if (!restored.workspaceAccessible) throw new Error("You no longer have access to this workspace.");
+      setRecoveryBaseRevision(restored.checkpoint.userId, restored.checkpoint.workspaceId, result.revision ?? restored.checkpoint.revision);
       setState({ phase: "restored", candidate: restored });
       if (onRestored) onRestored(restored);
       else if (
@@ -177,6 +193,13 @@ export function ResumePanel({ onClose, onRestored }: ResumePanelProps) {
       {state.phase === "confirming" && (
         <div>
           <RestoreSummary candidate={state.candidate} />
+          {state.candidate.checkpoint.status === "conflict" && (
+            <ConflictReview
+              candidate={state.candidate}
+              currentHead={state.currentHead}
+              onKeepCurrent={() => void loadCheckpoints()}
+            />
+          )}
           <div style={{ display: "flex", gap: 8, marginTop: 16 }}>
             <button
               className="button"
@@ -184,7 +207,7 @@ export function ResumePanel({ onClose, onRestored }: ResumePanelProps) {
               style={{ flex: 1, display: "flex", alignItems: "center", justifyContent: "center", gap: 6 }}
             >
               <ArrowRight size={14} />
-              Resume
+              {state.candidate.checkpoint.status === "conflict" ? "Restore and keep this branch" : "Resume"}
             </button>
             <button
               className="button button--secondary"
@@ -217,6 +240,64 @@ export function ResumePanel({ onClose, onRestored }: ResumePanelProps) {
   );
 }
 
+function ConflictReview({ candidate, currentHead, onKeepCurrent }: {
+  candidate: RecoveryCandidate;
+  currentHead?: RecoveryCandidate;
+  onKeepCurrent: () => void;
+}) {
+  const fields: Array<[string, keyof RecoveryCandidate["checkpoint"]["context"]]> = [
+    ["Route", "route"], ["Page", "pageId"], ["Database", "databaseId"], ["View", "viewId"],
+    ["Selected record", "selectedRecordId"], ["Selected task", "selectedTaskId"], ["Filters", "filters"],
+    ["Sorting", "sorting"], ["Navigation", "navigation"], ["Tabs", "tabs"], ["Panels", "panels"],
+    ["Scroll position", "scroll"], ["Layout", "layout"], ["Editor position", "editorPosition"],
+    ["Draft references", "draftReferences"], ["Workflow stage", "workflowStage"], ["Temporary state", "temporaryState"],
+  ];
+  const selectedContext = candidate.checkpoint.context;
+  const currentContext = currentHead?.checkpoint.context;
+  return (
+    <section aria-labelledby="recovery-conflict-title" style={{ marginTop: 14, padding: 12, border: "1px solid var(--color-border)", borderRadius: 8 }}>
+      <h3 id="recovery-conflict-title" style={{ margin: "0 0 4px", fontSize: 13 }}>Review the two versions</h3>
+      <p style={{ margin: "0 0 10px", fontSize: 11, color: "var(--color-text-2)" }}>
+        Compare the current synchronized checkpoint with the selected branch. Both versions are retained after either choice.
+      </p>
+      {currentHead ? <div style={{ overflowX: "auto" }}>
+        <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 11 }}>
+          <caption style={{ textAlign: "left", paddingBottom: 6 }}>Checkpoint context differences</caption>
+          <thead><tr><th scope="col" style={cellStyle}>Context field</th><th scope="col" style={cellStyle}>Current synced</th><th scope="col" style={cellStyle}>Selected branch</th></tr></thead>
+          <tbody>{fields.map(([label, key]) => {
+            const before = currentContext?.[key];
+            const after = selectedContext[key];
+            const changed = stableValue(before) !== stableValue(after);
+            return <tr key={key}>
+              <th scope="row" style={{ ...cellStyle, fontWeight: 500 }}>{label}{changed && <span> · changed</span>}</th>
+              <td style={cellStyle}>{displayValue(before)}</td><td style={cellStyle}>{displayValue(after)}</td>
+            </tr>;
+          })}</tbody>
+        </table>
+      </div> : <p role="status" style={{ fontSize: 11, color: "var(--color-warning, #f59e0b)" }}>The current synced checkpoint could not be loaded, so a field comparison is unavailable.</p>}
+      <button type="button" className="button button--secondary" onClick={onKeepCurrent} style={{ marginTop: 10 }}>
+        Keep current synced version
+      </button>
+    </section>
+  );
+}
+
+const cellStyle: CSSProperties = { borderBottom: "1px solid var(--color-border)", padding: "5px 6px", textAlign: "left", verticalAlign: "top", maxWidth: 150, overflowWrap: "anywhere" };
+
+function stableValue(value: unknown): string {
+  if (value === undefined) return "<unset>";
+  if (value === null || typeof value !== "object") return JSON.stringify(value);
+  if (Array.isArray(value)) return `[${value.map(stableValue).join(",")}]`;
+  return `{${Object.keys(value as Record<string, unknown>).sort().map((key) => `${key}:${stableValue((value as Record<string, unknown>)[key])}`).join(",")}}`;
+}
+
+function displayValue(value: unknown): string {
+  if (value === undefined || value === null || value === "") return "Not set";
+  const text = typeof value === "string" ? value : JSON.stringify(value);
+  return text.length > 160 ? `${text.slice(0, 157)}…` : text;
+}
+
+
 function RestoreSummary({ candidate }: { candidate: RecoveryCandidate }) {
   const { checkpoint, workspaceAccessible, pageAccessible, skippedFields } = candidate;
   const ctx = checkpoint.context;
@@ -244,6 +325,11 @@ function RestoreSummary({ candidate }: { candidate: RecoveryCandidate }) {
       <div style={{ marginTop: 4 }}>
         Last synced: {new Date(checkpoint.synchronizedAt ?? checkpoint.capturedAt).toLocaleString("en-GB")}
       </div>
+      {checkpoint.status === "conflict" && (
+        <div role="status" style={{ marginTop: 8, padding: 8, borderRadius: 6, background: "var(--color-warning-bg, #f59e0b18)" }}>
+          This checkpoint diverged from a newer session. Restoring this branch makes it current and retains both versions.
+        </div>
+      )}
       {checkpoint.metadata.deviceLabel && (
         <div>From: {checkpoint.metadata.deviceLabel}</div>
       )}
