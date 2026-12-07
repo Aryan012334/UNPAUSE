@@ -1,0 +1,173 @@
+import type { Metadata, Viewport } from "next";
+import "./globals.css";
+import "./unpause-brand.css";
+import "./unpause-additions.css";
+import "./mobile-ux.css";
+import "./whiteboard-diagrams.css";
+import "./whiteboard-board.css";
+import "./whiteboard-facilitation.css";
+import "./whiteboard-racks.css";
+import "./whiteboard-draw.css";
+import "./contacts.css";
+import "./issue-links.css";
+import "./page-properties.css";
+import "./record-sections.css";
+import "./option-colors.css";
+import "./timeline.css";
+import "./collections.css";
+import "./library.css";
+import "./instance-move.css";
+import "./backup-restore.css";
+import "./admin-monitoring.css";
+import "./admin-users.css";
+import "./new-page-dialog.css";
+import "katex/dist/katex.min.css";
+import "./share-dialog.css";
+import "./notebook-panels.css";
+import "./notebook-text-style.css";
+import "./workspace-look.css";
+import "./link-rules.css";
+import "./print-options.css";
+import "./page-icon-inline.css";
+import "./tabs-block.css";
+import "./columns-block.css";
+import "./whats-new.css";
+import "./emergency-access.css";
+import "./dead-man-switch.css";
+import "./start-capture.css";
+import "./onboarding-migrate.css";
+import "./study.css";
+import "./ai-quota.css";
+import "./settings-usage.css";
+import "./settings-screen.css";
+import "./comment-margin.css";
+import "./comment-content.css";
+import "./side-panel.css";
+import "./inbox.css";
+import "./confirm-dialog.css";
+import "./content-reports.css";
+import { requestLocale } from "@/lib/i18n-server";
+import { translate } from "@/lib/i18n";
+import { siteUrl } from "@/lib/seo";
+import { LocaleProvider } from "@/components/i18n";
+import { catalogScript } from "@/lib/i18n-catalogs-server";
+import { PdfViewerHost } from "@/components/pdf-viewer";
+import { ModelViewerHost } from "@/components/model-viewer";
+import { HtmlViewerHost } from "@/components/html-viewer";
+import { SheetViewerHost } from "@/components/sheet-viewer";
+import { OfficeViewerHost } from "@/components/office-viewer";
+import { ClipboardFallback } from "@/components/clipboard-fallback";
+import { ConfirmHost } from "@/components/confirm-dialog";
+import { headers } from "next/headers";
+import { THEME_SCRIPT } from "@/lib/theme";
+import { ROUTE_PENDING_SCRIPT } from "@/lib/route-pending";
+import { UUID_POLYFILL_SCRIPT } from "@/lib/uuid-polyfill";
+import { NativeAppZoomLock } from "@/components/native-app-zoom-lock";
+import { TouchFeedback } from "@/components/touch-feedback";
+import { APP_BARS_SCRIPT } from "@/lib/app-safe-areas";
+import { runningBuild } from "@/lib/offline-assets-server";
+import { BUILD_META, selfHealScript } from "@/lib/stale-copy";
+import { contentLabelsCss } from "@/lib/content-labels";
+export async function generateMetadata(): Promise<Metadata> {
+  const title = "UNPAUSE — Never lose your flow.";
+  const description = "UNPAUSE: save your working context, synchronize it, and resume your workflow across devices. Documents, databases, whiteboards and a daily journal in one workspace.";
+  return {
+  metadataBase: new URL(siteUrl()),
+  title,
+  description,
+  applicationName: "UNPAUSE",
+  // Workspaces are private; the public pages switch indexing on.
+  robots: { index: false, follow: false },
+  openGraph: {
+    type: "website",
+    siteName: "UNPAUSE",
+    title,
+    description,
+    locale: "en_GB",
+    images: [{ url: "/opengraph-image", width: 1200, height: 630, alt: "UNPAUSE" }],
+  },
+  twitter: { card: "summary_large_image", title, description, images: ["/opengraph-image"] },
+  manifest: "/manifest.webmanifest",
+  appleWebApp: { capable: true, title: "UNPAUSE", statusBarStyle: "default" },
+  other: { "apple-mobile-web-app-capable": "yes" },
+  icons: {
+    icon: [
+      { url: "/icon.svg", type: "image/svg+xml" },
+      { url: "/icons/icon-192.png", type: "image/png", sizes: "192x192" },
+    ],
+    apple: "/icons/apple-touch-icon.png",
+  },
+};
+}
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  // Edge to edge on phones: the page keeps clear of the system bars itself
+  // (safe areas in globals.css), the iOS app shows it full screen.
+  viewportFit: "cover",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#fcfbf8" },
+    { media: "(prefers-color-scheme: dark)", color: "#16151b" },
+  ],
+};
+export default async function RootLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
+  const locale = await requestLocale();
+  // The page's own scripts carry the nonce of the Content Security Policy (proxy.ts).
+  const nonce = (await headers()).get("x-nonce") || undefined;
+  const catalog = await catalogScript(locale);
+  const build = runningBuild();
+  return (
+    <html lang={locale} suppressHydrationWarning>
+      <head>
+        {/* The build this page belongs to, and what the page does when its
+            files are gone – an outdated stored copy (lib/stale-copy.ts, #61). */}
+        <meta name={BUILD_META} content={build} />
+        <script nonce={nonce} dangerouslySetInnerHTML={{ __html: selfHealScript(build) }} />
+        {/* Light or dark before the first paint (lib/theme.ts). */}
+        <script nonce={nonce} dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+        {/* A reload on another place than the start page (#page=…,
+            #settings/…): a placeholder instead of the server's start page
+            until the app shows that place (lib/route-pending.ts). */}
+        <script nonce={nonce} dangerouslySetInnerHTML={{ __html: ROUTE_PENDING_SCRIPT }} />
+        <script nonce={nonce} dangerouslySetInnerHTML={{ __html: UUID_POLYFILL_SCRIPT }} />
+        {/* The Android app's own bars instead of the page's safe areas
+            (lib/app-safe-areas.ts, #61). */}
+        <script nonce={nonce} dangerouslySetInnerHTML={{ __html: APP_BARS_SCRIPT }} />
+        {/* The catalogue of a language beyond German and English, before the
+            app (lib/i18n-catalogs.ts) – only on such pages. */}
+        {catalog && <script nonce={nonce} src={`/i18n/${locale}?v=${catalog.version}`} />}
+        <link
+          rel="preload"
+          href="/fonts/instrument-sans-latin-standard-normal.woff2"
+          as="font"
+          type="font/woff2"
+          crossOrigin=""
+        />
+        <link rel="stylesheet" href="/fonts.css" />
+        {/* The labels the style sheets draw (page break, callouts) in the
+            page's language, from the translations (lib/content-labels.ts). */}
+        <style data-content-labels="" dangerouslySetInnerHTML={{ __html: contentLabelsCss(translate(locale)) }} />
+      </head>
+      <body>
+        <LocaleProvider locale={locale}>
+          <NativeAppZoomLock />
+          {/* Press feedback under a finger and ticks in the app (#777). */}
+          <TouchFeedback />
+          {children}
+          <PdfViewerHost />
+          <ModelViewerHost />
+          <HtmlViewerHost />
+          <SheetViewerHost />
+          <OfficeViewerHost />
+          {/* Copy buttons on a plain-http instance (#62). */}
+          <ClipboardFallback />
+          <ConfirmHost />
+        </LocaleProvider>
+      </body>
+    </html>
+  );
+}
