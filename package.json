@@ -2,6 +2,8 @@
   "name": "unpause",
   "version": "1.0.0",
   "private": true,
+  "license": "UNLICENSED",
+  "author": "Aryan Yewale <aryanyewale07@email.com>",
   "description": "Cross-device workspace continuity. Save your working context, synchronize it, resume your workflow.",
 
   "homepage": "https://github.com/Aryan012334/UNPAUSE",
