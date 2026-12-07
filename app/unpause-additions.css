@@ -1,0 +1,1256 @@
+﻿/*
+ * UNPAUSE UI additions â€” targeted component improvements
+ * Appended to the brand layer. All class names verified against globals.css.
+ * Made by Aryan Yewale.
+ */
+
+/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+   DOCUMENT EDITOR â€” page canvas and typography
+â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */
+
+/* Page title â€” slightly tighter, more editorial */
+.page-title {
+  letter-spacing: -0.032em !important;
+  font-weight: 700 !important;
+}
+
+/* Editor canvas â€” comfortable reading width with generous breathing room */
+.page-content {
+  padding: 48px 60px 80px;
+}
+
+@media (max-width: 1100px) {
+  .page-content {
+    padding: 40px 40px 72px;
+  }
+}
+@media (max-width: 767.98px) {
+  .page-content {
+    padding: 28px 20px 60px;
+  }
+}
+
+/* Better paragraph and heading rhythm in the editor */
+.document-editor {
+  font-size: 15px;
+  line-height: 1.8;
+}
+.document-editor p {
+  margin-bottom: 10px;
+}
+.document-editor h1 {
+  font-size: 29px;
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  margin: 32px 0 10px;
+}
+.document-editor h2 {
+  font-size: 22px;
+  font-weight: 750;
+  letter-spacing: -0.03em;
+  margin: 28px 0 8px;
+}
+.document-editor h3 {
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  margin: 22px 0 6px;
+}
+
+/* Editor caret â€” brand indigo */
+.document-editor .ProseMirror {
+  caret-color: var(--brand, #6366f1);
+}
+.document-editor .ProseMirror ::selection,
+.document-editor .ProseMirror .selectedCell {
+  background: rgba(99, 102, 241, 0.14);
+}
+
+/* Blockquote refinement */
+.document-editor blockquote {
+  border-left: 3px solid var(--brand, #6366f1);
+  padding-left: 16px;
+  margin-left: 0;
+  color: var(--secondary);
+  font-style: italic;
+}
+
+/* Code block */
+.document-editor pre {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 14px 18px;
+  font-size: 13px;
+  line-height: 1.65;
+  overflow-x: auto;
+}
+
+/* Inline code */
+.document-editor code {
+  background: var(--code-inline-bg);
+  color: var(--code-inline-fg);
+  border-radius: 4px;
+  padding: 1px 5px;
+  font-size: 0.88em;
+}
+
+/* Page cover image */
+.page-cover {
+  border-radius: 10px;
+  box-shadow: 0 2px 12px rgba(0,0,0,.08);
+}
+
+/* Page icon */
+.large-page-icon {
+  font-size: 48px;
+  margin-bottom: 14px;
+}
+
+/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+   EDITOR TOOLBAR â€” sticky top formatting bar
+â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */
+
+.editor-toolbar {
+  border-radius: 9px !important;
+  border: 1px solid var(--border) !important;
+  background: var(--bg) !important;
+  box-shadow: 0 1px 4px rgba(0,0,0,.06), 0 4px 12px rgba(0,0,0,.04) !important;
+  padding: 3px !important;
+  gap: 1px !important;
+}
+
+.editor-toolbar button {
+  border-radius: 6px;
+  transition: background 0.1s ease, color 0.1s ease;
+  color: var(--secondary);
+}
+@media (hover: hover) {
+  .editor-toolbar button:hover {
+    background: var(--hover);
+    color: var(--text);
+  }
+}
+
+/* Active toolbar button */
+.editor-toolbar .active {
+  background: var(--brand-soft, #eef2ff) !important;
+  color: var(--brand-strong, #4f46e5) !important;
+  border-radius: 6px;
+}
+
+/* Toolbar separator */
+.toolbar-separator {
+  background: var(--border) !important;
+  opacity: 0.7;
+  margin: 0 3px !important;
+}
+
+/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+   BLOCK MENU â€” slash/plus/handle menus
+â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */
+
+/* Menu container already uses .dropdown styles for elevation.
+   Override the accent for the focused/hovered item. */
+.block-menu-item:not(:disabled):is(:hover, :focus-visible) {
+  background: var(--brand-soft, #eef2ff) !important;
+  color: var(--brand-strong, #4f46e5) !important;
+}
+.block-menu-item.open {
+  background: var(--hover) !important;
+}
+
+/* Search field inside block menu */
+.block-menu-search:focus-within {
+  border-color: var(--brand, #6366f1) !important;
+  box-shadow: 0 0 0 3px rgba(99,102,241,.14) !important;
+}
+
+/* Section headings in block menu */
+.block-menu-heading {
+  font-size: 10.5px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.08em !important;
+  text-transform: uppercase !important;
+  color: var(--muted) !important;
+}
+
+/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+   SLASH MENU â€” /command menu
+â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */
+
+/* Slash menu uses the .dropdown class for the outer container â€”
+   the brand layer already elevates .dropdown. These add the selection accent. */
+.slash-menu button:is(:hover, :focus, [data-active="true"]) {
+  background: var(--brand-soft, #eef2ff) !important;
+  color: var(--brand-strong, #4f46e5) !important;
+  border-radius: 7px;
+}
+.slash-menu .slash-group-label,
+.slash-menu [data-heading] {
+  font-size: 10.5px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.08em !important;
+  text-transform: uppercase !important;
+  color: var(--muted) !important;
+  padding-top: 10px !important;
+}
+
+/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+   DATABASE VIEWS â€” polished table, board, gallery
+â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */
+
+/* Database toolbar */
+.database-toolbar {
+  border-bottom: 1px solid var(--border);
+  padding: 8px 16px;
+  background: var(--bg);
+}
+
+/* Database view tabs */
+.database-tabs > button {
+  font-size: var(--text-md);
+  font-weight: 500;
+  border-radius: 6px 6px 0 0;
+  transition: color 0.12s ease, background 0.12s ease;
+  padding: 8px 12px;
+}
+.database-tabs > button.active,
+.database-tabs > button[aria-selected="true"] {
+  color: var(--brand, #6366f1) !important;
+  font-weight: 650;
+  box-shadow: inset 0 -2px 0 var(--brand, #6366f1);
+  background: transparent;
+}
+@media (hover: hover) {
+  .database-tabs > button:not(.active):hover {
+    background: var(--hover);
+    color: var(--text);
+  }
+}
+
+/* Table column header */
+.data-table thead th {
+  font-size: 11px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.06em !important;
+  text-transform: uppercase !important;
+  color: var(--muted) !important;
+  background: var(--surface) !important;
+  border-bottom: 2px solid var(--border) !important;
+  position: sticky;
+  top: 0;
+  z-index: 2;
+}
+
+/* Table row hover */
+.data-table tbody tr:hover td {
+  background: color-mix(in srgb, var(--brand, #6366f1) 5%, transparent);
+}
+
+/* Table selected row */
+.data-table tbody tr[aria-selected="true"] td,
+.data-table tbody tr.selected td {
+  background: var(--brand-soft, #eef2ff) !important;
+}
+
+/* Cell focus ring */
+.data-table td:focus-within {
+  box-shadow: inset 0 0 0 1.5px var(--brand, #6366f1);
+  position: relative;
+  z-index: 1;
+}
+
+/* Board column header */
+.board-column > header {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  padding: 10px 12px 8px;
+  border-bottom: 1px solid var(--border);
+}
+
+/* Board column count badge */
+.board-column > header .muted {
+  font-size: 11px;
+  font-weight: 600;
+  background: var(--hover);
+  border: 1px solid var(--border);
+  border-radius: 100px;
+  padding: 1px 7px;
+  color: var(--secondary) !important;
+}
+
+/* Board card */
+.record-card {
+  border-radius: 10px !important;
+  border: 1px solid var(--border) !important;
+  background: var(--surface-lifted, var(--bg)) !important;
+  box-shadow: 0 1px 2px rgba(0,0,0,.04), 0 2px 6px rgba(0,0,0,.03) !important;
+  transition: box-shadow 0.15s ease, border-color 0.15s ease, transform 0.12s ease !important;
+  margin-bottom: 7px !important;
+}
+@media (hover: hover) {
+  .record-card:hover {
+    box-shadow: 0 2px 8px rgba(0,0,0,.07), 0 8px 24px rgba(0,0,0,.07) !important;
+    border-color: var(--brand-border, #c7d2fe) !important;
+    transform: translateY(-1px);
+  }
+}
+
+/* Board card title */
+.record-card > strong {
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 1.4;
+}
+
+/* Drop zone for board */
+.board-column.group-drop {
+  background: color-mix(in srgb, var(--brand, #6366f1) 7%, transparent) !important;
+  box-shadow: 0 0 0 2px var(--brand, #6366f1) inset !important;
+  border-radius: 10px;
+}
+
+/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+   RECORD DETAIL â€” the drawer/page for a database row
+â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */
+
+/* Property label */
+.record-property-label,
+.property-label {
+  font-size: 12px !important;
+  font-weight: 600 !important;
+  color: var(--muted) !important;
+  letter-spacing: 0.02em;
+}
+
+/* Property value hover */
+.record-property:hover .property-value,
+.record-property:hover .property-cell {
+  background: var(--hover);
+  border-radius: 6px;
+}
+
+/* Property value focus/open */
+.record-property .property-value:focus,
+.record-property .property-cell[data-open="true"] {
+  background: var(--brand-soft, #eef2ff) !important;
+  box-shadow: inset 0 0 0 1.5px var(--brand-border, #c7d2fe) !important;
+  border-radius: 6px;
+}
+
+/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+   SPRINT / TASK LISTS
+â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */
+
+/* Sprint row */
+.sprint-rows li {
+  border-radius: 8px;
+  transition: background 0.1s ease;
+  padding: 6px 8px;
+}
+@media (hover: hover) {
+  .sprint-rows li:hover {
+    background: var(--hover);
+  }
+}
+
+/* Done task */
+.sprint-rows li[data-done="true"] .sprint-row-title {
+  color: var(--muted);
+  text-decoration-color: var(--muted);
+}
+
+/* Task priority indicator */
+.sprint-row-id {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--muted);
+  letter-spacing: 0.03em;
+  font-variant-numeric: tabular-nums;
+}
+
+/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+   PROJECT / MY TASKS overview
+â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */
+
+.my-tasks-group h2,
+.my-tasks-group > header {
+  font-size: 11px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.08em !important;
+  text-transform: uppercase !important;
+  color: var(--muted) !important;
+  padding: 14px 0 6px !important;
+  border-bottom: 1px solid var(--border) !important;
+  margin-bottom: 4px !important;
+}
+
+/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+   SETTINGS â€” section groups and rows
+â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */
+
+/* Settings group card â€” add elevation, preserve globals.css border-radius */
+.setting-group {
+  box-shadow: 0 1px 2px rgba(0,0,0,.03);
+}
+
+/* Settings group header */
+.setting-group > header {
+  padding: 16px 20px 10px;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+}
+.setting-group > header h2 {
+  font-size: 11px !important;
+  font-weight: 750 !important;
+  letter-spacing: 0.1em !important;
+  text-transform: uppercase !important;
+  color: var(--muted) !important;
+  margin: 0 !important;
+}
+
+/* Setting row â€” only visual improvements, preserve globals.css grid layout */
+.setting-row {
+  padding: 14px 22px;
+  border-top: 1px solid color-mix(in srgb, var(--border) 70%, transparent);
+}
+.setting-row:first-child {
+  border-top: none;
+}
+@media (hover: hover) {
+  .setting-row:hover {
+    background: color-mix(in srgb, var(--hover) 60%, transparent);
+  }
+}
+
+/* Setting text */
+.setting-text {
+  flex: 1;
+  min-width: 0;
+}
+.setting-text small {
+  display: block;
+  margin-top: 3px;
+  font-size: var(--text-sm) !important;
+  line-height: 1.5;
+  color: var(--muted) !important;
+}
+
+/* Settings nav active item */
+.settings-nav button.active,
+.settings-nav [aria-current="page"] {
+  background: var(--brand-soft, #eef2ff) !important;
+  color: var(--brand-strong, #4f46e5) !important;
+  font-weight: 650 !important;
+  border-radius: 7px;
+}
+
+/* Settings navigation section labels */
+.settings-section-label,
+.settings-nav > h3 {
+  font-size: 10.5px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.1em !important;
+  text-transform: uppercase !important;
+  color: var(--muted) !important;
+  padding: 14px 10px 6px !important;
+  margin: 0 !important;
+}
+
+/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+   ADMINISTRATION TABLES
+â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */
+
+/* Admin user table */
+.admin-user-table th,
+.ux-table th {
+  font-size: 11px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.07em !important;
+  text-transform: uppercase !important;
+  color: var(--muted) !important;
+  background: var(--surface) !important;
+  border-bottom: 2px solid var(--border) !important;
+  padding: 10px 12px !important;
+}
+
+.admin-user-table tr:hover td,
+.ux-row:hover td {
+  background: color-mix(in srgb, var(--brand, #6366f1) 5%, transparent);
+}
+
+/* Active admin filter pill */
+.admin-user-filter.on {
+  background: var(--brand-soft, #eef2ff) !important;
+  color: var(--brand-strong, #4f46e5) !important;
+  border-color: var(--brand-border, #c7d2fe) !important;
+}
+
+/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+   AUTH SCREENS â€” final consolidated override
+   (The agent added a duplicate; this wins as the last declaration)
+â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */
+
+@media (min-width: 960px) {
+  /* Auth panel: cinematic dark gradient, keeps globals.css layout intact */
+  .auth-panel {
+    background:
+      radial-gradient(ellipse 60% 50% at 80% 20%, rgba(99,102,241,.22), transparent 65%),
+      radial-gradient(ellipse 50% 65% at 10% 85%, rgba(139,92,246,.18), transparent 65%),
+      linear-gradient(155deg, #0f0e1a 0%, #1e1b4b 55%, #0a0a12 100%) !important;
+    overflow: hidden;
+    position: relative;
+  }
+
+  /* Grid overlay for depth */
+  .auth-panel::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(165,180,252,.05) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(165,180,252,.05) 1px, transparent 1px);
+    background-size: 56px 56px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* Ambient bottom-left glow */
+  .auth-panel::after {
+    content: "";
+    position: absolute;
+    bottom: -15%;
+    left: -5%;
+    width: 50%;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(139,92,246,.18), transparent 65%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* Wordmark: uppercase, tracking, white */
+  .auth-panel-brand {
+    color: #e0e7ff !important;
+    font-size: 13px !important;
+    font-weight: 760 !important;
+    letter-spacing: 0.22em !important;
+    text-transform: uppercase !important;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* Tagline: large display type */
+  .auth-panel-line {
+    font-family: var(--font-display, Georgia, serif) !important;
+    font-size: clamp(32px, 3.5vw, 52px) !important;
+    font-weight: 400 !important;
+    letter-spacing: -0.02em !important;
+    line-height: 1.1 !important;
+    color: rgba(224, 231, 255, 0.95) !important;
+    text-shadow: 0 2px 24px rgba(0,0,0,.35) !important;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* Accent bar before tagline */
+  .auth-panel-line::before {
+    content: "" !important;
+    display: block !important;
+    width: 32px !important;
+    height: 3px !important;
+    border-radius: 2px !important;
+    background: var(--brand, #6366f1) !important;
+    margin-bottom: 20px !important;
+  }
+
+  /* Login card on wide screens: clean and transparent */
+  .auth-split .login-card {
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+  }
+}
+
+/* Login card on narrow screens: elevated surface */
+@media (max-width: 959.98px) {
+  .login-card {
+    border-radius: 16px !important;
+    box-shadow: 0 4px 24px rgba(0,0,0,.08) !important;
+  }
+}
+
+/* Login primary button â€” brand indigo */
+.login-column .button.wide.primary {
+  background: var(--brand, #6366f1) !important;
+  border-color: var(--brand, #6366f1) !important;
+  color: #fff !important;
+  font-weight: 650 !important;
+  letter-spacing: 0.01em;
+  transition: background 0.15s ease, box-shadow 0.15s ease !important;
+}
+@media (hover: hover) {
+  .login-column .button.wide.primary:hover {
+    background: var(--brand-strong, #4f46e5) !important;
+    box-shadow: 0 0 0 3px rgba(99,102,241,.25) !important;
+  }
+}
+
+/* Brand mark in login header */
+.login-mark {
+  background: var(--brand-soft, #eef2ff) !important;
+  color: var(--brand, #6366f1) !important;
+  border-radius: 20px !important;
+}
+
+/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+   NOTIFICATIONS â€” inbox items
+â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */
+
+.inbox .notification-item {
+  border-bottom: 1px solid var(--border);
+  padding: 12px 16px;
+  transition: background 0.1s ease;
+}
+@media (hover: hover) {
+  .inbox .notification-item:hover {
+    background: var(--hover);
+  }
+}
+
+/* Unread item: left brand stripe */
+.inbox .notification-item.unread {
+  background: color-mix(in srgb, var(--brand, #6366f1) 5%, transparent);
+  border-left: 3px solid var(--brand, #6366f1);
+  padding-left: 13px;
+}
+
+/* Notification dot */
+.inbox-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--brand, #6366f1);
+  flex-shrink: 0;
+}
+
+/* Inbox day separator */
+.inbox-day > h2 {
+  font-size: 11px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.1em !important;
+  text-transform: uppercase !important;
+  color: var(--muted) !important;
+  padding: 14px 16px 6px !important;
+  border-bottom: 1px solid var(--border) !important;
+  margin: 0 !important;
+}
+
+/* Active inbox filter */
+.inbox-filter button[aria-checked="true"],
+.inbox-count.active {
+  background: var(--brand-soft, #eef2ff) !important;
+  color: var(--brand-strong, #4f46e5) !important;
+  border-radius: 100px;
+  font-weight: 650;
+}
+
+/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+   COMMENTS â€” composer and threads
+â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */
+
+/* Comment composer container */
+.comment-composer {
+  border-radius: 10px !important;
+  border: 1.5px solid var(--border) !important;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease !important;
+}
+.comment-composer:focus-within {
+  border-color: var(--brand, #6366f1) !important;
+  box-shadow: 0 0 0 3px rgba(99,102,241,.14) !important;
+}
+
+/* Active formatting button */
+.comment-format-tools button[aria-pressed="true"] {
+  background: var(--brand-soft, #eef2ff) !important;
+  color: var(--brand-strong, #4f46e5) !important;
+  border-radius: 5px;
+}
+
+/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+   COLLABORATION â€” presence avatars
+â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */
+
+/* Presence avatar ring */
+.presence-avatars .avatar,
+.collaborators .avatar {
+  box-shadow: 0 0 0 2px var(--bg);
+  border-radius: 50%;
+  margin-left: -6px;
+}
+.presence-avatars .avatar:first-child,
+.collaborators .avatar:first-child {
+  margin-left: 0;
+}
+
+/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+   JOURNAL â€” daily entry header
+â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */
+
+/* Journal today card */
+.journal-today {
+  border: 1.5px solid var(--brand-border, #c7d2fe) !important;
+  background: color-mix(in srgb, var(--brand, #6366f1) 4%, var(--bg)) !important;
+  border-radius: 12px !important;
+  transition: box-shadow 0.15s ease, border-color 0.15s ease !important;
+}
+@media (hover: hover) {
+  .journal-today:hover {
+    box-shadow: 0 2px 12px rgba(99,102,241,.14) !important;
+    border-color: var(--brand, #6366f1) !important;
+  }
+}
+
+/* Journal date heading */
+.journal-today-text strong,
+.journal-date-heading {
+  font-weight: 800;
+  letter-spacing: -0.03em;
+}
+
+/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+   DIALOGS â€” header, body, footer refinement
+â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */
+
+/* Modal title */
+.modal > header h2,
+.modal-title {
+  font-size: 17px !important;
+  font-weight: 750 !important;
+  letter-spacing: -0.02em !important;
+  margin: 0 !important;
+}
+
+/* Modal actions bar */
+.modal-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 14px 20px;
+  border-top: 1px solid var(--border);
+  margin-top: 4px;
+}
+
+/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+   GETTING STARTED â€” checklist
+â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */
+
+.getting-started {
+  margin: 8px 10px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  overflow: hidden;
+}
+
+/* Getting started header button */
+.getting-started-head,
+.getting-started-toggle {
+  font-weight: 650;
+  font-size: var(--text-md);
+  letter-spacing: -0.01em;
+}
+
+/* Progress count badge */
+.getting-started-count {
+  margin-left: auto;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--muted);
+  background: var(--hover);
+  border-radius: 100px;
+  padding: 1px 8px;
+  border: 1px solid var(--border);
+}
+
+/* Item row */
+.getting-started-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  border-top: 1px solid var(--border);
+  font-size: var(--text-md);
+  transition: background 0.1s ease;
+}
+@media (hover: hover) {
+  .getting-started-item:hover {
+    background: var(--hover);
+  }
+}
+/* Done item */
+.getting-started-item[data-done="true"] {
+  opacity: 0.6;
+}
+
+/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+   MOBILE NAVIGATION â€” tab bar
+â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */
+
+@media (max-width: 767.98px) {
+  .mobile-tab-bar {
+    background: color-mix(in srgb, var(--sidebar) 90%, transparent) !important;
+    backdrop-filter: blur(16px) !important;
+    -webkit-backdrop-filter: blur(16px) !important;
+  }
+
+  /* Active tab icon tint */
+  .mobile-tab[aria-current="page"] svg,
+  .mobile-tab.active svg {
+    color: var(--brand, #6366f1) !important;
+  }
+
+  /* Tab label */
+  .mobile-tab-label {
+    font-size: 10px !important;
+    font-weight: 600 !important;
+    letter-spacing: 0.01em;
+  }
+  .mobile-tab[aria-current="page"] .mobile-tab-label,
+  .mobile-tab.active .mobile-tab-label {
+    color: var(--brand, #6366f1) !important;
+  }
+
+  /* Tab hit area */
+  .mobile-tab {
+    border-radius: 10px;
+    transition: background 0.1s ease;
+    min-height: 48px;
+  }
+}
+
+/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+   TOPBAR â€” refined navigation chrome
+â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */
+
+/* Topbar elevated chrome */
+.topbar {
+  border-bottom: 1px solid var(--border) !important;
+  background: color-mix(in srgb, var(--bg) 92%, transparent) !important;
+  backdrop-filter: blur(10px) !important;
+  -webkit-backdrop-filter: blur(10px) !important;
+}
+
+/* Breadcrumb links */
+.breadcrumb a,
+.breadcrumb-link {
+  font-weight: 400;
+  color: var(--secondary);
+  transition: color 0.12s ease;
+  border-radius: 5px;
+}
+@media (hover: hover) {
+  .breadcrumb a:hover,
+  .breadcrumb-link:hover {
+    color: var(--brand, #6366f1);
+    background: var(--brand-soft, #eef2ff);
+    padding: 0 4px;
+  }
+}
+
+/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+   SEARCH RESULTS
+â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */
+
+/* Search result item */
+.search-results > button {
+  border-radius: 8px;
+  padding: 8px 10px;
+  transition: background 0.1s ease;
+}
+@media (hover: hover) {
+  .search-results > button:hover {
+    background: var(--hover);
+  }
+}
+.search-results > button:is(:focus, [aria-selected="true"]) {
+  background: var(--brand-soft, #eef2ff) !important;
+  box-shadow: inset 3px 0 0 var(--brand, #6366f1) !important;
+  border-radius: 0 8px 8px 0 !important;
+  color: var(--brand-strong, #4f46e5) !important;
+}
+
+/* Match highlight */
+.search-results mark {
+  background: var(--brand-soft, #eef2ff) !important;
+  color: var(--brand-strong, #4f46e5) !important;
+  font-weight: 600 !important;
+  border-radius: 3px;
+  padding: 0 2px;
+}
+
+/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+   EMPTY STATES â€” consistent across all views
+â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */
+
+.empty-state,
+.empty-view,
+[class*="-empty"] {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 56px 24px;
+  text-align: center;
+  color: var(--muted);
+}
+.empty-state svg,
+.empty-view svg {
+  color: var(--border);
+  opacity: 0.7;
+}
+.empty-state strong,
+.empty-state h3,
+.empty-view h3 {
+  font-weight: 700;
+  color: var(--secondary);
+  font-size: var(--text-lg);
+  letter-spacing: -0.02em;
+  margin: 0;
+}
+.empty-state p,
+.empty-state small,
+.empty-view p {
+  font-size: var(--text-md);
+  line-height: 1.6;
+  max-width: 320px;
+  margin: 0;
+}
+
+/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+   DARK THEME OVERRIDES
+â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */
+
+[data-theme="dark"] .editor-toolbar {
+  background: var(--surface) !important;
+  border-color: var(--border) !important;
+  box-shadow: 0 1px 4px rgba(0,0,0,.2), 0 4px 12px rgba(0,0,0,.15) !important;
+}
+
+[data-theme="dark"] .editor-toolbar .active {
+  background: rgba(129,140,248,.18) !important;
+  color: var(--brand, #818cf8) !important;
+}
+
+[data-theme="dark"] .block-menu-item:not(:disabled):is(:hover, :focus-visible) {
+  background: rgba(129,140,248,.14) !important;
+  color: var(--brand, #818cf8) !important;
+}
+
+[data-theme="dark"] .record-card {
+  background: var(--surface) !important;
+  border-color: var(--border) !important;
+}
+@media (hover: hover) {
+  [data-theme="dark"] .record-card:hover {
+    border-color: rgba(129,140,248,.4) !important;
+  }
+}
+
+[data-theme="dark"] .database-tabs > button.active,
+[data-theme="dark"] .database-tabs > button[aria-selected="true"] {
+  color: var(--brand, #818cf8) !important;
+  box-shadow: inset 0 -2px 0 var(--brand, #818cf8);
+}
+
+[data-theme="dark"] .data-table thead th {
+  background: var(--surface) !important;
+}
+
+[data-theme="dark"] .setting-group {
+  background: var(--surface) !important;
+}
+
+[data-theme="dark"] .topbar {
+  background: color-mix(in srgb, var(--bg) 88%, transparent) !important;
+}
+
+[data-theme="dark"] .login-mark {
+  background: rgba(129,140,248,.18) !important;
+  color: var(--brand, #818cf8) !important;
+}
+
+[data-theme="dark"] .search-results > button:is(:focus, [aria-selected="true"]) {
+  background: rgba(129,140,248,.14) !important;
+  color: var(--brand, #818cf8) !important;
+}
+
+[data-theme="dark"] .inbox .notification-item.unread {
+  background: rgba(129,140,248,.08) !important;
+  border-left-color: var(--brand, #818cf8) !important;
+}
+
+[data-theme="dark"] .journal-today {
+  border-color: rgba(129,140,248,.3) !important;
+  background: rgba(129,140,248,.06) !important;
+}
+
+/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+   PUBLIC PAGES â€” shared/published pages brand
+â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */
+
+/* Public brand wordmark */
+.public-brand {
+  font-weight: 760 !important;
+  font-size: 13px !important;
+  letter-spacing: 0.18em !important;
+  text-transform: uppercase !important;
+  color: var(--brand, #6366f1) !important;
+  gap: 8px !important;
+  margin-bottom: 36px !important;
+  text-decoration: none;
+  transition: opacity 0.15s ease;
+}
+@media (hover: hover) {
+  .public-brand:hover {
+    opacity: 0.75;
+  }
+}
+
+/* Public page canvas */
+.public-page {
+  max-width: 820px;
+  margin: 32px auto;
+  padding: 0 32px 80px;
+}
+@media (max-width: 600px) {
+  .public-page {
+    padding: 0 20px 60px;
+  }
+}
+
+/* Public page heading */
+.public-page h1 {
+  letter-spacing: -0.03em;
+  font-weight: 800;
+  margin-bottom: 24px;
+}
+
+/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+   ONBOARDING â€” progress steps and cards
+â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */
+
+/* Progress steps bar */
+.onboarding-steps li[data-done],
+.onboarding-steps li[aria-current="step"] {
+  background: var(--brand, #6366f1) !important;
+}
+
+/* Onboarding mark (icon color) */
+.onboarding-mark {
+  color: var(--brand, #6366f1) !important;
+}
+
+/* Onboarding starter cards */
+.onboarding-card {
+  border-radius: 10px !important;
+  transition: border-color 0.15s ease, background 0.15s ease !important;
+}
+.onboarding-card[aria-pressed="true"],
+.onboarding-card[data-selected="true"] {
+  border-color: var(--brand, #6366f1) !important;
+  background: var(--brand-soft, #eef2ff) !important;
+}
+@media (hover: hover) {
+  .onboarding-card:hover {
+    border-color: var(--brand-border, #c7d2fe) !important;
+  }
+}
+
+/* Onboarding body heading */
+.onboarding-body h2 {
+  font-weight: 800;
+  letter-spacing: -0.03em;
+}
+
+/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+   WHAT'S NEW DIALOG â€” release notes
+â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */
+
+.whats-new-intro {
+  font-size: 14px;
+  color: var(--secondary);
+  line-height: 1.65;
+  margin-bottom: 20px;
+}
+
+/* Version heading */
+.whats-new-version-title {
+  font-weight: 800;
+  letter-spacing: -0.03em;
+}
+
+/* Section icons */
+.whats-new-section-icon {
+  color: var(--brand, #6366f1);
+}
+
+/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+   AI PANELS â€” keep consistent
+â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */
+
+/* AI ask panel */
+.ask-panel {
+  border-left: 1px solid var(--border);
+  background: var(--bg);
+}
+
+/* AI response */
+.ask-answer {
+  font-size: 14px;
+  line-height: 1.75;
+}
+
+/* AI suggestions */
+.ask-suggestion {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  transition: border-color 0.12s ease, background 0.12s ease;
+  padding: 8px 12px;
+  font-size: 13px;
+}
+@media (hover: hover) {
+  .ask-suggestion:hover {
+    border-color: var(--brand-border, #c7d2fe);
+    background: var(--brand-soft, #eef2ff);
+  }
+}
+
+/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+   PRINT/SHARE â€” cleaner presentation
+â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */
+
+/* Presenter / export */
+.presenter-toolbar {
+  border-radius: 10px;
+  box-shadow: var(--card-shadow);
+  border: 1px solid var(--border);
+  background: var(--surface-lifted, var(--bg));
+}
+
+/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+   RECOVERY CARDS â€” from earlier implementation
+â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */
+
+/* Recovery card in resume panel */
+.checkpoint-card {
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--surface-lifted, var(--bg));
+  padding: 12px 14px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  cursor: pointer;
+}
+@media (hover: hover) {
+  .checkpoint-card:hover {
+    border-color: var(--brand-border, #c7d2fe);
+    box-shadow: 0 2px 8px rgba(99,102,241,.1);
+  }
+}
+.checkpoint-card--selected {
+  border-color: var(--brand, #6366f1) !important;
+  background: var(--brand-soft, #eef2ff) !important;
+}
+
+/* Sync indicator pill */
+.sync-indicator {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 10px;
+  border-radius: 100px;
+  font-size: 11px;
+  font-weight: 650;
+  letter-spacing: 0.01em;
+  border: 1px solid currentColor;
+  opacity: 0.9;
+}
+
+/* Recovery lab entry */
+.recovery-lab {
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: var(--surface-lifted, var(--bg));
+  padding: 20px 24px;
+}
+
+/* ═══════════════════════════════════════════════════════════
+   WHAT'S NEW — UNPAUSE branding for release notes dialog
+═══════════════════════════════════════════════════════════ */
+.whats-new {
+  --wn-features: var(--brand, #6366f1);
+}
+[data-theme="dark"] .whats-new {
+  --wn-features: var(--brand, #818cf8);
+}
+.whats-new-version-number {
+  font-weight: 760;
+  letter-spacing: -0.03em;
+}
+/* Settings nav active tab matches brand */
+.sv-scope button[aria-selected="true"] {
+  background: var(--bg);
+  color: var(--brand, #6366f1) !important;
+  font-weight: 650;
+}
+[data-theme="dark"] .sv-scope button[aria-selected="true"] {
+  color: var(--brand, #818cf8) !important;
+}
+
+/* ═══════════════════════════════════════════════════════════
+   RECOVERY LAB — polished card surfaces
+═══════════════════════════════════════════════════════════ */
+.recovery-lab-container {
+  max-width: min(760px, 100%);
+  margin: 0 auto;
+  padding: 24px;
+}
+/* ═══════════════════════════════════════════════════════════
+   GENERAL BUTTON IMPROVEMENTS — consistent across all surfaces
+═══════════════════════════════════════════════════════════ */
+/* Primary buttons consistently use brand indigo */
+.button.primary {
+  background: var(--brand, #6366f1) !important;
+  border-color: var(--brand, #6366f1) !important;
+  color: #fff !important;
+  font-weight: 650;
+}
+@media (hover: hover) {
+  .button.primary:hover {
+    background: var(--brand-strong, #4f46e5) !important;
+    box-shadow: 0 0 0 3px rgba(99,102,241,.22);
+  }
+}
+[data-theme="dark"] .button.primary {
+  background: var(--brand, #818cf8) !important;
+  border-color: var(--brand, #818cf8) !important;
+  color: #0f0e1a !important;
+}
+@media (hover: hover) {
+  [data-theme="dark"] .button.primary:hover {
+    background: var(--brand-strong, #a5b4fc) !important;
+  }
+}
+/* Danger button — existing globals.danger-solid but reinforced */
+.button.danger,
+.button[data-danger] {
+  background: var(--danger-solid) !important;
+  border-color: var(--danger-solid) !important;
+  color: var(--on-danger) !important;
+}
