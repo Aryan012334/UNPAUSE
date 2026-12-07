@@ -1,0 +1,69 @@
+// Administration → Users → User provisioning (SCIM/LDAP): the SCIM base
+// address, its tokens and last requests, and the LDAP status with a
+// connection test and a sync on demand. Administrators only.
+import { serverError } from "@/lib/request-context";
+import { checkOrigin, HttpError, requireUser } from "@/lib/auth";
+import { requireAdmin } from "@/lib/permissions";
+import { createScimToken, revokeScimToken, scimOverview, ScimError } from "@/lib/scim";
+import { ldapStatus, syncLdapAccounts, testLdapConnection } from "@/lib/ldap-auth";
+import { contactsLdapConfig, contactsLdapStatus, saveContactsLdapSettings } from "@/lib/contacts-ldap";
+import { ldapTest } from "@/lib/ldap";
+import { proxyAuthStatus } from "@/lib/proxy-auth";
+import { withRequestLocale } from "@/lib/content-locale";
+export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
+
+const failure = (e: unknown) => {
+  if (!(e instanceof HttpError) && !(e instanceof ScimError)) console.error(e);
+  const status = e instanceof HttpError || e instanceof ScimError ? e.status : serverError(e);
+  return Response.json({ error: e instanceof HttpError ? e.message : e instanceof ScimError ? e.message : "Aktion fehlgeschlagen." }, { status });
+};
+async function admin() {
+  const user = await requireUser();
+  if (user.apiScope) throw new HttpError(403, "Mit einem API-Token nicht möglich.");
+  requireAdmin(user);
+  return user;
+}
+const overview = async () => ({ scim: await scimOverview(), ldap: await ldapStatus(), contacts: await contactsLdapStatus(), proxy: await proxyAuthStatus() });
+
+// The reader's language for the connection test's advice (#793).
+export const GET = withRequestLocale(async () => {
+  try {
+    await admin();
+    return Response.json(await overview(), { headers: { "Cache-Control": "no-store" } });
+  } catch (e) {
+    return failure(e);
+  }
+});
+
+export const POST = withRequestLocale(async (req: Request) => {
+  try {
+    await checkOrigin(req);
+    const user = await admin();
+    const body = (await req.json().catch(() => ({}))) as { action?: unknown; name?: unknown; id?: unknown; settings?: unknown };
+    switch (body.action) {
+      case "scim.token.create":
+        return Response.json({ ...(await createScimToken(user.id, body.name)), ...(await overview()) }, { headers: { "Cache-Control": "no-store" } });
+      case "scim.token.revoke":
+        await revokeScimToken(user.id, body.id);
+        return Response.json(await overview());
+      case "ldap.test":
+        return Response.json({ test: await testLdapConnection(), ...(await overview()) });
+      case "ldap.sync":
+        return Response.json({ sync: await syncLdapAccounts(), ...(await overview()) });
+      // Contacts from the directory (lib/contacts-ldap.ts): base DN, filter,
+      // interval and on/off; the connection test uses that base.
+      case "contacts.ldap.save":
+        await saveContactsLdapSettings(user, body.settings);
+        return Response.json(await overview());
+      case "contacts.ldap.test": {
+        const config = await contactsLdapConfig();
+        return Response.json({ test: config ? { ...(await ldapTest(config, { userFilter: false })), at: Date.now() } : { ok: false, ms: 0, error: "LDAP is not configured", at: Date.now() }, ...(await overview()) });
+      }
+      default:
+        throw new HttpError(400, "Unbekannte Aktion.");
+    }
+  } catch (e) {
+    return failure(e);
+  }
+});
