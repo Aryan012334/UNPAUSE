@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080" viewBox="0 0 1920 1080" role="img" aria-labelledby="title desc">
+  <title id="title">UNPAUSE product capabilities and data architecture</title>
+  <desc id="desc">Product areas above shared identity, authorization, persistence, collaboration, recovery, and integration services.</desc>
+  <defs>
+    <linearGradient id="bg" x2="1" y2="1"><stop stop-color="#07101f"/><stop offset="1" stop-color="#11152b"/></linearGradient>
+    <pattern id="grid" width="36" height="36" patternUnits="userSpaceOnUse"><path d="M36 0H0V36" fill="none" stroke="#8fa5d3" stroke-opacity=".055"/></pattern>
+    <linearGradient id="accent" x2="1"><stop stop-color="#74f0e5"/><stop offset=".5" stop-color="#a18cff"/><stop offset="1" stop-color="#ff94bb"/></linearGradient>
+    <style>text{font-family:Inter,Segoe UI,Arial,sans-serif;fill:#eff4ff}.muted{fill:#9eabc9}.kicker{font-size:16px;letter-spacing:3px;fill:#79e8df;font-weight:700}.head{font-size:24px;font-weight:700}.body{font-size:20px}.small{font-size:17px}.card{fill:#111c32;stroke:#334467;stroke-width:1.5}.sub{fill:#172640;stroke:#3a5076}.base{fill:#101a30;stroke:#34476d;stroke-width:1.5}.link{stroke:#4c628d;stroke-width:2;fill:none}</style>
+  </defs>
+  <rect width="1920" height="1080" rx="30" fill="url(#bg)"/><rect width="1920" height="1080" rx="30" fill="url(#grid)"/>
+  <text x="82" y="76" class="kicker">SYSTEM MAP · 03 / 03</text><text x="82" y="143" font-size="52" font-weight="750">Product capabilities &amp; shared data plane</text>
+  <text x="84" y="184" class="muted" font-size="23">Many workspace tools share one identity, permission, persistence, collaboration, and recovery foundation.</text>
+
+  <text x="82" y="248" class="kicker">PRODUCT AREAS · PRESENTED THROUGH THE WORKSPACE UI</text>
+  <g>
+    <rect x="82" y="278" width="410" height="150" rx="20" class="card"/><text x="110" y="322" class="head">Write &amp; organize</text><text x="110" y="358" class="body">Pages · rich-text editor · files</text><text x="110" y="394" class="small muted">Notebooks · comments · search</text>
+    <rect x="522" y="278" width="410" height="150" rx="20" class="card"/><text x="550" y="322" class="head">Plan &amp; track</text><text x="550" y="358" class="body">Databases · tasks · roadmaps</text><text x="550" y="394" class="small muted">Boards · calendars · automations</text>
+    <rect x="962" y="278" width="410" height="150" rx="20" class="card"/><text x="990" y="322" class="head">Make &amp; visualize</text><text x="990" y="358" class="body">Whiteboards · diagrams · charts</text><text x="990" y="394" class="small muted">2D/3D viewers · calculations</text>
+    <rect x="1402" y="278" width="436" height="150" rx="20" class="card"/><text x="1430" y="322" class="head">Coordinate &amp; resume</text><text x="1430" y="358" class="body">Meetings · workflows · AI tools</text><text x="1430" y="394" class="small muted">Offline queue · StateSync recovery</text>
+  </g>
+  <path d="M287 428V460H960M727 428V460M1167 428V460M1620 428V460H960V486" class="link"/>
+  <rect x="82" y="486" width="1756" height="80" rx="20" fill="#182541" stroke="#6276aa" stroke-width="1.5"/>
+  <text x="116" y="519" class="kicker">SHARED APPLICATION FOUNDATION</text><text x="116" y="550" class="body">Identity &amp; sessions</text><text x="440" y="550" class="body">Authorization &amp; sharing</text><text x="812" y="550" class="body">Domain APIs &amp; validation</text><text x="1190" y="550" class="body">Activity &amp; live updates</text><text x="1538" y="550" class="body">Recovery engine</text>
+  <path d="M960 566V600" class="link"/>
+
+  <text x="82" y="630" class="kicker">PERSISTENCE &amp; CONNECTED SERVICES</text>
+  <rect x="82" y="658" width="560" height="275" rx="22" class="base"/>
+  <text x="112" y="703" class="head">Workspace data</text><text x="112" y="741" class="body">Users · sessions · workspaces · members</text><text x="112" y="778" class="body">Pages · rows · fields · relations · files</text><text x="112" y="815" class="body">Comments · workflows · integrations</text><text x="112" y="867" class="small muted">SQLite by default · PostgreSQL via DATABASE_URL</text><text x="112" y="900" class="small muted">Shared adapter · migrations · transaction boundary</text>
+
+  <rect x="680" y="658" width="560" height="275" rx="22" class="base"/>
+  <text x="710" y="703" class="head">Continuity &amp; collaboration</text><text x="710" y="741" class="body">Recovery checkpoints · revisions · conflicts</text><text x="710" y="778" class="body">Device sessions · restore events</text><text x="710" y="815" class="body">Offline IndexedDB · queued changes</text><text x="710" y="867" class="small muted">Local browser state is distinct from server state</text><text x="710" y="900" class="small muted">Permission checks happen again during restore</text>
+
+  <rect x="1278" y="658" width="560" height="275" rx="22" class="base"/>
+  <text x="1308" y="703" class="head">External edges</text><text x="1308" y="741" class="body">Calendar · email · push notifications</text><text x="1308" y="778" class="body">Webhooks · Git / issue sync · API tokens</text><text x="1308" y="815" class="body">AI providers · import / export formats</text><text x="1308" y="867" class="small muted">Optional/configured connectors, not all enabled</text><text x="1308" y="900" class="small muted">Credentials and provider settings stay server-side</text>
+
+  <rect x="82" y="967" width="1756" height="2" fill="url(#accent)"/><text x="84" y="1014" class="small muted">Architecture boundary: browsers render and cache user context; the server authenticates, authorizes, validates and persists shared state.</text>
+  <text x="84" y="1048" class="small muted">UNPAUSE · architecture visual · based on local source modules and package metadata · 07 Dec 2026</text>
+</svg>
