@@ -1,0 +1,62 @@
+{
+  "instance": "https://app.example.test",
+  "devicePrivateKey": "qKurq6urq6urq6urq6urq6urq6urq6urq6urq6urq2s",
+  "devicePublicKey": "43EthRoOXXm4McXjSrIrQaGYFx3iCbi4-sojoRxiSFk",
+  "alert": {
+    "message": {
+      "to": "<relay token>",
+      "type": "alert",
+      "payload": "AT0yVLLwFPFWrY5bbXzqpDegVR0hQXxnkKAV9jd7VMIxbZK7gtiNJGXMEJ1rbl-QmbXp_QWbCYk5T34UGPTLPySq_g97mLWMxej8VNagCaTXUoiF-Zxh1D8r6wWDgXzhlJThcU_bpHu0syHMeaL2mqfdX3nebYtu1DKes5su7yi379kYGaK0kxW_8m52SNlSfg6YS1H5Ct09BHPfkZOorQKiWgXHyzlW3uGIkyfUVnpki92GQ_2wExmUzoQaZ1wspJUczCY_86GxWwPTSykUN-oeclVZSsttrkS9VwGdTMkzZkdgHql33x3Dq87re6qbTU6DRekx2BEOx4SwdAsMAUI",
+      "category": "default",
+      "collapseId": null,
+      "badge": 1,
+      "priority": "high",
+      "ttl": 86400,
+      "liveActivity": null
+    },
+    "plaintext": {
+      "title": "Unpause",
+      "body": "Anna commented on Roadmap",
+      "url": "https://app.example.test/#inbox",
+      "id": "0a26ad07-8ccf-42b4-bf5d-d595efc8331a",
+      "category": "unpause.read",
+      "data": null,
+      "sentAt": 1796660486
+    }
+  },
+  "comment": {
+    "payload": "AWsZE0O4VjqZiaahnKQUPNpFkTQ7QdV24GO3zXPOVEFB4t6_0k6Z18xFLJjaQPfhLe-cYTKtRziy7ZaYea0NudFT-CQHJWS0WP8W5kfcqXStBA0SI7gj4k39RR6kFRXdSGc-VKdQwjmzOdOI8sNCW_11usjvKv6G4C6fMSrWm2Thw2_rsZzmP_5YVbRa8uPoPhsGIu5wrA1akELxUne8ezsunCtiUrbxdC6Ol5a7Kd8G3utWlv3ibBd_c0ZvNmyOkk84iWIXoOLeFFdfl1QTeZxmmQ6MzU7EXDw9LD2TDpKiWIqNxXr3nH0XwWSs-0FKWit2hP04vTGeNYqjWZXWDWc6gnmCTSTkonbtIe9VURaD4sYZpd8zjg",
+    "sentAt": 1796660486
+  },
+  "liveActivity": {
+    "labels": {
+      "locale": "de",
+      "timeZone": "Europe/Berlin",
+      "focus": {
+        "focus": "Fokus",
+        "break": "Pause",
+        "until": "bis {time}",
+        "stop": "Beenden"
+      },
+      "timer": {
+        "label": "Zeiterfassung"
+      }
+    },
+    "focus": {
+      "name": "UnpauseFocus",
+      "props": "{\"phase\":\"focus\",\"label\":\"Fokus\",\"title\":\"Fokus\",\"endsAt\":1792844700000,\"startedAt\":1792843200000,\"untilLabel\":\"bis 14:25\",\"stopLabel\":\"Beenden\",\"url\":\"unpause://open?path=%2F\"}"
+    },
+    "focusBreakWithContent": {
+      "name": "UnpauseFocus",
+      "props": "{\"phase\":\"break\",\"label\":\"Pause\",\"title\":\"Write the release notes\",\"endsAt\":1792845000000,\"startedAt\":1792844700000,\"untilLabel\":\"bis 14:30\",\"stopLabel\":\"Beenden\",\"url\":\"unpause://open?path=%2F%23page%3D00000000-0000-4000-8000-000000000002\"}"
+    },
+    "timer": {
+      "name": "UnpauseTimer",
+      "props": "{\"title\":\"Zeiterfassung\",\"database\":\"\",\"start\":1792843200000,\"label\":\"Zeiterfassung\",\"url\":\"unpause://open?path=%2F\"}"
+    },
+    "timerWithContent": {
+      "name": "UnpauseTimer",
+      "props": "{\"title\":\"Client call\",\"database\":\"Billable work\",\"start\":1792843200000,\"label\":\"Zeiterfassung\",\"url\":\"unpause://open?path=%2F%23page%3D00000000-0000-4000-8000-000000000003\"}"
+    }
+  }
+}

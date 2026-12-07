@@ -1,0 +1,172 @@
+{
+  "description": "Unpause push protocol v1.1 test vectors (PROTOCOL.md §3 signatures, §4 end-to-end encryption with the §6.9 instance binding). All binary values are base64url without padding unless the field name ends in Hex. X25519/Ed25519 private keys are the raw 32-byte forms (RFC 7748 scalar before clamping / RFC 8032 seed), as used by CryptoKit rawRepresentation, Tink, libsodium (seed) and JWK 'd'.",
+  "generatedBy": "scripts/gen-vectors.ts (node:crypto)",
+  "e2e": {
+    "algorithm": "shared = X25519(ephemeralPrivate, devicePublic); key = HKDF-SHA256(ikm=shared, salt=ephemeralPublic||devicePublic, info='unpause-push-v1\\n' + instance, L=32); ct||tag = AES-256-GCM(key, nonce, plaintext, aad='unpause-push-v1\\n' + instance); payload = base64url(0x01 || ephemeralPublic || nonce || ct||tag)",
+    "vectors": [
+      {
+        "name": "ascii",
+        "instance": "https://app.unpause.example",
+        "devicePrivateKey": "kKwWEB9qJbE90pmsI2e9EfvQNTAUiOsXM_3QGkRFpXA",
+        "devicePublicKey": "333XvcA8DjkpjYioURl_5Lr3ODWze_yHlJft5DqhAwM",
+        "ephemeralPrivateKey": "wA-cv9tw-E31_sUCkRbbasBPWtutmXASOBNehxOzJ14",
+        "ephemeralPublicKey": "fM8AlR_BjJOuTRYjzt_bPF9tgXlpT3fhzEZPTsqm2WU",
+        "sharedSecretHex": "469a3929bee594ca52b9bd75c8a8e4bc1227139a0ad0397678fa5fb10d227d6c",
+        "hkdfSaltHex": "7ccf00951fc18c93ae4d1623cedfdb3c5f6d8179694f77e1cc464f4ecaa6d965df7dd7bdc03c0e39298d88a851197fe4baf73835b37bfc879497ede43aa10303",
+        "hkdfInfo": "unpause-push-v1\nhttps://app.unpause.example",
+        "hkdfInfoHex": "756e70617573652d707573682d76310a68747470733a2f2f6170702e756e70617573652e6578616d706c65",
+        "keyHex": "4a07e8fab3b7d121bf683599bbbd57db2afac2093b29db78b6f16b6bc0de860c",
+        "nonceHex": "decc1f1972d8284c44d91ec8",
+        "aad": "unpause-push-v1\nhttps://app.unpause.example",
+        "aadHex": "756e70617573652d707573682d76310a68747470733a2f2f6170702e756e70617573652e6578616d706c65",
+        "plaintext": "{\"title\":\"Review release notes\",\"body\":\"Anna assigned a task to you\",\"url\":\"https://app.unpause.example/tasks/42\",\"id\":\"notif_01J9Z6K5X2\",\"category\":\"task\",\"data\":{\"taskId\":\"42\"},\"sentAt\":1767225600}",
+        "ciphertextAndTagHex": "f08e708feaeb78cfebf9d303272d857bc2c235444bd6a2ed2ef4e4e567a9fd1f8b7ceca44aa2292673df97de377b302f8ede425e6aa25458ff94a089fe747cdd383004c3446c1cd5c5051d12ede6f7378eb920da959b152e1a78fb0e8ac949dae0e1ff381c1a34efcb1a98187dbadf1b34902ac2b578e6f39480084c1c3ce7a083a967adf375b062f2d6c4ed264588b47747e37380518a346bda386d36127eb4c9692cbfb941d8c491d17a4c82b1ed2eb0debbb4fd7d5fddc05acbe61e1f7768f0c2b39a411dca7617cfb70bd9916bafc980068a",
+        "payload": "AXzPAJUfwYyTrk0WI87f2zxfbYF5aU934cxGT07Kptll3swfGXLYKExE2R7IzS7OZiYUEMGp-t2J9F15NHdyPYQPyWfYgzQzspTwLr7IDeTSkG98WGAfAivqQyLmCHDZBzRHAhoyHUkj7ygvf6b9oq1DGcEEdIFJNi7CddgWFGpEcQW2bDR9XSWrMHxCRmY7QWn8Zy5d-innv6x-MNFay_eyZOCBjhJHPQRlD4fqvwUL_bEawNdiDaHimQj3yXaCxcrLW--YpoMMk5elq9xrNUHuNtFJN6I5auTx9oA_Ik3Xh6k4WpkLHpLxVw4-O9x4BwJOw72fW5zmsEcrRxsdWh1qFio"
+      },
+      {
+        "name": "unicode",
+        "instance": "https://unpause.example.com:8443",
+        "devicePrivateKey": "GOklYCfGPYqwoGLfctwzcpQiGz8QiDH4mXp3vXNFIFI",
+        "devicePublicKey": "PfxveSkL0S8Xe_gsQy4W58lQQQibgBOuBEzEIMA8rg0",
+        "ephemeralPrivateKey": "iECFer-hrODrqfT0ig0u-DcVd9iZHjILQJeZ1gyWAW0",
+        "ephemeralPublicKey": "TRXwnp4ukiY4nZEps-ghTpgUXPLpq9CWSmJ4O91RbnU",
+        "sharedSecretHex": "e5980898fbbd923867dbd5434bcb5450155571dd30355feedbc8d15d8ed17b4b",
+        "hkdfSaltHex": "4d15f09e9e2e9226389d9129b3e8214e98145cf2e9abd0964a62783bdd516e753dfc6f79290bd12f177bf82c432e16e7c95041089b8013ae044cc420c03cae0d",
+        "hkdfInfo": "unpause-push-v1\nhttps://unpause.example.com:8443",
+        "hkdfInfoHex": "756e70617573652d707573682d76310a68747470733a2f2f756e70617573652e6578616d706c652e636f6d3a38343433",
+        "keyHex": "f86967671c3c23dc5978dd967f19ba435eafd0dc1e9fd4615e9deafbaaa8d2e3",
+        "nonceHex": "a6ce5b75d6680b7013b831c3",
+        "aad": "unpause-push-v1\nhttps://unpause.example.com:8443",
+        "aadHex": "756e70617573652d707573682d76310a68747470733a2f2f756e70617573652e6578616d706c652e636f6d3a38343433",
+        "plaintext": "{\"title\":\"Neuer Kommentar 💬\",\"body\":\"Jörg: „Sieht gut aus – bitte bis Freitag“\",\"url\":null,\"id\":\"notif_ümlaut\",\"category\":\"comment\",\"data\":null,\"sentAt\":1767225661}",
+        "ciphertextAndTagHex": "e883b95b2fb8bb1ef01552c4ca5a79279d7ebb8fe09a0784cb749b11c3a17d35708dd9f6df5a831bc02760b2b60cd498439a2a3c13a1c78789c945c68fab8bb64a1c12cf802e3fe0c5356e411bb5bf59222aa270e6059704a8c2a1e984f45ebd3b0dc20630e418144cbe055e2da74d3e385c66629c2715f9cf44886030ae0a3f83b05755d3428e18887d5dbcadf96ffbc76ff23027aebb292e495c3782f8365efefcde663f6cf10259b5db874be5ab6a678e201e26fea91993f3d536c6c2a2",
+        "payload": "AU0V8J6eLpImOJ2RKbPoIU6YFFzy6avQlkpieDvdUW51ps5bddZoC3ATuDHDKYgB-FfkNIqc8ADiqii8mVWGMakbiL0BzjbkMUOrcd0HAB4UbDLa305DXWd-CgUIp6vwh423tTC0yLXk7oN1RFKocURZ52snwTrDoYSsEqumqWBNtzdpykbYH_lrH__MgMTxsAEOX1PZPi11FEJNGwE9PMG-ow5R7txHK6AscO84SXKIBD4heGEcD0Gs9a1Y6-haKuwmNbvw587THX0LDRdYxHK3IDF0orz-0C43pl-JjUvM9X2BXWByAElGVAg"
+      },
+      {
+        "name": "minimal",
+        "instance": "https://xn--bcher-kva.example",
+        "devicePrivateKey": "mCaTU2OrKm-PelAFN9GWFAIXxiGAhtUnHNS7YLym8XA",
+        "devicePublicKey": "ATOvMUR9R9ftS8nC7bMZQs4Mw431WSGr1obvUgOyclE",
+        "ephemeralPrivateKey": "6NeGZVMK-MkIIzJiTp9IQq7ujIXJ3TOvjZbU-w1CVkw",
+        "ephemeralPublicKey": "RBCo20oZnJfT9Way6OvOUtEHPxMO5PjTcnSW9Dv5PVs",
+        "sharedSecretHex": "df9723a85c4e297ae94ad96675e2f2aa4b8b15b53f9007d28a967f6ffabaf158",
+        "hkdfSaltHex": "4410a8db4a199c97d3f566b2e8ebce52d1073f130ee4f8d3727496f43bf93d5b0133af31447d47d7ed4bc9c2edb31942ce0cc38df55921abd686ef5203b27251",
+        "hkdfInfo": "unpause-push-v1\nhttps://xn--bcher-kva.example",
+        "hkdfInfoHex": "756e70617573652d707573682d76310a68747470733a2f2f786e2d2d62636865722d6b76612e6578616d706c65",
+        "keyHex": "e8810aa6c1efc547ca6b708ffd3470f498fed35e28f6b38a13c5a13fcabe76fa",
+        "nonceHex": "c2993d15c8ef226523ab08bb",
+        "aad": "unpause-push-v1\nhttps://xn--bcher-kva.example",
+        "aadHex": "756e70617573652d707573682d76310a68747470733a2f2f786e2d2d62636865722d6b76612e6578616d706c65",
+        "plaintext": "{\"title\":\"\",\"body\":\"\",\"url\":null,\"id\":\"x\",\"category\":null,\"data\":null,\"sentAt\":0}",
+        "ciphertextAndTagHex": "225cbdf7ed05da6fa454b98ea83b81be7fe336b18bb6817b43bd88de1c178514638863908578b3a26cbecde9bd8189a307752d04d705328bcd58c1705a5268eaed6e3403fbe3d58a7476b0c8f81b33cc718bd3a9e35bd366110f755d086f4d347f",
+        "payload": "AUQQqNtKGZyX0_VmsujrzlLRBz8TDuT403J0lvQ7-T1bwpk9FcjvImUjqwi7iqOF0ILDOi0ze8JKzcUfdJeQL9O2nO5BmA2JFrD-cmHCsC-VW9K16hVN9VjEAQ4pnqv9ZdacukARCaGz_usvN5JOKVmJpIxl1OfXowczLAhQ4Mlw5lEv0QFpJPmVYSKlVA"
+      }
+    ],
+    "invalid": [
+      {
+        "instance": "https://evil.example.com",
+        "name": "valid payload, decrypted for another instance",
+        "payload": "AXzPAJUfwYyTrk0WI87f2zxfbYF5aU934cxGT07Kptll3swfGXLYKExE2R7I8I5wj-rreM_r-dMDJy2Fe8LCNURL1qLtLvTk5Wep_R-LfOykSqIpJnPfl943ezAvjt5CXmqiVFj_lKCJ_nR83TgwBMNEbBzVxQUdEu3m9zeOuSDalZsVLhp4-w6KyUna4OH_OBwaNO_LGpgYfbrfGzSQKsK1eObzlIAITBw856CDqWet83WwYvLWxO0mRYi0d0fjc4BRijRr2jhtNhJ-tMlpLL-5QdjEkdF6TIKx7S6w3ru0_X1f3cBay-YeH3do8MKzmkEdynYXz7cL2ZFrr8mABoo",
+        "devicePrivateKey": "kKwWEB9qJbE90pmsI2e9EfvQNTAUiOsXM_3QGkRFpXA",
+        "expected": "decryption must fail → placeholder"
+      },
+      {
+        "instance": "https://app.unpause.example",
+        "name": "tampered tag",
+        "payload": "AXzPAJUfwYyTrk0WI87f2zxfbYF5aU934cxGT07Kptll3swfGXLYKExE2R7I8I5wj-rreM_r-dMDJy2Fe8LCNURL1qLtLvTk5Wep_R-LfOykSqIpJnPfl943ezAvjt5CXmqiVFj_lKCJ_nR83TgwBMNEbBzVxQUdEu3m9zeOuSDalZsVLhp4-w6KyUna4OH_OBwaNO_LGpgYfbrfGzSQKsK1eObzlIAITBw856CDqWet83WwYvLWxO0mRYi0d0fjc4BRijRr2jhtNhJ-tMlpLL-5QdjEkdF6TIKx7S6w3ru0_X1f3cBay-YeH3do8MKzmkEdynYXz7cL2ZFrr8mABos",
+        "devicePrivateKey": "kKwWEB9qJbE90pmsI2e9EfvQNTAUiOsXM_3QGkRFpXA",
+        "expected": "decryption must fail → placeholder"
+      },
+      {
+        "instance": "https://app.unpause.example",
+        "name": "tampered ciphertext",
+        "payload": "AXzPAJUfwYyTrk0WI87f2zxfbYF5aU934cxGT07Kptll3swfGXLYKExE2R7I8I5wj-rqeM_r-dMDJy2Fe8LCNURL1qLtLvTk5Wep_R-LfOykSqIpJnPfl943ezAvjt5CXmqiVFj_lKCJ_nR83TgwBMNEbBzVxQUdEu3m9zeOuSDalZsVLhp4-w6KyUna4OH_OBwaNO_LGpgYfbrfGzSQKsK1eObzlIAITBw856CDqWet83WwYvLWxO0mRYi0d0fjc4BRijRr2jhtNhJ-tMlpLL-5QdjEkdF6TIKx7S6w3ru0_X1f3cBay-YeH3do8MKzmkEdynYXz7cL2ZFrr8mABoo",
+        "devicePrivateKey": "kKwWEB9qJbE90pmsI2e9EfvQNTAUiOsXM_3QGkRFpXA",
+        "expected": "decryption must fail → placeholder"
+      },
+      {
+        "instance": "https://app.unpause.example",
+        "name": "tampered ephemeral key",
+        "payload": "AXzPAJUewYyTrk0WI87f2zxfbYF5aU934cxGT07Kptll3swfGXLYKExE2R7I8I5wj-rreM_r-dMDJy2Fe8LCNURL1qLtLvTk5Wep_R-LfOykSqIpJnPfl943ezAvjt5CXmqiVFj_lKCJ_nR83TgwBMNEbBzVxQUdEu3m9zeOuSDalZsVLhp4-w6KyUna4OH_OBwaNO_LGpgYfbrfGzSQKsK1eObzlIAITBw856CDqWet83WwYvLWxO0mRYi0d0fjc4BRijRr2jhtNhJ-tMlpLL-5QdjEkdF6TIKx7S6w3ru0_X1f3cBay-YeH3do8MKzmkEdynYXz7cL2ZFrr8mABoo",
+        "devicePrivateKey": "kKwWEB9qJbE90pmsI2e9EfvQNTAUiOsXM_3QGkRFpXA",
+        "expected": "decryption must fail → placeholder"
+      },
+      {
+        "instance": "https://app.unpause.example",
+        "name": "tampered nonce",
+        "payload": "AXzPAJUfwYyTrk0WI87f2zxfbYF5aU934cxGT07Kptll3swfGXLYKE1E2R7I8I5wj-rreM_r-dMDJy2Fe8LCNURL1qLtLvTk5Wep_R-LfOykSqIpJnPfl943ezAvjt5CXmqiVFj_lKCJ_nR83TgwBMNEbBzVxQUdEu3m9zeOuSDalZsVLhp4-w6KyUna4OH_OBwaNO_LGpgYfbrfGzSQKsK1eObzlIAITBw856CDqWet83WwYvLWxO0mRYi0d0fjc4BRijRr2jhtNhJ-tMlpLL-5QdjEkdF6TIKx7S6w3ru0_X1f3cBay-YeH3do8MKzmkEdynYXz7cL2ZFrr8mABoo",
+        "devicePrivateKey": "kKwWEB9qJbE90pmsI2e9EfvQNTAUiOsXM_3QGkRFpXA",
+        "expected": "decryption must fail → placeholder"
+      },
+      {
+        "instance": "https://app.unpause.example",
+        "name": "unknown version byte",
+        "payload": "AnzPAJUfwYyTrk0WI87f2zxfbYF5aU934cxGT07Kptll3swfGXLYKExE2R7I8I5wj-rreM_r-dMDJy2Fe8LCNURL1qLtLvTk5Wep_R-LfOykSqIpJnPfl943ezAvjt5CXmqiVFj_lKCJ_nR83TgwBMNEbBzVxQUdEu3m9zeOuSDalZsVLhp4-w6KyUna4OH_OBwaNO_LGpgYfbrfGzSQKsK1eObzlIAITBw856CDqWet83WwYvLWxO0mRYi0d0fjc4BRijRr2jhtNhJ-tMlpLL-5QdjEkdF6TIKx7S6w3ru0_X1f3cBay-YeH3do8MKzmkEdynYXz7cL2ZFrr8mABoo",
+        "devicePrivateKey": "kKwWEB9qJbE90pmsI2e9EfvQNTAUiOsXM_3QGkRFpXA",
+        "expected": "decryption must fail → placeholder"
+      },
+      {
+        "instance": "https://app.unpause.example",
+        "name": "truncated",
+        "payload": "AXzPAJUfwYyTrk0WI87f2zxfbYF5aU934cxGT07Kptll3swfGXLYKExE2R7I8I5wj-rreM_r-dMDJy2F",
+        "devicePrivateKey": "kKwWEB9qJbE90pmsI2e9EfvQNTAUiOsXM_3QGkRFpXA",
+        "expected": "decryption must fail → placeholder"
+      }
+    ]
+  },
+  "signatures": {
+    "algorithm": "sig = Ed25519(privateKey, UTF-8('unpause-push-v1\\n' + instance + '\\n' + ts + '\\n' + hex(sha256(body)))); header Unpause-Signature: kid=<kid>, ts=<ts>, sig=<base64url(sig)>",
+    "vectors": [
+      {
+        "instance": "https://app.unpause.example",
+        "ts": 1767225600,
+        "body": "{\"requestId\":\"q8Ej8kQf0C7Z1Q3m5TcVhw\",\"messages\":[]}",
+        "bodySha256Hex": "f1d4150cfbb4bfe764398b553f256859d9f631e341d6d65c74cc875b6c839286",
+        "signingString": "unpause-push-v1\nhttps://app.unpause.example\n1767225600\nf1d4150cfbb4bfe764398b553f256859d9f631e341d6d65c74cc875b6c839286",
+        "kid": "kziWxzyeUibQE7LE",
+        "privateKeySeed": "R9WngtKxs5asuyWZkqgkDwjVlmPSg3uGrBm07gNpoxo",
+        "publicKey": "GVCRhz-qIQ1nVjGjnMR36lf9V0aMr1RoI72wMKr42z0",
+        "signature": "C8bu55p_zPdRGGUTh_UcK6yrL1X5lLnrjORInxtT5hW-sh1vmdknxB5QaFSsq5Ci5eThpwFUwCPWAZ4Xsw24Dg",
+        "headers": {
+          "unpause-instance": "https://app.unpause.example",
+          "unpause-signature": "kid=kziWxzyeUibQE7LE, ts=1767225600, sig=C8bu55p_zPdRGGUTh_UcK6yrL1X5lLnrjORInxtT5hW-sh1vmdknxB5QaFSsq5Ci5eThpwFUwCPWAZ4Xsw24Dg"
+        },
+        "wellKnown": {
+          "version": 1,
+          "keys": [
+            {
+              "id": "kziWxzyeUibQE7LE",
+              "alg": "Ed25519",
+              "publicKey": "GVCRhz-qIQ1nVjGjnMR36lf9V0aMr1RoI72wMKr42z0"
+            }
+          ]
+        }
+      },
+      {
+        "instance": "https://unpause.example.com:8443",
+        "ts": 1767225999,
+        "body": "{\"requestId\":\"zjkwMeoEwLlkswYBYxfhbw\",\"messages\":[{\"to\":\"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\",\"type\":\"alert\",\"payload\":\"AXzPAJUfwYyTrk0WI87f2zxfbYF5aU934cxGT07Kptll3swfGXLYKExE2R7IzS7OZiYUEMGp-t2J9F15NHdyPYQPyWfYgzQzspTwLr7IDeTSkG98WGAfAivqQyLmCHDZBzRHAhoyHUkj7ygvf6b9oq1DGcEEdIFJNi7CddgWFGpEcQW2bDR9XSWrMHxCRmY7QWn8Zy5d-innv6x-MNFay_eyZOCBjhJHPQRlD4fqvwUL_bEawNdiDaHimQj3yXaCxcrLW--YpoMMk5elq9xrNUHuNtFJN6I5auTx9oA_Ik3Xh6k4WpkLHpLxVw4-O9x4BwJOw72fW5zmsEcrRxsdWh1qFio\",\"category\":\"task\",\"priority\":\"high\",\"ttl\":3600}]}",
+        "bodySha256Hex": "e6ec8b1f479459f91e73f780d8d9c9d3c0615e721e71ff72434a3b099f807cf3",
+        "signingString": "unpause-push-v1\nhttps://unpause.example.com:8443\n1767225999\ne6ec8b1f479459f91e73f780d8d9c9d3c0615e721e71ff72434a3b099f807cf3",
+        "kid": "c-q2BmLA7uKpgh5Y",
+        "privateKeySeed": "WlimojAW_FKWYXMdBEYPlHKkpoUQZ9z1UqZ0oPOGW8o",
+        "publicKey": "yBNnx7uE_zIs1gNzIqYULHXeBLzvGZ7Lzt-f0XV4jEo",
+        "signature": "Nb1oeSORDc1vJrv4Lb1WC0qDobSyKodP5XefLadAjcLN_3XyC_bZqhHk4Ljozspxt0iDsYON14dPQTSiJFmIBQ",
+        "headers": {
+          "unpause-instance": "https://unpause.example.com:8443",
+          "unpause-signature": "kid=c-q2BmLA7uKpgh5Y, ts=1767225999, sig=Nb1oeSORDc1vJrv4Lb1WC0qDobSyKodP5XefLadAjcLN_3XyC_bZqhHk4Ljozspxt0iDsYON14dPQTSiJFmIBQ"
+        },
+        "wellKnown": {
+          "version": 1,
+          "keys": [
+            {
+              "id": "c-q2BmLA7uKpgh5Y",
+              "alg": "Ed25519",
+              "publicKey": "yBNnx7uE_zIs1gNzIqYULHXeBLzvGZ7Lzt-f0XV4jEo"
+            }
+          ]
+        }
+      }
+    ]
+  }
+}
