@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>UNPAUSE — Phone Simulator</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body {
+    width: 100%; height: 100%;
+    background: #0a0d14;
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: flex-start;
+    padding: 24px 16px 32px;
+    gap: 20px;
+    color: #f3f4f6;
+    overflow-x: hidden;
+  }
+
+  .top-bar {
+    display: flex; align-items: center; justify-content: space-between;
+    width: 100%; max-width: 440px;
+  }
+  .top-bar .brand { font-size: 13px; font-weight: 700; letter-spacing: 0.08em; color: #9ca3af; }
+  .sync-pill {
+    display: flex; align-items: center; gap: 6px;
+    background: rgba(52,211,153,.1); border: 1px solid rgba(52,211,153,.3);
+    padding: 4px 10px; border-radius: 20px; font-size: 11px; color: #34d399;
+  }
+  .sync-dot { width: 6px; height: 6px; border-radius: 50%; background: #34d399; animation: p 2s infinite; }
+  @keyframes p { 0%,100%{opacity:1} 50%{opacity:.3} }
+
+  /* ── Phone shell ── */
+  .phone-outer {
+    width: 393px;
+    background: #1c1c1e;
+    border-radius: 54px;
+    padding: 14px;
+    box-shadow:
+      0 0 0 1px #3a3a3c,
+      0 0 0 3px #111,
+      0 40px 100px rgba(0,0,0,.85),
+      inset 0 1px 0 rgba(255,255,255,.07);
+    position: relative;
+    flex-shrink: 0;
+  }
+
+  /* Volume buttons (left) */
+  .phone-outer::before {
+    content: '';
+    position: absolute;
+    left: -4px; top: 110px;
+    width: 4px; height: 32px;
+    background: #3a3a3c; border-radius: 3px 0 0 3px;
+    box-shadow: 0 48px 0 #3a3a3c, 0 90px 0 #3a3a3c;
+  }
+  /* Power button (right) */
+  .phone-outer::after {
+    content: '';
+    position: absolute;
+    right: -4px; top: 160px;
+    width: 4px; height: 68px;
+    background: #3a3a3c; border-radius: 0 3px 3px 0;
+  }
+
+  .phone-inner {
+    background: #000;
+    border-radius: 44px;
+    overflow: hidden;
+    position: relative;
+    height: 790px;
+    display: flex; flex-direction: column;
+  }
+
+  /* Status bar area */
+  .status-bar {
+    height: 50px;
+    background: #000;
+    display: flex; align-items: flex-end;
+    justify-content: space-between;
+    padding: 0 28px 8px 28px;
+    flex-shrink: 0;
+    position: relative;
+    z-index: 10;
+  }
+  .status-time { font-size: 15px; font-weight: 600; color: #fff; }
+  .status-icons {
+    display: flex; align-items: center; gap: 5px; color: #fff; font-size: 11px;
+  }
+  .battery {
+    width: 22px; height: 11px; border: 1.5px solid #fff; border-radius: 3px;
+    position: relative;
+    display: flex; align-items: center; padding: 1.5px;
+  }
+  .battery::after {
+    content:''; position: absolute; right: -5px; top: 50%; transform: translateY(-50%);
+    width: 2px; height: 5px; background: #fff; border-radius: 0 1px 1px 0;
+  }
+  .battery-fill { flex: 1; height: 100%; background: #fff; border-radius: 1px; }
+
+  /* Dynamic Island */
+  .dynamic-island {
+    position: absolute;
+    top: 10px; left: 50%; transform: translateX(-50%);
+    width: 118px; height: 34px;
+    background: #000;
+    border-radius: 20px;
+    z-index: 20;
+    display: flex; align-items: center; justify-content: flex-end;
+    padding-right: 12px;
+    gap: 7px;
+  }
+  .camera-dot {
+    width: 10px; height: 10px; border-radius: 50%;
+    background: #1a1a1e;
+    box-shadow: inset 0 0 0 2px #2a2a2e;
+  }
+
+  /* App iframe */
+  .phone-screen {
+    flex: 1;
+    overflow: hidden;
+    position: relative;
+    background: #fff;
+  }
+  .phone-screen iframe {
+    width: 390px;
+    height: 100%;
+    border: none;
+    display: block;
+    transform-origin: top left;
+  }
+
+  /* Home indicator */
+  .home-indicator {
+    height: 36px;
+    background: #000;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+  .home-bar {
+    width: 134px; height: 5px;
+    background: rgba(255,255,255,.3);
+    border-radius: 3px;
+  }
+
+  /* ── Nav controls below phone ── */
+  .nav-controls {
+    display: flex; gap: 8px; flex-wrap: wrap; justify-content: center;
+    max-width: 440px;
+  }
+  .btn {
+    padding: 7px 16px; border-radius: 20px; font-size: 12px; font-weight: 600;
+    cursor: pointer; border: 1px solid #374151;
+    background: #111827; color: #9ca3af;
+    transition: all .15s; user-select: none;
+  }
+  .btn:hover { background: #6366f1; color: #fff; border-color: #6366f1; }
+
+  .url-row {
+    display: flex; gap: 8px; align-items: center; max-width: 440px; width: 100%;
+  }
+  .url-input {
+    flex: 1;
+    background: #111827; border: 1px solid #374151; color: #f3f4f6;
+    padding: 8px 14px; border-radius: 20px; font-size: 12px; outline: none;
+  }
+  .url-input:focus { border-color: #6366f1; }
+  .go-btn {
+    padding: 8px 18px; border-radius: 20px; font-size: 12px; font-weight: 700;
+    cursor: pointer; border: none; background: #6366f1; color: #fff;
+    white-space: nowrap;
+  }
+
+  .hint {
+    font-size: 11px; color: #4b5563; text-align: center; max-width: 340px;
+    line-height: 1.6;
+  }
+</style>
+</head>
+<body>
+
+<!-- Top label -->
+<div class="top-bar">
+  <span class="brand">UNPAUSE · PHONE SIMULATOR</span>
+  <div class="sync-pill"><span class="sync-dot"></span>Live · :3000</div>
+</div>
+
+<!-- Phone -->
+<div class="phone-outer">
+  <div class="phone-inner">
+
+    <div class="status-bar">
+      <span class="status-time" id="clk">9:41</span>
+      <div class="dynamic-island">
+        <div class="camera-dot"></div>
+      </div>
+      <div class="status-icons">
+        <!-- Signal bars -->
+        <svg width="17" height="12" viewBox="0 0 17 12" fill="white">
+          <rect x="0" y="8" width="3" height="4" rx="1"/>
+          <rect x="4.5" y="5" width="3" height="7" rx="1"/>
+          <rect x="9" y="2" width="3" height="10" rx="1"/>
+          <rect x="13.5" y="0" width="3" height="12" rx="1" opacity=".3"/>
+        </svg>
+        <!-- WiFi -->
+        <svg width="16" height="12" viewBox="0 0 16 12" fill="white">
+          <path d="M8 10a1.5 1.5 0 100-3 1.5 1.5 0 000 3z"/>
+          <path d="M4.5 7.5a4.95 4.95 0 017 0" stroke="white" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+          <path d="M2 5a7.95 7.95 0 0112 0" stroke="white" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+        </svg>
+        <!-- Battery -->
+        <div class="battery"><div class="battery-fill"></div></div>
+      </div>
+    </div>
+
+    <div class="phone-screen">
+      <iframe
+        id="frm"
+        src="http://127.0.0.1:3000"
+        title="UNPAUSE"
+        allow="camera; microphone; clipboard-read; clipboard-write"
+        sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-top-navigation-by-user-activation"
+      ></iframe>
+    </div>
+
+    <div class="home-indicator"><div class="home-bar"></div></div>
+
+  </div>
+</div>
+
+<!-- Controls -->
+<div class="nav-controls">
+  <button class="btn" onclick="go('/')">🏠 Home</button>
+  <button class="btn" onclick="go('/login')">🔐 Login</button>
+  <button class="btn" onclick="frm().contentWindow.history.back()">‹ Back</button>
+  <button class="btn" onclick="frm().contentWindow.history.forward()">› Fwd</button>
+  <button class="btn" onclick="frm().src = frm().src">↺ Reload</button>
+</div>
+
+<div class="url-row">
+  <input class="url-input" id="url-in" value="/" placeholder="/login  or  /workspace/..." />
+  <button class="go-btn" onclick="goInput()">Go ↵</button>
+</div>
+
+<p class="hint">
+  This window shows UNPAUSE as a phone. Keep your normal browser open side-by-side as the "laptop" view to demo cross-device sync.
+</p>
+
+<script>
+  // Live clock
+  function tick() {
+    const d = new Date();
+    document.getElementById('clk').textContent =
+      d.getHours() + ':' + String(d.getMinutes()).padStart(2,'0');
+  }
+  tick(); setInterval(tick, 15000);
+
+  const frm = () => document.getElementById('frm');
+
+  function go(path) {
+    frm().src = 'http://127.0.0.1:3000' + path;
+    document.getElementById('url-in').value = path;
+  }
+
+  function goInput() {
+    const v = document.getElementById('url-in').value.trim();
+    frm().src = v.startsWith('http') ? v : 'http://127.0.0.1:3000' + (v.startsWith('/') ? v : '/' + v);
+  }
+
+  document.getElementById('url-in').addEventListener('keydown', e => {
+    if (e.key === 'Enter') goInput();
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,562 @@
+/* Unpause service worker: Web Push and, only after opting in on this
+   device, offline copies of the app shell, workspace and page data. */
+const DATA_CACHE = "unpause-data-v1",
+  SETTINGS_CACHE = "unpause-settings",
+  OFFLINE_MARKER = "/__unpause-offline";
+/* The app's own files live in one cache per build (unpause-static-<build>,
+   #47): components/offline.ts stores every file of the build there and
+   removes the caches of older builds. Mirrors lib/offline-assets.ts
+   (tests/offline-assets.test.ts compares them). */
+const STATIC_PREFIX = "unpause-static-",
+  LEGACY_STATIC_CACHE = "unpause-static-v1",
+  STORAGE_RESERVE = 20 * 1024 * 1024;
+const offlineAssets = {
+  staticCacheName(build) {
+    return `${STATIC_PREFIX}${build}`;
+  },
+  isStaticCache(name) {
+    return name.startsWith(STATIC_PREFIX);
+  },
+  staleStaticCaches(names, build) {
+    const current = offlineAssets.staticCacheName(build);
+    return names.filter((name) => offlineAssets.isStaticCache(name) && name !== current);
+  },
+  missingAssets(files, keys) {
+    const stored = new Set(keys);
+    return files.filter((file) => !stored.has(file.path));
+  },
+  fitsQuota(bytes, estimate) {
+    if (!estimate?.quota) return true;
+    return estimate.quota - (estimate.usage || 0) - STORAGE_RESERVE >= bytes;
+  },
+};
+/* The shipped draw.io (#454): its files of /drawio/<version>/ in a cache of
+   that version, older versions removed once a newer one is stored. Mirrors
+   lib/drawio-offline.ts (tests/drawio-offline.test.ts compares them). */
+const DRAWIO_PREFIX = "unpause-drawio-",
+  DRAWIO_OFFLINE_LIST = "unpause-offline.json",
+  DRAWIO_FILE = /^\/drawio\/(\d{1,4}\.\d{1,4}\.\d{1,4})\/(.*)$/;
+const drawioOffline = {
+  drawioCacheName(version) {
+    return `${DRAWIO_PREFIX}${version}`;
+  },
+  isDrawioCache(name) {
+    return name.startsWith(DRAWIO_PREFIX);
+  },
+  staleDrawioCaches(names, version) {
+    return names.filter((name) => drawioOffline.isDrawioCache(name) && name !== drawioOffline.drawioCacheName(version));
+  },
+  drawioRequest(pathname) {
+    const match = DRAWIO_FILE.exec(pathname);
+    if (!match) return null;
+    const file = match[2];
+    return {
+      version: match[1],
+      key: pathname,
+      fresh: file === "" || file === "index.html" || file === "js/PreConfig.js" || file === DRAWIO_OFFLINE_LIST,
+    };
+  },
+};
+let offlineEnabled, staticCache, drawioCleaned;
+// The cache files loaded online go to: the build of the stored copy.
+async function currentStaticCache() {
+  if (staticCache === undefined) {
+    const build = (await offlineMarker())?.app?.build;
+    staticCache = build ? offlineAssets.staticCacheName(build) : LEGACY_STATIC_CACHE;
+  }
+  return staticCache;
+}
+async function offlineReady() {
+  if (offlineEnabled === undefined)
+    offlineEnabled = !!(await (await caches.open(SETTINGS_CACHE)).match(
+      OFFLINE_MARKER,
+    ));
+  return offlineEnabled;
+}
+// Pages post this after switching offline use on or off.
+self.addEventListener("message", (event) => {
+  if (event.data?.type === "unpause-offline") {
+    offlineEnabled = undefined;
+    staticCache = undefined;
+  }
+});
+function offlineKind(request, url) {
+  if (request.method !== "GET" || url.origin !== self.location.origin)
+    return null;
+  // Refreshes of the copy (components/offline.ts) store answers themselves.
+  if (request.headers.get("x-unpause-offline") === "1") return null;
+  // draw.io's page (the editor's frame, a navigation) and files.
+  if (drawioOffline.drawioRequest(url.pathname)) return "drawio";
+  if (request.mode === "navigate") return url.pathname === "/" ? "data" : null;
+  if (
+    url.pathname.startsWith("/_next/static/") ||
+    url.pathname.startsWith("/i18n/") ||
+    url.pathname.startsWith("/icons/") ||
+    url.pathname === "/fonts.css" ||
+    url.pathname.startsWith("/fonts/")
+  )
+    return "static";
+  if (
+    url.pathname === "/api/bootstrap" ||
+    url.pathname.startsWith("/api/pages/") ||
+    url.pathname.startsWith("/api/files/")
+  )
+    return "data";
+  return null;
+}
+// The sign-in page (session expired) must not replace the stored app.
+const SIGNED_OUT = "data-signed-out=\"\"";
+async function signedOut(request, response) {
+  if (request.mode !== "navigate") return false;
+  return (await response.clone().text()).includes(SIGNED_OUT);
+}
+// The app's files a stored page loads (its scripts, style sheets and
+// preloads), as the refresh finds them (components/offline.ts).
+function pageAssets(html) {
+  return [...new Set([...html.matchAll(/(?:src|href)="(\/_next\/static\/[^"]+)"/g)].map((m) => m[1].replace(/&amp;/g, "&")))];
+}
+// A stored page is shown only with every file it loads (#61): one of an
+// older build whose files are gone would be a white page without styles.
+async function pageComplete(response) {
+  for (const path of pageAssets(await response.clone().text())) if (!(await caches.match(path))) return false;
+  return true;
+}
+// An error page that did not come from Unpause: every answer of Unpause
+// carries its build (lib/stale-copy.ts BUILD_HEADER).
+function fromProxy(response) {
+  return !response.ok && !response.headers.get("X-Unpause-Build");
+}
+// Network first; the stored copy is used only when the network fails. The
+// app's files are looked up in every build's cache: unchanged files keep
+// their names across releases.
+async function networkFirst(request, cacheName, key, anyCache = false) {
+  try {
+    const response = await fetch(request);
+    // A file of an older build the server no longer has (#61): the stored
+    // page that asks for it gets it from the copy instead of a 404.
+    if (!response.ok && anyCache) {
+      const cached = await caches.match(key);
+      if (cached) return cached;
+    }
+    // The app's page answered by a proxy instead of Unpause (#284): while
+    // the server restarts, Traefik and others say "404 page not found" or
+    // 502/503 – the stored app is better than that page. Unpause's own
+    // answers name their build (X-Unpause-Build, proxy.ts).
+    if (request.mode === "navigate" && fromProxy(response)) {
+      const cached = await (await caches.open(cacheName)).match(key);
+      if (cached && (await pageComplete(cached))) return cached;
+    }
+    if (response.ok && response.type === "basic" && !(await signedOut(request, response))) {
+      const cache = await caches.open(cacheName);
+      await cache.put(key, response.clone());
+    }
+    return response;
+  } catch (error) {
+    const cached = anyCache ? await caches.match(key) : await (await caches.open(cacheName)).match(key);
+    if (cached && (request.mode !== "navigate" || (await pageComplete(cached)))) return cached;
+    throw error;
+  }
+}
+// draw.io's files (#454): those of one version never change – from the
+// cache first; its page and settings from the network first. Only
+// answers of the shipped copy itself (X-Unpause-Drawio) are kept.
+async function drawioFile(request, url) {
+  const { version, key, fresh } = drawioOffline.drawioRequest(url.pathname);
+  const cacheName = drawioOffline.drawioCacheName(version);
+  if (!fresh) {
+    const cached = await caches.match(key, { cacheName });
+    if (cached) return cached;
+  }
+  let response;
+  try {
+    response = await fetch(request);
+  } catch (error) {
+    const cached = await caches.match(key, { cacheName });
+    if (cached) return cached;
+    throw error;
+  }
+  if (response.ok && response.type === "basic" && response.headers.get("X-Unpause-Drawio") === version) {
+    await (await caches.open(cacheName)).put(key, response.clone());
+    if (drawioCleaned !== version) {
+      drawioCleaned = version;
+      for (const stale of drawioOffline.staleDrawioCaches(await caches.keys(), version)) await caches.delete(stale);
+    }
+  }
+  return response;
+}
+self.addEventListener("fetch", (event) => {
+  const url = new URL(event.request.url);
+  const kind = offlineKind(event.request, url);
+  if (!kind || offlineEnabled === false) return;
+  event.respondWith(
+    (async () => {
+      if (!(await offlineReady())) return fetch(event.request);
+      if (kind === "drawio") return drawioFile(event.request, url);
+      return networkFirst(
+        event.request,
+        kind === "static" ? await currentStaticCache() : DATA_CACHE,
+        event.request.mode === "navigate" ? "/" : url.pathname + url.search,
+        kind === "static",
+      );
+    })(),
+  );
+});
+function notificationTarget(value) {
+  if (typeof value !== "string" || !value.startsWith("/#")) return "/#inbox";
+  // The test notification (lib/push-test.ts) opens the push settings.
+  if (value === "/#inbox" || value === "/#settings/notifications/push") return value;
+  const params = new URLSearchParams(value.slice(2));
+  const uuid =
+    /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+  if (
+    ![...params.keys()].every((key) =>
+      ["page", "row", "thread"].includes(key),
+    ) ||
+    !uuid.test(params.get("page") || "") ||
+    ["page", "row", "thread"].some(
+      (key) =>
+        params.getAll(key).length > 1 ||
+        (params.has(key) && !uuid.test(params.get(key))),
+    )
+  )
+    return "/#inbox";
+  return `/#${params}`;
+}
+
+/* Periodic Background Sync (installed apps in Chromium browsers): the same
+   refresh as components/offline.ts while no window is open, through the
+   same endpoints. Only changed pages and records are fetched again; pages
+   gone or no longer readable are dropped with their records and files.
+   Records never opened are added only while the app is open – also those
+   of items kept offline (#417), so their order and the budget are kept by
+   the window's refresh alone (components/offline.ts). */
+const UUID = "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}";
+const PAGE_KEY = new RegExp(`^/api/pages/(${UUID})(?:[/?]|$)`, "i");
+const PAGE_EXACT = new RegExp(`^/api/pages/(${UUID})$`, "i");
+const ROW_KEY = new RegExp(`^/api/pages/(${UUID})/rows/(${UUID})(?:[/?]|$)`, "i");
+const ROW_EXACT = new RegExp(`^/api/pages/(${UUID})/rows/(${UUID})$`, "i");
+const FILE_KEY = new RegExp(`^/api/files/(${UUID})(?:[/?]|$)`, "i");
+const FILE_REF = new RegExp(`/api/files/(${UUID})`, "gi");
+// Flashcard decks studied in the last 14 days, whole (lib/offline-plan.ts planStudy).
+const STUDY_KEY = new RegExp(`^/api/pages/(${UUID})/study\\?offline=1$`, "i");
+// Mirrors lib/offline-plan.ts (tests/offline-plan.test.ts compares them).
+const offlinePlan = {
+  fileRefs(text) {
+    return [...new Set([...text.matchAll(FILE_REF)].map((m) => m[1].toLowerCase()))];
+  },
+  planPages({ keys, readable, changed, full }) {
+    const allowed = new Set(readable.map((id) => id.toLowerCase()));
+    const touched = new Set(changed.map((id) => id.toLowerCase()));
+    const stored = new Set();
+    const drop = [];
+    for (const key of keys) {
+      const page = PAGE_KEY.exec(key)?.[1]?.toLowerCase();
+      if (!page) continue;
+      if (!allowed.has(page)) drop.push(key);
+      else if (PAGE_EXACT.test(key)) stored.add(page);
+    }
+    const fetch = readable
+      .filter((id) => full || !stored.has(id.toLowerCase()) || touched.has(id.toLowerCase()))
+      .map((id) => `/api/pages/${id}`);
+    return { fetch, drop };
+  },
+  planRecords({ keys, rows, changedRows, full, includeRecords, kept = [] }) {
+    const keep = new Set(kept.map((id) => id.toLowerCase()));
+    const drop = [];
+    const stored = new Set();
+    for (const key of keys) {
+      const match = ROW_KEY.exec(key);
+      if (!match) continue;
+      const [page, row] = [match[1].toLowerCase(), match[2].toLowerCase()];
+      const visible = rows[page];
+      if (!visible) continue;
+      if (!visible.some((id) => id.toLowerCase() === row)) drop.push(key);
+      else if (ROW_EXACT.test(key)) stored.add(`${page}/${row}`);
+    }
+    const refresh = [];
+    const first = [];
+    const add = [];
+    for (const [page, list] of Object.entries(rows)) {
+      const changed = new Set((changedRows[page] || []).map((id) => id.toLowerCase()));
+      const isKept = keep.has(page.toLowerCase());
+      for (const row of list) {
+        const has = stored.has(`${page.toLowerCase()}/${row.toLowerCase()}`);
+        if (has && (full || changed.has(row.toLowerCase()))) refresh.push(`/api/pages/${page}/rows/${row}`);
+        else if (!has && isKept) first.push(`/api/pages/${page}/rows/${row}`);
+        else if (!has && includeRecords) add.push(`/api/pages/${page}/rows/${row}`);
+      }
+    }
+    return { refresh, add: [...first, ...add], drop };
+  },
+  planFiles({ keys, referenced, includeRecords, cards = [], kept = [] }) {
+    const keep = new Set(kept.map((id) => id.toLowerCase()));
+    const wanted = new Set([...kept, ...referenced, ...cards].map((id) => id.toLowerCase()));
+    const always = new Set([...cards, ...kept].map((id) => id.toLowerCase()));
+    const stored = new Set();
+    const drop = [];
+    for (const key of keys) {
+      const file = FILE_KEY.exec(key)?.[1]?.toLowerCase();
+      if (!file) continue;
+      if (!wanted.has(file)) drop.push(key);
+      else stored.add(file);
+    }
+    const missing = [...wanted].filter((id) => !stored.has(id) && (includeRecords || always.has(id)));
+    const add = [...missing.filter((id) => keep.has(id)), ...missing.filter((id) => !keep.has(id))].map((id) => `/api/files/${id}`);
+    return { add, drop };
+  },
+  planStudy({ keys, decks }) {
+    const wanted = new Set(decks.map((id) => id.toLowerCase()));
+    const drop = keys.filter((key) => {
+      const deck = STUDY_KEY.exec(key)?.[1]?.toLowerCase();
+      return !!deck && !wanted.has(deck);
+    });
+    return { fetch: decks.map((id) => `/api/pages/${id}/study?offline=1`), drop };
+  },
+};
+async function offlineMarker() {
+  const marker = await (await caches.open(SETTINGS_CACHE)).match(OFFLINE_MARKER);
+  try {
+    return marker ? await marker.json() : null;
+  } catch {
+    return null;
+  }
+}
+const cacheKey = (request) => {
+  const url = new URL(request.url);
+  return url.pathname + url.search;
+};
+// JSON from a valid session only: a 401 or a sign-in page ends the run.
+async function offlineJson(url) {
+  const response = await fetch(url, { cache: "no-store", credentials: "same-origin", headers: { "x-unpause-offline": "1" } });
+  if (response.status === 401) throw new Error("signed-out");
+  if (!response.ok) return { response, text: null };
+  if (!(response.headers.get("content-type") || "").includes("application/json")) throw new Error("signed-out");
+  return { response, text: await response.text() };
+}
+// Every file of the build in its cache (components/offline.ts storeApp).
+async function storeApp(assets, shell, owner) {
+  const name = offlineAssets.staticCacheName(assets.build);
+  const cache = await caches.open(name);
+  const missing = offlineAssets.missingAssets(assets.files, (await cache.keys()).map(cacheKey));
+  const app = {
+    build: assets.build,
+    version: assets.version,
+    stored: assets.files.length - missing.length,
+    total: assets.files.length,
+    bytes: assets.bytes,
+    complete: false,
+    shell,
+  };
+  const others = (await caches.keys()).filter((n) => offlineAssets.isStaticCache(n) && n !== name);
+  // Unchanged files of an older build, also under its own deployment id
+  // (?dpl=…, the only query of the app's files): found by the name.
+  const reused = async (path) => {
+    for (const other of others) {
+      const hit = await (await caches.open(other)).match(path, { ignoreSearch: true });
+      if (hit) return hit;
+    }
+    return null;
+  };
+  let needed = 0;
+  for (const file of missing) if (!(await reused(file.path))) needed += file.size;
+  const estimate = await self.navigator.storage?.estimate?.().catch(() => null);
+  if (!offlineAssets.fitsQuota(needed, estimate)) return { ...app, space: true };
+  const list = missing.map((file) => file.path);
+  await Promise.all(Array.from({ length: 4 }, async () => {
+    for (let path = list.shift(); path; path = list.shift()) {
+      try {
+        if (!(await owner())) return;
+        const old = await reused(path);
+        if (old) await cache.put(path, old);
+        else {
+          const response = await fetch(path, { credentials: "same-origin" });
+          if (!response.ok) throw new Error(String(response.status));
+          await cache.put(path, response);
+        }
+        app.stored++;
+      } catch {}
+    }
+  }));
+  app.complete = app.stored >= app.total;
+  if (app.complete && shell)
+    for (const stale of offlineAssets.staleStaticCaches(await caches.keys(), assets.build)) await caches.delete(stale);
+  staticCache = undefined;
+  return app;
+}
+async function backgroundRefresh() {
+  const marker = await offlineMarker();
+  if (!marker?.user || !marker.workspace) return;
+  const owner = async () => (await offlineMarker())?.user === marker.user;
+  const boot = await offlineJson(`/api/bootstrap?workspace=${marker.workspace}`);
+  if (!boot.text || JSON.parse(boot.text).user?.id !== marker.user) return;
+  const since = marker.cursor ? `&since=${encodeURIComponent(marker.cursor)}` : "";
+  const answer = await offlineJson(`/api/offline/changes?workspace=${marker.workspace}${since}`);
+  if (!answer.text) return;
+  const changes = JSON.parse(answer.text);
+  const data = await caches.open(DATA_CACHE);
+  if (!(await owner())) return;
+  await data.put(`/api/bootstrap?workspace=${marker.workspace}`, new Response(boot.text, { headers: boot.response.headers }));
+  let incomplete = false;
+  const fetchInto = async (url) => {
+    try {
+      const result = await offlineJson(url);
+      if (result.text !== null) {
+        if (await owner()) await data.put(url, new Response(result.text, { headers: result.response.headers }));
+      } else if ([403, 404, 410, 423].includes(result.response.status)) await data.delete(url);
+      else incomplete = true;
+    } catch (error) {
+      if (error.message === "signed-out") throw error;
+      incomplete = true;
+    }
+  };
+  const queue = async (urls) => {
+    const list = [...urls];
+    await Promise.all(Array.from({ length: 4 }, async () => {
+      for (let url = list.shift(); url; url = list.shift()) await fetchInto(url);
+    }));
+  };
+  // The app's files of the running build; a new release stores the app's
+  // page again with them.
+  const assets = await offlineJson("/api/offline/assets").then(
+    (result) => (result.text ? JSON.parse(result.text) : null),
+    (error) => {
+      if (error.message === "signed-out") throw error;
+      return null;
+    },
+  );
+  if (!assets) incomplete = true;
+  const newBuild = !!assets?.files?.length && (marker.app?.build !== assets.build || !marker.app?.shell);
+  let keys = (await data.keys()).map(cacheKey);
+  const pages = offlinePlan.planPages({ keys, readable: changes.pages, changed: changes.changed, full: changes.full });
+  for (const key of pages.drop) await data.delete(key);
+  await queue(pages.fetch);
+  // The app itself carries the page tree.
+  let shell = false;
+  if (newBuild || pages.fetch.length || pages.drop.length) {
+    const response = await fetch("/", { cache: "no-store", credentials: "same-origin", headers: { "x-unpause-offline": "1" } }).catch(() => null);
+    const html = response?.ok ? await response.text() : "";
+    if (html.includes(SIGNED_OUT)) throw new Error("signed-out");
+    if (html && (await owner())) {
+      // With the scripts and styles it needs (a new version of the app).
+      const statics = await caches.open(assets ? offlineAssets.staticCacheName(assets.build) : LEGACY_STATIC_CACHE);
+      const found = [...new Set([...html.matchAll(/(?:src|href)="(\/_next\/static\/[^"]+)"/g)].map((m) => m[1].replace(/&amp;/g, "&")))];
+      for (const asset of found) if (!(await statics.match(asset))) await statics.add(asset).catch(() => undefined);
+      await data.put("/", new Response(html, { headers: response.headers }));
+      shell = true;
+    }
+  }
+  const app = assets?.files?.length
+    ? await storeApp(assets, shell || (marker.app?.build === assets.build && !!marker.app?.shell), owner)
+    : marker.app;
+  if (app && !app.complete && !app.space) incomplete = true;
+  keys = (await data.keys()).map(cacheKey);
+  const rows = {};
+  for (const key of keys.filter((k) => PAGE_EXACT.test(k))) {
+    try {
+      const value = await (await data.match(key)).json();
+      rows[key.slice("/api/pages/".length)] = Array.isArray(value?.rows) ? value.rows.map((r) => String(r?.id || "")).filter(Boolean) : [];
+    } catch {}
+  }
+  const records = offlinePlan.planRecords({ keys, rows, changedRows: changes.rows, full: changes.full, includeRecords: false });
+  for (const key of records.drop) await data.delete(key);
+  await queue(records.refresh);
+  if (Array.isArray(changes.study)) {
+    keys = (await data.keys()).map(cacheKey);
+    const study = offlinePlan.planStudy({ keys, decks: changes.study });
+    for (const key of study.drop) await data.delete(key);
+    await queue(study.fetch);
+  }
+  keys = (await data.keys()).map(cacheKey);
+  const referenced = new Set();
+  for (const key of keys) {
+    if (!key.startsWith("/api/pages/") && !key.startsWith("/api/bootstrap")) continue;
+    for (const ref of offlinePlan.fileRefs((await (await data.match(key))?.text()) || "")) referenced.add(ref);
+  }
+  for (const key of offlinePlan.planFiles({ keys, referenced: [...referenced], includeRecords: false }).drop) await data.delete(key);
+  const current = await offlineMarker();
+  if (current?.user !== marker.user) {
+    await caches.delete(DATA_CACHE);
+    return;
+  }
+  let bytes = 0;
+  for (const request of await data.keys()) {
+    const response = await data.match(request);
+    bytes += Number(response.headers.get("content-length")) || (await response.blob()).size;
+  }
+  const next = {
+    ...current,
+    pages: (await data.keys()).map(cacheKey).filter((k) => PAGE_EXACT.test(k)).length,
+    bytes,
+    ...(app ? { app } : {}),
+    ...(incomplete ? {} : { lastRefresh: Date.now(), cursor: changes.now }),
+  };
+  await (await caches.open(SETTINGS_CACHE)).put(OFFLINE_MARKER, new Response(JSON.stringify(next)));
+}
+self.addEventListener("periodicsync", (event) => {
+  if (event.tag !== "unpause-offline") return;
+  event.waitUntil(
+    (async () => {
+      // An open window refreshes itself (records and files included).
+      const windows = await self.clients.matchAll({ type: "window" });
+      const visible = windows.filter((client) => client.visibilityState === "visible");
+      if (visible.length) {
+        visible[0].postMessage({ type: "unpause-offline-refresh" });
+        return;
+      }
+      const run = () => backgroundRefresh().catch(() => undefined);
+      if (self.navigator.locks)
+        await self.navigator.locks.request("unpause-offline-refresh", { ifAvailable: true }, (lock) => (lock ? run() : undefined));
+      else await run();
+    })(),
+  );
+});
+self.addEventListener("install", () => self.skipWaiting());
+self.addEventListener("activate", (event) =>
+  event.waitUntil(
+    (async () => {
+      await self.clients.claim();
+      await offlineReady();
+    })(),
+  ),
+);
+self.addEventListener("push", (event) => {
+  let payload = {};
+  try {
+    payload = event.data?.json() || {};
+  } catch {}
+  event.waitUntil(
+    self.registration.showNotification("Unpause", {
+      body:
+        typeof payload.body === "string"
+          ? payload.body.slice(0, 300)
+          : "Eine neue Benachrichtigung wartet im Posteingang.",
+      icon: "/icons/icon-192.png",
+      badge: "/icons/icon-192.png",
+      tag: typeof payload.tag === "string" ? payload.tag : "unpause-inbox",
+      data: { url: notificationTarget(payload.url) },
+    }),
+  );
+});
+self.addEventListener("notificationclick", (event) => {
+  event.notification.close();
+  event.waitUntil(
+    (async () => {
+      const url = new URL(
+        notificationTarget(event.notification.data?.url),
+        self.location.origin,
+      ).href;
+      const windows = await self.clients.matchAll({
+        type: "window",
+        includeUncontrolled: true,
+      });
+      for (const client of windows) {
+        if (new URL(client.url).origin === self.location.origin) {
+          await client.navigate(url);
+          await client.focus();
+          return;
+        }
+      }
+      await self.clients.openWindow(url);
+    })(),
+  );
+});
