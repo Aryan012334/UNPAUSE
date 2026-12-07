@@ -1,6 +1,6 @@
 // The instance's identity towards the push relay (PROTOCOL.md §1 and §3 of
-// flowplan-push): an Ed25519 key pair, created on first use. The public key
-// is published at /.well-known/flowplan-push; the private key is stored only
+// unpause-push): an Ed25519 key pair, created on first use. The public key
+// is published at /.well-known/unpause-push; the private key is stored only
 // sealed (lib/ai/secrets.ts, bound to its key id) and never leaves this file.
 //
 // Rotation (rotatePushIdentity): the new key is listed at once but signs
@@ -13,7 +13,7 @@ import { createHash, createPrivateKey, createPublicKey, generateKeyPairSync, sig
 import { all, one, run, transaction } from "./db";
 import { openSecret, sealSecret } from "./secret-box";
 
-export const PUSH_SIGNATURE_CONTEXT = "flowplan-push-v1";
+export const PUSH_SIGNATURE_CONTEXT = "unpause-push-v1";
 // A little more than the hour a relay may cache the key document.
 export const PUBLISH_DELAY = 65 * 60_000;
 export const DEFAULT_GRACE = 7 * 24 * 3_600_000;
@@ -65,7 +65,7 @@ function privateKeyOf(row: KeyRow): KeyObject {
   return createPrivateKey({ key: Buffer.from(openSecret(row.private_key, aad(row.kid)), "base64"), format: "der", type: "pkcs8" });
 }
 
-// The document of /.well-known/flowplan-push: the public keys only.
+// The document of /.well-known/unpause-push: the public keys only.
 export async function pushIdentityDocument(now = Date.now()) {
   await signingRow(now);
   await purge(now);
@@ -81,7 +81,7 @@ export function signatureBase(instance: string, ts: number, body: Uint8Array) {
   return Buffer.from(`${PUSH_SIGNATURE_CONTEXT}\n${instance}\n${ts}\n${createHash("sha256").update(body).digest("hex")}`, "utf8");
 }
 
-// The Flowplan-Signature header for exactly these body bytes.
+// The Unpause-Signature header for exactly these body bytes.
 export async function signRelayRequest(instance: string, body: Uint8Array, now = Date.now()) {
   let row = await signingRow(now);
   let key: KeyObject;

@@ -1,11 +1,11 @@
 {
   "manifest_version": 3,
   "name": "__MSG_extName__",
-  "short_name": "Flowplan",
+  "short_name": "Unpause",
   "description": "__MSG_extDescription__",
   "version": "0.5.0",
   "default_locale": "en",
-  "homepage_url": "https://flowplan.org",
+  "homepage_url": "https://github.com/Aryan012334/UNPAUSE",
   "icons": {
     "16": "icons/icon.png",
     "32": "icons/icon.png",
@@ -38,7 +38,7 @@
   },
   "browser_specific_settings": {
     "gecko": {
-      "id": "web-clipper@flowplan.org",
+      "id": "web-clipper@unpause.local",
       "strict_min_version": "121.0"
     }
   },

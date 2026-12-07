@@ -14,7 +14,7 @@
 // already. Shared and published pages never load the workspace app, so
 // they never ask. Client-safe: plain functions.
 
-export const OFFLINE_OFFER_KEY = "flowplan-offline-offer";
+export const OFFLINE_OFFER_KEY = "unpause-offline-offer";
 // "Später": asked again after this long.
 export const LATER_MS = 7 * 86_400_000;
 
@@ -29,7 +29,7 @@ export function parseOfferAnswer(value: string | null | undefined): { kind: "ena
 export type OfferFacts = {
   // Offline use works in this browser (components/offline.ts offlineSupported).
   supported: boolean;
-  // The phone and tablet app (window.FlowplanApp): it offers offline itself.
+  // The phone and tablet app (window.UnpauseApp): it offers offline itself.
   nativeApp: boolean;
   guest: boolean;
   demo: boolean;

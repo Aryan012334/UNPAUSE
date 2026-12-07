@@ -1,6 +1,6 @@
 // The research paper for "Annotate PDFs": a two-page PDF made with pdf-lib
 // and the annotations on it (highlighter, a circled number, handwritten
-// notes) in Flowplan's ink format, placed on the words they mark.
+// notes) in Unpause's ink format, placed on the words they mark.
 import { createRequire } from "node:module";
 import { handwriting, penPath, loop } from "./handwriting.mjs";
 
@@ -130,5 +130,5 @@ export async function paper() {
   ink1(penPath([[300, top(end) + 21], [memo.right - 4, top(end) + 22]], { id: "u1", color: "#1971c2", width: 1 }));
 
   const bytes = await pdf.save();
-  return { bytes: Buffer.from(bytes), ink: { format: "flowplan-ink", version: 1, unit: "pt", pages: { 1: ink } } };
+  return { bytes: Buffer.from(bytes), ink: { format: "unpause-ink", version: 1, unit: "pt", pages: { 1: ink } } };
 }

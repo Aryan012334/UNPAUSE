@@ -2,7 +2,7 @@
 // thumbnails for the grid (and, with --webp, WebP full images), a hash per
 // screenshot, and the "Changed" view's before/after pairs. The nightly site
 // (.github/workflows/gallery.yml) passes --webp --compare
-// https://gallery.flowplan.org; a local run gets thumbnails only.
+// https://github.com/Aryan012334/UNPAUSE; a local run gets thumbnails only.
 import { createHash } from "node:crypto";
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { extname, join, resolve } from "node:path";

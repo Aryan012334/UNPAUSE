@@ -1,10 +1,10 @@
 // A Git server for tests: git http-backend behind a small HTTP server with
-// one user ("flowplan" / the token given as second argument). Prints its
+// one user ("unpause" / the token given as second argument). Prints its
 // port. Runs as a process of its own, apart from the test.
 import { createServer } from "node:http";
 import { spawn } from "node:child_process";
 const [repos, token] = process.argv.slice(2);
-const expected = `Basic ${Buffer.from(`flowplan:${token}`).toString("base64")}`;
+const expected = `Basic ${Buffer.from(`unpause:${token}`).toString("base64")}`;
 const server = createServer((req, res) => {
   if (req.headers.authorization !== expected) {
     res.writeHead(401, { "WWW-Authenticate": 'Basic realm="git"' }).end();
@@ -21,7 +21,7 @@ const server = createServer((req, res) => {
       REQUEST_METHOD: req.method,
       CONTENT_TYPE: req.headers["content-type"] || "",
       ...(req.headers["content-length"] ? { CONTENT_LENGTH: req.headers["content-length"] } : {}),
-      REMOTE_USER: "flowplan",
+      REMOTE_USER: "unpause",
     },
   });
   req.pipe(cgi.stdin);

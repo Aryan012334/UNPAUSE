@@ -1,11 +1,11 @@
 // "Restore from a backup" on the setup screen of a new instance
 // (lib/setup-restore.ts, #128). Only while no account exists and, with
-// FLOWPLAN_SETUP_TOKEN, only with the setup token (header
-// X-Flowplan-Setup). Never API tokens.
+// UNPAUSE_SETUP_TOKEN, only with the setup token (header
+// X-Unpause-Setup). Never API tokens.
 //   GET                      status of a running or finished restore
 //   POST application/octet-stream   an uploaded backup file (streamed to
-//                            disk; key in X-Flowplan-Backup-Key, file name in
-//                            X-Flowplan-File-Name)
+//                            disk; key in X-Unpause-Backup-Key, file name in
+//                            X-Unpause-File-Name)
 //   POST application/json { action: "probe-sftp" | "s3" | "sftp", … }
 import { serverError } from "@/lib/request-context";
 import { createWriteStream, rmSync } from "node:fs";
@@ -47,7 +47,7 @@ async function guard(req: Request) {
   if (req.headers.get("authorization")) throw new HttpError(403, "Mit einem API-Token nicht erlaubt.");
   const address = clientAddress(req.headers);
   if (!allow(`setup-restore:${address}`, 60, 3_600_000)) throw new HttpError(429, "Zu viele Versuche. Bitte in 15 Minuten erneut versuchen.");
-  const token = req.headers.get("x-flowplan-setup") || "";
+  const token = req.headers.get("x-unpause-setup") || "";
   if (!setupAllowed(token)) securityEvent("login.refused", { headers: req.headers, detail: "setup restore without setup token" });
   await requireSetupRestore(token);
 }
@@ -88,9 +88,9 @@ export async function POST(req: Request) {
     if (!length) throw new HttpError(400, "Sicherung fehlt.");
     let name = "";
     try {
-      name = decodeURIComponent(req.headers.get("x-flowplan-file-name") || "");
+      name = decodeURIComponent(req.headers.get("x-unpause-file-name") || "");
     } catch {}
-    const result = await restoreUpload(upload, req.headers.get("x-flowplan-backup-key") || "", name);
+    const result = await restoreUpload(upload, req.headers.get("x-unpause-backup-key") || "", name);
     return Response.json({ result }, { headers });
   } catch (e) {
     return failure(e);

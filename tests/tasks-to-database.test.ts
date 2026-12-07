@@ -9,7 +9,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { Field, Identity } from "../lib/types";
 
-process.env.FLOWPLAN_DATA_DIR = mkdtempSync(join(tmpdir(), "flowplan-tasks-to-database-"));
+process.env.UNPAUSE_DATA_DIR = mkdtempSync(join(tmpdir(), "unpause-tasks-to-database-"));
 const { run, one, all, id } = await import("../lib/db");
 const { command, bootstrap, database } = await import("../lib/api");
 const { createWorkspace } = await import("../lib/seed");

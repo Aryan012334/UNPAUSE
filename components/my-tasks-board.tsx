@@ -34,7 +34,7 @@ export type BoardCard = {
   onMove: (due: string | null) => void;
 };
 
-const DRAG_TYPE = "application/x-flowplan-task";
+const DRAG_TYPE = "application/x-unpause-task";
 
 export function MyTasksBoard({ cards, touch }: { cards: BoardCard[]; touch: boolean }) {
   const t = useT();

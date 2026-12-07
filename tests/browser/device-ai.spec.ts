@@ -3,8 +3,8 @@ import { keepInstanceAi } from "./instance-ai";
 
 keepInstanceAi();
 
-// On-device AI (lib/ai/device.ts) through a stubbed window.FlowplanApp.ai –
-// the contract of the iPhone/iPad app (and of window.FlowplanDesktop.ai):
+// On-device AI (lib/ai/device.ts) through a stubbed window.UnpauseApp.ai –
+// the contract of the iPhone/iPad app (and of window.UnpauseDesktop.ai):
 // in the demo, without any AI on the server, the writing assistant and the
 // page summary run on the "device" with the chip "Auf diesem Gerät",
 // stream, can be stopped, and nothing goes to /api/ai. Where the device
@@ -22,7 +22,7 @@ async function stubBridge(page: Page, mode: Mode) {
     const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
     const error = (code: string) => Object.assign(new Error(code), { code });
     (window as unknown as Record<string, unknown>).__deviceCalls = calls;
-    (window as unknown as Record<string, unknown>).FlowplanApp = {
+    (window as unknown as Record<string, unknown>).UnpauseApp = {
       platform: "ios",
       version: "test",
       ai: {

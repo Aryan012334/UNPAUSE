@@ -12,7 +12,7 @@ const command = (page: Page, data: Record<string, unknown>) => page.request.post
 const modulesOf = async (page: Page) => (await (await page.request.get("/api/bootstrap")).json()).modules as { hidden: string[]; own: boolean };
 
 function database() {
-  const db = new DatabaseSync(join(process.env.FLOWPLAN_DATA_DIR!, "flowplan.sqlite"));
+  const db = new DatabaseSync(join(process.env.UNPAUSE_DATA_DIR!, "unpause.sqlite"));
   db.exec("PRAGMA foreign_keys=ON; PRAGMA busy_timeout=5000;");
   return db;
 }
@@ -31,10 +31,10 @@ async function signedIn(browser: Browser, token: string, mobile: boolean) {
   const context = await browser.newContext({
     locale: "de-DE",
     extraHTTPHeaders: { "Accept-Language": "de-DE,de;q=0.9" },
-    storageState: { cookies: [], origins: [{ origin, localStorage: [{ name: "flowplan-offline-offer", value: "never" }] }] },
+    storageState: { cookies: [], origins: [{ origin, localStorage: [{ name: "unpause-offline-offer", value: "never" }] }] },
     ...(mobile ? { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true } : { viewport: { width: 1440, height: 1000 } }),
   });
-  await context.addCookies([{ name: "flowplan_session", value: token, url: origin, httpOnly: true, sameSite: "Lax" }]);
+  await context.addCookies([{ name: "unpause_session", value: token, url: origin, httpOnly: true, sameSite: "Lax" }]);
   return context;
 }
 async function openNewPage(page: Page, mobile: boolean) {
@@ -71,7 +71,7 @@ async function shot(page: Page, name: string) {
 }
 
 test("switched-off flashcards and whiteboards leave new page, slash menu and sidebar; someone else's whiteboard still opens", async ({ page, browser }, info) => {
-  test.skip(!process.env.FLOWPLAN_DATA_DIR, "Needs the test server data directory.");
+  test.skip(!process.env.UNPAUSE_DATA_DIR, "Needs the test server data directory.");
   test.setTimeout(150_000);
   const mobile = info.project.name === "mobile";
   await page.request.post("/api/auth/demo", { headers: { origin } });
@@ -150,10 +150,10 @@ test("switched-off flashcards and whiteboards leave new page, slash menu and sid
 });
 
 test("the administration's default reaches new accounts, and can be applied to everyone", async ({ browser }, info) => {
-  test.skip(!process.env.FLOWPLAN_DATA_DIR, "Needs the test server data directory.");
+  test.skip(!process.env.UNPAUSE_DATA_DIR, "Needs the test server data directory.");
   test.skip(info.project.name !== "desktop", "Instance settings are global.");
   test.setTimeout(150_000);
-  const admin = account("Instanz Admin", ["flowplan-admins"]);
+  const admin = account("Instanz Admin", ["unpause-admins"]);
   const adminContext = await signedIn(browser, admin.token, false);
   const adminPage = await adminContext.newPage();
   try {

@@ -67,9 +67,9 @@ export function demoAllows(action: string, input: Record<string, unknown>) {
 
 let cleanupTimer: ReturnType<typeof setInterval> | undefined;
 function scheduleCleanup() {
-  const g = globalThis as unknown as { flowplanDemoCleanup?: boolean };
-  if (g.flowplanDemoCleanup) return;
-  g.flowplanDemoCleanup = true;
+  const g = globalThis as unknown as { unpauseDemoCleanup?: boolean };
+  if (g.unpauseDemoCleanup) return;
+  g.unpauseDemoCleanup = true;
   cleanupTimer = setInterval(async () => {
     try {
       await cleanupDemos();

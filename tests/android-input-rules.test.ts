@@ -5,7 +5,7 @@ import { test, after } from "node:test";
 import assert from "node:assert/strict";
 import { Window } from "happy-dom";
 
-const win = new Window({ url: "https://flowplan.test/" });
+const win = new Window({ url: "https://unpause.test/" });
 const g = globalThis as Record<string, unknown>;
 for (const key of ["window", "document", "navigator", "Node", "HTMLElement", "Element", "getComputedStyle", "MutationObserver", "DOMParser"]) {
   if (!(key in g)) g[key] = key === "window" ? win : (win as unknown as Record<string, unknown>)[key];

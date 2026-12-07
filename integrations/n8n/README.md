@@ -1,30 +1,30 @@
-# n8n-nodes-flowplan
+# n8n-nodes-unpause
 
-[n8n](https://n8n.io) community nodes for [Flowplan](https://flowplan.org):
+[n8n](https://n8n.io) community nodes for [UNPAUSE](https://github.com/Aryan012334/UNPAUSE):
 
-- **Flowplan** – workspaces, pages, database records and search through
-  Flowplan's REST API.
-- **Flowplan Trigger** – starts a workflow on Flowplan webhooks (new or
+- **UNPAUSE** – workspaces, pages, database records and search through
+  UNPAUSE's REST API.
+- **UNPAUSE Trigger** – starts a workflow on UNPAUSE webhooks (new or
   changed records, form answers, new pages). It registers its webhook in
-  Flowplan when the workflow is activated and removes it again afterwards.
+  UNPAUSE when the workflow is activated and removes it again afterwards.
 
 ## Install
 
 In n8n (self-hosted): **Settings → Community Nodes → Install**, enter
-`n8n-nodes-flowplan`, confirm, done. The nodes then appear as *Flowplan* and
-*Flowplan Trigger*.
+`n8n-nodes-unpause`, confirm, done. The nodes then appear as *UNPAUSE* and
+*UNPAUSE Trigger*.
 
-Manually (e.g. in a Docker image): `npm install n8n-nodes-flowplan` in
+Manually (e.g. in a Docker image): `npm install n8n-nodes-unpause` in
 `~/.n8n/nodes`, then restart n8n.
 
 ## Credentials
 
-Create a personal API token in Flowplan under **Settings → API & AI assistants**
-and add a credential *Flowplan API* in n8n:
+Create a personal API token in UNPAUSE under **Settings → API & AI assistants**
+and add a credential *UNPAUSE API* in n8n:
 
 | Field | Value |
 | --- | --- |
-| Instance URL | Your Flowplan address, e.g. `https://flowplan.example.org` |
+| Instance URL | Your UNPAUSE address, e.g. `https://unpause.example.org` |
 | API Token | The token (`fp_…`) – shown only once when it is created |
 
 The token acts as the person who created it, with their permissions.
@@ -33,9 +33,9 @@ needs a **write** token. The trigger needs a write token of a **workspace
 owner**, because only owners manage webhooks. The credential test calls
 `GET /api/tokens`.
 
-## Flowplan node
+## UNPAUSE node
 
-| Resource | Operation | Flowplan API |
+| Resource | Operation | UNPAUSE API |
 | --- | --- | --- |
 | Workspace | Get Many | `GET /api/bootstrap` |
 | Page | Get Many (filter by kind, space, parent) | `GET /api/bootstrap?workspace=…` |
@@ -78,28 +78,28 @@ it removes the webhook (`webhook.delete`). Each delivery looks like this:
 ```
 
 `row.updated` also carries `data.changed` (the property IDs that changed).
-Deliveries are signed: `X-Flowplan-Signature: sha256=<HMAC-SHA256 of the raw
+Deliveries are signed: `X-Unpause-Signature: sha256=<HMAC-SHA256 of the raw
 body with the webhook's secret>`. The node keeps the secret it got when
 registering the webhook and rejects deliveries with a wrong signature
 (option *Verify Signature*).
 
-Flowplan delivers only to **HTTPS addresses on the internet**. If n8n runs in
+Unpause delivers only to **HTTPS addresses on the internet**. If n8n runs in
 your own network (e.g. `http://n8n:5678`), set
-`FLOWPLAN_WEBHOOK_ALLOW_PRIVATE=true` on the Flowplan instance. Failed
+`UNPAUSE_WEBHOOK_ALLOW_PRIVATE=true` on the Unpause instance. Failed
 deliveries are retried up to six times with growing pauses.
 
 ### Without the trigger node
 
-A webhook can also be added by hand in Flowplan (**Settings → API &
-webhooks**) with the URL of an n8n *Webhook* node (POST). Flowplan shows the
+A webhook can also be added by hand in Unpause (**Settings → API &
+webhooks**) with the URL of an n8n *Webhook* node (POST). Unpause shows the
 secret once; check the signature in a *Code* node, for example:
 
 ```js
 const crypto = require('crypto');
-const secret = 'the secret from Flowplan';
+const secret = 'the secret from Unpause';
 const body = JSON.stringify($json.body);
 const expected = 'sha256=' + crypto.createHmac('sha256', secret).update(body).digest('hex');
-if ($json.headers['x-flowplan-signature'] !== expected) throw new Error('Invalid signature');
+if ($json.headers['x-unpause-signature'] !== expected) throw new Error('Invalid signature');
 return [{ json: $json.body }];
 ```
 
@@ -117,8 +117,8 @@ npm run dev        # starts n8n with the nodes linked, for trying them out
 npm publish        # runs lint, build and tests first (prepublishOnly)
 ```
 
-The package is independent of the Flowplan app: it has its own
-`package.json`, is not part of the app's build and only uses Flowplan's
+The package is independent of the Unpause app: it has its own
+`package.json`, is not part of the app's build and only uses Unpause's
 public REST API (any instance with API tokens; the trigger needs a version
 where write tokens may register webhooks).
 

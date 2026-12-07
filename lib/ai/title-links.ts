@@ -93,7 +93,7 @@ export function applyTitleLinks(markdown: string, resolved: readonly ResolvedTit
       const page = byText.get(part.text);
       if (!page) continue;
       const words = part.text.replace(/[[\]]/g, "\\$&");
-      const link = `[${words}](flowplan:${handleFor(page)})`;
+      const link = `[${words}](unpause:${handleFor(page)})`;
       const replaced = part.bold ? `**${link}**` : link;
       return item[1] + replaced + item[2].slice(part.end);
     }

@@ -10,12 +10,12 @@
 // in a row is turned off – the person learns it in the inbox.
 //
 // What a message says: like push, the notification's text (shortened) and
-// the link; per person only "Neue Benachrichtigung in Flowplan" with the
+// the link; per person only "Neue Benachrichtigung in Unpause" with the
 // link; always only that for pages of end-to-end encrypted spaces. Never a
 // token or other secret.
 //
 // Telegram works two ways: the instance's bot (Administration → Chat-Apps,
-// or FLOWPLAN_TELEGRAM_BOT_TOKEN / FLOWPLAN_TELEGRAM_API_URL) with a one-time
+// or UNPAUSE_TELEGRAM_BOT_TOKEN / UNPAUSE_TELEGRAM_API_URL) with a one-time
 // code in a t.me deep link – the worker reads the bot's updates with
 // getUpdates long polling while a code waits, so no public address is
 // needed – or a person's own bot token and chat id. A custom Bot API
@@ -25,8 +25,8 @@
 // stored secrets (lib/ai/secrets.ts, bound to their connection) and never
 // leave the server: the browser sees "…" plus the last four characters.
 // Outgoing requests go through lib/safe-fetch.ts; internal addresses are
-// refused unless FLOWPLAN_MESSENGER_ALLOW_PRIVATE=true (by default the value
-// of FLOWPLAN_WEBHOOK_ALLOW_PRIVATE). Administrators can switch each service
+// refused unless UNPAUSE_MESSENGER_ALLOW_PRIVATE=true (by default the value
+// of UNPAUSE_WEBHOOK_ALLOW_PRIVATE). Administrators can switch each service
 // off and restrict the server addresses people may use.
 import { createHash, randomBytes } from "node:crypto";
 import { lookup } from "node:dns/promises";
@@ -83,27 +83,27 @@ const TEST_PER_MINUTE = 5;
 const DAY = 86_400_000;
 
 const runtime = globalThis as unknown as {
-  flowplanMessengerHttp?: MessengerHttp;
-  flowplanMessengerResolve?: (host: string) => Promise<string[]>;
-  flowplanMessengerRun?: Promise<void>;
-  flowplanMessengerTimer?: ReturnType<typeof setInterval>;
-  flowplanTelegramPoll?: Promise<void>;
-  flowplanMessengerTests?: Map<string, number[]>;
+  unpauseMessengerHttp?: MessengerHttp;
+  unpauseMessengerResolve?: (host: string) => Promise<string[]>;
+  unpauseMessengerRun?: Promise<void>;
+  unpauseMessengerTimer?: ReturnType<typeof setInterval>;
+  unpauseTelegramPoll?: Promise<void>;
+  unpauseMessengerTests?: Map<string, number[]>;
 };
 
 // Tests replace the network: the HTTP transport and the DNS lookup.
 export function setMessengerHttp(http: MessengerHttp | undefined) {
-  runtime.flowplanMessengerHttp = http;
+  runtime.unpauseMessengerHttp = http;
 }
 export function setMessengerResolver(resolve: ((host: string) => Promise<string[]>) | undefined) {
-  runtime.flowplanMessengerResolve = resolve;
+  runtime.unpauseMessengerResolve = resolve;
 }
-const http = (): MessengerHttp => runtime.flowplanMessengerHttp ?? defaultHttp;
+const http = (): MessengerHttp => runtime.unpauseMessengerHttp ?? defaultHttp;
 const resolveHost = (host: string) =>
-  runtime.flowplanMessengerResolve ? runtime.flowplanMessengerResolve(host) : lookup(host, { all: true }).then((list) => list.map((a) => a.address));
+  runtime.unpauseMessengerResolve ? runtime.unpauseMessengerResolve(host) : lookup(host, { all: true }).then((list) => list.map((a) => a.address));
 
 const appUrl = () => (process.env.APP_URL || "http://localhost:3000").replace(/\/$/, "");
-const instanceName = async () => (await instanceSettings()).name || "Flowplan";
+const instanceName = async () => (await instanceSettings()).name || "Unpause";
 
 /* ---------- Instance configuration ---------- */
 
@@ -138,14 +138,14 @@ const setState = async (key: string, value: string | null) =>
 // Internal addresses (Gotify or ntfy in the own network): only when the
 // operator allows them, like webhooks.
 export function messengerAllowPrivate() {
-  const own = process.env.FLOWPLAN_MESSENGER_ALLOW_PRIVATE?.trim();
-  return (own || process.env.FLOWPLAN_WEBHOOK_ALLOW_PRIVATE) === "true";
+  const own = process.env.UNPAUSE_MESSENGER_ALLOW_PRIVATE?.trim();
+  return (own || process.env.UNPAUSE_WEBHOOK_ALLOW_PRIVATE) === "true";
 }
 
-// FLOWPLAN_MESSENGERS: the services allowed until an administrator saves
+// UNPAUSE_MESSENGERS: the services allowed until an administrator saves
 // them ("telegram,ntfy"; "off" for none; unset for all).
 function envServices(): Record<MessengerService, boolean> | null {
-  const raw = process.env.FLOWPLAN_MESSENGERS?.trim().toLowerCase();
+  const raw = process.env.UNPAUSE_MESSENGERS?.trim().toLowerCase();
   if (!raw) return null;
   const listed = raw === "off" || raw === "none" ? [] : raw.split(/[\s,]+/);
   return Object.fromEntries(messengerServices.map((s) => [s, listed.includes(s)])) as Record<MessengerService, boolean>;
@@ -172,15 +172,15 @@ export async function messengerConfig() {
       // Sealed with a key this instance does not have (a restored backup).
       botError = "sealed";
     }
-  } else if (process.env.FLOWPLAN_TELEGRAM_BOT_TOKEN?.trim()) {
-    const token = process.env.FLOWPLAN_TELEGRAM_BOT_TOKEN.trim();
+  } else if (process.env.UNPAUSE_TELEGRAM_BOT_TOKEN?.trim()) {
+    const token = process.env.UNPAUSE_TELEGRAM_BOT_TOKEN.trim();
     const known = await state("telegramBot");
     let username: string | null = null;
     try {
       const parsed = known ? (JSON.parse(known) as { hash: string; username: string }) : null;
       if (parsed?.hash === tokenHash(token)) username = parsed.username;
     } catch {}
-    bot = { token, apiUrl: (process.env.FLOWPLAN_TELEGRAM_API_URL?.trim() || TELEGRAM_API).replace(/\/+$/, ""), username, source: "env" };
+    bot = { token, apiUrl: (process.env.UNPAUSE_TELEGRAM_API_URL?.trim() || TELEGRAM_API).replace(/\/+$/, ""), username, source: "env" };
   }
   return {
     services,
@@ -497,11 +497,11 @@ export async function notificationMessage(
 ): Promise<MessengerMessage> {
   const say = translate(locale);
   const url = `${appUrl()}${notificationUrl(notification)}`;
-  const open = say("In Flowplan öffnen", "Open in Flowplan");
+  const open = say("In Unpause öffnen", "Open in Unpause");
   const kind = (notification.kind || "comment") as NotificationKind;
   const urgent = kind === "security" || kind === "incident";
   if (!options.preview || options.encrypted || !notification.body)
-    return { title: await instanceName(), text: say("Neue Benachrichtigung in Flowplan", "New notification in Flowplan"), url, open, urgent };
+    return { title: await instanceName(), text: say("Neue Benachrichtigung in Unpause", "New notification in Unpause"), url, open, urgent };
   const label = kindTitles[kind] ? say(...kindTitles[kind]) : "";
   return { title: label ? `${await instanceName()} · ${label}` : (await instanceName()), text: excerpt(localizedMessage(notification.body, locale)), url, open, urgent };
 }
@@ -510,7 +510,7 @@ export async function testMessage(locale: Locale): Promise<MessengerMessage> {
   const say = translate(locale);
   return {
     title: await instanceName(),
-    text: say("Testnachricht – Benachrichtigungen aus Flowplan kommen hier an.", "Test message – notifications from Flowplan arrive here."),
+    text: say("Testnachricht – Benachrichtigungen aus Unpause kommen hier an.", "Test message – notifications from Unpause arrive here."),
     url: `${appUrl()}/#settings/notifications/messengers`,
     open: say("Einstellungen öffnen", "Open settings"),
   };
@@ -547,10 +547,10 @@ export async function testMessenger(user: Identity, input: unknown, now = Date.n
   const config = await messengerConfig();
   if (!config.services[target.service])
     throw new HttpError(403, ct(`${messengerNames[target.service]} ist auf dieser Instanz ausgeschaltet.`, `${messengerNames[target.service]} is switched off on this instance.`));
-  runtime.flowplanMessengerTests ??= new Map();
-  const recent = (runtime.flowplanMessengerTests.get(user.id) || []).filter((at) => at > now - 60_000);
+  runtime.unpauseMessengerTests ??= new Map();
+  const recent = (runtime.unpauseMessengerTests.get(user.id) || []).filter((at) => at > now - 60_000);
   if (recent.length >= TEST_PER_MINUTE) throw new HttpError(429, ct("Zu viele Testnachrichten – bitte warte eine Minute.", "Too many test messages – wait a minute."));
-  runtime.flowplanMessengerTests.set(user.id, [...recent, now]);
+  runtime.unpauseMessengerTests.set(user.id, [...recent, now]);
   const outcome = await deliverTo(target, config.bot, await testMessage(await userLocale(user.id)), `test-${id()}`);
   if (outcome.ok) {
     await run("UPDATE messenger_targets SET last_ok_at=?,last_error=NULL WHERE id=?", Date.now(), target.id);
@@ -630,8 +630,8 @@ async function handle(job: Job, bot: Bot | null, services: Record<MessengerServi
   } else {
     const say = translate(locale);
     message = preview
-      ? { title: job.d_title || await instanceName(), text: excerpt(job.d_body || "", 500), url: job.d_url || appUrl(), open: say("In Flowplan öffnen", "Open in Flowplan"), urgent: true }
-      : { title: await instanceName(), text: say("Neue Betriebswarnung in Flowplan", "New operations alert in Flowplan"), url: job.d_url || appUrl(), open: say("In Flowplan öffnen", "Open in Flowplan"), urgent: true };
+      ? { title: job.d_title || await instanceName(), text: excerpt(job.d_body || "", 500), url: job.d_url || appUrl(), open: say("In Unpause öffnen", "Open in Unpause"), urgent: true }
+      : { title: await instanceName(), text: say("Neue Betriebswarnung in Unpause", "New operations alert in Unpause"), url: job.d_url || appUrl(), open: say("In Unpause öffnen", "Open in Unpause"), urgent: true };
   }
   const outcome = await deliverTo(job, bot, message, `fp-${job.delivery_id}`);
   if (outcome.ok) {
@@ -807,15 +807,15 @@ async function linkReply(result: LinkResult, languageCode: string | undefined) {
         `Connected – notifications from ${await instanceName()} now arrive here. Choose what arrives under Settings → Notifications.`,
       );
     case "expired":
-      return say("Dieser Code ist abgelaufen. Erzeuge in Flowplan einen neuen Link.", "This code has expired. Create a new link in Flowplan.");
+      return say("Dieser Code ist abgelaufen. Erzeuge in Unpause einen neuen Link.", "This code has expired. Create a new link in Unpause.");
     case "used":
       return say("Dieser Code wurde schon verwendet.", "This code has already been used.");
     case "unavailable":
       return say("Telegram ist auf dieser Instanz gerade nicht verfügbar.", "Telegram is not available on this instance right now.");
     default:
       return say(
-        "Öffne den Link aus Flowplan (Einstellungen → Benachrichtigungen → Chat-Apps), um diesen Chat zu verbinden.",
-        "Open the link from Flowplan (Settings → Notifications → Chat apps) to connect this chat.",
+        "Öffne den Link aus Unpause (Einstellungen → Benachrichtigungen → Chat-Apps), um diesen Chat zu verbinden.",
+        "Open the link from Unpause (Settings → Notifications → Chat apps) to connect this chat.",
       );
   }
 }
@@ -904,8 +904,8 @@ export async function pollTelegram(timeout = 20, now = Date.now()) {
 // Polls while a link code waits; stops by itself once none is left. Tests
 // (with their own transport) call pollTelegram themselves.
 export function ensureTelegramPolling() {
-  if (runtime.flowplanTelegramPoll || runtime.flowplanMessengerHttp) return;
-  runtime.flowplanTelegramPoll = (async () => {
+  if (runtime.unpauseTelegramPoll || runtime.unpauseMessengerHttp) return;
+  runtime.unpauseTelegramPoll = (async () => {
     while (!(await workersPaused()) && (await pendingLinks())) {
       try {
         await pollTelegram(20);
@@ -914,7 +914,7 @@ export function ensureTelegramPolling() {
       }
     }
   })().finally(() => {
-    runtime.flowplanTelegramPoll = undefined;
+    runtime.unpauseTelegramPoll = undefined;
   });
 }
 
@@ -1058,17 +1058,17 @@ export async function removeMessengerBot(actor: Identity) {
 /* ---------- Worker ---------- */
 
 export function dispatchMessengers() {
-  runtime.flowplanMessengerRun ??= flushMessengerQueue()
+  runtime.unpauseMessengerRun ??= flushMessengerQueue()
     .catch((error) => console.error("Chat-App-Versand fehlgeschlagen", error))
     .finally(() => {
-      runtime.flowplanMessengerRun = undefined;
+      runtime.unpauseMessengerRun = undefined;
     });
-  return runtime.flowplanMessengerRun;
+  return runtime.unpauseMessengerRun;
 }
 
 export function startMessengerWorker() {
-  if (runtime.flowplanMessengerTimer) return;
-  runtime.flowplanMessengerTimer = setInterval(async () => {
+  if (runtime.unpauseMessengerTimer) return;
+  runtime.unpauseMessengerTimer = setInterval(async () => {
     void dispatchMessengers();
     // A code may have been made by another process (several replicas).
     // Telegram's long poll runs on the leader only (one getUpdates at a time).
@@ -1081,6 +1081,6 @@ export function startMessengerWorker() {
       }
     });
   }, 15_000);
-  runtime.flowplanMessengerTimer.unref?.();
+  runtime.unpauseMessengerTimer.unref?.();
   void dispatchMessengers();
 }

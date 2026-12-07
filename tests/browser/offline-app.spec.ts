@@ -67,14 +67,14 @@ test("the offline copy holds every part of the app (#47)", async ({ page, contex
   );
   // Every listed file is in the cache of this build, nothing in older ones.
   const stored = await page.evaluate(async (build) => {
-    const names = (await caches.keys()).filter((n) => n.startsWith("flowplan-static-"));
-    const cache = await caches.open(`flowplan-static-${build}`);
+    const names = (await caches.keys()).filter((n) => n.startsWith("unpause-static-"));
+    const cache = await caches.open(`unpause-static-${build}`);
     let bytes = 0;
     const keys = await cache.keys();
     for (const key of keys) bytes += (await (await cache.match(key))!.blob()).size;
     return { names, files: keys.length, bytes };
   }, assets.build);
-  expect(stored.names).toEqual([`flowplan-static-${assets.build}`]);
+  expect(stored.names).toEqual([`unpause-static-${assets.build}`]);
   expect(stored.files).toBe(assets.files.length);
   console.log(`offline app copy: ${stored.files} files, ${(stored.bytes / 1024 / 1024).toFixed(1)} MB (listed ${(assets.bytes / 1024 / 1024).toFixed(1)} MB)`);
 
@@ -113,7 +113,7 @@ test("the offline copy holds every part of the app (#47)", async ({ page, contex
   // A part missing from the copy anyway (here: the copy of the app's files
   // removed after the start): a message with "Try again", the rest works.
   await page.evaluate(async () => {
-    for (const name of await caches.keys()) if (name.startsWith("flowplan-static-")) await caches.delete(name);
+    for (const name of await caches.keys()) if (name.startsWith("unpause-static-")) await caches.delete(name);
   });
   await page.goto(`/?v=${visit}#page=${board.id}`);
   const missing = page.locator(".view-unavailable");

@@ -35,7 +35,7 @@ const computed = [
 ];
 // The first property is the records' title (#463): typed in the record's
 // heading, the table's first column, the links to the record. It cannot
-// become an ID or another value Flowplan fills in itself (created/changed
+// become an ID or another value Unpause fills in itself (created/changed
 // at/by, progress, time) – it could no longer be typed, and the record
 // dialog's title would refuse every change. A formula or rollup may be the
 // title: a title derived from other properties is a feature of its own.

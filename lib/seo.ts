@@ -17,7 +17,7 @@ export function llmsText() {
   return [
     "# UNPAUSE (app)",
     "",
-    "> This is an UNPAUSE instance: a cross-device workspace continuity platform built on an open-source workspace (AGPL-3.0). Save your working context, synchronize it, and resume your workflow on any device. Workspaces are private and need an account; only sign-in, sign-up and the template gallery are public.",
+    "> This is an UNPAUSE instance: a cross-device workspace continuity platform built on an open-source workspace. Save your working context, synchronize it, and resume your workflow on any device. Workspaces are private and need an account; only sign-in, sign-up and the template gallery are public.",
     "",
     "## Links",
     "",

@@ -2,13 +2,13 @@
 // person lets run whenever they open them, on all their devices – kept in
 // users.html_scripts as JSON, only for that person. The viewer
 // (components/html-viewer-dialog.tsx) starts with scripts running when the
-// preview's HEAD request says so (X-Flowplan-Preview-Remembered, set by
+// preview's HEAD request says so (X-Unpause-Preview-Remembered, set by
 // app/api/files/[id]/html/handler.ts); everyone else is still asked.
 //
 // An entry is the file's id and the SHA-256 of its content, computed here
 // on the server: a file whose bytes changed asks again. Never for shared
 // links and published pages (their preview route does not ask), and never
-// while the instance switches scripts off (FLOWPLAN_HTML_PREVIEW_SCRIPTS=0).
+// while the instance switches scripts off (UNPAUSE_HTML_PREVIEW_SCRIPTS=0).
 // At most 500 files; allowing one more drops the oldest.
 import { createHash } from "node:crypto";
 import { createReadStream } from "node:fs";

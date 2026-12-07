@@ -29,7 +29,7 @@ const server = createServer((req, res) => {
 await new Promise<void>((done) => server.listen(0, "127.0.0.1", done));
 server.unref();
 
-process.env.FLOWPLAN_DATA_DIR = mkdtempSync(join(tmpdir(), "flowplan-s3-length-"));
+process.env.UNPAUSE_DATA_DIR = mkdtempSync(join(tmpdir(), "unpause-s3-length-"));
 process.env.S3_ENDPOINT = `http://127.0.0.1:${(server.address() as { port: number }).port}`;
 process.env.S3_BUCKET = "bucket";
 process.env.S3_ACCESS_KEY_ID = "key";

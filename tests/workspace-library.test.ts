@@ -10,7 +10,7 @@ import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { Identity } from "../lib/types";
-process.env.FLOWPLAN_DATA_DIR = mkdtempSync(join(tmpdir(), "flowplan-workspace-library-"));
+process.env.UNPAUSE_DATA_DIR = mkdtempSync(join(tmpdir(), "unpause-workspace-library-"));
 const { id, one, run } = await import("../lib/db");
 const { bootstrap, command } = await import("../lib/api");
 const { createWorkspace } = await import("../lib/seed");
@@ -112,7 +112,7 @@ test("on: every space a library, also one created later; the spaces' own choice 
 test("export and import: taken over into a workspace without one, never over one that has it", async () => {
   await act(owner, { action: "workspace.update", workspaceId: wid, library: true, hidden: ["tasks", "journal"] });
   const zip = await exportArchive(owner, wid);
-  const manifest = JSON.parse((await readZip(zip)).get("flowplan.json")!.toString("utf8"));
+  const manifest = JSON.parse((await readZip(zip)).get("unpause.json")!.toString("utf8"));
   assert.deepEqual(manifest.navigation, { library: true, hidden: ["tasks", "journal"] });
   assert.deepEqual((await jsonExportWorkspace(wid)).navigation, { library: true, hidden: ["tasks", "journal"] });
 

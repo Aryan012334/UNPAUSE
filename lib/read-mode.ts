@@ -1,5 +1,5 @@
 // Pages and records opened for reading, per device (ids in one list).
-export const READ_MODE_KEY = "flowplan-read-pages";
+export const READ_MODE_KEY = "unpause-read-pages";
 
 export function readModeIds(): string[] {
   try {

@@ -1,14 +1,14 @@
-// Flowplan web clipper – background: the context menu "In Flowplan
+// Unpause web clipper – background: the context menu "In Unpause
 // markieren" and the keyboard shortcut for highlights. Selected text goes to
 // the target chosen last in the popup, as a quote with a link to the page.
 // Chromium runs this as a service worker (api.js via importScripts), Firefox
 // as an event page (api.js listed before it in the manifest).
-if (typeof importScripts === "function" && typeof FlowplanApi === "undefined") importScripts("api.js");
-/* global FlowplanApi */
-const { ext, msg, collect, save } = FlowplanApi;
+if (typeof importScripts === "function" && typeof UnpauseApi === "undefined") importScripts("api.js");
+/* global UnpauseApi */
+const { ext, msg, collect, save } = UnpauseApi;
 
 ext.runtime.onInstalled.addListener(() => {
-  ext.contextMenus.create({ id: "flowplan-highlight", title: msg("menuHighlight"), contexts: ["selection"] });
+  ext.contextMenus.create({ id: "unpause-highlight", title: msg("menuHighlight"), contexts: ["selection"] });
 });
 
 async function badge(text, color) {
@@ -33,13 +33,13 @@ async function highlight(tab, fallbackText) {
     await save("highlight", data, target);
     await badge("✓", "#2f855a");
   } catch (error) {
-    console.warn("Flowplan:", error && error.message);
+    console.warn("Unpause:", error && error.message);
     await badge("!", "#c53030");
   }
 }
 
 ext.contextMenus.onClicked.addListener((info, tab) => {
-  if (info.menuItemId === "flowplan-highlight" && tab) void highlight(tab, info.selectionText);
+  if (info.menuItemId === "unpause-highlight" && tab) void highlight(tab, info.selectionText);
 });
 
 ext.commands.onCommand.addListener(async (command, tab) => {

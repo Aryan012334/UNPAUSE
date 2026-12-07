@@ -21,7 +21,7 @@ const OLDER = "older-build-182";
 const contextOptions = { locale: "de-DE", permissions: ["local-network-access"] };
 
 function signIn() {
-  const db = new DatabaseSync(join(process.env.FLOWPLAN_DATA_DIR!, "flowplan.sqlite"));
+  const db = new DatabaseSync(join(process.env.UNPAUSE_DATA_DIR!, "unpause.sqlite"));
   db.exec("PRAGMA busy_timeout=5000;");
   const uid = randomUUID(),
     token = randomBytes(32).toString("hex");
@@ -45,7 +45,7 @@ async function olderPages(context: BrowserContext, live: string, stale: (n: numb
       if (stale(loads.length)) {
         const quoted = JSON.stringify(live);
         expect(body).toContain(`content=${quoted}`);
-        body = body.replace(`name="flowplan-build" content=${quoted}`, `name="flowplan-build" content="${OLDER}"`).replace(`var BUILD=${quoted}`, `var BUILD="${OLDER}"`);
+        body = body.replace(`name="unpause-build" content=${quoted}`, `name="unpause-build" content="${OLDER}"`).replace(`var BUILD=${quoted}`, `var BUILD="${OLDER}"`);
       }
       await route.fulfill({ response, body });
     },
@@ -54,22 +54,22 @@ async function olderPages(context: BrowserContext, live: string, stale: (n: numb
 }
 
 test.describe("#182 outdated page", () => {
-  test.skip(!process.env.FLOWPLAN_DATA_DIR, "FLOWPLAN_DATA_DIR of the test server is required.");
+  test.skip(!process.env.UNPAUSE_DATA_DIR, "UNPAUSE_DATA_DIR of the test server is required.");
   test.beforeEach(({}, info) => test.skip(info.project.name !== "desktop", "Once is enough."));
 
   test("a page of an older build loads the live build once instead of running on", async ({ browser, request }) => {
-    const live = (await request.get(`${origin}/api/health`)).headers()["x-flowplan-build"];
+    const live = (await request.get(`${origin}/api/health`)).headers()["x-unpause-build"];
     expect(live).toBeTruthy();
     const context = await browser.newContext(contextOptions);
-    await context.addCookies([{ name: "flowplan_session", value: signIn(), url: origin, httpOnly: true, sameSite: "Lax" }]);
+    await context.addCookies([{ name: "unpause_session", value: signIn(), url: origin, httpOnly: true, sameSite: "Lax" }]);
     const loads = await olderPages(context, live, (n) => n === 1);
     const page = await context.newPage();
     await page.goto(`${origin}/#home`);
     await expect.poll(() => loads.length, { timeout: 20_000 }).toBe(2);
-    await expect(page.locator('meta[name="flowplan-build"]')).toHaveAttribute("content", live);
+    await expect(page.locator('meta[name="unpause-build"]')).toHaveAttribute("content", live);
     await expect(page.locator(".workspace-switch").first()).toBeAttached({ timeout: 20_000 });
     // The reload's mark goes again from the address; the place stays.
-    await expect.poll(() => new URL(page.url()).searchParams.has("flowplan-fresh")).toBe(false);
+    await expect.poll(() => new URL(page.url()).searchParams.has("unpause-fresh")).toBe(false);
     expect(new URL(page.url()).hash).toBe("#home");
     await page.waitForTimeout(3000);
     expect(loads.length).toBe(2);
@@ -77,19 +77,19 @@ test.describe("#182 outdated page", () => {
   });
 
   test("an older page that keeps coming back reloads only once and stays usable", async ({ browser, request }) => {
-    const live = (await request.get(`${origin}/api/health`)).headers()["x-flowplan-build"];
+    const live = (await request.get(`${origin}/api/health`)).headers()["x-unpause-build"];
     const context = await browser.newContext(contextOptions);
-    await context.addCookies([{ name: "flowplan_session", value: signIn(), url: origin, httpOnly: true, sameSite: "Lax" }]);
+    await context.addCookies([{ name: "unpause_session", value: signIn(), url: origin, httpOnly: true, sameSite: "Lax" }]);
     const loads = await olderPages(context, live, () => true);
     const page = await context.newPage();
     await page.goto(`${origin}/#home`);
     await expect.poll(() => loads.length, { timeout: 20_000 }).toBe(2);
     await expect(page.locator(".workspace-switch").first()).toBeAttached({ timeout: 20_000 });
     // Errors the app catches ask the server again – still no second reload.
-    await page.evaluate(() => window.dispatchEvent(new Event("flowplan:check-build")));
+    await page.evaluate(() => window.dispatchEvent(new Event("unpause:check-build")));
     await page.waitForTimeout(4000);
     expect(loads.length).toBe(2);
-    await expect(page.locator("#flowplan-stale")).toHaveCount(0);
+    await expect(page.locator("#unpause-stale")).toHaveCount(0);
     await context.close();
   });
 });

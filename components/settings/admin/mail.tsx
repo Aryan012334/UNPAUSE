@@ -45,7 +45,7 @@ export default function MailSection() {
       <AdminStatus items={items} action={!mail.configured ? <FixLink href={guide}>{t("So richtest du es ein", "How to set it up")}</FixLink> : undefined}>
         {mail.configured
           ? t(`${mail.sentWeek} E-Mails in 7 Tagen gesendet.`, `${mail.sentWeek} e-mails sent in 7 days.`)
-          : t("Ohne SMTP verschickt Flowplan keine E-Mails – Einladungen gehen nur per Link.", "Without SMTP Flowplan sends no e-mail – invitations only go by link.")}
+          : t("Ohne SMTP verschickt Unpause keine E-Mails – Einladungen gehen nur per Link.", "Without SMTP Unpause sends no e-mail – invitations only go by link.")}
       </AdminStatus>
       <SettingGroup
         id="smtp"

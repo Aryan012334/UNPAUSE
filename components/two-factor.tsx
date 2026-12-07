@@ -209,7 +209,7 @@ export function TwoFactorSettings({
             </button>
             <a
               className="button compact"
-              download="flowplan-recovery-codes.txt"
+              download="unpause-recovery-codes.txt"
               href={`data:text/plain;charset=utf-8,${encodeURIComponent(codesText + "\n")}`}
             >
               <DownloadSimple size={15} /> {t("Herunterladen", "Download")}
@@ -223,7 +223,7 @@ export function TwoFactorSettings({
               }}
             >
               {enforced
-                ? t("Weiter zu Flowplan", "Continue to Flowplan")
+                ? t("Weiter zu Unpause", "Continue to Unpause")
                 : t("Gespeichert", "Saved")}
             </button>
           </div>
@@ -380,8 +380,8 @@ export function TwoFactorSettings({
                   "Two-factor sign-in is required on this instance.",
                 )
               : t(
-                  "Nach dem Passwort fragt Flowplan nach einem Code aus einer Authenticator-App. Wer sich mit einem Passkey anmeldet, braucht keinen Code.",
-                  "After the password, Flowplan asks for a code from an authenticator app. Signing in with a passkey needs no code.",
+                  "Nach dem Passwort fragt Unpause nach einem Code aus einer Authenticator-App. Wer sich mit einem Passkey anmeldet, braucht keinen Code.",
+                  "After the password, Unpause asks for a code from an authenticator app. Signing in with a passkey needs no code.",
                 )}
           </p>
           <button

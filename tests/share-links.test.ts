@@ -4,8 +4,8 @@ import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { Identity } from "../lib/types";
-process.env.FLOWPLAN_DATA_DIR = mkdtempSync(
-  join(tmpdir(), "flowplan-share-links-"),
+process.env.UNPAUSE_DATA_DIR = mkdtempSync(
+  join(tmpdir(), "unpause-share-links-"),
 );
 const { id, run, one, all } = await import("../lib/db");
 const { command, bootstrap, pageData } = await import("../lib/api");

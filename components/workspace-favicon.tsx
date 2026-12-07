@@ -2,9 +2,9 @@
 // The browser tab's icon in a workspace's accent (#277): while a workspace
 // with its own accent is open, the page's icon links point to the mark in
 // that colour (an SVG data URL, lib/workspace-theme.ts faviconHref); without
-// one, or when leaving, they point back to Flowplan's own icons. Only the
+// one, or when leaving, they point back to Unpause's own icons. Only the
 // tab: the web app manifest and the apple-touch-icon – the installed apps'
-// icons – stay Flowplan's.
+// icons – stay Unpause's.
 import { useEffect } from "react";
 import { faviconHref, type WorkspaceTheme } from "@/lib/workspace-theme";
 

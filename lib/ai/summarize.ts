@@ -118,7 +118,7 @@ const input = z.object({
 });
 
 // POST /api/ai/summarize → the summary as a text stream (lib/ai/run.ts),
-// with X-Flowplan-AI-* headers: records included/asked for, parts.
+// with X-Unpause-AI-* headers: records included/asked for, parts.
 export async function aiSummaryResponse(user: Identity, raw: unknown, signal: AbortSignal): Promise<Response> {
   const b = input.parse(raw);
   const page = await requirePage(user, b.pageId);
@@ -140,8 +140,8 @@ export async function aiSummaryResponse(user: Identity, raw: unknown, signal: Ab
       maxChars: chunkChars * SUMMARY_LIMITS.maxChunks,
       documentChars: SUMMARY_LIMITS.recordDocumentChars,
     });
-    headers["X-Flowplan-AI-Included"] = String(data.included);
-    headers["X-Flowplan-AI-Total"] = String(data.total);
+    headers["X-Unpause-AI-Included"] = String(data.included);
+    headers["X-Unpause-AI-Total"] = String(data.total);
     plan = {
       kind: "database",
       content: data.text,
@@ -157,8 +157,8 @@ export async function aiSummaryResponse(user: Identity, raw: unknown, signal: Ab
   }
   if (!plan.content.trim()) throw new HttpError(400, "Hier steht noch nichts, das sich zusammenfassen ließe.");
   const reduced = await reduceContent(plan, chunkChars, (prompt) => aiComplete(user, "summarize", prompt, options));
-  headers["X-Flowplan-AI-Parts"] = String(reduced.parts);
-  if (reduced.truncated) headers["X-Flowplan-AI-Truncated"] = "1";
+  headers["X-Unpause-AI-Parts"] = String(reduced.parts);
+  if (reduced.truncated) headers["X-Unpause-AI-Truncated"] = "1";
   // Only a voice note's summary goes into the document as text of its own.
   const links =
     b.links && plan.kind === "transcript"

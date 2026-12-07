@@ -1,10 +1,10 @@
-// A readable copy of chosen pages and databases outside Flowplan: with the
+// A readable copy of chosen pages and databases outside Unpause: with the
 // daily backup (and "Back up now"), each chosen page becomes a Markdown ZIP
 // with its sub-pages (lib/markdown-export.ts), as the administrator who set
 // it up may read it. With S3 into <prefix>/exports/ in the bucket, without
 // into exports/ in the data folder; as many copies are kept as backups.
 // Paths inside the ZIP carry ids, so unpacked into a Git working copy the
-// diff between two runs stays clean. With FLOWPLAN_ENCRYPTION_KEY the ZIPs
+// diff between two runs stays clean. With UNPAUSE_ENCRYPTION_KEY the ZIPs
 // are encrypted (….zip.enc); the copy pushed to Git is not.
 import { mkdirSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
@@ -24,7 +24,7 @@ import { encryptionEnabled, seal } from "./encryption";
 import type { Identity, Page, User } from "./types";
 import { filterAsync, mapAsync } from "./each-async";
 
-const dataDir = () => resolve(/*turbopackIgnore: true*/ process.env.FLOWPLAN_DATA_DIR || "./data");
+const dataDir = () => resolve(/*turbopackIgnore: true*/ process.env.UNPAUSE_DATA_DIR || "./data");
 type Config = { userId: string; pageIds: string[] };
 export type ExportRun = { pageId: string; name: string; at: number; bytes: number; error: string | null };
 

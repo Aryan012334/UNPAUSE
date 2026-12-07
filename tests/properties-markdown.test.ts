@@ -12,7 +12,7 @@ import { join } from "node:path";
 import fc from "fast-check";
 import { check, nastyText } from "./helpers/properties";
 import { documentHtml } from "./helpers/document-arbitrary";
-process.env.FLOWPLAN_DATA_DIR = mkdtempSync(join(tmpdir(), "flowplan-properties-markdown-"));
+process.env.UNPAUSE_DATA_DIR = mkdtempSync(join(tmpdir(), "unpause-properties-markdown-"));
 const Y = await import("yjs");
 const { htmlState, stateHtml, htmlJson } = await import("../lib/document-server");
 const { htmlToMarkdown, markdownSource } = await import("../lib/markdown");

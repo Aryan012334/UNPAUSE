@@ -229,7 +229,7 @@ test("stored form: a pen stroke with `shape`; older versions keep the outline", 
   const shape: InkShape = { kind: "rect", box: [50, 50, 100, 60, 0], fill: "#1c5fd6", dash: "dash", radius: 8 };
   const stroke = withShape({ id: "r1", type: "pen", color: "#e03131", width: 2, points: [] }, shape);
   assert.ok(stroke.points.length > 12);
-  const doc = parseInk(serializeInk({ format: "flowplan-ink", version: 1, unit: "pt", pages: { "1": [stroke] } }));
+  const doc = parseInk(serializeInk({ format: "unpause-ink", version: 1, unit: "pt", pages: { "1": [stroke] } }));
   assert.deepEqual(doc.pages["1"][0], stroke);
   // Junk in a shape: the stroke stays, without the shape.
   const junk = parseInk({ pages: { "1": [{ ...stroke, shape: { kind: "blob" } }] } });
@@ -248,7 +248,7 @@ test("stored form: a pen stroke with `shape`; older versions keep the outline", 
 
 test("a save from a version without shapes gets them back when the stroke is unchanged", () => {
   const shaped = withShape({ id: "r1", type: "pen", color: "#e03131", width: 2, points: [] }, { kind: "ellipse", box: [50, 50, 40, 40, 0], fill: "#2f9e44" });
-  const stored: InkDoc = { format: "flowplan-ink", version: 1, unit: "pt", pages: { s: [shaped] } };
+  const stored: InkDoc = { format: "unpause-ink", version: 1, unit: "pt", pages: { s: [shaped] } };
   const { shape: _shape, ...plain } = shaped;
   void _shape;
   const old: InkDoc = { ...stored, pages: { s: [plain, { id: "n1", type: "pen", color: "#1f1f1f", width: 1, points: [0, 0, 0.5, 5, 5, 0.5] }] } };

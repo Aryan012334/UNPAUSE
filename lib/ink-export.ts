@@ -18,7 +18,7 @@ import { mapAsync, replaceAsync } from "./each-async";
 export type InkPicture = { svg: string | null; text: string; width: number; height: number };
 
 async function pictureUrls(pageId: string, items: InkItem[], paperFile?: string) {
-  const files = inkFiles({ format: "flowplan-ink", version: 1, unit: "pt", pages: { s: items } });
+  const files = inkFiles({ format: "unpause-ink", version: 1, unit: "pt", pages: { s: items } });
   if (paperFile) files.push(paperFile);
   return files.length ? await imageDataUrls(files, await pageFileIds(pageId)) : new Map<string, string>();
 }
@@ -30,7 +30,7 @@ export async function inkPicture(page: Pick<Page, "id" | "kind" | "title">, attr
   if (!surface) return null;
   const ink = (await pageInkDocs(page.id)).get(surface);
   const items = ink?.doc.pages[surface] || [];
-  const text = [inkText(ink?.doc || { format: "flowplan-ink", version: 1, unit: "pt", pages: {} }), ink?.recognized || ""].filter(Boolean).join("\n");
+  const text = [inkText(ink?.doc || { format: "unpause-ink", version: 1, unit: "pt", pages: {} }), ink?.recognized || ""].filter(Boolean).join("\n");
   if (page.kind === "notebook") {
     const sheet = (await notebookSheets(page.id)).find((s) => s.id === surface);
     if (!sheet) return null;
@@ -38,7 +38,7 @@ export async function inkPicture(page: Pick<Page, "id" | "kind" | "title">, attr
     const size = sheet.background ? { width: sheet.background.width, height: sheet.background.height } : paperSize(paper);
     // A PDF page as background cannot be drawn here: plain paper of its size.
     const layout = sheet.background ? paperLayout({ ...paper, template: "blank", color: "light" }, size) : paperLayout(paper, size);
-    // Pictures go into the picture itself (the export leaves Flowplan).
+    // Pictures go into the picture itself (the export leaves Unpause).
     const urls = await pictureUrls(page.id, items, layout.image?.file);
     const imageHref = (file: string) => urls.get(file) ?? null;
     return { svg: inkSvg(items, size, { paper: paperSvg(layout, { imageHref }), title: page.title, dark: !sheet.background && paper.color === "dark", imageHref }), text, ...size };
@@ -97,7 +97,7 @@ export async function publicNotebookSheets(page: Pick<Page, "id" | "title">, tok
         );
       return shared.get(file)!;
     };
-    for (const file of inkFiles({ format: "flowplan-ink", version: 1, unit: "pt", pages: { s: items } })) await shareUrl(file);
+    for (const file of inkFiles({ format: "unpause-ink", version: 1, unit: "pt", pages: { s: items } })) await shareUrl(file);
     const imageHref = (file: string) => shared.get(file) ?? null;
     let src: string | null = null;
     if (sheet.background) src = await shareUrl(sheet.background.file);

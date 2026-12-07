@@ -48,7 +48,7 @@ test("duplicateNewOptions: a new second spelling, not an old one", () => {
   assert.equal(duplicateNewOptions([{ id: "t", type: "text", options: ["a", "A"] }], []), undefined);
 });
 
-process.env.FLOWPLAN_DATA_DIR = mkdtempSync(join(tmpdir(), "flowplan-option-search-"));
+process.env.UNPAUSE_DATA_DIR = mkdtempSync(join(tmpdir(), "unpause-option-search-"));
 const { id, run } = await import("../lib/db");
 const { command, database, bootstrap } = await import("../lib/api");
 const { createWorkspace } = await import("../lib/seed");

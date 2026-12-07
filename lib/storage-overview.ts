@@ -7,7 +7,7 @@ import { resolve } from "node:path";
 import { all, databaseBytes, one, tableSizes } from "./db";
 import { storageConfig, storageStatus, uploadCacheStatus } from "./storage";
 
-const dataDir = () => resolve(/*turbopackIgnore: true*/ process.env.FLOWPLAN_DATA_DIR || "./data");
+const dataDir = () => resolve(/*turbopackIgnore: true*/ process.env.UNPAUSE_DATA_DIR || "./data");
 function fileSize(path: string) {
   try {
     return statSync(path).size;
@@ -172,7 +172,7 @@ export async function storageOverview() {
     publications: await count("SELECT COUNT(*) n FROM publications"),
     forms: await count("SELECT COUNT(*) n FROM forms WHERE enabled=1"),
   };
-  const wal = fileSize(resolve(dir, "flowplan.sqlite-wal"));
+  const wal = fileSize(resolve(dir, "unpause.sqlite-wal"));
 
   let objectStorage:
     | { enabled: false }

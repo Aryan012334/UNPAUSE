@@ -77,8 +77,8 @@ export async function createSsoAccount(p: OidcProfile, locale: Locale) {
     throw new HttpError(
       403,
       translate(locale)(
-        "Für dieses SSO-Konto gibt es hier noch kein Flowplan-Konto. Bitte wende dich an die Administration.",
-        "There is no Flowplan account for this SSO identity yet. Please contact the administrators.",
+        "Für dieses SSO-Konto gibt es hier noch kein Unpause-Konto. Bitte wende dich an die Administration.",
+        "There is no Unpause account for this SSO identity yet. Please contact the administrators.",
       ),
     );
   return await transaction(async () => {

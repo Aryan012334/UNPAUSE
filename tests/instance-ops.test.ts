@@ -4,7 +4,7 @@ import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { Identity } from "../lib/types";
-process.env.FLOWPLAN_DATA_DIR = mkdtempSync(join(tmpdir(), "flowplan-ops-"));
+process.env.UNPAUSE_DATA_DIR = mkdtempSync(join(tmpdir(), "unpause-ops-"));
 const { run, id } = await import("../lib/db");
 const { createWorkspace } = await import("../lib/seed");
 const { command, bootstrap } = await import("../lib/api");
@@ -29,7 +29,7 @@ async function account(name: string, isAdmin = false) {
     id: uid,
     name,
     email: `${name}@example.test`,
-    groups: isAdmin ? ["flowplan-admins"] : [],
+    groups: isAdmin ? ["unpause-admins"] : [],
     isAdmin,
     disabled: 0,
     created_at: "",
@@ -69,10 +69,10 @@ test("workspace storage counts page files and template files", async () => {
 });
 
 test("quotas come from the environment or an admin override and block uploads beyond them", async () => {
-  delete process.env.FLOWPLAN_WORKSPACE_QUOTA_MB;
+  delete process.env.UNPAUSE_WORKSPACE_QUOTA_MB;
   assert.equal(await workspaceQuotaMb(wid), 0);
   await assert.doesNotReject(async () => await enforceQuota(wid, 10 * 1024 * 1024 * 1024));
-  process.env.FLOWPLAN_WORKSPACE_QUOTA_MB = "1";
+  process.env.UNPAUSE_WORKSPACE_QUOTA_MB = "1";
   assert.equal(await workspaceQuotaMb(wid), 1);
   await assert.doesNotReject(async () => await enforceQuota(wid, 300 * 1024));
   await assert.rejects(async () => await enforceQuota(wid, 500 * 1024), /Speicherkontingent/);
@@ -95,13 +95,13 @@ test("quotas come from the environment or an admin override and block uploads be
       await command(admin, { action: "admin.quota", workspaceId: id(), quotaMb: 1 }),
     /nicht gefunden/,
   );
-  delete process.env.FLOWPLAN_WORKSPACE_QUOTA_MB;
+  delete process.env.UNPAUSE_WORKSPACE_QUOTA_MB;
 });
 
 test("copies are refused atomically when they would exceed the quota", async () => {
   const { writeFileSync, mkdirSync } = await import("node:fs");
   const { all } = await import("../lib/db");
-  const dir = join(process.env.FLOWPLAN_DATA_DIR!, "uploads");
+  const dir = join(process.env.UNPAUSE_DATA_DIR!, "uploads");
   mkdirSync(dir, { recursive: true });
   const source = (
     (await command(owner, {
@@ -123,7 +123,7 @@ test("copies are refused atomically when they would exceed the quota", async () 
     owner.id,
   );
   // 600 KB + 300 KB stored; a copy adds another 300 KB beyond 1 MB.
-  process.env.FLOWPLAN_WORKSPACE_QUOTA_MB = "1";
+  process.env.UNPAUSE_WORKSPACE_QUOTA_MB = "1";
   const pages = async () =>
     (await all("SELECT id FROM pages WHERE workspace_id=?", wid)).length;
   const before = [await pages(), await workspaceBytes(wid)];
@@ -132,7 +132,7 @@ test("copies are refused atomically when they would exceed the quota", async () 
     /Speicherkontingent/,
   );
   assert.deepEqual([await pages(), await workspaceBytes(wid)], before);
-  delete process.env.FLOWPLAN_WORKSPACE_QUOTA_MB;
+  delete process.env.UNPAUSE_WORKSPACE_QUOTA_MB;
   await command(owner, { action: "page.duplicate", pageId: source });
   assert.equal(await workspaceBytes(wid), before[1] + 300 * 1024);
 });
@@ -140,23 +140,23 @@ test("copies are refused atomically when they would exceed the quota", async () 
 test("prometheus metrics need the configured bearer token", async () => {
   const { prometheusMetrics, metricsAuthorized } =
     await import("../lib/instance-ops");
-  delete process.env.FLOWPLAN_METRICS_TOKEN;
+  delete process.env.UNPAUSE_METRICS_TOKEN;
   assert.equal(metricsAuthorized("Bearer x"), null);
-  process.env.FLOWPLAN_METRICS_TOKEN = "short";
+  process.env.UNPAUSE_METRICS_TOKEN = "short";
   assert.equal(metricsAuthorized("Bearer short"), null);
-  process.env.FLOWPLAN_METRICS_TOKEN = "a".repeat(32);
+  process.env.UNPAUSE_METRICS_TOKEN = "a".repeat(32);
   assert.equal(metricsAuthorized(null), false);
   assert.equal(metricsAuthorized(`Bearer ${"b".repeat(32)}`), false);
   assert.equal(metricsAuthorized(`Bearer ${"a".repeat(32)}`), true);
-  delete process.env.FLOWPLAN_METRICS_TOKEN;
+  delete process.env.UNPAUSE_METRICS_TOKEN;
   const text = await prometheusMetrics();
-  assert.match(text, /^# HELP flowplan_database_bytes /m);
-  assert.match(text, /^# TYPE flowplan_pages gauge$/m);
+  assert.match(text, /^# HELP unpause_database_bytes /m);
+  assert.match(text, /^# TYPE unpause_pages gauge$/m);
   assert.match(
     text,
-    new RegExp(`^flowplan_workspace_bytes\\{workspace="${wid}"\\} \\d+$`, "m"),
+    new RegExp(`^unpause_workspace_bytes\\{workspace="${wid}"\\} \\d+$`, "m"),
   );
-  assert.match(text, /^flowplan_uptime_seconds \d+$/m);
+  assert.match(text, /^unpause_uptime_seconds \d+$/m);
   // Only IDs, never workspace names.
   assert.doesNotMatch(text, /Speicher/);
 });

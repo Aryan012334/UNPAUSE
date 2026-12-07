@@ -1,11 +1,11 @@
 // Handwriting recognition on the device (the iPhone and iPad app,
-// flowplan-app). Inside the app, `window.FlowplanApp.recognizeInk(request)`
+// unpause-app). Inside the app, `window.UnpauseApp.recognizeInk(request)`
 // exists; elsewhere (browsers, the desktop app) there is no recognition and
 // nothing here does anything.
 //
 // The contract:
 //
-//   window.FlowplanApp.recognizeInk({
+//   window.UnpauseApp.recognizeInk({
 //     id: string,
 //     width: number, height: number,              // the sheet or block, in pt
 //     strokes: [{ points: [[x, y], …] }, …],      // pen strokes only, pt, top left origin
@@ -13,7 +13,7 @@
 //
 // The app answers asynchronously with
 //
-//   window.dispatchEvent(new CustomEvent("flowplan:ink-recognized", {
+//   window.dispatchEvent(new CustomEvent("unpause:ink-recognized", {
 //     detail: { id, text: string, lines: [{ text: string, box: [x, y, w, h] }] },
 //   }))
 //
@@ -25,7 +25,7 @@ import type { PageSize } from "./coords";
 import type { InkItem } from "./model";
 import { cleanRecognizedText, RECOGNIZED_LIMITS } from "./recognized";
 
-export const INK_RECOGNIZED_EVENT = "flowplan:ink-recognized";
+export const INK_RECOGNIZED_EVENT = "unpause:ink-recognized";
 export type InkRecognitionRequest = {
   id: string;
   width: number;

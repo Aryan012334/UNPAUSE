@@ -50,7 +50,7 @@ function write(key: string, value: unknown) {
 // The ruler shown (null: off). `x` NaN: not placed yet (the page's ink
 // layer puts it in the middle of what is in view).
 const ruler = store<RulerState | null>(null);
-const RULER_KEY = "flowplan-ink-ruler";
+const RULER_KEY = "unpause-ink-ruler";
 type RulerPrefs = { mode: RulerMode; unit: RulerUnit | null; radius: number };
 const rulerPrefs = (): RulerPrefs => {
   const p = read(RULER_KEY);
@@ -82,7 +82,7 @@ export const chosenUnit = () => rulerPrefs().unit;
 // `fillColor`: the fill of new closed shapes while `fill` is on; null: the
 // line's colour.
 export type ShapeToolSettings = { kind: ShapeToolKind; fill: boolean; fillColor: string | null; dash: "solid" | "dash" | "dot" };
-const SHAPE_KEY = "flowplan-ink-shape";
+const SHAPE_KEY = "unpause-ink-shape";
 const shapeDefaults: ShapeToolSettings = { kind: "auto", fill: false, fillColor: null, dash: "solid" };
 const shapeSettings = store<ShapeToolSettings>(shapeDefaults, () => {
   const s = read(SHAPE_KEY);

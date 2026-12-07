@@ -8,8 +8,8 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { Window } from "happy-dom";
 import type { Identity } from "../lib/types";
-process.env.FLOWPLAN_DATA_DIR = mkdtempSync(join(tmpdir(), "flowplan-print-options-"));
-process.env.APP_URL = "https://flowplan.example.test";
+process.env.UNPAUSE_DATA_DIR = mkdtempSync(join(tmpdir(), "unpause-print-options-"));
+process.env.APP_URL = "https://unpause.example.test";
 const { run, id, one } = await import("../lib/db");
 const { createWorkspace } = await import("../lib/seed");
 const { command, bootstrap } = await import("../lib/api");
@@ -124,7 +124,7 @@ test("the combined print view follows the options", async () => {
   assert.doesNotMatch(clean, /<section class="cover">|<nav class="toc">|counter\(page\)|attr\(href\)/);
   assert.match(clean, /size: letter/);
   assert.match(clean, /\.chapter:first-of-type \{ page-break-before: auto;/);
-  // The workspace's typefaces: Flowplan's own (fonts.css) by default.
+  // The workspace's typefaces: Unpause's own (fonts.css) by default.
   assert.match(clean, /<link rel="stylesheet" href="\/fonts\.css">/);
   assert.match(clean, /\.print-book \{ font-family: "Instrument Sans"/);
 });
@@ -187,7 +187,7 @@ test("archive round trip: the workspace's presets and its default come along, ch
   assert.equal(json.printPresets.presets.length, 2);
   const other = await createWorkspace(restorer.id, "JSON-Ziel");
   const otherSpace = (await one<{ id: string }>("SELECT id FROM spaces WHERE workspace_id=?", other))!;
-  const backup = { format: "flowplan-1", workspace: { ...json, printPresets: { ...json.printPresets, presets: [...json.printPresets.presets, { id: "bad", name: "", options: {} }] } }, pages: [] };
+  const backup = { format: "unpause-1", workspace: { ...json, printPresets: { ...json.printPresets, presets: [...json.printPresets.presets, { id: "bad", name: "", options: {} }] } }, pages: [] };
   const imported = (await command(restorer, { action: "workspace.import", workspaceId: other, spaceId: otherSpace.id, backup })) as { omittedSettings: { printPresets: number } };
   assert.equal(imported.omittedSettings.printPresets, 1);
   assert.equal((await workspacePrintPresets(other)).presets.length, 2);

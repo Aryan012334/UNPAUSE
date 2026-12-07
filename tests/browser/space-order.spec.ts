@@ -9,7 +9,7 @@ import { join } from "node:path";
 // order without reloading; a space folds and unfolds, remembered per device.
 const origin = process.env.TEST_BASE_URL || "http://127.0.0.1:3000";
 const db = () => {
-  const d = new DatabaseSync(join(process.env.FLOWPLAN_DATA_DIR!, "flowplan.sqlite"));
+  const d = new DatabaseSync(join(process.env.UNPAUSE_DATA_DIR!, "unpause.sqlite"));
   d.exec("PRAGMA busy_timeout=5000;");
   return d;
 };
@@ -50,7 +50,7 @@ function seed() {
   return { run, wid, owner, editor, spaces };
 }
 async function signIn(page: Page, token: string) {
-  await page.context().addCookies([{ name: "flowplan_session", value: token, url: origin, httpOnly: true, sameSite: "Lax" }]);
+  await page.context().addCookies([{ name: "unpause_session", value: token, url: origin, httpOnly: true, sameSite: "Lax" }]);
 }
 // The spaces (the collections above them look the same).
 const names = (page: Page) => page.locator(".sidebar .nav-section:not(.collections-section) .space-name").allTextContents();
@@ -200,5 +200,5 @@ test("spaces fold and unfold, remembered per device; opening a page unfolds its 
   await openNavigation(page, mobile);
   await expect(page.getByRole("button", { name: "Beta", exact: true })).toHaveAttribute("aria-expanded", "true");
   await expect(page.getByRole("tree", { name: "Seiten in Beta" })).toBeVisible();
-  expect(await page.evaluate(() => localStorage.getItem("flowplan-collapsed-spaces"))).toBeNull();
+  expect(await page.evaluate(() => localStorage.getItem("unpause-collapsed-spaces"))).toBeNull();
 });

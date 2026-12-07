@@ -106,7 +106,7 @@ export async function journalSummaryContent(user: Identity, journal: Page, from:
 }
 
 // POST /api/ai/journal-summary → the review as a text stream (lib/ai/run.ts),
-// with X-Flowplan-AI-* headers: days included / in the period, parts.
+// with X-Unpause-AI-* headers: days included / in the period, parts.
 export async function aiJournalSummaryResponse(user: Identity, raw: unknown, signal: AbortSignal): Promise<Response> {
   const b = journalSummaryInput.parse(raw);
   const period = reviewPeriod(b.from, b.to);
@@ -144,9 +144,9 @@ export async function aiJournalSummaryResponse(user: Identity, raw: unknown, sig
     }),
     { ...options, signal },
   );
-  response.headers.set("X-Flowplan-AI-Included", String(data.included));
-  response.headers.set("X-Flowplan-AI-Total", String(data.total));
-  response.headers.set("X-Flowplan-AI-Parts", String(reduced.parts));
-  if (reduced.truncated) response.headers.set("X-Flowplan-AI-Truncated", "1");
+  response.headers.set("X-Unpause-AI-Included", String(data.included));
+  response.headers.set("X-Unpause-AI-Total", String(data.total));
+  response.headers.set("X-Unpause-AI-Parts", String(reduced.parts));
+  if (reduced.truncated) response.headers.set("X-Unpause-AI-Truncated", "1");
   return response;
 }

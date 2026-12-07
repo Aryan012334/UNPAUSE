@@ -8,7 +8,7 @@ import { mkdtempSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { Identity } from "../lib/types";
-process.env.FLOWPLAN_DATA_DIR = mkdtempSync(join(tmpdir(), "flowplan-personal-font-"));
+process.env.UNPAUSE_DATA_DIR = mkdtempSync(join(tmpdir(), "unpause-personal-font-"));
 const { run, id, one } = await import("../lib/db");
 const { createWorkspace } = await import("../lib/seed");
 const { command, bootstrap } = await import("../lib/api");
@@ -26,7 +26,7 @@ async function account(name: string) {
 const rejects = async (fn: () => Promise<unknown>) =>
   await assert.rejects(fn, (e: unknown) => (e as { status?: number }).status === 400 || (e as Error).name === "ZodError");
 
-test("the choices: the system font, Flowplan's own and the bundled text faces – no monospace, no display face", () => {
+test("the choices: the system font, Unpause's own and the bundled text faces – no monospace, no display face", () => {
   assert.ok(font.PERSONAL_FONTS.includes(SYSTEM_FONT));
   assert.ok(font.PERSONAL_FONTS.includes(DEFAULT_FONTS.ui));
   for (const f of BUNDLED_FONTS) {
@@ -91,7 +91,7 @@ test("each person saves the choice; it is validated and delivered with the boots
 
   assert.deepEqual(await command(anna, { action: "profile.font", font: null }), { font: null });
   assert.equal((await bootstrap(anna, wid)).uiFont, null);
-  // A value written outside Flowplan reads as the default.
+  // A value written outside Unpause reads as the default.
   await run("UPDATE users SET ui_font=? WHERE id=?", "papyrus", ben.id);
   assert.equal((await bootstrap(ben, wid)).uiFont, null);
 });

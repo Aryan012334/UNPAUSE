@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 // The drawing viewer (#384) for DXF and DWG files, opened by openModel()
 // through ModelViewerHost (components/model-viewer.tsx) and loaded on first
 // use: pan and zoom (mouse, touch, keys), fit, the layers with on/off,
@@ -19,9 +19,9 @@ import { DrawingCanvas, type Measurement, type Paper } from "./canvas";
 import "@/app/viewer3d.css";
 import "@/app/viewer2d.css";
 
-// "120 × 80 mm"
+// "120 Ã— 80 mm"
 const formatSize = (size: [number, number], unit: string) =>
-  `${size.map((v) => roundLength(v).toLocaleString(LOCALE_TAG, { maximumFractionDigits: 6 })).join(" × ")}${unit ? ` ${unit}` : ""}`;
+  `${size.map((v) => roundLength(v).toLocaleString(LOCALE_TAG, { maximumFractionDigits: 6 })).join(" Ã— ")}${unit ? ` ${unit}` : ""}`;
 const prefersDark = () => typeof document !== "undefined" && document.documentElement.dataset.theme === "dark";
 
 export default function DrawingViewerDialog({ src, title, format, onClose }: { src: string; title: string; format: "dxf" | "dwg"; onClose: () => void }) {
@@ -121,7 +121,7 @@ export default function DrawingViewerDialog({ src, title, format, onClose }: { s
           <a className="icon-button" href={src} download={name} aria-label={t("Herunterladen", "Download")} title={t("Original herunterladen", "Download the original")}>
             <DownloadSimple size={18} />
           </a>
-          <button type="button" className="icon-button" aria-label={t("Schließen", "Close")} title={t("Schließen", "Close")} onClick={onClose}>
+          <button type="button" className="icon-button" aria-label={t("SchlieÃŸen", "Close")} title={t("SchlieÃŸen", "Close")} onClick={onClose}>
             <X size={18} />
           </button>
         </span>
@@ -130,10 +130,10 @@ export default function DrawingViewerDialog({ src, title, format, onClose }: { s
         <button type="button" className="viewer3d-tool" disabled={!ready} onClick={() => view()?.fit()} aria-label={t("Einpassen", "Fit to view")} title={t("Ganze Zeichnung zeigen (0)", "Show the whole drawing (0)")}>
           <ArrowsIn size={18} />
         </button>
-        <button type="button" className="viewer3d-tool" disabled={!ready} onClick={() => view()?.zoom(1)} aria-label={t("Vergrößern", "Zoom in")} title={t("Vergrößern (+)", "Zoom in (+)")}>
+        <button type="button" className="viewer3d-tool" disabled={!ready} onClick={() => view()?.zoom(1)} aria-label={t("VergrÃ¶ÃŸern", "Zoom in")} title={t("VergrÃ¶ÃŸern (+)", "Zoom in (+)")}>
           <MagnifyingGlassPlus size={18} />
         </button>
-        <button type="button" className="viewer3d-tool" disabled={!ready} onClick={() => view()?.zoom(-1)} aria-label={t("Verkleinern", "Zoom out")} title={t("Verkleinern (−)", "Zoom out (−)")}>
+        <button type="button" className="viewer3d-tool" disabled={!ready} onClick={() => view()?.zoom(-1)} aria-label={t("Verkleinern", "Zoom out")} title={t("Verkleinern (âˆ’)", "Zoom out (âˆ’)")}>
           <MagnifyingGlassMinus size={18} />
         </button>
         <span className="viewer3d-divider" aria-hidden />
@@ -152,12 +152,12 @@ export default function DrawingViewerDialog({ src, title, format, onClose }: { s
           <span>{t("Layer", "Layers")}</span>
           {ready && <span className="viewer2d-count">{`${shown}/${visible.length}`}</span>}
         </button>
-        <button type="button" className="viewer3d-tool is-labelled" disabled={!ready} aria-pressed={measuring} onClick={toggleMeasuring} aria-label={t("Messen", "Measure||3D tool")} title={t("Zwei Punkte anklicken – sie rasten an Endpunkten und Ecken ein", "Click two points – they snap to ends and corners")}>
+        <button type="button" className="viewer3d-tool is-labelled" disabled={!ready} aria-pressed={measuring} onClick={toggleMeasuring} aria-label={t("Messen", "Measure||3D tool")} title={t("Zwei Punkte anklicken â€“ sie rasten an Endpunkten und Ecken ein", "Click two points â€“ they snap to ends and corners")}>
           <Ruler size={18} />
           <span>{t("Messen", "Measure||3D tool")}</span>
         </button>
         {measurements.length > 0 && (
-          <button type="button" className="viewer3d-tool" onClick={() => view()?.clearMeasurements()} aria-label={t("Messungen löschen", "Clear measurements")} title={t("Messungen löschen", "Clear measurements")}>
+          <button type="button" className="viewer3d-tool" onClick={() => view()?.clearMeasurements()} aria-label={t("Messungen lÃ¶schen", "Clear measurements")} title={t("Messungen lÃ¶schen", "Clear measurements")}>
             <Trash size={18} />
           </button>
         )}
@@ -168,7 +168,7 @@ export default function DrawingViewerDialog({ src, title, format, onClose }: { s
           aria-pressed={paper === "dark"}
           onClick={() => setPaper(paper === "dark" ? "light" : "dark")}
           aria-label={t("Dunkles Papier", "Dark paper")}
-          title={paper === "dark" ? t("Auf weißes Papier wechseln", "Switch to white paper") : t("Auf dunkles Papier wechseln", "Switch to dark paper")}
+          title={paper === "dark" ? t("Auf weiÃŸes Papier wechseln", "Switch to white paper") : t("Auf dunkles Papier wechseln", "Switch to dark paper")}
         >
           {paper === "dark" ? <Sun size={18} /> : <Moon size={18} />}
         </button>
@@ -187,8 +187,8 @@ export default function DrawingViewerDialog({ src, title, format, onClose }: { s
         {!scene && !problem && (
           <p className="viewer3d-message" role="status">
             {format === "dwg"
-              ? t("DWG-Datei wird gelesen … Beim ersten Mal lädt Flowplan dafür den DWG-Leser (etwa 11 MB).", "Reading the DWG file … The first time, Flowplan loads the DWG reader for it (about 11 MB).")
-              : t("Zeichnung wird geladen …", "Loading drawing …")}
+              ? t("DWG-Datei wird gelesen â€¦ Beim ersten Mal lÃ¤dt Unpause dafÃ¼r den DWG-Leser (etwa 11 MB).", "Reading the DWG file â€¦ The first time, Unpause loads the DWG reader for it (about 11 MB).")
+              : t("Zeichnung wird geladen â€¦", "Loading drawing â€¦")}
           </p>
         )}
         {problem && (
@@ -198,7 +198,7 @@ export default function DrawingViewerDialog({ src, title, format, onClose }: { s
         )}
         {ready && measuring && (
           <p className="viewer3d-hint" role="status">
-            {pending ? t("Jetzt den zweiten Punkt anklicken.", "Now click the second point.") : t("Klicke einen Punkt an – er rastet am nächsten Endpunkt ein.", "Click a point – it snaps to the nearest end.")}
+            {pending ? t("Jetzt den zweiten Punkt anklicken.", "Now click the second point.") : t("Klicke einen Punkt an â€“ er rastet am nÃ¤chsten Endpunkt ein.", "Click a point â€“ it snaps to the nearest end.")}
           </p>
         )}
         {ready && layersOpen && scene && (
@@ -213,7 +213,7 @@ export default function DrawingViewerDialog({ src, title, format, onClose }: { s
                   {t("Alle aus", "All off")}
                 </button>
               </span>
-              <button type="button" className="icon-button" aria-label={t("Layer schließen", "Close layers")} onClick={() => setLayersOpen(false)}>
+              <button type="button" className="icon-button" aria-label={t("Layer schlieÃŸen", "Close layers")} onClick={() => setLayersOpen(false)}>
                 <X size={15} />
               </button>
             </header>
@@ -238,23 +238,23 @@ export default function DrawingViewerDialog({ src, title, format, onClose }: { s
         <footer className="viewer3d-info" aria-label={t("Zeichnungsangaben", "Drawing details")}>
           {size && (
             <span>
-              {t("Größe:", "Size:")} <strong className="viewer2d-size">{formatSize(size, symbol)}</strong>
+              {t("GrÃ¶ÃŸe:", "Size:")} <strong className="viewer2d-size">{formatSize(size, symbol)}</strong>
             </span>
           )}
           <span className="muted">
             {unit
               ? t(`Einheit: ${unit.symbol}`, `Unit: ${unit.symbol}`)
-              : t("Die Zeichnung nennt keine Einheit – Maße in Zeichnungseinheiten.", "The drawing names no unit – lengths in drawing units.")}
+              : t("Die Zeichnung nennt keine Einheit â€“ MaÃŸe in Zeichnungseinheiten.", "The drawing names no unit â€“ lengths in drawing units.")}
           </span>
           {skipped > 0 && <span className="muted">{t(`${skipped} Objekte nicht dargestellt (3D, Bilder, Tabellen)`, `${skipped} objects not shown (3D, images, tables)`)}</span>}
-          {scene.truncated && <span className="muted">{t("Sehr große Zeichnung – nur ein Teil wird gezeigt.", "Very large drawing – only part of it is shown.")}</span>}
+          {scene.truncated && <span className="muted">{t("Sehr groÃŸe Zeichnung â€“ nur ein Teil wird gezeigt.", "Very large drawing â€“ only part of it is shown.")}</span>}
           {measurements.length > 0 && (
             <ol className="viewer3d-measurements" aria-label={t("Messungen", "Measurements")} aria-live="polite">
               {measurements.map((m, i) => (
                 <li key={m.id}>
                   <span>{t(`Messung ${i + 1}:`, `Measurement ${i + 1}:`)}</span> <strong className="viewer3d-distance">{formatLength(m.distance, symbol, LOCALE_TAG)}</strong>
                   <small className="muted">
-                    {`Δx ${formatLength(m.dx, symbol, LOCALE_TAG)} · Δy ${formatLength(m.dy, symbol, LOCALE_TAG)}`}
+                    {`Î”x ${formatLength(m.dx, symbol, LOCALE_TAG)} Â· Î”y ${formatLength(m.dy, symbol, LOCALE_TAG)}`}
                   </small>
                   <button type="button" className="icon-button" aria-label={t(`Messung ${i + 1} entfernen`, `Remove measurement ${i + 1}`)} onClick={() => view()?.removeMeasurement(m.id)}>
                     <X size={13} />
@@ -275,29 +275,29 @@ function problemText(problem: DrawingProblem, t: (de: string, en: string) => str
   switch (problem.kind) {
     case "too-large":
       return t(
-        `Diese Datei ist zu groß für die Zeichnungsansicht (höchstens ${problem.limitMb} MB für ${label}). Du kannst sie herunterladen und in einem CAD-Programm öffnen.`,
+        `Diese Datei ist zu groÃŸ fÃ¼r die Zeichnungsansicht (hÃ¶chstens ${problem.limitMb} MB fÃ¼r ${label}). Du kannst sie herunterladen und in einem CAD-Programm Ã¶ffnen.`,
         `This file is too large for the drawing view (at most ${problem.limitMb} MB for ${label}). You can download it and open it in a CAD program.`,
       );
     case "download":
       return t("Die Datei konnte nicht geladen werden.", "The file could not be loaded.");
     case "empty":
-      return t("Die Zeichnung enthält nichts, was sich in 2D zeigen lässt.", "The drawing contains nothing that can be shown in 2D.");
+      return t("Die Zeichnung enthÃ¤lt nichts, was sich in 2D zeigen lÃ¤sst.", "The drawing contains nothing that can be shown in 2D.");
     case "binary":
-      return t("Binäre DXF-Dateien kann die Zeichnungsansicht nicht lesen. Speichere die Zeichnung als DXF im Textformat (ASCII).", "The drawing view cannot read binary DXF files. Save the drawing as DXF in text format (ASCII).");
+      return t("BinÃ¤re DXF-Dateien kann die Zeichnungsansicht nicht lesen. Speichere die Zeichnung als DXF im Textformat (ASCII).", "The drawing view cannot read binary DXF files. Save the drawing as DXF in text format (ASCII).");
     case "memory":
-      return t(`Für diese Zeichnung reicht der Speicher des Browsers nicht. ${exportHint}`, `The browser does not have enough memory for this drawing. ${exportHint}`);
+      return t(`FÃ¼r diese Zeichnung reicht der Speicher des Browsers nicht. ${exportHint}`, `The browser does not have enough memory for this drawing. ${exportHint}`);
     case "dwg":
       return problem.release
-        ? t(`Diese DWG-Datei (AutoCAD ${problem.release}) ließ sich nicht lesen. ${exportHint}`, `This DWG file (AutoCAD ${problem.release}) could not be read. ${exportHint}`)
-        : t(`Diese DWG-Version ließ sich nicht lesen. ${exportHint}`, `This DWG version could not be read. ${exportHint}`);
+        ? t(`Diese DWG-Datei (AutoCAD ${problem.release}) lieÃŸ sich nicht lesen. ${exportHint}`, `This DWG file (AutoCAD ${problem.release}) could not be read. ${exportHint}`)
+        : t(`Diese DWG-Version lieÃŸ sich nicht lesen. ${exportHint}`, `This DWG version could not be read. ${exportHint}`);
     case "reader":
       return problem.offline
         ? t(
-            "DWG-Dateien brauchen beim ersten Öffnen eine Verbindung: Der DWG-Leser (etwa 11 MB) ist nicht in der Offline-Kopie.",
+            "DWG-Dateien brauchen beim ersten Ã–ffnen eine Verbindung: Der DWG-Leser (etwa 11 MB) ist nicht in der Offline-Kopie.",
             "DWG files need a connection the first time: the DWG reader (about 11 MB) is not part of the offline copy.",
           )
         : t("Der DWG-Leser konnte nicht geladen werden. Versuche es noch einmal.", "The DWG reader could not be loaded. Please try again.");
     default:
-      return t(`Die Datei ließ sich nicht als ${label} lesen. Du kannst sie herunterladen.`, `The file could not be read as ${label}. You can download it.`);
+      return t(`Die Datei lieÃŸ sich nicht als ${label} lesen. Du kannst sie herunterladen.`, `The file could not be read as ${label}. You can download it.`);
   }
 }

@@ -1,4 +1,4 @@
-// Start and stop of an instance: the cluster pieces (instrumentation.ts) and
+﻿// Start and stop of an instance: the cluster pieces (instrumentation.ts) and
 // a graceful shutdown in both modes. Readiness (lib/cluster/health.ts) is
 // false while the opening steps run and once the instance is stopping.
 //
@@ -9,20 +9,20 @@
 //      load balancer to another instance);
 //   2. Next.js, on the same signal, stops accepting connections, finishes
 //      the open requests and its after() callbacks and then calls
-//      process.exit – which waits here (holdExit) for
+//      process.exit â€“ which waits here (holdExit) for
 //   3. the shutdown tasks (onShutdownTask): running leader rounds and
 //      workflow steps finish, the file uploads still under way and the due
 //      object storage queue are drained, then the workflow leases, the lead
 //      (fenced) and the heartbeat are given back, and the bus and the session
 //      connection close.
-// Everything is bounded by FLOWPLAN_SHUTDOWN_SECONDS (default 20, below the
+// Everything is bounded by UNPAUSE_SHUTDOWN_SECONDS (default 20, below the
 // usual 30 s grace period); what is not done by then is left to the other
 // instances (leases run out, the queue is claimed again).
 //
 // Why not NEXT_MANUAL_SIG_HANDLE: then Next.js leaves the signal alone, but
-// its own drain – closing the HTTP server and awaiting the after()
-// callbacks – is not reachable from the application. Next.js's handler does
-// that and ends with process.exit(143); holding that call until Flowplan's
+// its own drain â€“ closing the HTTP server and awaiting the after()
+// callbacks â€“ is not reachable from the application. Next.js's handler does
+// that and ends with process.exit(143); holding that call until UNPAUSE's
 // tasks are done keeps both.
 import { clusterMode, instanceId, requireClusterConfig } from "./config";
 import { closeBus, startBus, startLocalBus } from "./bus";
@@ -47,8 +47,8 @@ type State = {
   exitHeld?: boolean;
   deadline: number;
 };
-const holder = globalThis as unknown as { flowplanRuntime?: State };
-const state = (): State => (holder.flowplanRuntime ??= { started: false, stopping: false, stoppingSince: null, closers: new Set(), tasks: new Map(), deadline: 0 });
+const holder = globalThis as unknown as { unpauseRuntime?: State };
+const state = (): State => (holder.unpauseRuntime ??= { started: false, stopping: false, stoppingSince: null, closers: new Set(), tasks: new Map(), deadline: 0 });
 
 export const shuttingDown = () => state().stopping;
 // Open server-sent event streams of this process (metrics).
@@ -56,11 +56,11 @@ export const liveStreamCount = () => state().closers.size;
 
 // How long the whole shutdown may take, in ms.
 export function shutdownBudgetMs(env: Record<string, string | undefined> = process.env) {
-  const seconds = Number(env.FLOWPLAN_SHUTDOWN_SECONDS);
+  const seconds = Number(env.UNPAUSE_SHUTDOWN_SECONDS);
   return Math.round((Number.isFinite(seconds) && seconds > 0 ? Math.min(seconds, 3600) : 20) * 1000);
 }
 
-// Something to end when the instance stops – an open server-sent event
+// Something to end when the instance stops â€“ an open server-sent event
 // stream (the browser reconnects, through the load balancer, to another
 // instance). Returns the function that forgets it again.
 export function onShutdown(close: () => void) {
@@ -127,14 +127,14 @@ export async function startInstance(options: { pool?: () => { total: number; idl
     });
   holdExit();
   if (!cluster) {
-    // Several processes on this host (FLOWPLAN_PROCESSES): the bus between
+    // Several processes on this host (UNPAUSE_PROCESSES): the bus between
     // them (lib/cluster/processes.ts).
     if (multiProcess()) {
       console.log(`Process ${processIndex()} of ${processTotal()} (${primaryProcess() ? "primary: timed jobs and requests" : "requests"}), instance ${instanceId()}`);
       startLocalBus();
     }
     // PostgreSQL without cluster mode: warns when a second instance runs
-    // against the same database (lib/cluster/single-instance.ts) – process 1
+    // against the same database (lib/cluster/single-instance.ts) â€“ process 1
     // of the host checks for all of them.
     if (primaryProcess()) startSingleInstanceGuard();
     return;

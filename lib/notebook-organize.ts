@@ -319,7 +319,7 @@ async function copyFilesTo(target: Page, fileIds: string[], user: Identity) {
   const map = new Map<string, string>();
   if (!fileIds.length) return map;
   const quota = await quotaCheckpoint(target.workspace_id);
-  const dir = resolve(process.env.FLOWPLAN_DATA_DIR || "./data", "uploads");
+  const dir = resolve(process.env.UNPAUSE_DATA_DIR || "./data", "uploads");
   mkdirSync(dir, { recursive: true });
   for (const fid of fileIds) {
     const file = await one<{ id: string; name: string; mime: string; size: number; width: number | null; height: number | null }>(

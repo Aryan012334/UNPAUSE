@@ -833,15 +833,15 @@ function DatabaseViewBody({
   useEffect(() => {
     setReadRows(readModeIds());
     try {
-      setRecordWide(localStorage.getItem("flowplan-record-wide") === "1");
+      setRecordWide(localStorage.getItem("unpause-record-wide") === "1");
     } catch {}
   }, []);
   const toggleRecordReading = (rowId: string) => setReadRows(toggleReadMode(rowId));
   const toggleRecordWide = () =>
     setRecordWide((wide) => {
       try {
-        if (wide) localStorage.removeItem("flowplan-record-wide");
-        else localStorage.setItem("flowplan-record-wide", "1");
+        if (wide) localStorage.removeItem("unpause-record-wide");
+        else localStorage.setItem("unpause-record-wide", "1");
       } catch {}
       return !wide;
     });
@@ -881,6 +881,32 @@ function DatabaseViewBody({
     // The title stays shown (#710), also in views stored with it hidden.
     hiddenFields = viewHiddenFields(view, fields),
     visibleFields = orderedFields.filter((f) => !hiddenFields.includes(f.id));
+  useEffect(() => {
+    window.dispatchEvent(new CustomEvent("unpause:recovery:database-context", {
+      detail: {
+        pageId: page.id,
+        databaseId: page.id,
+        viewId,
+        ...(rowId ? { selectedRecordId: rowId } : {}),
+        filters: view.filterGroup ?? view.filters,
+        sorting: view.sorts,
+        panels: { detail: rowId ? "open" : "closed" },
+      },
+    }));
+  }, [page.id, viewId, rowId, view.filterGroup, view.filters, view.sorts]);
+  useEffect(() => {
+    try {
+      const raw = sessionStorage.getItem("unpause:recovery:restore");
+      if (!raw) return;
+      const saved = JSON.parse(raw) as { pageId?: string; databaseId?: string; viewId?: string; selectedRecordId?: string; createdAt?: number; editorPosition?: unknown; editorDraft?: unknown; editorDraftOmitted?: boolean };
+      if (saved.pageId !== page.id || saved.databaseId !== page.id || (saved.createdAt && Date.now() - saved.createdAt > 5 * 60_000)) return;
+      if (saved.viewId && data.database.views.some((candidate) => candidate.id === saved.viewId)) setViewId(saved.viewId);
+      if (saved.selectedRecordId && data.rows.some((row) => row.id === saved.selectedRecordId)) setRowId(saved.selectedRecordId);
+      const { viewId: _view, selectedRecordId: _record, ...remaining } = saved;
+      if (remaining.editorPosition || remaining.editorDraft || remaining.editorDraftOmitted) sessionStorage.setItem("unpause:recovery:restore", JSON.stringify(remaining));
+      else sessionStorage.removeItem("unpause:recovery:restore");
+    } catch {}
+  }, [page.id, data.database.views, data.rows]);
   const viewRecordMode = viewRecordOpenMode(view, recordLayout);
   // "Zellen umbrechen" (#638): the table's cells show their whole content
   // (app/globals.css .wrap-cells caps each at ten lines).

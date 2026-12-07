@@ -79,7 +79,7 @@ import { inAppPageHash, parsePageLocation } from "@/lib/page-location";
 import { eventKey, isMacPlatform } from "@/lib/keymap";
 import { desktopApp } from "@/lib/native-app";
 
-const storeKey = (userId: string, workspaceId: string) => `flowplan-tabs:${userId}:${workspaceId}`;
+const storeKey = (userId: string, workspaceId: string) => `unpause-tabs:${userId}:${workspaceId}`;
 const readStored = (storage: () => Storage, key: string) => {
   try {
     return JSON.parse(storage().getItem(key) || "null");

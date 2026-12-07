@@ -6,15 +6,15 @@
 // state stays in pre-move-<time>).
 //
 //   npm run move -- --from https://old.example.org --token fpmove_…
-//   docker run --rm -v flowplan-data:/app/data -e APP_URL=https://new.example.org \
-//     ghcr.io/yannicschuller/flowplan node /app/move.mjs --from … --token …
+//   docker run --rm -v unpause-data:/app/data -e APP_URL=https://new.example.org \
+//     ghcr.io/aryan012334/unpause node /app/move.mjs --from … --token …
 //   (continues as PUID:PGID, default 1000:1000, when started as root – the
 //   image's default; with user: "UID:GID" add --user UID:GID)
 //
 // Options:
 //   --from <url>        address of the old instance (its APP_URL)
-//   --token <token>     move token (or FLOWPLAN_MOVE_TOKEN)
-//   --data <dir>        data folder (default FLOWPLAN_DATA_DIR or ./data)
+//   --token <token>     move token (or UNPAUSE_MOVE_TOKEN)
+//   --data <dir>        data folder (default UNPAUSE_DATA_DIR or ./data)
 //   --target-url <url>  address of this instance for the old one's banner
 //                       (default APP_URL)
 //   --copy-only         first copy only: the old instance stays writable;
@@ -68,10 +68,10 @@ if (opts.help) {
   console.log("Usage: node move.mjs --from <url> --token <fpmove_…> [--data <dir>] [--target-url <url>] [--copy-only] [--yes]");
   process.exit(0);
 }
-const token = opts.token || process.env.FLOWPLAN_MOVE_TOKEN || "";
+const token = opts.token || process.env.UNPAUSE_MOVE_TOKEN || "";
 if (!opts.from) fail("--from <url of the old instance> is required.");
 if (!token.startsWith(MOVE_TOKEN_PREFIX)) fail("--token must be the move token (fpmove_…) from the old instance.");
-const data = resolve(opts.data || process.env.FLOWPLAN_DATA_DIR || "./data");
+const data = resolve(opts.data || process.env.UNPAUSE_DATA_DIR || "./data");
 const staging = resolve(data, INCOMING_DIR);
 let base;
 try {
@@ -82,7 +82,7 @@ try {
 const source = { url: base, token, allowHttp: true };
 
 // A data folder with content is only replaced on request.
-const existing = resolve(data, "flowplan.sqlite");
+const existing = resolve(data, "unpause.sqlite");
 if (existsSync(existing) && !opts.yes) {
   let users = 0,
     pages = 0;
@@ -136,7 +136,7 @@ try {
       console.error(`Note: the old instance could not be told the new address (${e.message}). It stays read-only.`);
     }
   } else console.error("Note: no --target-url or APP_URL – the old instance stays read-only without the “moved to” banner.");
-  console.error("Done. Start (or restart) Flowplan with this data folder to apply the copy.");
+  console.error("Done. Start (or restart) Unpause with this data folder to apply the copy.");
 } catch (e) {
   done();
   // A refusal of the token ends the move; anything else resumes where it stopped.

@@ -215,7 +215,7 @@ export function PasskeysRow() {
       return t("Passkey angelegt", "Passkey added");
     });
   // In the app: a one-time link for the system's sign-in sheet, which the
-  // app opens; its answer comes as the event "flowplan:passkey".
+  // app opens; its answer comes as the event "unpause:passkey".
   const addInApp = () =>
     run("passkey", async () => {
       const { url } = await post<{ url: string }>("passkey-app-link");

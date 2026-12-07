@@ -1,22 +1,22 @@
-// Several Flowplan processes behind one port on one host (#383 wave 5,
+// Several Unpause processes behind one port on one host (#383 wave 5,
 // docs/architecture/multi-process.md). Copied next to server.js in the
 // image and the archives (/app/processes.mjs); docker/entrypoint.sh starts
-// it instead of server.js when FLOWPLAN_PROCESSES is set to more than 1.
+// it instead of server.js when UNPAUSE_PROCESSES is set to more than 1.
 //
-//   FLOWPLAN_PROCESSES=4 node processes.mjs [server.js]
+//   UNPAUSE_PROCESSES=4 node processes.mjs [server.js]
 //
-// FLOWPLAN_PROCESSES: unset or 1 – server.js runs in this very process, as
+// UNPAUSE_PROCESSES: unset or 1 – server.js runs in this very process, as
 // `node server.js` would (nothing below happens); a number 2–16, or "auto"
 // (the cores the container may use, at most 8) – this process becomes the
 // supervisor (node:cluster's primary) and starts that many copies of
-// server.js. It does not load Flowplan itself (about 45 MB):
+// server.js. It does not load Unpause itself (about 45 MB):
 //   - Process 1 ("primary") starts alone, opens and migrates the database
 //     and says "ready" (lib/cluster/processes.ts announceReady); then the
 //     others ("worker") start. Process 1 runs what must run once per host
 //     (timed jobs, Litestream's checks, the restart history); all of them
 //     answer requests.
 //   - One port: node:cluster accepts the connections here and hands them to
-//     the processes in turn (round robin; FLOWPLAN_PROCESS_BALANCE=os lets
+//     the processes in turn (round robin; UNPAUSE_PROCESS_BALANCE=os lets
 //     the kernel pick instead).
 //   - The bus between the processes: what one sends ({fp:"bus"}) goes to
 //     every other one. Calls ({fp:"call"}) are answered here: the shared
@@ -27,10 +27,10 @@
 //     was ever ready (a configuration error, a failed migration), the
 //     supervisor ends with its exit code.
 //   - SIGTERM/SIGINT: the processes 2 … n get the signal first and drain
-//     (Next.js stops accepting, finishes its requests, Flowplan its shutdown
+//     (Next.js stops accepting, finishes its requests, Unpause its shutdown
 //     tasks); then process 1; then the supervisor exits with 143/130.
-//     Bounded by FLOWPLAN_SHUTDOWN_SECONDS (default 20) plus 5 s.
-// FLOWPLAN_WORKERS (worker threads) is a figure for the host here: each
+//     Bounded by UNPAUSE_SHUTDOWN_SECONDS (default 20) plus 5 s.
+// UNPAUSE_WORKERS (worker threads) is a figure for the host here: each
 // process gets its share (at least 1 unless it is 0).
 import cluster from "node:cluster";
 import { availableParallelism } from "node:os";
@@ -64,20 +64,20 @@ export function usableCores(read = readText, cores = availableParallelism()) {
   }
   return Math.max(1, quota ? Math.min(cores, Math.ceil(quota - 0.05)) : cores);
 }
-// How many processes FLOWPLAN_PROCESSES asks for (1: no supervisor).
+// How many processes UNPAUSE_PROCESSES asks for (1: no supervisor).
 /** @param {Record<string, string | undefined>} [env] @param {number} [cores] */
 export function processCount(env = process.env, cores = usableCores()) {
-  const raw = String(env.FLOWPLAN_PROCESSES ?? "").trim().toLowerCase();
+  const raw = String(env.UNPAUSE_PROCESSES ?? "").trim().toLowerCase();
   if (!raw) return 1;
   if (raw === "auto") return Math.max(1, Math.min(AUTO_MAX, cores));
   if (/^\d+$/.test(raw)) return Math.max(1, Math.min(MAX_PROCESSES, Number(raw)));
-  console.warn(`FLOWPLAN_PROCESSES=${env.FLOWPLAN_PROCESSES} is neither a number nor "auto": one process.`);
+  console.warn(`UNPAUSE_PROCESSES=${env.UNPAUSE_PROCESSES} is neither a number nor "auto": one process.`);
   return 1;
 }
-// Worker threads per process: FLOWPLAN_WORKERS counts for the host.
+// Worker threads per process: UNPAUSE_WORKERS counts for the host.
 /** @param {Record<string, string | undefined>} [env] @param {number} [cores] @param {number} [n] */
 export function workersPerProcess(env = process.env, cores = usableCores(), n = 1) {
-  const raw = String(env.FLOWPLAN_WORKERS ?? "").trim();
+  const raw = String(env.UNPAUSE_WORKERS ?? "").trim();
   if (/^\d+$/.test(raw)) return Number(raw) === 0 ? 0 : Math.max(1, Math.floor(Number(raw) / n));
   return Math.max(1, Math.floor((cores - 1) / n));
 }
@@ -164,10 +164,10 @@ export function supervise(entry, n, env = process.env) {
   const cores = usableCores();
   const threads = workersPerProcess(env, cores, n);
   const budget = (() => {
-    const seconds = Number(env.FLOWPLAN_SHUTDOWN_SECONDS);
+    const seconds = Number(env.UNPAUSE_SHUTDOWN_SECONDS);
     return Math.round((Number.isFinite(seconds) && seconds > 0 ? Math.min(seconds, 3600) : 20) * 1000);
   })();
-  if (String(env.FLOWPLAN_PROCESS_BALANCE || "").trim().toLowerCase() === "os") cluster.schedulingPolicy = cluster.SCHED_NONE;
+  if (String(env.UNPAUSE_PROCESS_BALANCE || "").trim().toLowerCase() === "os") cluster.schedulingPolicy = cluster.SCHED_NONE;
   else cluster.schedulingPolicy = cluster.SCHED_RR;
   cluster.setupPrimary({ exec: entry, args: process.argv.slice(3) });
   const limits = createLimits();
@@ -181,7 +181,7 @@ export function supervise(entry, n, env = process.env) {
   for (let i = 1; i <= n; i++) table.set(i, { worker: null, startedAt: null, restarts: 0, lastExit: null, backoff: 1000, ready: false, timer: null });
   let othersStarted = false;
   console.log(
-    `Processes: ${n} Flowplan processes on one port (${cores} cores${threads ? `, ${threads} worker thread${threads === 1 ? "" : "s"} each` : ", no worker threads"}, ${cluster.schedulingPolicy === cluster.SCHED_NONE ? "connections picked by the kernel" : "connections round robin"}).`,
+    `Processes: ${n} Unpause processes on one port (${cores} cores${threads ? `, ${threads} worker thread${threads === 1 ? "" : "s"} each` : ", no worker threads"}, ${cluster.schedulingPolicy === cluster.SCHED_NONE ? "connections picked by the kernel" : "connections round robin"}).`,
   );
 
   const send = (worker, message) => {
@@ -265,11 +265,11 @@ export function supervise(entry, n, env = process.env) {
     if (stopping || (e.worker && !e.worker.isDead())) return;
     e.timer = null;
     const worker = cluster.fork({
-      FLOWPLAN_PROCESS_INDEX: String(index),
-      FLOWPLAN_PROCESS_ROLE: index === 1 ? "primary" : "worker",
-      FLOWPLAN_PROCESSES_TOTAL: String(n),
-      FLOWPLAN_PROCESS_RESPAWN: e.restarts > 0 ? "1" : "0",
-      FLOWPLAN_WORKERS: String(threads),
+      UNPAUSE_PROCESS_INDEX: String(index),
+      UNPAUSE_PROCESS_ROLE: index === 1 ? "primary" : "worker",
+      UNPAUSE_PROCESSES_TOTAL: String(n),
+      UNPAUSE_PROCESS_RESPAWN: e.restarts > 0 ? "1" : "0",
+      UNPAUSE_WORKERS: String(threads),
     });
     e.worker = worker;
     e.startedAt = Date.now();

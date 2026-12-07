@@ -10,11 +10,11 @@ import type { PreviewKind } from "./code-block-options";
 // - HTML: a frame with sandbox="" (no scripts, no same origin, no forms or
 //   pop-ups) from srcdoc, its own Content-Security-Policy allowing inline
 //   styles and data: pictures only – no requests at all, so remote pictures
-//   stay blank and Flowplan is out of reach. The frame cannot tell its
+//   stay blank and Unpause is out of reach. The frame cannot tell its
 //   height; it is measured from a sanitized copy laid out off screen.
 // - SVG, Mermaid, Typst: an <img> of the SVG – no scripts, no links, no
 //   requests of its own.
-// - Markdown: Flowplan's Markdown conversion, sanitized with DOMPurify.
+// - Markdown: Unpause's Markdown conversion, sanitized with DOMPurify.
 // - LaTeX: the formulas with KaTeX (no whole LaTeX documents).
 // Errors show in place of the preview.
 

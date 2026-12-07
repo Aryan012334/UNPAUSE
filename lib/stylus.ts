@@ -15,11 +15,11 @@
 // - The eraser end or button of a pen erases.
 // - Fast strokes keep every point the device measured (coalesced events).
 // - Apple Pencil double-tap and squeeze reach the page from the iPad app
-//   (flowplan-app) as "flowplan:pencil" events with the action set in the
+//   (unpause-app) as "unpause:pencil" events with the action set in the
 //   system settings.
 import type { PointerEvent as ReactPointerEvent } from "react";
 
-const PEN_ONLY = "flowplan-pen-only";
+const PEN_ONLY = "unpause-pen-only";
 
 // "on", "off" or "auto" (not decided yet: switches on with the first pen).
 export function penOnlySetting(): "on" | "off" | "auto" {
@@ -65,7 +65,7 @@ export type PencilAction = {
   gesture: "tap" | "squeeze";
   preferred: "switchEraser" | "switchPrevious" | "showColorPalette" | "showInkAttributes" | "showContextualPalette" | "ignore";
 };
-export const PENCIL_EVENT = "flowplan:pencil";
+export const PENCIL_EVENT = "unpause:pencil";
 export function onPencilAction(listener: (action: PencilAction) => void) {
   const handle = (event: Event) => {
     const detail = (event as CustomEvent<PencilAction>).detail;

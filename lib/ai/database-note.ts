@@ -5,7 +5,7 @@
 export type DatabaseNote = { pageId: string; title: string; included: number; total: number };
 
 // The writing assistant's answer carries the list in this header.
-export const DATABASES_HEADER = "X-Flowplan-AI-Databases";
+export const DATABASES_HEADER = "X-Unpause-AI-Databases";
 
 // Base64 of UTF-8 JSON (titles are not header-safe).
 export function encodeDatabaseNotes(notes: DatabaseNote[]): string {

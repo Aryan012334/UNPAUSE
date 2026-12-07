@@ -1,7 +1,7 @@
 // The import check of a marketplace package (docs: Marketplace, "Import
-// check"): would importing it here work? For flowplan-admin's review – a
+// check"): would importing it here work? For unpause-admin's review – a
 // reviewer's server posts each submission to a dedicated test workspace of
-// a Flowplan instance and shows the answer – and for anyone who wants to
+// a Unpause instance and shows the answer – and for anyone who wants to
 // know before importing.
 //
 // Two stages:
@@ -268,7 +268,7 @@ export async function checkPackage(user: Identity, bytes: Buffer, options: { wor
   result.title = m.title;
   result.minVersion = m.minVersion;
   if (version && newer(m.minVersion, version))
-    result.warnings.push(issue("min_version", `Die Vorlage braucht Flowplan ${m.minVersion} – diese Instanz hat ${version}.`));
+    result.warnings.push(issue("min_version", `Die Vorlage braucht Unpause ${m.minVersion} – diese Instanz hat ${version}.`));
   switch (p.kind) {
     case "document":
     case "database":

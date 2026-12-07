@@ -322,11 +322,11 @@ export function documentJira(html: string, context: TextExportContext): string {
       case "flowDiagram":
         return `{code}\n${macroBody(String(node.attrs.source || ""), "code")}\n{code}`;
       case "functionPlot":
-        return placeholder(ct("Funktionsgraph (nur in Flowplan)", "Function plot (only in Flowplan)"));
+        return placeholder(ct("Funktionsgraph (nur in Unpause)", "Function plot (only in Unpause)"));
       case "metricBlock":
-        return placeholder(ct("Kennzahl (nur in Flowplan)", "Metric (only in Flowplan)"));
+        return placeholder(ct("Kennzahl (nur in Unpause)", "Metric (only in Unpause)"));
       case "drawioBlock":
-        return placeholder(ct("draw.io-Diagramm (nur in Flowplan)", "draw.io diagram (only in Flowplan)"));
+        return placeholder(ct("draw.io-Diagramm (nur in Unpause)", "draw.io diagram (only in Unpause)"));
       case "bibliography":
         return bibliography(String(node.attrs.title || ct("Literaturverzeichnis", "References")));
       case "image": {

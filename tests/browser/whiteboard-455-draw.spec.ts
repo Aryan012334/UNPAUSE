@@ -58,7 +58,7 @@ async function open(page: Page, boardId: string) {
     try {
       localStorage.setItem(key, value);
     } catch {}
-  }, [`flowplan-board-view:${boardId}`, JSON.stringify({ x: 0, y: 0, zoom: 1 })] as const);
+  }, [`unpause-board-view:${boardId}`, JSON.stringify({ x: 0, y: 0, zoom: 1 })] as const);
   await page.goto(`/#page=${boardId}`);
   const wb = page.getByLabel("Whiteboard", { exact: true });
   const canvas = wb.locator(".wb-canvas");

@@ -11,11 +11,11 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { Identity } from "../lib/types";
 
-process.env.FLOWPLAN_DATA_DIR = mkdtempSync(join(tmpdir(), "flowplan-messengers-"));
+process.env.UNPAUSE_DATA_DIR = mkdtempSync(join(tmpdir(), "unpause-messengers-"));
 process.env.APP_URL = "https://flow.example.test";
-delete process.env.FLOWPLAN_WEBHOOK_ALLOW_PRIVATE;
-delete process.env.FLOWPLAN_MESSENGER_ALLOW_PRIVATE;
-delete process.env.FLOWPLAN_TELEGRAM_BOT_TOKEN;
+delete process.env.UNPAUSE_WEBHOOK_ALLOW_PRIVATE;
+delete process.env.UNPAUSE_MESSENGER_ALLOW_PRIVATE;
+delete process.env.UNPAUSE_TELEGRAM_BOT_TOKEN;
 const { run, one, all, id } = await import("../lib/db");
 const { createWorkspace } = await import("../lib/seed");
 const { command, bootstrap } = await import("../lib/api");
@@ -107,7 +107,7 @@ test("Gotify: title, message with link, priority, click URL in the extras", asyn
   assert.equal(r.method, "POST");
   assert.equal(r.headers["X-Gotify-Key"], "AppTokenSecret12345");
   const b = body(r) as { title: string; message: string; priority: number; extras: Record<string, { click?: { url: string } }> };
-  assert.equal(b.title, "Flowplan · Erwähnung");
+  assert.equal(b.title, "Unpause · Erwähnung");
   assert.match(b.message, /^Ben hat dich in „Plan“ erwähnt\n\nhttps:\/\/flow\.example\.test\/#page=/);
   assert.equal(b.priority, 5);
   assert.match(b.extras["client::notification"].click!.url, new RegExp(`^https://flow\\.example\\.test/#page=${page}`));
@@ -122,8 +122,8 @@ test("only a hint when the person wants it, and always in end-to-end encrypted s
   await notify(ada, "mention", "Ben hat dich in „Geheimplan“ erwähnt");
   await flush();
   let b = body(sent[0]) as { title: string; message: string };
-  assert.equal(b.title, "Flowplan");
-  assert.match(b.message, /^Neue Benachrichtigung in Flowplan\n\nhttps:/);
+  assert.equal(b.title, "Unpause");
+  assert.match(b.message, /^Neue Benachrichtigung in Unpause\n\nhttps:/);
   assert.ok(!sent[0].body.includes("Geheimplan"));
   await M.setMessengerSettings(ada, { preview: true });
   // An encrypted space: no content even with the text switched on.
@@ -136,21 +136,21 @@ test("only a hint when the person wants it, and always in end-to-end encrypted s
   await notify(ada, "comment", "Ben kommentiert „Tresorinhalt“", secretPage);
   await flush();
   b = body(sent[0]) as { title: string; message: string };
-  assert.equal(b.title, "Flowplan");
+  assert.equal(b.title, "Unpause");
   assert.ok(!sent[0].body.includes("Tresorinhalt"), "no content from an encrypted space");
   assert.match(b.message, new RegExp(`#page=${secretPage}`), "the link is still there");
 });
 
 test("ntfy: JSON publishing with topic, click, priority, tags and the access token", async () => {
-  await M.connectMessenger(ben, { service: "ntfy", topic: "flowplan-ben", auth: "token", token: "tk_abcdefghijklmnop" });
+  await M.connectMessenger(ben, { service: "ntfy", topic: "unpause-ben", auth: "token", token: "tk_abcdefghijklmnop" });
   await notify(ben, "security", "Jemand hat mehrmals eine falsche PIN eingegeben");
   await flush();
   const r = sent.find((x) => x.url.startsWith("https://ntfy.sh"))!;
   assert.equal(r.url, "https://ntfy.sh/");
   assert.equal(r.headers.Authorization, "Bearer tk_abcdefghijklmnop");
   const b = body(r) as { topic: string; title: string; message: string; click: string; priority: number; tags: string[] };
-  assert.equal(b.topic, "flowplan-ben");
-  assert.equal(b.title, "Flowplan · Sicherheit");
+  assert.equal(b.topic, "unpause-ben");
+  assert.equal(b.title, "Unpause · Sicherheit");
   assert.equal(b.priority, 4, "security rings louder");
   assert.deepEqual(b.tags, ["warning"]);
   assert.match(b.click, /^https:\/\/flow\.example\.test\//);
@@ -175,7 +175,7 @@ test("Matrix: PUT with a transaction id, plain body and HTML with the link", asy
   assert.equal(b.msgtype, "m.text");
   assert.equal(b.format, "org.matrix.custom.html");
   assert.match(b.body, /Ada kommentiert „Plan“\nhttps:\/\/flow\.example\.test\//);
-  assert.match(b.formatted_body, /<a href="https:\/\/flow\.example\.test\/#page=[^"]+">In Flowplan öffnen<\/a>/);
+  assert.match(b.formatted_body, /<a href="https:\/\/flow\.example\.test\/#page=[^"]+">In Unpause öffnen<\/a>/);
   await M.removeMessenger(ben, { id: (await M.messengerOverview(ben)).targets[0].id });
 });
 
@@ -193,9 +193,9 @@ test("Telegram with an own bot: sendMessage with HTML, a custom API address", as
   const b = body(r) as { chat_id: string; text: string; parse_mode: string };
   assert.equal(b.chat_id, "42");
   assert.equal(b.parse_mode, "HTML");
-  assert.match(b.text, /^<b>Flowplan · Erinnerung<\/b>\n/);
+  assert.match(b.text, /^<b>Unpause · Erinnerung<\/b>\n/);
   assert.ok(b.text.includes("&lt;morgen&gt; &amp; mehr"), "HTML is escaped");
-  assert.match(b.text, /<a href="https:\/\/flow\.example\.test\/#page=[^"]+">In Flowplan öffnen<\/a>$/);
+  assert.match(b.text, /<a href="https:\/\/flow\.example\.test\/#page=[^"]+">In Unpause öffnen<\/a>$/);
 });
 
 test("refused addresses: internal, not allowed by the administrators, not https", async () => {
@@ -211,10 +211,10 @@ test("refused addresses: internal, not allowed by the administrators, not https"
   await M.saveMessengerAdmin(root, { allowedHosts: [] });
   assert.equal(M.hostAllowed("a.corp.example.test", ["*.corp.example.test"]), true);
   assert.equal(M.hostAllowed("corp.example.test.evil.test", ["*.corp.example.test"]), false);
-  // With FLOWPLAN_MESSENGER_ALLOW_PRIVATE the own network is fine.
-  process.env.FLOWPLAN_MESSENGER_ALLOW_PRIVATE = "true";
+  // With UNPAUSE_MESSENGER_ALLOW_PRIVATE the own network is fine.
+  process.env.UNPAUSE_MESSENGER_ALLOW_PRIVATE = "true";
   assert.equal(await M.checkServerUrl("http://intern.example.test:8080/"), "http://intern.example.test:8080");
-  delete process.env.FLOWPLAN_MESSENGER_ALLOW_PRIVATE;
+  delete process.env.UNPAUSE_MESSENGER_ALLOW_PRIVATE;
   // A refused address at sending time (DNS changed): a failure like 401.
   assert.deepEqual(S.classifyError(new Error("Interne Adressen sind nicht erlaubt.")), { ok: false, reason: "private" });
   assert.deepEqual(S.classifyError(new Error("getaddrinfo ENOTFOUND x")), { ok: false, reason: "unreachable" });
@@ -323,9 +323,9 @@ test("test message: the outcome right away, with a clear reason", async () => {
 
 test("the instance's Telegram bot: getMe on saving, sealed, never in the answer", async () => {
   answer = (r) =>
-    r.url.endsWith("/getMe") ? { status: 200, body: '{"ok":true,"result":{"id":1,"username":"FlowplanTestBot"}}' } : { status: 200, body: '{"ok":true}' };
+    r.url.endsWith("/getMe") ? { status: 200, body: '{"ok":true,"result":{"id":1,"username":"UnpauseTestBot"}}' } : { status: 200, body: '{"ok":true}' };
   const status = await M.saveMessengerBot(root, { token: "987654:BotTokenSecretValue_abcdefghij", apiUrl: "https://tg-proxy.example.test/" });
-  assert.equal(status.bot.username, "FlowplanTestBot");
+  assert.equal(status.bot.username, "UnpauseTestBot");
   assert.equal(status.bot.apiUrl, "https://tg-proxy.example.test");
   assert.equal(status.bot.tokenHint, "…ghij");
   assert.ok(!JSON.stringify(status).includes("BotTokenSecretValue"));
@@ -337,13 +337,13 @@ test("the instance's Telegram bot: getMe on saving, sealed, never in the answer"
   // A refused token is not stored.
   answer = () => ({ status: 401, body: '{"ok":false}' });
   await assert.rejects(M.saveMessengerBot(root, { token: "111:WrongTokenWrongTokenWrong123" }), /lehnt den Bot-Token ab/);
-  assert.equal((await M.messengerAdminStatus()).bot.username, "FlowplanTestBot");
-  assert.equal((await M.messengerOverview(ada)).bot?.username, "FlowplanTestBot");
+  assert.equal((await M.messengerAdminStatus()).bot.username, "UnpauseTestBot");
+  assert.equal((await M.messengerOverview(ada)).bot?.username, "UnpauseTestBot");
 });
 
 test("Telegram /start <code>: binds the chat once, codes expire, wrong codes bind nothing", async () => {
   const link = await M.createTelegramLink(ada);
-  assert.match(link.url, /^https:\/\/t\.me\/FlowplanTestBot\?start=[A-Za-z0-9_-]{24}$/);
+  assert.match(link.url, /^https:\/\/t\.me\/UnpauseTestBot\?start=[A-Za-z0-9_-]{24}$/);
   assert.equal(link.url.split("start=")[1], link.code);
   assert.ok(!(await one("SELECT 1 FROM telegram_links WHERE code_hash=?", link.code)), "only a hash is stored");
   // A wrong code binds nothing.
@@ -370,11 +370,11 @@ test("Telegram /start <code>: binds the chat once, codes expire, wrong codes bin
   const poll = sent.find((r) => r.url.endsWith("/getUpdates"))!;
   assert.deepEqual(body(poll).allowed_updates, ["message"]);
   const replies = sent.filter((r) => r.url.endsWith("/sendMessage")).map((r) => body(r) as { chat_id: number; text: string });
-  assert.match(replies[0].text, /^Open the link from Flowplan/);
+  assert.match(replies[0].text, /^Open the link from Unpause/);
   assert.match(replies[1].text, /^Verbunden/);
   const target = (await M.messengerOverview(ada)).targets.find((t) => t.service === "telegram")!;
   assert.equal(target.mode, "bot");
-  assert.match(target.detail, /@FlowplanTestBot · Chat 777/);
+  assert.match(target.detail, /@UnpauseTestBot · Chat 777/);
   assert.equal(target.hasSecret, false, "the bot's token is not stored with the person");
   // Single use.
   assert.deepEqual(await M.consumeTelegramCode(link.code, "999"), { status: "used" });
@@ -416,7 +416,7 @@ test("services switched off by the administrators: no connecting, nothing sent",
 
 test("operations alerts reach administrators' chat apps; security incidents are not sent twice", async () => {
   await clearQueue();
-  answer = (r) => (r.url.endsWith("/getMe") ? { status: 200, body: '{"ok":true,"result":{"username":"FlowplanTestBot"}}' } : { status: 200, body: '{"ok":true}' });
+  answer = (r) => (r.url.endsWith("/getMe") ? { status: 200, body: '{"ok":true,"result":{"username":"UnpauseTestBot"}}' } : { status: 200, body: '{"ok":true}' });
   await M.connectMessenger(root, { service: "ntfy", topic: "ops-root" });
   // Many failed sign-ins: a health alert, without any webhook configured.
   for (let i = 0; i < ops.LOGIN_ALERT_THRESHOLD; i++) await run("INSERT INTO ops_events(kind,at) VALUES('login_failure',?)", Date.now());
@@ -427,7 +427,7 @@ test("operations alerts reach administrators' chat apps; security incidents are 
     root.id,
   );
   assert.equal(queued.length, 1);
-  assert.equal(queued[0].title, "Flowplan · Viele fehlgeschlagene Anmeldungen");
+  assert.equal(queued[0].title, "Unpause · Viele fehlgeschlagene Anmeldungen");
   assert.equal(queued[0].url, "https://flow.example.test/#settings/instance/monitoring");
   // Once a day.
   await ops.checkHealthAlerts();

@@ -38,8 +38,8 @@ const server = createServer((req, res) => {
 });
 await new Promise<void>((done) => server.listen(0, "127.0.0.1", done));
 server.unref();
-const dir = mkdtempSync(join(tmpdir(), "flowplan-file-trash-"));
-process.env.FLOWPLAN_DATA_DIR = dir;
+const dir = mkdtempSync(join(tmpdir(), "unpause-file-trash-"));
+process.env.UNPAUSE_DATA_DIR = dir;
 process.env.S3_ENDPOINT = `http://127.0.0.1:${(server.address() as { port: number }).port}`;
 process.env.S3_BUCKET = "bucket";
 process.env.S3_ACCESS_KEY_ID = "key";
@@ -82,7 +82,7 @@ async function file(pageId: string, name = "bild.png", mime = "image/png", actor
   await run("INSERT INTO files(id,page_id,name,mime,size,created_by) VALUES(?,?,?,?,?,?)", fid, pageId, name, mime, 20, actor.id);
   return fid;
 }
-const object = (fid: string) => `/bucket/flowplan/uploads/${fid}`;
+const object = (fid: string) => `/bucket/unpause/uploads/${fid}`;
 const until = async (check: () => boolean, label: string) => {
   for (let i = 0; i < 250; i++) {
     if (check()) return;
@@ -203,7 +203,7 @@ test("files no current content refers to are marked unused; version history does
   await command(owner, { action: "page.snapshot", pageId: doc });
   await run(
     "UPDATE documents SET html=? WHERE page_id=?",
-    `<p><img src="/api/files/${inDoc}"></p><p><a href="https://flowplan.example/api/files/${linked}">PDF</a> <a href="/api/share/abc/files/${shared}">x</a></p>`,
+    `<p><img src="/api/files/${inDoc}"></p><p><a href="https://unpause.example/api/files/${linked}">PDF</a> <a href="/api/share/abc/files/${shared}">x</a></p>`,
     doc,
   );
   await run("UPDATE pages SET cover=? WHERE id=?", `/api/files/${cover}`, doc);

@@ -5,7 +5,7 @@
 // note. The answer streams into a preview – never straight into the
 // document – and is then inserted as blocks in one step: replacing the text,
 // below it, or discarded. "Umwandeln in" turns the selection into tasks or
-// a list right away, without AI (lib/ai/list-turn.ts, #431). In the Flowplan apps on Apple devices it runs on
+// a list right away, without AI (lib/ai/list-turn.ts, #431). In the Unpause apps on Apple devices it runs on
 // the device where it can (lib/ai/device.ts), with the server as fallback
 // where the person may use it – in end-to-end encrypted spaces only there.
 // With "Mit bestehenden Seiten verlinken" (on unless switched off, remembered

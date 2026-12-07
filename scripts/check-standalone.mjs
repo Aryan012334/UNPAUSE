@@ -25,7 +25,7 @@ if (!existsSync(join(root, ".next/standalone/server.js"))) {
   );
   process.exit(1);
 }
-const work = mkdtempSync(join(tmpdir(), "flowplan-standalone-"));
+const work = mkdtempSync(join(tmpdir(), "unpause-standalone-"));
 const app = join(work, "app");
 // Same layout as the runtime stage of the Dockerfile.
 cpSync(join(root, ".next/standalone"), app, { recursive: true });
@@ -52,16 +52,16 @@ async function start(dataDir, processes = 1) {
       NODE_ENV: "production",
       PORT: String(port),
       HOSTNAME: "127.0.0.1",
-      FLOWPLAN_DATA_DIR: dataDir,
+      UNPAUSE_DATA_DIR: dataDir,
       APP_URL: origin,
       NEXT_TELEMETRY_DISABLED: "1",
-      FLOWPLAN_METRICS_TOKEN: metricsToken,
+      UNPAUSE_METRICS_TOKEN: metricsToken,
       // Both halves of the browser specs' switch for the demo sign-in
       // (lib/e2e-build.ts) set at runtime: a normal build has no lookup of
-      // FLOWPLAN_E2E_BUILD left and refuses it all the same.
-      FLOWPLAN_E2E_BUILD: "1",
-      FLOWPLAN_E2E_DEMO: "1",
-      ...(processes > 1 ? { FLOWPLAN_PROCESSES: String(processes) } : {}),
+      // UNPAUSE_E2E_BUILD left and refuses it all the same.
+      UNPAUSE_E2E_BUILD: "1",
+      UNPAUSE_E2E_DEMO: "1",
+      ...(processes > 1 ? { UNPAUSE_PROCESSES: String(processes) } : {}),
     },
     stdio: ["ignore", "pipe", "pipe"],
   });
@@ -86,7 +86,7 @@ const stop = (child) =>
 
 // A session is inserted directly, as OIDC is not configured for this check.
 function session(dataDir, groups = []) {
-  const db = new DatabaseSync(join(dataDir, "flowplan.sqlite"));
+  const db = new DatabaseSync(join(dataDir, "unpause.sqlite"));
   db.exec("PRAGMA foreign_keys=ON; PRAGMA busy_timeout=5000;");
   const uid = randomUUID(),
     token = randomBytes(32).toString("hex");
@@ -105,7 +105,7 @@ function session(dataDir, groups = []) {
     Date.now() + 600000,
   );
   db.close();
-  return { cookie: `flowplan_session=${token}` };
+  return { cookie: `unpause_session=${token}` };
 }
 
 const data = join(work, "data");
@@ -128,7 +128,7 @@ try {
   );
   const manifest = await fetch(`${origin}/manifest.webmanifest`);
   check("Öffentliche Dateien", manifest.ok);
-  // "Neu in Flowplan" (#223) reads the curated notes from the build.
+  // "Neu in Unpause" (#223) reads the curated notes from the build.
   check(
     "Versionshinweise im Build",
     existsSync(join(app, "release-notes")) && readdirSync(join(app, "release-notes")).some((n) => n.endsWith(".json")),
@@ -137,11 +137,11 @@ try {
     method: "POST",
     headers: { origin },
   });
-  check("Kein Demo-Login in Produktion", demo.status === 403, "auch mit FLOWPLAN_E2E_BUILD=1 und FLOWPLAN_E2E_DEMO=1 zur Laufzeit");
-  // The build itself: FLOWPLAN_E2E_BUILD compiled in as "" (next.config.ts),
+  check("Kein Demo-Login in Produktion", demo.status === 403, "auch mit UNPAUSE_E2E_BUILD=1 und UNPAUSE_E2E_DEMO=1 zur Laufzeit");
+  // The build itself: UNPAUSE_E2E_BUILD compiled in as "" (next.config.ts),
   // not the browser specs' build.
   const serverFiles = JSON.parse(readFileSync(join(root, ".next/required-server-files.json"), "utf8"));
-  check("Kein Build für die Browser-Specs", serverFiles.config?.env?.FLOWPLAN_E2E_BUILD === "", JSON.stringify(serverFiles.config?.env?.FLOWPLAN_E2E_BUILD));
+  check("Kein Build für die Browser-Specs", serverFiles.config?.env?.UNPAUSE_E2E_BUILD === "", JSON.stringify(serverFiles.config?.env?.UNPAUSE_E2E_BUILD));
   const anonymous = await fetch(`${origin}/api/bootstrap`);
   check("API verlangt Anmeldung", anonymous.status === 401);
   // Every answer names its request id (lib/request-context.ts) for the
@@ -157,7 +157,7 @@ try {
   });
   check(
     "Prometheus-Metriken",
-    metrics.ok && /^flowplan_database_bytes \d+$/m.test(await metrics.text()),
+    metrics.ok && /^unpause_database_bytes \d+$/m.test(await metrics.text()),
   );
 
   const { cookie } = session(data);
@@ -255,7 +255,7 @@ try {
   }
   check("Texterkennung gescannter PDFs", scanFound);
   if (!scanFound) {
-    const probe = new DatabaseSync(join(data, "flowplan.sqlite"));
+    const probe = new DatabaseSync(join(data, "unpause.sqlite"));
     console.log(
       probe
         .prepare(
@@ -284,15 +284,15 @@ try {
   const markdownBytes = Buffer.from(await markdown.arrayBuffer());
   check("Markdown-Export eines Bereichs (Worker-Thread)", markdown.ok && markdownBytes.subarray(0, 2).toString() === "PK", `${markdown.status}, ${markdownBytes.length} B`);
   const workerMetrics = await (await fetch(`${origin}/api/metrics`, { headers: { authorization: `Bearer ${metricsToken}` } })).text();
-  const workerJobs = Number(/^flowplan_worker_jobs_total (\d+)$/m.exec(workerMetrics)?.[1] ?? 0);
+  const workerJobs = Number(/^unpause_worker_jobs_total (\d+)$/m.exec(workerMetrics)?.[1] ?? 0);
   check("Exporte liefen in Worker-Threads", workerJobs >= 3, `${workerJobs} Jobs`);
   if (workerJobs < 3) console.log(server.log?.slice(-3000));
 
   // Graceful stop (lib/cluster/runtime.ts): Next.js's exit waits for
-  // Flowplan's shutdown tasks, then the process ends with 143.
+  // Unpause's shutdown tasks, then the process ends with 143.
   const stopped = await stop(server);
   check(
-    "SIGTERM: Flowplan schließt ab, bevor der Prozess endet (Exit 143)",
+    "SIGTERM: Unpause schließt ab, bevor der Prozess endet (Exit 143)",
     stopped.code === 143 && /Stopping \(SIGTERM\)/.test(server.log || "") && /Stopped after \d+ ms/.test(server.log || ""),
     `exit ${stopped.code ?? stopped.signal}`,
   );
@@ -306,7 +306,7 @@ try {
   );
 
   // Whole-instance backup: download, change, restore, restart.
-  const admin = session(data, ["flowplan-admins"]);
+  const admin = session(data, ["unpause-admins"]);
   const adminHeaders = { origin, cookie: admin.cookie };
   const download = await fetch(`${origin}/api/admin/instance-backup`, {
     headers: adminHeaders,
@@ -357,9 +357,9 @@ try {
   // Backup: consistent SQLite copy plus uploads, restored into a new directory.
   const backup = join(work, "backup");
   mkdirSync(backup);
-  const db = new DatabaseSync(join(data, "flowplan.sqlite"));
+  const db = new DatabaseSync(join(data, "unpause.sqlite"));
   db.exec(
-    `VACUUM INTO '${join(backup, "flowplan.sqlite").replaceAll("'", "''")}'`,
+    `VACUUM INTO '${join(backup, "unpause.sqlite").replaceAll("'", "''")}'`,
   );
   db.close();
   cpSync(join(data, "uploads"), join(backup, "uploads"), { recursive: true });
@@ -376,18 +376,18 @@ try {
   check("Upload im Backup vorhanden", restoredFile.ok);
   await stop(server);
 
-  // Several processes behind the port (FLOWPLAN_PROCESSES=3, processes.mjs
+  // Several processes behind the port (UNPAUSE_PROCESSES=3, processes.mjs
   // as the image starts it, #383): all three answer, a write through one is
   // read through the others, SIGTERM ends them all with 143.
   server = await start(backup, 3);
   const metricsOf = async () => await (await fetch(`${origin}/api/metrics`, { headers: { authorization: `Bearer ${metricsToken}`, connection: "close" } })).text();
   let running = 0;
   for (let i = 0; i < 50 && running !== 3; i++) {
-    running = Number(/^flowplan_host_processes_running (\d+)$/m.exec(await metricsOf())?.[1] || 0);
+    running = Number(/^unpause_host_processes_running (\d+)$/m.exec(await metricsOf())?.[1] || 0);
     if (running !== 3) await new Promise((r) => setTimeout(r, 200));
   }
   const answered = new Set();
-  for (let i = 0; i < 9; i++) answered.add(/^flowplan_uptime_seconds\{process="(\d+)"\}/m.exec(await metricsOf())?.[1]);
+  for (let i = 0; i < 9; i++) answered.add(/^unpause_uptime_seconds\{process="(\d+)"\}/m.exec(await metricsOf())?.[1]);
   check("Drei Prozesse hinter einem Port", running === 3 && answered.size === 3, `${running} laufen, Antworten von ${[...answered].join(",")}`);
   const renamed = await fetch(`${origin}/api/command`, {
     method: "POST",

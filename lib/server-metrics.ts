@@ -1,5 +1,5 @@
 // Server metrics for the monitoring (Administration → Überwachung → Server
-// and the live strip): CPU and memory of the Flowplan process against the
+// and the live strip): CPU and memory of the Unpause process against the
 // limits of its container, the disk, and what uses the most of it.
 //
 // Always on, with or without the usage statistics (lib/metrics.ts): these
@@ -26,7 +26,7 @@
 //   most of their life.
 // - Memory: a row is about 300 bytes; 7 days of minutes ≈ 10 000 rows per
 //   instance (≈ 3 MB). In memory: one counter per area.
-// - Several processes on one host (FLOWPLAN_PROCESSES): each writes its own
+// - Several processes on one host (UNPAUSE_PROCESSES): each writes its own
 //   row (instance "…-p2", lib/cluster/config.ts) with its own RSS and heaps,
 //   and the key of its host (`host`, the same for all of them). The
 //   container's memory (cgroup memory.current – the whole container, not
@@ -69,9 +69,9 @@ type State = {
   // The worker threads' heaps, refreshed before each sample (async).
   workerHeap?: { used: number; total: number; threads: number };
 };
-const holder = globalThis as unknown as { flowplanServerMetrics?: State };
+const holder = globalThis as unknown as { unpauseServerMetrics?: State };
 function state(): State {
-  return (holder.flowplanServerMetrics ??= {
+  return (holder.unpauseServerMetrics ??= {
     mark: process.cpuUsage(),
     active: { api: 0, pages: 0, live: 0, ai: 0, workflows: 0, search: 0, jobs: 0 },
     charged: zeroCharged(),
@@ -333,15 +333,15 @@ export async function refreshSizes(measure: () => Promise<{ databaseBytes: numbe
 
 const instanceKey = () => (hasPeers() ? instanceId() : "");
 // The host a row belongs to: '' for a single process, the instance in
-// cluster mode, and for several processes of one host (FLOWPLAN_PROCESSES)
-// the same key for all of them – the host's name (or FLOWPLAN_INSTANCE_ID)
+// cluster mode, and for several processes of one host (UNPAUSE_PROCESSES)
+// the same key for all of them – the host's name (or UNPAUSE_INSTANCE_ID)
 // and the supervisor's pid, their parent. Each row of a host carries the
 // container's limits and memory; the sums take them once per host.
 // (Rows written before 0.12.3 have no host: there only process 1's row had
 // the container's figures, the others 0 – the same sums.)
 export function hostKey(): string {
   if (!multiProcess()) return instanceKey();
-  const base = (process.env.FLOWPLAN_INSTANCE_ID?.trim() || hostname()).slice(0, 40);
+  const base = (process.env.UNPAUSE_INSTANCE_ID?.trim() || hostname()).slice(0, 40);
   return `${base}:${process.ppid}`.replace(/[^A-Za-z0-9_.:-]/g, "_");
 }
 const MINUTE_FLOOR = (ms: number) => Math.floor(ms / MINUTE) * MINUTE;
@@ -893,7 +893,7 @@ export async function serverNow(now = Date.now()) {
       documents: i.documents,
     })),
     // The processes of this host – one for a single process; with several
-    // (FLOWPLAN_PROCESSES) each with its memory, and the supervisor.
+    // (UNPAUSE_PROCESSES) each with its memory, and the supervisor.
     processes,
     // Per host its container (once) and its processes' RSS.
     hosts,

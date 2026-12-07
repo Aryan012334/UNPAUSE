@@ -5,7 +5,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { Field, Identity } from "../lib/types";
 
-process.env.FLOWPLAN_DATA_DIR = mkdtempSync(join(tmpdir(), "flowplan-plugins-"));
+process.env.UNPAUSE_DATA_DIR = mkdtempSync(join(tmpdir(), "unpause-plugins-"));
 process.env.PLUGIN_ALLOWED_ORIGINS = "https://plugins.example.org, http://insecure.example.org";
 const { id, one, run } = await import("../lib/db");
 const { createWorkspace } = await import("../lib/seed");
@@ -54,7 +54,7 @@ const foreignDb = await create(
   (await one<{ id: string }>("SELECT id FROM spaces WHERE workspace_id=?", otherWorkspace))!.id,
   stranger,
 );
-const example = JSON.parse(readFileSync("examples/plugin-hello/flowplan-plugin.json", "utf8"));
+const example = JSON.parse(readFileSync("examples/plugin-hello/unpause-plugin.json", "utf8"));
 
 // The network: manifests by address.
 const served = new Map<string, { status?: number; body: unknown; url?: string }>();
@@ -66,7 +66,7 @@ plugins.setPluginFetcher(async (url) => {
 
 test("manifests: the example is valid, broken ones are refused", () => {
   const manifest = plugins.parseManifest(example);
-  assert.equal(manifest.name, "Hello Flowplan");
+  assert.equal(manifest.name, "Hello Unpause");
   assert.deepEqual(manifest.blocks.map((b) => b.type), ["counter", "poll"]);
   assert.equal(manifest.entry, "index.html");
   assert.deepEqual(manifest.size, { height: 160, maxHeight: 600 });
@@ -94,8 +94,8 @@ test("manifests: the example is valid, broken ones are refused", () => {
 });
 
 test("manifest addresses: HTTPS only, the file name is added to a base address", () => {
-  assert.equal(plugins.manifestUrl("https://plugins.example.org/hello").href, "https://plugins.example.org/hello/flowplan-plugin.json");
-  assert.equal(plugins.manifestUrl("https://plugins.example.org/hello/").href, "https://plugins.example.org/hello/flowplan-plugin.json");
+  assert.equal(plugins.manifestUrl("https://plugins.example.org/hello").href, "https://plugins.example.org/hello/unpause-plugin.json");
+  assert.equal(plugins.manifestUrl("https://plugins.example.org/hello/").href, "https://plugins.example.org/hello/unpause-plugin.json");
   assert.equal(plugins.manifestUrl("https://plugins.example.org/x/manifest.json#a").href, "https://plugins.example.org/x/manifest.json");
   assert.throws(() => plugins.manifestUrl("http://plugins.example.org/hello"), /HTTPS/);
   assert.throws(() => plugins.manifestUrl("https://user:pw@plugins.example.org/"), /HTTPS/);
@@ -106,10 +106,10 @@ test("manifest addresses: HTTPS only, the file name is added to a base address",
 
 let pluginId = "";
 test("registration: owners only, allowed origins only, no redirects elsewhere", async () => {
-  served.set("https://plugins.example.org/hello/flowplan-plugin.json", { body: example });
-  served.set("https://other.example.net/hello/flowplan-plugin.json", { body: example });
-  served.set("https://plugins.example.org/moved/flowplan-plugin.json", { body: example, url: "https://evil.example.net/flowplan-plugin.json" });
-  served.set("https://plugins.example.org/broken/flowplan-plugin.json", { body: "{nope" });
+  served.set("https://plugins.example.org/hello/unpause-plugin.json", { body: example });
+  served.set("https://other.example.net/hello/unpause-plugin.json", { body: example });
+  served.set("https://plugins.example.org/moved/unpause-plugin.json", { body: example, url: "https://evil.example.net/unpause-plugin.json" });
+  served.set("https://plugins.example.org/broken/unpause-plugin.json", { body: "{nope" });
   const input = { workspaceId: wid, url: "https://plugins.example.org/hello/" };
   await fails(() => plugins.registerPlugin(editor, input), 403);
   await fails(() => plugins.registerPlugin(viewer, input), 403);
@@ -152,11 +152,11 @@ test("registration: owners only, allowed origins only, no redirects elsewhere", 
 });
 
 test("database permissions: only databases of the workspace, granted by an owner", async () => {
-  served.set("https://plugins.example.org/foreign/flowplan-plugin.json", {
+  served.set("https://plugins.example.org/foreign/unpause-plugin.json", {
     body: { ...example, permissions: [`read:database:${foreignDb}`] },
   });
   await fails(() => plugins.registerPlugin(owner, { workspaceId: wid, url: "https://plugins.example.org/foreign/" }), 400);
-  served.set("https://plugins.example.org/any/flowplan-plugin.json", { body: { ...example, permissions: ["read:database"] } });
+  served.set("https://plugins.example.org/any/unpause-plugin.json", { body: { ...example, permissions: ["read:database"] } });
   const any = await plugins.registerPlugin(owner, { workspaceId: wid, url: "https://plugins.example.org/any/", databases: [db] });
   assert.deepEqual(any.permissions, [`read:database:${db}`]);
   await assert.rejects(
@@ -219,7 +219,7 @@ test("data caps: 64 KB of JSON, bounded heights and search text", () => {
   const context = { url: (u: string) => u, linked: () => null };
   const linked = htmlToMarkdown(saved, {
     ...context,
-    plugin: (pid: string) => (pid === pluginId ? { name: "Hello Flowplan", url: "https://plugins.example.org/hello/" } : null),
+    plugin: (pid: string) => (pid === pluginId ? { name: "Hello Unpause", url: "https://plugins.example.org/hello/" } : null),
   });
   assert.match(linked, /\[(Erweiterung|Extension): Umfrage\]\(<https:\/\/plugins\.example\.org\/hello\/>\)/);
   assert.match(linked, /Pizza\? Ja \\?\(3\\?\)/);
@@ -263,7 +263,7 @@ test("query: granted databases only, with the reader's own rights", async () => 
     await plugins.queryPluginDatabase(who, { pluginId: pid, pageId: doc, databaseId });
   // Not granted yet.
   await assert.rejects(async () => await ask(owner), (e: { status?: number }) => e.status === 403);
-  served.set("https://plugins.example.org/reader/flowplan-plugin.json", {
+  served.set("https://plugins.example.org/reader/unpause-plugin.json", {
     body: { ...example, permissions: ["write:block", `read:database:${db}`] },
   });
   const reader = await plugins.registerPlugin(owner, { workspaceId: wid, url: "https://plugins.example.org/reader/" });

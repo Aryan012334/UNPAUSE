@@ -104,7 +104,7 @@ function numbers(pages: ExportContent["pages"]) {
 
 // The workspace's typefaces for "workspace" in the print options: the
 // stacks of the look's text and heading faces and the @font-face rules
-// they need (fonts.css holds Flowplan's own).
+// they need (fonts.css holds Unpause's own).
 export type PrintLook = { stacks: PrintFontStacks; faces: string };
 export async function printLook(workspaceId: string): Promise<PrintLook> {
   const look = await workspaceLook(workspaceId);
@@ -172,7 +172,7 @@ export function printHtml(content: ExportContent, author: string, options: Print
   const title = content.name || ct("Ohne Titel", "Untitled");
   const date = new Date().toLocaleDateString(localeTag(locale), { year: "numeric", month: "long", day: "numeric" });
   const cover = options.cover && content.root?.cover && content.pages[0]?.cover ? `<p class="cover-image"><img src="${xml(content.pages[0].cover)}" alt=""></p>` : "";
-  // The workspace's typefaces only when chosen (Flowplan's own from
+  // The workspace's typefaces only when chosen (Unpause's own from
   // fonts.css, the look's from its rules).
   const workspaceFonts = !!look && (options.bodyFont === "workspace" || options.headingFont === "workspace");
   const fonts = workspaceFonts ? `<link rel="stylesheet" href="/fonts.css">${look.faces ? `<style>${look.faces}</style>` : ""}` : "";

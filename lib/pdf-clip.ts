@@ -7,7 +7,7 @@
 // `/api/files/<id>#pdf-page=<n>` opens the side panel at that page
 // (components/pdf-viewer.tsx). Free of React.
 
-export const CLIP_TYPE = "application/x-flowplan-pdf-clip";
+export const CLIP_TYPE = "application/x-unpause-pdf-clip";
 
 export type PdfClip = {
   id: string;
@@ -37,10 +37,10 @@ export const getClip = (id: string) => clips.get(id) ?? null;
 // The file id of a PDF of the workspace (shared links' files have none).
 export const pdfFileId = (src: string) => /^\/api\/files\/([0-9a-f-]{36})$/i.exec(src)?.[1]?.toLowerCase() ?? null;
 // The link back: the PDF's address with its page. Not the #page=n of PDF
-// viewers – "#page=" is Flowplan's own address of a page (lib/app-links.ts),
+// viewers – "#page=" is Unpause's own address of a page (lib/app-links.ts),
 // which every link handler of the app takes for an in-app link.
 export const clipHref = (src: string, page: number) => `${src}#pdf-page=${Math.max(1, Math.floor(page))}`;
-// A link to a page of a PDF in Flowplan: its address and page, or null.
+// A link to a page of a PDF in Unpause: its address and page, or null.
 export function pdfPageLink(href: string): { src: string; page: number } | null {
   const match = /^(\/api\/(?:files\/[\w-]+|share\/[\w-]+\/files\/[\w-]+))#pdf-page=(\d{1,6})$/.exec(href.trim());
   if (!match) return null;

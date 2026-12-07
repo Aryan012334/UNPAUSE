@@ -17,7 +17,7 @@
 //   joins at once cannot pass the limit. Joining as a member already is a
 //   no-op and costs no use.
 // - administrators switch links off for the instance (Administration →
-//   Anmeldung & SSO, instance setting inviteLinks); FLOWPLAN_INVITE_LINKS=off
+//   Anmeldung & SSO, instance setting inviteLinks); UNPAUSE_INVITE_LINKS=off
 //   in the environment wins. Switched off, existing links do not open.
 import { randomBytes, timingSafeEqual } from "node:crypto";
 import { z } from "zod";
@@ -39,7 +39,7 @@ export const inviteLinkTokenShape = /^[A-Za-z0-9_-]{43}$/;
 const aad = (linkId: string) => `invite-link:${linkId}`;
 export const inviteLinkUrl = (token: string) => `${appUrl().replace(/\/$/, "")}/?join=${token}`;
 
-export const inviteLinksForcedOff = () => /^(off|false|0|no)$/i.test(process.env.FLOWPLAN_INVITE_LINKS?.trim() || "");
+export const inviteLinksForcedOff = () => /^(off|false|0|no)$/i.test(process.env.UNPAUSE_INVITE_LINKS?.trim() || "");
 export async function inviteLinksEnabled() {
   return !inviteLinksForcedOff() && (await instanceSettings()).inviteLinks;
 }

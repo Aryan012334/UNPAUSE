@@ -12,10 +12,10 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import type { Field, Identity } from "../lib/types";
 
-process.env.FLOWPLAN_DATA_DIR = mkdtempSync(join(tmpdir(), "flowplan-notify-format-"));
+process.env.UNPAUSE_DATA_DIR = mkdtempSync(join(tmpdir(), "unpause-notify-format-"));
 process.env.SMTP_HOST = "smtp.example.test";
-process.env.SMTP_FROM = "flowplan@example.test";
-process.env.APP_URL = "https://flowplan.example.test";
+process.env.SMTP_FROM = "unpause@example.test";
+process.env.APP_URL = "https://unpause.example.test";
 const { id, run, one, all } = await import("../lib/db");
 const { command, database, bootstrap } = await import("../lib/api");
 const { createWorkspace } = await import("../lib/seed");

@@ -10,8 +10,8 @@ import { join, resolve } from "node:path";
 import { randomUUID } from "node:crypto";
 import type { Identity } from "../lib/types";
 
-process.env.FLOWPLAN_DATA_DIR = mkdtempSync(join(tmpdir(), "flowplan-staging-quota-"));
-process.env.APP_URL = "https://flowplan.example.test";
+process.env.UNPAUSE_DATA_DIR = mkdtempSync(join(tmpdir(), "unpause-staging-quota-"));
+process.env.APP_URL = "https://unpause.example.test";
 // Never contacted: no live transcription, nothing finished.
 process.env.WHISPER_URL = "http://127.0.0.1:9";
 const { run, id, one } = await import("../lib/db");
@@ -95,7 +95,7 @@ test("#494 meetings: pieces across meetings stay within the room and three open 
   }
   // Two pieces fit into 1 MB; the third meeting has no room, the fourth none either.
   assert.deepEqual(results, [200, 200, 413, 413]);
-  assert.ok(dirBytes(resolve(process.env.FLOWPLAN_DATA_DIR!, "tmp", "meetings")) <= 1024 * 1024);
+  assert.ok(dirBytes(resolve(process.env.UNPAUSE_DATA_DIR!, "tmp", "meetings")) <= 1024 * 1024);
 
   // Without a storage limit: at most three meetings recorded at once.
   const free = await editor("sq-meet-open");
@@ -136,7 +136,7 @@ test("#495 transcription: parallel first chunks open three uploads, parallel chu
     const upload = randomUUID();
     const chunks = await Promise.all(Array.from({ length: 10 }, (_, i) => outcome(storeTranscribeChunk(filler, { uploadId: upload, pageId: plain, index: i }, new Uint8Array(400 * 1024)))));
     assert.equal(chunks.filter((r) => r === 200).length, 2, JSON.stringify(chunks));
-    assert.ok(dirBytes(resolve(process.env.FLOWPLAN_DATA_DIR!, "tmp", "transcribe", upload)) <= 1024 * 1024 + 1024);
+    assert.ok(dirBytes(resolve(process.env.UNPAUSE_DATA_DIR!, "tmp", "transcribe", upload)) <= 1024 * 1024 + 1024);
   } finally {
     delete process.env.WHISPER_MAX_MB;
   }

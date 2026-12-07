@@ -124,12 +124,12 @@ export function defaultTemplate(event: NoticeEvent | "test" | "workflow.message"
     case "workflow.message":
       return "{text}";
     default:
-      return say("Flowplan ist verbunden: [{title}]({url})", "Flowplan is connected: [{title}]({url})");
+      return say("Unpause ist verbunden: [{title}]({url})", "Unpause is connected: [{title}]({url})");
   }
 }
 
 // A sample event per type for the preview and the test message.
-export function sampleNotice(event: NoticeEvent | "test", lang: Locale, base = "https://flowplan.example.org"): Notice {
+export function sampleNotice(event: NoticeEvent | "test", lang: Locale, base = "https://unpause.example.org"): Notice {
   const say = translate(lang);
   const url = `${base}/#page=00000000-0000-4000-8000-000000000000&row=00000000-0000-4000-8000-000000000001`;
   const at = new Date().toISOString();
@@ -426,7 +426,7 @@ export function fillTemplate(template: string, notice: Notice, lang: Locale) {
   const say = translate(lang);
   const values: Record<string, string> = {
     title: escapeMarkdown(cap(notice.title || say("Ohne Titel", "Untitled"), CAP.title)),
-    actor: escapeMarkdown(cap(notice.actor || "Flowplan", CAP.actor)),
+    actor: escapeMarkdown(cap(notice.actor || "Unpause", CAP.actor)),
     page: escapeMarkdown(cap(notice.page, CAP.page)),
     url: notice.url,
     text: escapeMarkdown(cap(notice.text || "", CAP.text)).replace(/\n/g, " "),
@@ -452,7 +452,7 @@ export function messageMarkdown(notice: Notice, options: RenderOptions = {}) {
 
 const unix = (iso: string) => Math.floor(new Date(iso).getTime() / 1000);
 const contextLine = (notice: Notice, lang: Locale, timeZone?: string) =>
-  `${cap(notice.actor || "Flowplan", CAP.actor)} · ${formatDate(notice.at, lang, timeZone)}`;
+  `${cap(notice.actor || "Unpause", CAP.actor)} · ${formatDate(notice.at, lang, timeZone)}`;
 const header = (notice: Notice, lang: Locale) =>
   notice.page && notice.event !== "digest.due" && notice.event !== "test" ? `${notice.event === "workflow.message" && notice.title ? notice.title : eventLabel(notice.event, lang)} · ${notice.page}` : eventLabel(notice.event, lang);
 
@@ -478,7 +478,7 @@ export function renderSlack(notice: Notice, options: RenderOptions = {}) {
     elements: [
       {
         type: "mrkdwn",
-        text: `${slackEscape(cap(notice.actor || "Flowplan", CAP.actor))} · <!date^${unix(notice.at)}^{date_short_pretty} {time}|${slackEscape(when)}>`,
+        text: `${slackEscape(cap(notice.actor || "Unpause", CAP.actor))} · <!date^${unix(notice.at)}^{date_short_pretty} {time}|${slackEscape(when)}>`,
       },
     ],
   });
@@ -515,7 +515,7 @@ export function renderTeams(notice: Notice, options: RenderOptions = {}) {
     type: "AdaptiveCard",
     version: "1.4",
     body,
-    ...(notice.url ? { actions: [{ type: "Action.OpenUrl", title: say("In Flowplan öffnen", "Open in Flowplan"), url: notice.url }] } : {}),
+    ...(notice.url ? { actions: [{ type: "Action.OpenUrl", title: say("In Unpause öffnen", "Open in Unpause"), url: notice.url }] } : {}),
   };
   return { type: "message", attachments: [{ contentType: "application/vnd.microsoft.card.adaptive", contentUrl: null, content: card }] };
 }
@@ -528,13 +528,13 @@ export function renderDiscord(notice: Notice, options: RenderOptions = {}) {
     title: cap(header(notice, lang), 256),
     description: cap(toDiscord(markdown), 2500),
     color: 0x4f6bed,
-    footer: { text: cap(notice.actor || "Flowplan", CAP.actor) },
+    footer: { text: cap(notice.actor || "Unpause", CAP.actor) },
     timestamp: new Date(notice.at).toISOString(),
   };
   if (notice.url) embed.url = notice.url;
   if (structured)
     embed.fields = notice.changes.slice(0, CAP.changes).map((c) => ({ name: cap(c.name, CAP.name), value: cap(c.value || "–", CAP.value), inline: true }));
-  return { username: "Flowplan", embeds: [embed], allowed_mentions: { parse: [] } };
+  return { username: "Unpause", embeds: [embed], allowed_mentions: { parse: [] } };
 }
 
 // The body a webhook of the given format receives. JSON webhooks get the

@@ -100,8 +100,8 @@ export const captionAttribute = () => ({
 });
 
 // Markdown files carry the page's numbering in their frontmatter
-// (flowplan: captions: numbered), read back by the imports.
+// (unpause: captions: numbered), read back by the imports.
 export function numberedInFrontmatter(data: Record<string, unknown>) {
-  const flowplan = data.flowplan;
-  return !!flowplan && typeof flowplan === "object" && !Array.isArray(flowplan) && (flowplan as Record<string, unknown>).captions === "numbered";
+  const unpause = data.unpause;
+  return !!unpause && typeof unpause === "object" && !Array.isArray(unpause) && (unpause as Record<string, unknown>).captions === "numbered";
 }

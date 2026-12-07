@@ -129,7 +129,7 @@ async function linkAccount(entry: LdapEntry, signInName: string, groups: string[
   const user = await one<{ disabled: number }>("SELECT disabled FROM users WHERE id=?", row.user_id);
   if (user?.disabled) {
     // Disabled by the sync because the directory had locked the person:
-    // the directory lets them in again, so Flowplan does too.
+    // the directory lets them in again, so Unpause does too.
     // Dormant (lib/dormant-accounts.ts): the directory vouches for the
     // person, the account is active again. Locked by an administrator: stays.
     if (!row.locked) {
@@ -297,9 +297,9 @@ export async function ldapStatus() {
 }
 export type LdapStatus = Awaited<ReturnType<typeof ldapStatus>>;
 
-const runtime = globalThis as unknown as { flowplanLdapTimer?: ReturnType<typeof setInterval> };
+const runtime = globalThis as unknown as { unpauseLdapTimer?: ReturnType<typeof setInterval> };
 export function startLdapSyncWorker() {
-  if (runtime.flowplanLdapTimer || !ldapConfigured()) return;
+  if (runtime.unpauseLdapTimer || !ldapConfigured()) return;
   // A broken LDAP_USER_FILTER shows in the log at start (#793).
   checkUserFilter();
   // Cluster mode: the leader only (lib/cluster/leader.ts).
@@ -308,6 +308,6 @@ export function startLdapSyncWorker() {
       if (!(await workersPaused())) await syncLdapAccounts();
     }).catch((error) => console.error("LDAP sync failed", error instanceof Error ? error.message : error));
   setTimeout(tick, 60_000).unref?.();
-  runtime.flowplanLdapTimer = setInterval(tick, 3600_000);
-  runtime.flowplanLdapTimer.unref?.();
+  runtime.unpauseLdapTimer = setInterval(tick, 3600_000);
+  runtime.unpauseLdapTimer.unref?.();
 }

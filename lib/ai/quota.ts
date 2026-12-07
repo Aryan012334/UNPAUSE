@@ -242,7 +242,7 @@ export function amountOf(rows: Pick<UsageRow, "model" | "tokens_in" | "tokens_ou
   return unit === "cost" ? Math.round(sum * 1e6) / 1e6 : sum;
 }
 
-const swept = globalThis as unknown as { flowplanQuotaSwept?: number };
+const swept = globalThis as unknown as { unpauseQuotaSwept?: number };
 // One answered request with the instance's provider (lib/ai/run.ts,
 // lib/ai/providers.ts). Never throws: counting must not break an answer.
 // `after`: sent with the model after the quota – counted for its limit too.
@@ -270,8 +270,8 @@ export async function recordQuotaUsage(input: { userId?: string | null; kind: Us
         tokensIn,
         tokensOut,
       );
-    if (now - (swept.flowplanQuotaSwept ?? 0) > DAY) {
-      swept.flowplanQuotaSwept = now;
+    if (now - (swept.unpauseQuotaSwept ?? 0) > DAY) {
+      swept.unpauseQuotaSwept = now;
       await run("DELETE FROM ai_quota_usage WHERE day<?", quotaDay(now - QUOTA_KEEP_DAYS * DAY, settings.timeZone));
       await run("DELETE FROM ai_quota_after_usage WHERE day<?", quotaDay(now - QUOTA_KEEP_DAYS * DAY, settings.timeZone));
     }
@@ -315,8 +315,8 @@ async function periodStates(level: "person" | "instance", limits: QuotaLimits, s
 
 /* ---------- Reservations of running requests (this process) ---------- */
 
-const holder = globalThis as unknown as { flowplanQuotaReserved?: Map<string, number> };
-const reserved = (holder.flowplanQuotaReserved ??= new Map<string, number>());
+const holder = globalThis as unknown as { unpauseQuotaReserved?: Map<string, number> };
+const reserved = (holder.unpauseQuotaReserved ??= new Map<string, number>());
 function reserve(keys: string[], amount: number) {
   for (const k of keys) reserved.set(k, (reserved.get(k) || 0) + amount);
   let done = false;

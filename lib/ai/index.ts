@@ -1,4 +1,4 @@
-// Flowplan AI core – the contract for AI features.
+// Unpause AI core – the contract for AI features.
 //
 // Everything is off by default. An administrator switches AI on
 // (Administration → KI), sets the instance provider (Ollama, an
@@ -63,7 +63,7 @@
 //   POST /api/ai/summarize  { pageId, rowId?, rowIds?, text?, locale }
 //     Summaries of a page, record, database view (rowIds: the view's
 //     records in order) or transcript (lib/ai/summarize.ts, map-reduce for
-//     long content). Same stream as /run; X-Flowplan-AI-Included/-Total
+//     long content). Same stream as /run; X-Unpause-AI-Included/-Total
 //     (records), -Parts and -Truncated headers.
 //
 // CLIENT (lib/ai/client.ts)
@@ -78,10 +78,10 @@
 //   ask (lib/ai/ask.ts, POST /api/ai/ask): retrieval over the full-text index
 //     and – optional – the semantic index (lib/ai/semantic.ts), every
 //     candidate through aiFilter, passages chunked and ranked
-//     (lib/ai/chunks.ts), numbered sources in the X-Flowplan-Sources header.
+//     (lib/ai/chunks.ts), numbered sources in the X-Unpause-Sources header.
 //     Client: askAi, citationParts. Conversations stay in the browser.
 //     With { page: { pageId } } ("Diese Seite", #135) the open page goes
-//     along in full as source 1 (X-Flowplan-Page: full | truncated).
+//     along in full as source 1 (X-Unpause-Page: full | truncated).
 //   journal days (lib/ai/journal-completed.ts, #273): wherever a day goes
 //     along through aiPageMarkdown / aiPageParts (Ask "Diese Seite", the
 //     writing assistant's context, page and journal summaries), its list
@@ -124,9 +124,9 @@
 //     AI summary of the weekly digest (lib/weekly-digest.ts, "summarize").
 //
 // ON THE DEVICE (lib/ai/device.ts, lib/ai/device-prompts.ts): Apple's model
-//   in the Flowplan apps – window.FlowplanApp.ai (iPhone, iPad) and
-//   window.FlowplanDesktop.ai (Mac), one contract. Optional: the
-//   administration's switch (instance setting `device`, FLOWPLAN_AI_DEVICE),
+//   in the Unpause apps – window.UnpauseApp.ai (iPhone, iPad) and
+//   window.UnpauseDesktop.ai (Mac), one contract. Optional: the
+//   administration's switch (instance setting `device`, UNPAUSE_AI_DEVICE),
 //   independent of the master switch, and each person's mode ("prefer" |
 //   "fallback" | "off"); the feature switches, the policy, guests and the
 //   pages closed to the AI apply (deviceGate in resolve.ts → AiStatus.device,

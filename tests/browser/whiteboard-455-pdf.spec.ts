@@ -90,7 +90,7 @@ test("PDF pages are chosen on import and drawn sharp, with their annotations", a
     data: {
       base: 0,
       doc: {
-        format: "flowplan-ink",
+        format: "unpause-ink",
         version: 1,
         unit: "pt",
         pages: { "3": [{ id: "red", type: "pen", color: "#e03131", width: 30, points: [100, 300, 0.5, 300, 300, 0.5, 500, 300, 0.5] }] },

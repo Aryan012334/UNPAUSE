@@ -512,7 +512,7 @@ export async function startMeetingSession(user: Identity, input: unknown, kind: 
   }, user);
 }
 
-const dataDir = () => process.env.FLOWPLAN_DATA_DIR || "./data";
+const dataDir = () => process.env.UNPAUSE_DATA_DIR || "./data";
 // The pieces wait in lib/staging.ts (the data folder, or the bucket in
 // cluster mode, where each piece may reach another instance):
 // <meeting>/<session>/<track>/<index>, next to them the live and transcript
@@ -632,8 +632,8 @@ const languageOfLocale = (): MeetingLanguage => meetingLanguage(contentLocale())
 
 // ---- Processing ----
 
-const runtime = globalThis as typeof globalThis & { flowplanMeetingJobs?: Map<string, Promise<void>> };
-const running = () => (runtime.flowplanMeetingJobs ??= new Map());
+const runtime = globalThis as typeof globalThis & { unpauseMeetingJobs?: Map<string, Promise<void>> };
+const running = () => (runtime.unpauseMeetingJobs ??= new Map());
 function launchProcessing(user: Identity, meetingId: string, language: MeetingLanguage) {
   if (running().has(meetingId)) return;
   const job = processMeeting(user, meetingId, language)
@@ -749,8 +749,8 @@ type LiveState = {
 export const liveEnabled = () => !/^(0|off|false|no)$/i.test(process.env.MEETING_LIVE_TRANSCRIPTION?.trim() || "");
 const liveFile = (meetingId: string, n: number, track: MeetingTrack) => `${stagingDir(meetingId, n)}/${track}.live.json`;
 const transcriptFile = (meetingId: string, n: number, track: MeetingTrack) => `${stagingDir(meetingId, n)}/${track}.transcript.json`;
-const liveRuntime = globalThis as typeof globalThis & { flowplanMeetingLive?: Map<string, { job: Promise<void>; again: boolean }> };
-const liveJobs = () => (liveRuntime.flowplanMeetingLive ??= new Map());
+const liveRuntime = globalThis as typeof globalThis & { unpauseMeetingLive?: Map<string, { job: Promise<void>; again: boolean }> };
+const liveJobs = () => (liveRuntime.unpauseMeetingLive ??= new Map());
 
 // One live job per track at a time; pieces that arrive meanwhile make it
 // run once more.
@@ -1208,7 +1208,7 @@ const assigneesInput = z.object({ notify: z.boolean() });
 // now, who may still read the page and were not told since. `notify`
 // false: nobody is told, the offer goes away.
 export async function confirmMeetingAssignees(user: Identity, meetingId: string, input: unknown) {
-  if (user.apiScope) throw new HttpError(403, "Das kann nur eine Person in Flowplan bestätigen.");
+  if (user.apiScope) throw new HttpError(403, "Das kann nur eine Person in Unpause bestätigen.");
   const b = assigneesInput.parse(input ?? {});
   const { row, page } = await meetingFor(user, meetingId, true);
   let told = 0;
@@ -1355,7 +1355,7 @@ export async function askMeeting(user: Identity, meetingId: string, input: unkno
     { workspaceId: page.workspace_id, pageId: page.id, rowId: row.row_id, signal },
   );
   // S-numbers → segment ids, so the answer's chips can open the passage.
-  response.headers.set("X-Flowplan-Segments", Buffer.from(JSON.stringify(used.map((s) => s.sid))).toString("base64"));
+  response.headers.set("X-Unpause-Segments", Buffer.from(JSON.stringify(used.map((s) => s.sid))).toString("base64"));
   return response;
 }
 
@@ -1448,8 +1448,8 @@ export async function deleteMeetingAudio(user: Identity, meetingId: string) {
 }
 
 export function startMeetingWorker() {
-  const timers = globalThis as typeof globalThis & { flowplanMeetingTimer?: ReturnType<typeof setInterval> };
-  if (timers.flowplanMeetingTimer) return;
+  const timers = globalThis as typeof globalThis & { unpauseMeetingTimer?: ReturnType<typeof setInterval> };
+  if (timers.unpauseMeetingTimer) return;
   const tick = async () => {
     try {
       await sweepMeetingAudio();
@@ -1457,8 +1457,8 @@ export function startMeetingWorker() {
       console.error("Besprechungsaudio konnte nicht aufgeräumt werden", error);
     }
   };
-  timers.flowplanMeetingTimer = setInterval(() => void tick(), 60 * 60_000);
-  timers.flowplanMeetingTimer.unref();
+  timers.unpauseMeetingTimer = setInterval(() => void tick(), 60 * 60_000);
+  timers.unpauseMeetingTimer.unref();
   void tick();
 }
 

@@ -1,7 +1,7 @@
 // Turbopack loader for @phosphor-icons/react (next.config.ts, turbopack.rules):
 // every icon brings its paths in six weights (thin, light, regular, bold,
 // fill, duotone) – about 1 KB gzip per icon, some 300 icons in the shared
-// JavaScript. Flowplan draws icons only in the weights WEIGHTS names; the
+// JavaScript. Unpause draws icons only in the weights WEIGHTS names; the
 // other entries of an icon's weight map (dist/defs/<Icon>.es.js) go.
 // tests/icon-weights.test.ts checks that the code asks for no other weight.
 //

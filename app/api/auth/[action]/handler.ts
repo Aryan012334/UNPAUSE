@@ -110,7 +110,7 @@ import {
 } from "@/lib/desktop-sign-in";
 
 // The pending passkey ceremony of this browser (5 minutes).
-const WEBAUTHN_COOKIE = "flowplan_webauthn";
+const WEBAUTHN_COOKIE = "unpause_webauthn";
 async function rememberChallenge(token: string) {
   (await cookies()).set(WEBAUTHN_COOKIE, token, {
     httpOnly: true,
@@ -128,7 +128,7 @@ async function takeChallengeCookie() {
 }
 // A sign-in waiting for its second step (lib/two-factor.ts): a signed
 // token, not a session, for five minutes and only for /api/auth.
-const PENDING_COOKIE = "flowplan_2fa";
+const PENDING_COOKIE = "unpause_2fa";
 async function rememberPending(token: string) {
   (await cookies()).set(PENDING_COOKIE, token, {
     httpOnly: true,
@@ -179,7 +179,7 @@ async function finishSsoSignIn(userId: string, sso: OidcProfile, remember: boole
   await issueSession(userId, groups, undefined, { remember, sso: true });
 }
 // A first SSO sign-in waiting to be connected to an existing account.
-const LINK_COOKIE = "flowplan_link";
+const LINK_COOKIE = "unpause_link";
 // "Stay signed in on this device" from the sign-in form.
 const wantsRemember = (input: unknown) => !!input && typeof input === "object" && (input as { remember?: unknown }).remember === true;
 import { clientAddress } from "@/lib/client-address";
@@ -227,7 +227,7 @@ async function handleGET(
         returnTo,
         params.get("remember") === "1" ? 1 : 0,
       );
-      (await cookies()).set("flowplan_oidc", flow, {
+      (await cookies()).set("unpause_oidc", flow, {
         httpOnly: true,
         secure: appUrl().startsWith("https:"),
         sameSite: "lax",
@@ -256,7 +256,7 @@ async function handleGET(
       if (!isDesktopChallenge(challenge))
         return desktopPage(locale, {
           title: say("Link ungültig", "Invalid link"),
-          text: say("Starte die Anmeldung noch einmal in der Flowplan-App.", "Start signing in again from the Flowplan app."),
+          text: say("Starte die Anmeldung noch einmal in der Unpause-App.", "Start signing in again from the Unpause app."),
         });
       // The sheet of the app reached the instance (#109: tells a sign-in the
       // app never opened from one that failed later).
@@ -271,10 +271,10 @@ async function handleGET(
       }
       // Signed in: one click confirms – nothing is handed over unasked.
       return desktopPage(locale, {
-        title: say("Bei der Flowplan-App anmelden", "Sign in to the Flowplan app"),
+        title: say("Bei der Unpause-App anmelden", "Sign in to the Unpause app"),
         text: say(
-          `Du bist als ${user.name} (${user.email}) angemeldet. Die Flowplan-App wird mit diesem Konto verbunden.`,
-          `You are signed in as ${user.name} (${user.email}). The Flowplan app will use this account.`,
+          `Du bist als ${user.name} (${user.email}) angemeldet. Die Unpause-App wird mit diesem Konto verbunden.`,
+          `You are signed in as ${user.name} (${user.email}). The Unpause app will use this account.`,
         ),
         body: `<form method="post" action="/api/auth/desktop"><input type="hidden" name="challenge" value="${escapeHtml(challenge)}"><button class="button">${say("In der App anmelden", "Sign in to the app")}</button></form><small>${say("Nicht gestartet? Dann schließe dieses Fenster einfach.", "Didn't start this? Just close this window.")}</small>`,
       });
@@ -285,15 +285,15 @@ async function handleGET(
       const jar = await cookies();
       // Only the browser that signed up keeps its password; elsewhere the
       // owner sets one now (lib/local-auth.ts).
-      const confirmed = await verifyEmail(token, jar.get("flowplan_verify")?.value);
+      const confirmed = await verifyEmail(token, jar.get("unpause_verify")?.value);
       if (confirmed?.setPassword) return NextResponse.redirect(new URL(`/reset?token=${confirmed.setPassword}&confirmed=1`, appUrl()));
       const userId = confirmed?.userId;
       // Confirmed: signed in right away in the browser that signed up. An
       // account with an authenticator app always signs in with its code, and
       // one that signs in through SSO only (OIDC_LINKED_SSO_ONLY) there.
-      const here = !!userId && jar.get("flowplan_verify")?.value === userId && !(await totpEnabled(userId)) && !(await ssoOnlyAccount(userId));
+      const here = !!userId && jar.get("unpause_verify")?.value === userId && !(await totpEnabled(userId)) && !(await ssoOnlyAccount(userId));
       if (userId && here) {
-        jar.delete("flowplan_verify");
+        jar.delete("unpause_verify");
         await signIn(userId, await localGroups(userId));
       }
       return NextResponse.redirect(
@@ -302,8 +302,8 @@ async function handleGET(
     }
     if (action === "callback") {
       const jar = await cookies(),
-        flow = jar.get("flowplan_oidc")?.value;
-      jar.delete("flowplan_oidc");
+        flow = jar.get("unpause_oidc")?.value;
+      jar.delete("unpause_oidc");
       if (!flow) throw new HttpError(400, "Anmeldung abgelaufen.");
       const f = await one<{
         state: string;
@@ -410,10 +410,10 @@ async function handlePOST(
       const response = desktopPage(locale, {
         title: say("Die Seite wurde nicht vollständig geladen", "The page did not load completely"),
         text: say(
-          "Für dieses Formular braucht Flowplan JavaScript, und das ist nicht angekommen. Lade die Seite neu und versuche es noch einmal. Passiert das wieder, prüfe, ob JavaScript erlaubt ist und ob die Adresse der Instanz (APP_URL) zu der passt, unter der du sie aufrufst – http oder https.",
-          "Flowplan needs JavaScript for this form, and it did not arrive. Reload the page and try again. If it happens again, check that JavaScript is allowed and that the instance's address (APP_URL) matches the one you open it with – http or https.",
+          "Für dieses Formular braucht Unpause JavaScript, und das ist nicht angekommen. Lade die Seite neu und versuche es noch einmal. Passiert das wieder, prüfe, ob JavaScript erlaubt ist und ob die Adresse der Instanz (APP_URL) zu der passt, unter der du sie aufrufst – http oder https.",
+          "Unpause needs JavaScript for this form, and it did not arrive. Reload the page and try again. If it happens again, check that JavaScript is allowed and that the instance's address (APP_URL) matches the one you open it with – http or https.",
         ),
-        body: `<a class="button" href="/">${escapeHtml(say("Zurück zu Flowplan", "Back to Flowplan"))}</a>`,
+        body: `<a class="button" href="/">${escapeHtml(say("Zurück zu Unpause", "Back to Unpause"))}</a>`,
       });
       return new Response(response.body, { status: 400, headers: response.headers });
     }
@@ -436,7 +436,7 @@ async function handlePOST(
       const user = await upsertUser(
         "local-development",
         "Alex Morgan",
-        "alex@flowplan.local",
+        "alex@unpause.local",
       );
       await ensureWorkspace(user.id);
       // In development the demo account administers the instance.
@@ -464,19 +464,19 @@ async function handlePOST(
       if (!user || user.demo || user.apiScope || user.twoFactorSetup || !isDesktopChallenge(challenge))
         return desktopPage(locale, {
           title: say("Anmeldung abgelaufen", "Sign-in expired"),
-          text: say("Starte die Anmeldung noch einmal in der Flowplan-App.", "Start signing in again from the Flowplan app."),
+          text: say("Starte die Anmeldung noch einmal in der Unpause-App.", "Start signing in again from the Unpause app."),
         });
       const code = await createDesktopCode(user.id, user.groups, challenge, await sessionStartedAt((await cookies()).get(cookieName)?.value));
-      const link = `flowplan://sign-in?${new URLSearchParams({ server: new URL(appUrl()).origin, challenge, code })}`;
+      const link = `unpause://sign-in?${new URLSearchParams({ server: new URL(appUrl()).origin, challenge, code })}`;
       return desktopPage(locale, {
         title: say("Zurück zur App", "Back to the app"),
         text: say(
-          "Die Flowplan-App übernimmt die Anmeldung. Falls dein Browser fragt, erlaube das Öffnen der App.",
-          "The Flowplan app takes over the sign-in. If your browser asks, allow it to open the app.",
+          "Die Unpause-App übernimmt die Anmeldung. Falls dein Browser fragt, erlaube das Öffnen der App.",
+          "The Unpause app takes over the sign-in. If your browser asks, allow it to open the app.",
         ),
-        // The code is also shown as text: on Linux without a flowplan://
+        // The code is also shown as text: on Linux without a unpause://
         // handler (bare AppImage) the app offers a field to paste it into.
-        body: `<a class="button" href="${escapeHtml(link)}">${say("Flowplan-App öffnen", "Open the Flowplan app")}</a><small>${say("Danach kannst du dieses Fenster schließen. Der Link gilt eine Minute.", "You can close this window afterwards. The link is valid for one minute.")}</small><p class="code-hint"><small>${say("Öffnet sich die App nicht, kopiere diesen Code in das Feld „Code einfügen“ der App:", "If the app does not open, copy this code into the app's “Paste code” field:")}</small></p><div class="code-row"><code id="code">${escapeHtml(code)}</code><button type="button" class="copy" data-copy="code" data-label="${say("Kopieren", "Copy")}" data-done="${say("Kopiert", "Copied")}">${say("Kopieren", "Copy")}</button></div>`,
+        body: `<a class="button" href="${escapeHtml(link)}">${say("Unpause-App öffnen", "Open the Unpause app")}</a><small>${say("Danach kannst du dieses Fenster schließen. Der Link gilt eine Minute.", "You can close this window afterwards. The link is valid for one minute.")}</small><p class="code-hint"><small>${say("Öffnet sich die App nicht, kopiere diesen Code in das Feld „Code einfügen“ der App:", "If the app does not open, copy this code into the app's “Paste code” field:")}</small></p><div class="code-row"><code id="code">${escapeHtml(code)}</code><button type="button" class="copy" data-copy="code" data-label="${say("Kopieren", "Copy")}" data-done="${say("Kopiert", "Copied")}">${say("Kopieren", "Copy")}</button></div>`,
         refresh: link,
         copyScript: true,
       });
@@ -516,7 +516,7 @@ async function handlePOST(
       // browser is remembered: the link signs in only here, so a link sent
       // to someone else cannot sign them into a stranger's account.
       if (pending) {
-        (await cookies()).set("flowplan_verify", user.id, { httpOnly: true, secure: appUrl().startsWith("https:"), sameSite: "lax", path: "/api/auth", maxAge: 7 * 86400 });
+        (await cookies()).set("unpause_verify", user.id, { httpOnly: true, secure: appUrl().startsWith("https:"), sameSite: "lax", path: "/api/auth", maxAge: 7 * 86400 });
         return NextResponse.json({ ok: true, pending: true, email: user.email });
       }
       await signIn(user.id, groups, false, await provesApp({ via: "form", userId: user.id, input, agent }));
@@ -706,7 +706,7 @@ async function handlePOST(
           user.id,
           hash(jar.get(cookieName)!.value),
         );
-        jar.set("flowplan_oidc", flow, { httpOnly: true, secure: appUrl().startsWith("https:"), sameSite: "lax", path: "/", maxAge: 600 });
+        jar.set("unpause_oidc", flow, { httpOnly: true, secure: appUrl().startsWith("https:"), sameSite: "lax", path: "/", maxAge: 600 });
         const url = oidc.buildAuthorizationUrl(c, {
           redirect_uri: `${appUrl()}/api/auth/callback`,
           scope: process.env.OIDC_SCOPES || "openid profile email groups",

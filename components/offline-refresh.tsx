@@ -17,8 +17,8 @@ import {
   type OfflineMarker,
 } from "./offline";
 
-// Sent by the app (flowplan-app src/bridge-script.ts offlineRefreshScript).
-const APP_REFRESH = "flowplan:offline-refresh";
+// Sent by the app (unpause-app src/bridge-script.ts offlineRefreshScript).
+const APP_REFRESH = "unpause:offline-refresh";
 const MINUTE = 60_000,
   HOUR = 60 * MINUTE;
 const INTERVAL = 6 * HOUR;
@@ -77,7 +77,7 @@ export function useOfflineRefresh(userId: string, online: boolean, quiet: boolea
     }, 10 * MINUTE);
     // Periodic Background Sync with the app open: this window refreshes.
     const message = (e: MessageEvent) => {
-      if (e.data?.type === "flowplan-offline-refresh") void run(MINUTE);
+      if (e.data?.type === "unpause-offline-refresh") void run(MINUTE);
     };
     // The iPhone and iPad app asks when it comes to the foreground (and in
     // its background task, when iOS lets the page run).

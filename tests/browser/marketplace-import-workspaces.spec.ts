@@ -6,7 +6,7 @@ import { join } from "node:path";
 // something in (as the move-page dialog does) – a viewer's workspace used to
 // be listed and refused only after choosing it.
 test("the marketplace import lists only writable workspaces", async ({ page }, info) => {
-  test.skip(!process.env.FLOWPLAN_DATA_DIR, "Needs the test server data directory.");
+  test.skip(!process.env.UNPAUSE_DATA_DIR, "Needs the test server data directory.");
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
   const origin = process.env.TEST_BASE_URL || "http://127.0.0.1:3000";
@@ -26,7 +26,7 @@ test("the marketplace import lists only writable workspaces", async ({ page }, i
   const byName = (name: string) => after.workspaces.find((w: { name: string }) => w.name === name) as { id: string };
   const readOnly = byName(`Nur lesen ${stamp}`);
   expect(byName(`Schreiben ${stamp}`)).toBeTruthy();
-  const db = new DatabaseSync(join(process.env.FLOWPLAN_DATA_DIR!, "flowplan.sqlite"));
+  const db = new DatabaseSync(join(process.env.UNPAUSE_DATA_DIR!, "unpause.sqlite"));
   db.exec("PRAGMA busy_timeout=5000;");
   db.prepare("UPDATE members SET role='viewer' WHERE workspace_id=? AND user_id=?").run(readOnly.id, boot.user.id);
   db.close();
@@ -51,7 +51,7 @@ test("the marketplace import lists only writable workspaces", async ({ page }, i
     }),
   );
   await page.goto("/#settings/data");
-  await page.getByLabel("Vorlage aus Datei importieren …").setInputFiles({ name: "notiz.flowplan-template", mimeType: "application/zip", buffer: Buffer.from("PK") });
+  await page.getByLabel("Vorlage aus Datei importieren …").setInputFiles({ name: "notiz.unpause-template", mimeType: "application/zip", buffer: Buffer.from("PK") });
   const dialog = page.getByRole("dialog", { name: "Vorlage übernehmen" });
   await expect(dialog.getByRole("heading", { name: "Besprechungsnotiz" })).toBeVisible({ timeout: 30_000 });
   const choice = dialog.getByRole("combobox", { name: "Arbeitsbereich", exact: true });

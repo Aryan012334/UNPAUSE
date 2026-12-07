@@ -38,8 +38,8 @@ const ANSWERS = [
     text: (_s, english, last) => {
       const day = last.match(/(?:goes live on|startet am|geht am) ([^.,:]+?)(?:[.,:]| live)/)?.[1];
       return english
-        ? `Flowplan 2.0 launches ${day ? `on ${day} ` : ""}in stages: beta customers get it first, everyone else about a week later. Marketing, support and docs go live together, and Mia makes the go/no-go call the day before.`
-        : `Flowplan 2.0 startet ${day ? `am ${day} ` : ""}in Stufen: zuerst die Beta-Kunden, eine Woche später alle anderen. Marketing, Support und Doku gehen gemeinsam live; Mia entscheidet am Vortag über das Go.`;
+        ? `Unpause 2.0 launches ${day ? `on ${day} ` : ""}in stages: beta customers get it first, everyone else about a week later. Marketing, support and docs go live together, and Mia makes the go/no-go call the day before.`
+        : `Unpause 2.0 startet ${day ? `am ${day} ` : ""}in Stufen: zuerst die Beta-Kunden, eine Woche später alle anderen. Marketing, Support und Doku gehen gemeinsam live; Mia entscheidet am Vortag über das Go.`;
     },
   },
   {

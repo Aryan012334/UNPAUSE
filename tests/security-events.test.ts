@@ -4,8 +4,8 @@ import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { Identity } from "../lib/types";
-process.env.FLOWPLAN_DATA_DIR = mkdtempSync(join(tmpdir(), "flowplan-security-"));
-process.env.FLOWPLAN_TRUSTED_PROXIES = "1";
+process.env.UNPAUSE_DATA_DIR = mkdtempSync(join(tmpdir(), "unpause-security-"));
+process.env.UNPAUSE_TRUSTED_PROXIES = "1";
 const { run, id, all, one, audit } = await import("../lib/db");
 const events = await import("../lib/security-events");
 const { noteRefusal, SECURITY_THRESHOLDS } = await import("../lib/security-detect");
@@ -84,7 +84,7 @@ test("the log line carries the address unless anonymous; OTLP records follow the
   const record = events.otlpRecord(event, "203.0.113.77");
   assert.equal(record.severityNumber, 13);
   assert.equal(record.timeUnixNano, `${event.at}000000`);
-  assert.ok(record.attributes.some((a) => a.key === "flowplan.network" && a.value.stringValue === "203.0.113.0/24"));
+  assert.ok(record.attributes.some((a) => a.key === "unpause.network" && a.value.stringValue === "203.0.113.0/24"));
   assert.deepEqual(events.otlpHeaders("api-key=abc,x-scope=flow%20plan"), { "api-key": "abc", "x-scope": "flow plan" });
 });
 
@@ -117,7 +117,7 @@ test("many accounts from one address is credential stuffing", async () => {
 
 test("a new device is told to the person; two countries in two hours are impossible travel", async () => {
   await reset();
-  process.env.FLOWPLAN_COUNTRY_HEADER = "x-country";
+  process.env.UNPAUSE_COUNTRY_HEADER = "x-country";
   const ben = await person("Ben");
   const t0 = Date.now() - 60_000;
   events.securityEvent("login.success", { actorId: ben.id, headers: headersFrom("198.51.100.1", { "x-country": "DE" }), at: t0 });
@@ -138,7 +138,7 @@ test("a new device is told to the person; two countries in two hours are impossi
   const english = englishMessage(notice!.body);
   assert.match(english, /^New sign-in to your account: .*iPhone.*\. Wasn't you\?/);
   assert.match(localizedMessage(notice!.body, "fr"), /^Nouvelle connexion à votre compte : .*iPhone/);
-  delete process.env.FLOWPLAN_COUNTRY_HEADER;
+  delete process.env.UNPAUSE_COUNTRY_HEADER;
 });
 
 test("activity log entries that matter become events; admin rights are an incident", async () => {

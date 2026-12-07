@@ -10,7 +10,7 @@ import { inDesktopApp, nativeApp } from "@/lib/native-app";
 import { useT } from "./i18n";
 
 const ICONS = { info: Info, promo: Megaphone, success: Sparkle, warning: Warning } as const;
-const inAnApp = () => typeof window !== "undefined" && (!!nativeApp() || inDesktopApp() || "FlowplanApp" in window);
+const inAnApp = () => typeof window !== "undefined" && (!!nativeApp() || inDesktopApp() || "UnpauseApp" in window);
 const external = (href: string) => /^https?:\/\//.test(href);
 
 function seen(id: string, clicked: boolean) {

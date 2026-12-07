@@ -39,8 +39,8 @@ type State = {
   sqliteDone: Promise<void> | null;
   hooks: DbHooks;
 };
-const holder = globalThis as unknown as { flowplanDbContext?: State };
-export const dbContext: State = (holder.flowplanDbContext ??= {
+const holder = globalThis as unknown as { unpauseDbContext?: State };
+export const dbContext: State = (holder.unpauseDbContext ??= {
   als: new AsyncLocalStorage<TxScope>(),
   sqliteActive: null,
   sqliteDone: null,
@@ -52,7 +52,7 @@ dbContext.hooks ??= {};
 // thread's connection), PostgreSQL with read-only transactions – and runs
 // none of the opening steps, migrations or maintenance; writes stay on the
 // main thread.
-export const readerThread = () => !isMainThread && (workerData as { flowplanDbReader?: unknown } | null)?.flowplanDbReader === true;
+export const readerThread = () => !isMainThread && (workerData as { unpauseDbReader?: unknown } | null)?.unpauseDbReader === true;
 // The transaction the caller runs in, if it is still open.
 export const currentTx = () => {
   const scope = dbContext.als.getStore();
@@ -114,7 +114,7 @@ export function postgresSessionUrl(env: Record<string, string | undefined> = pro
 // The schema (namespace) inside the Postgres database; tests use one per
 // process so parallel test files do not see each other.
 export function postgresSchema(): string {
-  const schema = process.env.FLOWPLAN_PG_SCHEMA?.trim() || "public";
-  if (!/^[a-z_][a-z0-9_]{0,62}$/.test(schema)) throw new Error(`FLOWPLAN_PG_SCHEMA is not a plain identifier: ${schema}`);
+  const schema = process.env.UNPAUSE_PG_SCHEMA?.trim() || "public";
+  if (!/^[a-z_][a-z0-9_]{0,62}$/.test(schema)) throw new Error(`UNPAUSE_PG_SCHEMA is not a plain identifier: ${schema}`);
   return schema;
 }

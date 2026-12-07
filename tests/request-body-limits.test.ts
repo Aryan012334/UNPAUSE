@@ -7,8 +7,8 @@ import { mkdtempSync, readdirSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
-process.env.FLOWPLAN_DATA_DIR = mkdtempSync(join(tmpdir(), "flowplan-request-body-"));
-process.env.APP_URL = "https://flowplan.example.test";
+process.env.UNPAUSE_DATA_DIR = mkdtempSync(join(tmpdir(), "unpause-request-body-"));
+process.env.APP_URL = "https://unpause.example.test";
 const { readBodyLimited, readJsonLimited } = await import("../lib/request-body");
 const tickets = await import("../app/api/tickets/[token]/handler");
 const auth = await import("../app/api/auth/[action]/handler");
@@ -26,40 +26,40 @@ function streamed(url: string, { length = true, mb = 2 } = {}) {
       c.enqueue(chunk);
     },
   });
-  const headers: Record<string, string> = { origin: "https://flowplan.example.test", "content-type": "application/json" };
+  const headers: Record<string, string> = { origin: "https://unpause.example.test", "content-type": "application/json" };
   if (length) headers["content-length"] = String(total);
   const req = new Request(url, { method: "POST", body, duplex: "half", headers } as RequestInit);
   return { req, counter };
 }
 
 test("readBodyLimited refuses a declared size above the limit without reading", async () => {
-  const { req, counter } = streamed("https://flowplan.example.test/x");
+  const { req, counter } = streamed("https://unpause.example.test/x");
   await assert.rejects(readBodyLimited(req, 64 * 1024), (e: { status?: number }) => e.status === 413);
   assert.ok(counter.sent <= 2 * CHUNK, `read ${counter.sent} bytes`);
 });
 
 test("readBodyLimited stops a chunked body at the limit", async () => {
-  const { req, counter } = streamed("https://flowplan.example.test/x", { length: false });
+  const { req, counter } = streamed("https://unpause.example.test/x", { length: false });
   await assert.rejects(readBodyLimited(req, 64 * 1024), (e: { status?: number }) => e.status === 413);
   assert.ok(counter.sent <= 64 * 1024 + 3 * CHUNK, `read ${counter.sent} bytes`);
 });
 
 test("readJsonLimited reads a small body and treats an empty one as {}", async () => {
-  const req = new Request("https://flowplan.example.test/x", { method: "POST", body: JSON.stringify({ a: 1 }) });
+  const req = new Request("https://unpause.example.test/x", { method: "POST", body: JSON.stringify({ a: 1 }) });
   assert.deepEqual(await readJsonLimited(req, 100), { a: 1 });
-  assert.deepEqual(await readJsonLimited(new Request("https://flowplan.example.test/x", { method: "POST" }), 100), {});
-  await assert.rejects(readJsonLimited(new Request("https://flowplan.example.test/x", { method: "POST", body: "{" }), 100), SyntaxError);
+  assert.deepEqual(await readJsonLimited(new Request("https://unpause.example.test/x", { method: "POST" }), 100), {});
+  await assert.rejects(readJsonLimited(new Request("https://unpause.example.test/x", { method: "POST", body: "{" }), 100), SyntaxError);
 });
 
 test("a ticket reply to an unknown link is refused before the body is read", async () => {
-  const { req, counter } = streamed("https://flowplan.example.test/api/tickets/nope");
+  const { req, counter } = streamed("https://unpause.example.test/api/tickets/nope");
   const res = await tickets.POST(req, { params: Promise.resolve({ token: "nope" }) });
   assert.equal(res.status, 404);
   assert.ok(counter.sent <= 2 * CHUNK, `read ${counter.sent} bytes`);
 });
 
 test("a well-formed but unknown ticket link is refused before reading a chunked body", async () => {
-  const { req, counter } = streamed("https://flowplan.example.test/api/tickets/x", { length: false });
+  const { req, counter } = streamed("https://unpause.example.test/api/tickets/x", { length: false });
   const res = await tickets.POST(req, { params: Promise.resolve({ token: "a".repeat(32) }) });
   assert.equal(res.status, 404);
   assert.ok(counter.sent <= 2 * CHUNK, `read ${counter.sent} bytes`);
@@ -76,7 +76,7 @@ test("the sign-in route reads every JSON body with a limit", () => {
 });
 
 test("the app's sign-in report stops reading a large body", async () => {
-  const { req, counter } = streamed("https://flowplan.example.test/api/auth/app-sign-in-report", { length: false });
+  const { req, counter } = streamed("https://unpause.example.test/api/auth/app-sign-in-report", { length: false });
   const res = await auth.POST(req, { params: Promise.resolve({ action: "app-sign-in-report" }) });
   assert.equal(res.status, 204);
   assert.ok(counter.sent <= 16 * 1024 + 3 * CHUNK, `read ${counter.sent} bytes`);
@@ -114,7 +114,7 @@ const chunkedCases: [string, string, string, number, (r: Request) => Promise<Res
 ];
 for (const [name, path, type, capMb, call] of chunkedCases)
   test(`${name}: a chunked body stops at the route's limit`, async () => {
-    const { req, counter } = streamed(`https://flowplan.example.test${path}`, { length: false, mb: 24 });
+    const { req, counter } = streamed(`https://unpause.example.test${path}`, { length: false, mb: 24 });
     req.headers.set("content-type", type);
     const res = await call(req);
     assert.equal(res.status, 413, `${name} answered ${res.status}`);
@@ -129,13 +129,13 @@ test("the general handler limits every other body while it is read", () => {
 });
 
 test("limitedRequest keeps a small body readable and stops a large chunked one", async () => {
-  const small = limitedRequest(new Request("https://flowplan.example.test/x", { method: "POST", body: "a=1&token=t", headers: { "content-type": "application/x-www-form-urlencoded" } }), 100);
+  const small = limitedRequest(new Request("https://unpause.example.test/x", { method: "POST", body: "a=1&token=t", headers: { "content-type": "application/x-www-form-urlencoded" } }), 100);
   assert.equal((await small.formData()).get("token"), "t");
-  assert.equal(limitedRequest(new Request("https://flowplan.example.test/x"), 1).body, null);
-  const { req, counter } = streamed("https://flowplan.example.test/x", { length: false });
+  assert.equal(limitedRequest(new Request("https://unpause.example.test/x"), 1).body, null);
+  const { req, counter } = streamed("https://unpause.example.test/x", { length: false });
   await assert.rejects(limitedRequest(req, 64 * 1024).text(), (e: { status?: number }) => e.status === 413);
   assert.ok(counter.sent <= 64 * 1024 + 4 * CHUNK, `read ${counter.sent} bytes`);
-  const declared = streamed("https://flowplan.example.test/x");
+  const declared = streamed("https://unpause.example.test/x");
   assert.throws(() => limitedRequest(declared.req, 64 * 1024), (e: { status?: number }) => e.status === 413);
 });
 
@@ -146,7 +146,7 @@ test("the clipper's save stops a chunked body at its limit", async () => {
   await run("INSERT INTO users(id,subject,name,email) VALUES(?,?,?,?)", uid, uid, "clip", "clip@example.test");
   const user = { id: uid, name: "clip", email: "clip@example.test", groups: [], isAdmin: false, disabled: 0, created_at: "" };
   const token = (await createApiToken(user as never, { name: "Browser", scope: "clipper" })).token;
-  const { req, counter } = streamed("https://flowplan.example.test/api/clipper/save", { length: false, mb: 24 });
+  const { req, counter } = streamed("https://unpause.example.test/api/clipper/save", { length: false, mb: 24 });
   req.headers.set("authorization", `Bearer ${token}`);
   const res = await clipper.POST(req, P({ action: "save" }));
   assert.equal(res.status, 413);

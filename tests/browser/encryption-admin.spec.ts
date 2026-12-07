@@ -20,7 +20,7 @@ test("the encryption status is shown in the administration", async ({ page }, in
     await expect(section).toContainText("Verschlüsselung an");
     await expect(section).toContainText(admin.encryption.keyId);
     if (admin.encryption.litestream && !admin.encryption.litestreamSseC) await expect(section.locator(".callout.warning")).toContainText("unverschlüsselt");
-  } else await expect(section).toContainText("Aus. Mit FLOWPLAN_ENCRYPTION_KEY");
+  } else await expect(section).toContainText("Aus. Mit UNPAUSE_ENCRYPTION_KEY");
   await section.scrollIntoViewIfNeeded();
   await page.screenshot({ path: "test-results/encryption-admin.png" });
   // The scheduled backup says whether it is encrypted (Speicher & Sicherung);

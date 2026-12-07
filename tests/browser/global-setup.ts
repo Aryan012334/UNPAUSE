@@ -4,7 +4,7 @@ import { testServers } from "./test-servers";
 // Every spec signs in as the development demo account (POST /api/auth/demo).
 // On a fresh data directory that account has not been through the
 // introduction, so the first spec of a run (of a CI shard) gets "Willkommen
-// bei Flowplan" over the page – once it has loaded, on top of whatever the
+// bei Unpause" over the page – once it has loaded, on top of whatever the
 // spec opened. Marked as done here once, the specs no longer depend on which
 // one runs first. Specs about the introduction open it themselves or use
 // an account of their own. With TEST_SERVERS, on every worker's server.

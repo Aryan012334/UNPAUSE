@@ -128,7 +128,7 @@ function spansHtml(spans: Span[]) {
       if (s.bold) html = `<b>${html}</b>`;
       if (s.italic) html = `<i>${html}</i>`;
       if (s.underline) html = `<u>${html}</u>`;
-      // A mention is its title as text: its address only works inside Flowplan.
+      // A mention is its title as text: its address only works inside Unpause.
       if (s.href && parseMention(s.href)) html = `<span style="text-decoration:underline">${html}</span>`;
       else if (s.href) html = `<a href="${escape(s.href)}" style="color:inherit;text-decoration:underline">${html}</a>`;
       return html;

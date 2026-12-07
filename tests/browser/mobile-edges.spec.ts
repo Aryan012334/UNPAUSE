@@ -129,7 +129,7 @@ const context = (browser: Browser, width: number, height: number, touch: boolean
     hasTouch: touch,
     locale: "de-DE",
     extraHTTPHeaders: { "Accept-Language": "de-DE,de;q=0.9" },
-    storageState: { cookies: [], origins: [{ origin, localStorage: [{ name: "flowplan-offline-offer", value: "never" }] }] },
+    storageState: { cookies: [], origins: [{ origin, localStorage: [{ name: "unpause-offline-offer", value: "never" }] }] },
   });
 
 test("fields are 16 px on phones and touch screens, so iOS does not zoom into them", async ({ browser }, info) => {

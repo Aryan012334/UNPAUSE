@@ -8,7 +8,7 @@ import { join } from "node:path";
 import { createHash, randomUUID } from "node:crypto";
 import type { Identity } from "../lib/types";
 
-process.env.FLOWPLAN_DATA_DIR = mkdtempSync(join(tmpdir(), "flowplan-idempotency-"));
+process.env.UNPAUSE_DATA_DIR = mkdtempSync(join(tmpdir(), "unpause-idempotency-"));
 const { id, one, all, run } = await import("../lib/db");
 const { command, bootstrap, database } = await import("../lib/api");
 const { createWorkspace } = await import("../lib/seed");
@@ -27,7 +27,7 @@ async function account(name: string) {
   await run("INSERT INTO users(id,subject,name,email) VALUES(?,?,?,?)", uid, uid, name, `${name}@example.test`);
   await run("INSERT INTO sessions(token,user_id,groups_json,expires) VALUES(?,?,?,?)", sha(cookie), uid, "[]", Date.now() + 3600_000);
   const user = { id: uid, name, email: `${name}@example.test`, groups: [], isAdmin: false, disabled: 0, created_at: "" } as unknown as Identity;
-  return { user, cookie, auth: { cookie: `flowplan_session=${cookie}` } as Record<string, string> };
+  return { user, cookie, auth: { cookie: `unpause_session=${cookie}` } as Record<string, string> };
 }
 const owner = await account("idem-owner"),
   other = await account("idem-other");

@@ -13,7 +13,7 @@ import { join } from "node:path";
 import { createHash, randomBytes, randomUUID } from "node:crypto";
 import type { Identity } from "../lib/types";
 
-process.env.FLOWPLAN_DATA_DIR = mkdtempSync(join(tmpdir(), "flowplan-wf-push-"));
+process.env.UNPAUSE_DATA_DIR = mkdtempSync(join(tmpdir(), "unpause-wf-push-"));
 const { run, one, id } = await import("../lib/db");
 const { drainWorkflows } = await import("../lib/workflows/queue");
 const { flushPushQueue } = await import("../lib/push");

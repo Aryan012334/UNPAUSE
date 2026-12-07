@@ -12,7 +12,7 @@ import { join } from "node:path";
 import pg from "pg";
 import { onPostgres } from "./helpers/backend";
 
-process.env.FLOWPLAN_DATA_DIR = mkdtempSync(join(tmpdir(), "flowplan-pg-failover-"));
+process.env.UNPAUSE_DATA_DIR = mkdtempSync(join(tmpdir(), "unpause-pg-failover-"));
 const { createPostgresDb, isConnectionError, isReadOnlyError, postgresConnectionOptions, retrySafe } = await import("../lib/db-driver/postgres");
 const { dbContext, postgresSchema } = await import("../lib/db-driver/context");
 // The app's hook before each commit (two-way relations, lib/db.ts) would
@@ -129,14 +129,14 @@ test("which failures are the connection's (and drop it) and which mean a read-on
 
 test("pool settings: keepalive, a client-side limit above statement_timeout, idle connections closed", () => {
   assert.deepEqual(postgresConnectionOptions({}), { keepAlive: 10_000, queryTimeout: 125_000, idleTimeout: 30_000 });
-  assert.equal(postgresConnectionOptions({ FLOWPLAN_PG_STATEMENT_TIMEOUT: "60000" }).queryTimeout, 65_000);
-  assert.equal(postgresConnectionOptions({ FLOWPLAN_PG_STATEMENT_TIMEOUT: "0" }).queryTimeout, 0, "no server limit: none on the client either");
-  assert.equal(postgresConnectionOptions({ FLOWPLAN_PG_QUERY_TIMEOUT: "0" }).queryTimeout, 0);
-  assert.equal(postgresConnectionOptions({ FLOWPLAN_PG_QUERY_TIMEOUT: "200000" }).queryTimeout, 200_000);
-  assert.equal(postgresConnectionOptions({ FLOWPLAN_PG_KEEPALIVE: "off" }).keepAlive, 0);
-  assert.equal(postgresConnectionOptions({ FLOWPLAN_PG_KEEPALIVE: "5000" }).keepAlive, 5_000);
-  assert.equal(postgresConnectionOptions({ FLOWPLAN_PG_IDLE_TIMEOUT: "60000" }).idleTimeout, 60_000);
-  assert.throws(() => postgresConnectionOptions({ FLOWPLAN_PG_KEEPALIVE: "soon" }), /milliseconds/);
+  assert.equal(postgresConnectionOptions({ UNPAUSE_PG_STATEMENT_TIMEOUT: "60000" }).queryTimeout, 65_000);
+  assert.equal(postgresConnectionOptions({ UNPAUSE_PG_STATEMENT_TIMEOUT: "0" }).queryTimeout, 0, "no server limit: none on the client either");
+  assert.equal(postgresConnectionOptions({ UNPAUSE_PG_QUERY_TIMEOUT: "0" }).queryTimeout, 0);
+  assert.equal(postgresConnectionOptions({ UNPAUSE_PG_QUERY_TIMEOUT: "200000" }).queryTimeout, 200_000);
+  assert.equal(postgresConnectionOptions({ UNPAUSE_PG_KEEPALIVE: "off" }).keepAlive, 0);
+  assert.equal(postgresConnectionOptions({ UNPAUSE_PG_KEEPALIVE: "5000" }).keepAlive, 5_000);
+  assert.equal(postgresConnectionOptions({ UNPAUSE_PG_IDLE_TIMEOUT: "60000" }).idleTimeout, 60_000);
+  assert.throws(() => postgresConnectionOptions({ UNPAUSE_PG_KEEPALIVE: "soon" }), /milliseconds/);
   const { pool } = fakeDb({ keepAlive: 10_000, idleTimeout: 30_000 });
   assert.equal(pool.config?.keepAlive, true);
   assert.equal(pool.config?.keepAliveInitialDelayMillis, 10_000);

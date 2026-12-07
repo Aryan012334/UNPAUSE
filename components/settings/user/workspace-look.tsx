@@ -2,7 +2,7 @@
 // Settings → Arbeitsbereich → Erscheinungsbild (#196): the workspace's
 // accent colour, the logo's colour (#591), background tint and typefaces, with a preview in light and
 // dark, and the faces its owners uploaded. Owners change it; everyone sees
-// it (each person may choose Flowplan's own look or their own colours in
+// it (each person may choose Unpause's own look or their own colours in
 // Darstellung & Sprache, #796; the pickers are shared: ./look-pickers.tsx).
 // No custom CSS: lib/workspace-theme.ts says why.
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
@@ -34,7 +34,7 @@ import { PublishButton } from "../../marketplace";
 import { BrandMark } from "../../brand-mark";
 import { AccentPicker, BackgroundPicker, SWATCHES } from "./look-pickers";
 
-// Flowplan's own colours (app/globals.css), for the preview of the default.
+// Unpause's own colours (app/globals.css), for the preview of the default.
 const DEFAULT_COLOURS: Record<Mode, { text: string; muted: string; blue: string; blueLight: string; onAccent: string }> = {
   light: { text: "#1d1c22", muted: "#6f6b78", blue: "#3b3fd8", blueLight: "#ecebfc", onAccent: "#ffffff" },
   dark: { text: "#ecebf1", muted: "#8e8a98", blue: "#959bff", blueLight: "#2a2a55", onAccent: "#121117" },
@@ -105,12 +105,12 @@ export default function WorkspaceLookSection() {
         description={
           owner
             ? t(
-                "Gilt für alle in diesem Arbeitsbereich, für seine veröffentlichten Seiten und Formulare. Hell oder dunkel wählt jede Person selbst, und jede kann für sich Flowplans eigene Darstellung oder eigene Farben wählen.",
-                "Applies to everyone in this workspace and to its published pages and forms. Light or dark stays each person's choice, and anyone can choose Flowplan's own look or their own colours for themselves.",
+                "Gilt für alle in diesem Arbeitsbereich, für seine veröffentlichten Seiten und Formulare. Hell oder dunkel wählt jede Person selbst, und jede kann für sich Unpauses eigene Darstellung oder eigene Farben wählen.",
+                "Applies to everyone in this workspace and to its published pages and forms. Light or dark stays each person's choice, and anyone can choose Unpause's own look or their own colours for themselves.",
               )
             : t(
-                "Nur Eigentümer ändern das Erscheinungsbild. Für dich selbst kannst du unter Darstellung & Sprache Flowplans eigene Darstellung oder eigene Farben wählen.",
-                "Only owners change the appearance. For yourself, you can choose Flowplan's own look or your own colours under Appearance & language.",
+                "Nur Eigentümer ändern das Erscheinungsbild. Für dich selbst kannst du unter Darstellung & Sprache Unpauses eigene Darstellung oder eigene Farben wählen.",
+                "Only owners change the appearance. For yourself, you can choose Unpause's own look or your own colours under Appearance & language.",
               )
         }
         actions={

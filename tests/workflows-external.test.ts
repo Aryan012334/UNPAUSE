@@ -15,9 +15,9 @@ import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
-process.env.FLOWPLAN_DATA_DIR = mkdtempSync(join(tmpdir(), "flowplan-wf-ext-"));
+process.env.UNPAUSE_DATA_DIR = mkdtempSync(join(tmpdir(), "unpause-wf-ext-"));
 process.env.SMTP_HOST = "smtp.test.invalid";
-process.env.FLOWPLAN_WORKFLOW_HTTP_ALLOW_PRIVATE = "true";
+process.env.UNPAUSE_WORKFLOW_HTTP_ALLOW_PRIVATE = "true";
 const { run, one, all, id } = await import("../lib/db");
 const { drainWorkflows } = await import("../lib/workflows/queue");
 const { receiveWorkflowHook, hookSignature } = await import("../lib/workflows/inbound");
@@ -99,7 +99,7 @@ test("http: a credential goes to its host only, never into run data; redirects e
   const call = api.seen.at(-1)!;
   assert.equal(call.url, "/items/..%2F..%2F%40evil.test%2Fx%3Fy%3D1%23z");
   assert.equal(call.headers.authorization, `Bearer ${TOKEN}`);
-  assert.equal(call.headers["user-agent"], "Flowplan-Workflow/1.0");
+  assert.equal(call.headers["user-agent"], "Unpause-Workflow/1.0");
   assert.equal(call.headers["idempotency-key"], `${r.id}:${h.id}:`);
   // The answer echoes the token: redacted in what the run keeps.
   const stored = JSON.stringify(await all("SELECT input,output,error FROM workflow_steps WHERE run_id=?", r.id));
@@ -209,7 +209,7 @@ test("MCP: test_workflow is an offline dry run – no GET “also in dry runs”
   await act({ action: "workflow.draft", pageId, graph: chain(t, h, mail) });
   const calls = api.seen.length;
   const mails = Number((await one<{ n: number }>("SELECT COUNT(*) n FROM mail_queue"))!.n);
-  // In Flowplan a GET marked "also in dry runs" is sent in a dry run …
+  // In Unpause a GET marked "also in dry runs" is sent in a dry run …
   const local = await act({ action: "workflow.test", pageId, mode: "dry", data: { kind: "sample" } });
   await drainWorkflows();
   assert.equal(api.seen.length, calls + 1);
@@ -228,7 +228,7 @@ test("MCP: test_workflow is an offline dry run – no GET “also in dry runs”
   assert.equal(Number((await one<{ n: number }>("SELECT COUNT(*) n FROM mail_queue"))!.n), mails);
   // The command itself: offline only as a dry run.
   await assert.rejects(act({ action: "workflow.test", pageId, mode: "test", offline: true }), /Probelauf/);
-  // The hints: testing and starting reach beyond Flowplan.
+  // The hints: testing and starting reach beyond Unpause.
   const listed = (await handleMcpMessage(client, { jsonrpc: "2.0", id: ++n, method: "tools/list" })) as unknown as { result: { tools: { name: string; annotations: { openWorldHint: boolean; readOnlyHint: boolean } }[] } };
   const hint = (name: string) => listed.result.tools.find((x) => x.name === name)!.annotations;
   assert.equal(hint("test_workflow").openWorldHint, true);
@@ -261,7 +261,7 @@ test("http: a server trickling an endless answer cannot hold the step past its t
   }
 });
 
-test("http: the host is fixed text; the switches FLOWPLAN_WORKFLOW_HTTP and the host list", async () => {
+test("http: the host is fixed text; the switches UNPAUSE_WORKFLOW_HTTP and the host list", async () => {
   const { pageId, t, h } = await httpWorkflow("HTTP 3", { url: "https://{{Start.inputs.id}}/x" });
   const issues = (await act({ action: "workflow.validate", pageId, graph: chain(t, { ...h, config: { url: `https://{{${t.id}.inputs.id}}/x` } }) })).issues.map((i: { code: string }) => i.code);
   assert.ok(issues.includes("http_host"));
@@ -286,7 +286,7 @@ test("http: the host is fixed text; the switches FLOWPLAN_WORKFLOW_HTTP and the 
 });
 
 test("SSRF: internal addresses are refused on every path (literal, mapped, decimal, DNS) and recorded", async () => {
-  process.env.FLOWPLAN_WORKFLOW_HTTP_ALLOW_PRIVATE = "false";
+  process.env.UNPAUSE_WORKFLOW_HTTP_ALLOW_PRIVATE = "false";
   try {
     const t = node("trigger.manual", { inputs: [] }, "Start");
     const targets = [
@@ -332,7 +332,7 @@ test("SSRF: internal addresses are refused on every path (literal, mapped, decim
     await securityWritesSettled();
     assert.ok(Number((await one<{ n: number }>("SELECT COUNT(*) n FROM security_events WHERE kind='blocked.ssrf'"))!.n) >= targets.length - 2);
   } finally {
-    process.env.FLOWPLAN_WORKFLOW_HTTP_ALLOW_PRIVATE = "true";
+    process.env.UNPAUSE_WORKFLOW_HTTP_ALLOW_PRIVATE = "true";
   }
 });
 
@@ -348,7 +348,7 @@ async function hookWorkflow(mode: "signed" | "token") {
 }
 const post = async (token: string, body: string, headers: Record<string, string> = {}, now = Date.now()) =>
   await receiveWorkflowHook({ token, headers: new Headers({ "content-type": "application/json", ...headers }), body: Buffer.from(body), query: new URLSearchParams("a=1"), now });
-const signed = (secret: string, body: string, ts = Math.floor(Date.now() / 1000)) => ({ "x-flowplan-timestamp": String(ts), "x-flowplan-signature": `sha256=${hookSignature(secret, String(ts), body)}` });
+const signed = (secret: string, body: string, ts = Math.floor(Date.now() / 1000)) => ({ "x-unpause-timestamp": String(ts), "x-unpause-signature": `sha256=${hookSignature(secret, String(ts), body)}` });
 
 test("webhook, signed: valid → 202 with the run; wrong, old, missing → 401 and a security event; a replay → the first run", async () => {
   const { pageId, set, token, secret, url } = await hookWorkflow("signed");
@@ -363,12 +363,12 @@ test("webhook, signed: valid → 202 with the run; wrong, old, missing → 401 a
   await drainWorkflows();
   assert.equal((await outputOf(ok.runId!, set.id)).who, "Ada");
   const trig = await one<{ output: string }>("SELECT output FROM workflow_steps WHERE run_id=? AND input IS NULL ORDER BY created_at LIMIT 1", ok.runId);
-  assert.ok(trig && !trig.output.includes("x-flowplan-signature"), "the signature is not kept");
+  assert.ok(trig && !trig.output.includes("x-unpause-signature"), "the signature is not kept");
   // The same delivery again (the sender's retry): the first run, nothing new.
   const again = await post(token, body, first);
   assert.equal(again.status, 200);
   assert.equal(again.runId, ok.runId);
-  await assert.rejects(post(token, body, { ...signed(secret, body), "x-flowplan-signature": `sha256=${"0".repeat(64)}` }), /Signatur ungültig/);
+  await assert.rejects(post(token, body, { ...signed(secret, body), "x-unpause-signature": `sha256=${"0".repeat(64)}` }), /Signatur ungültig/);
   await assert.rejects(post(token, body, signed(secret, body, Math.floor(Date.now() / 1000) - 600)), /Signatur ungültig/);
   await assert.rejects(post(token, body), /Signatur ungültig/);
   await assert.rejects(post(token, body, signed("whsec_other", body)), /Signatur ungültig/);
@@ -394,7 +394,7 @@ test("webhook, signed: valid → 202 with the run; wrong, old, missing → 401 a
   assert.equal(fresh.status, 202);
   assert.ok(await one("SELECT 1 FROM audit WHERE action='workflow.hook.rotated' AND resource_id=?", pageId));
   // A call from a workflow of this instance carries its depth: beyond the limit no run.
-  const deep = await post(rotated.url.split("/").pop(), body, { ...signed(rotated.secret, body, Math.floor(Date.now() / 1000) + 3), "x-flowplan-depth": "6" });
+  const deep = await post(rotated.url.split("/").pop(), body, { ...signed(rotated.secret, body, Math.floor(Date.now() / 1000) + 3), "x-unpause-depth": "6" });
   assert.equal(deep.status, 429);
   assert.equal(deep.runId, null);
   // Editors see the address, readers not.
@@ -588,13 +588,13 @@ test("update to 0.10.0: an instance whose active workflows mail addresses from p
   assert.equal((await adminWorkflows(admin)).limits.externalMailDynamic, false, "a decision is never overwritten");
   // The environment decides too.
   await act({ action: "admin.workflowLimits", limits: { externalMailDynamic: null } }, admin);
-  process.env.FLOWPLAN_WORKFLOW_EXTERNAL_MAIL_DYNAMIC = "off";
+  process.env.UNPAUSE_WORKFLOW_EXTERNAL_MAIL_DYNAMIC = "off";
   try {
     await rerun();
     assert.equal((await adminWorkflows(admin)).limits.externalMailDynamic, false);
     assert.equal((await adminWorkflows(admin)).mailMigration, null);
   } finally {
-    delete process.env.FLOWPLAN_WORKFLOW_EXTERNAL_MAIL_DYNAMIC;
+    delete process.env.UNPAUSE_WORKFLOW_EXTERNAL_MAIL_DYNAMIC;
   }
   // Paused workflows count, drafts and fixed addresses do not.
   await act({ action: "workflow.pause", pageId });

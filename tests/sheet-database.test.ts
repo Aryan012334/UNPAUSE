@@ -14,8 +14,8 @@ import { join } from "node:path";
 import { ZipFile } from "yazl";
 import type { Field, Identity } from "../lib/types";
 
-const dir = mkdtempSync(join(tmpdir(), "flowplan-sheet-database-"));
-process.env.FLOWPLAN_DATA_DIR = dir;
+const dir = mkdtempSync(join(tmpdir(), "unpause-sheet-database-"));
+process.env.UNPAUSE_DATA_DIR = dir;
 const { all, one, run, id } = await import("../lib/db");
 const { command, bootstrap } = await import("../lib/api");
 const { createWorkspace } = await import("../lib/seed");
@@ -168,13 +168,13 @@ test("the import route: the database's write rights, only .xlsx, the sheet asked
   await refused(importSheetCells(owner, database, upload("alt.xls", Buffer.from("d0cf11e0", "hex")), 0), 415);
   await refused(importSheetCells(owner, database, upload("liste.csv", Buffer.from("a,b")), 0), 415);
   await refused(importSheetCells(owner, database, upload("kaputt.xlsx", Buffer.from("not a zip")), 0), 422);
-  const previous = process.env.FLOWPLAN_SHEET_PREVIEW_MB;
-  process.env.FLOWPLAN_SHEET_PREVIEW_MB = "0.0001";
+  const previous = process.env.UNPAUSE_SHEET_PREVIEW_MB;
+  process.env.UNPAUSE_SHEET_PREVIEW_MB = "0.0001";
   try {
     await refused(importSheetCells(owner, database, upload(), 0), 413);
   } finally {
-    if (previous === undefined) delete process.env.FLOWPLAN_SHEET_PREVIEW_MB;
-    else process.env.FLOWPLAN_SHEET_PREVIEW_MB = previous;
+    if (previous === undefined) delete process.env.UNPAUSE_SHEET_PREVIEW_MB;
+    else process.env.UNPAUSE_SHEET_PREVIEW_MB = previous;
   }
   // Into the database's own properties, the CSV's way.
   const { fields } = (await one<{ fields: string }>("SELECT fields FROM databases WHERE page_id=?", database))!;
@@ -324,13 +324,13 @@ test("Convert to table (#790): only who may change the document and create pages
   await refused(sheetToDatabase(owner, fid, { parentId: host }), 409);
   await run("UPDATE pages SET locked=0 WHERE id=?", host);
   // The preview's limits as for "As database".
-  const previous = process.env.FLOWPLAN_SHEET_PREVIEW_MB;
-  process.env.FLOWPLAN_SHEET_PREVIEW_MB = "0.000001";
+  const previous = process.env.UNPAUSE_SHEET_PREVIEW_MB;
+  process.env.UNPAUSE_SHEET_PREVIEW_MB = "0.000001";
   try {
     await refused(sheetToDatabase(owner, fid, { parentId: host }), 413);
   } finally {
-    if (previous === undefined) delete process.env.FLOWPLAN_SHEET_PREVIEW_MB;
-    else process.env.FLOWPLAN_SHEET_PREVIEW_MB = previous;
+    if (previous === undefined) delete process.env.UNPAUSE_SHEET_PREVIEW_MB;
+    else process.env.UNPAUSE_SHEET_PREVIEW_MB = previous;
   }
   const before = Number((await one<{ n: number }>("SELECT COUNT(*) n FROM pages WHERE parent_id=?", host))!.n);
   assert.equal(before, 0, "nothing made by the refused requests");

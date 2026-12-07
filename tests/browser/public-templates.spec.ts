@@ -45,8 +45,8 @@ test("visitors browse the public template gallery and use a template after signi
   // Publishing is an admin action; the test sets it directly.
   const db = new DatabaseSync(
     join(
-      process.env.FLOWPLAN_DATA_DIR || join(process.cwd(), "data"),
-      "flowplan.sqlite",
+      process.env.UNPAUSE_DATA_DIR || join(process.cwd(), "data"),
+      "unpause.sqlite",
     ),
   );
   db.prepare("UPDATE templates SET visibility='public' WHERE id=?").run(

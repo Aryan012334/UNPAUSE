@@ -2,7 +2,7 @@
 // exactly one publication: its pages, the publication's own read endpoints,
 // the files the pages need and the build's static assets – never the app,
 // the rest of the API or sign-in. Pure, so tests check it without a server.
-export const CUSTOM_HOST_HEADER = "x-flowplan-custom-host";
+export const CUSTOM_HOST_HEADER = "x-unpause-custom-host";
 
 export type HostState =
   | { status: "none" }

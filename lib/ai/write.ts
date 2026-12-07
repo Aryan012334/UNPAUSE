@@ -5,7 +5,7 @@
 // prompt is built here (lib/ai/prompts.ts) and the page context loaded here.
 // With "links" asked for (and the feature usable), relevant existing pages
 // are offered to the model under handles (lib/ai/link-candidates.ts); the
-// handles and their pages go to the browser in X-Flowplan-Links, which turns
+// handles and their pages go to the browser in X-Unpause-Links, which turns
 // them into page links (lib/ai/links.ts). A request for a list of pages also
 // sends the titles of further matching pages; list items naming a page
 // exactly are linked afterwards (lib/ai/title-links.ts, POST

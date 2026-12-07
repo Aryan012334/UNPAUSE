@@ -15,14 +15,14 @@ const MOVE_EXTRAS = ["web-push-keys.json", "secrets.key"];
 // Swaps a validated instance restore into place before the database opens.
 // The previous state moves to pre-restore-<time> (pre-move-<time> after an
 // instance move, lib/instance-move.ts) and can be recovered.
-// A pg_dump archive (flowplan.dump, a scheduled backup of a PostgreSQL
+// A pg_dump archive (unpause.dump, a scheduled backup of a PostgreSQL
 // instance) is staged only on PostgreSQL; it lands in the data folder as
-// flowplan.dump for lib/db-restore.ts. SQLite (`dumps: false`) leaves such
+// unpause.dump for lib/db-restore.ts. SQLite (`dumps: false`) leaves such
 // a restore where it is.
 export function applyPendingRestore(dir: string, options: { dumps?: boolean } = {}) {
   const pending = resolve(dir, "restore-pending");
   if (!existsSync(resolve(pending, "READY"))) return null;
-  const dump = existsSync(resolve(pending, "flowplan.dump"));
+  const dump = existsSync(resolve(pending, "unpause.dump"));
   if (dump && options.dumps === false) {
     console.error("Wiederherstellung übersprungen: ein PostgreSQL-Dump lässt sich nur mit PostgreSQL wiederherstellen (DATABASE_URL).");
     return null;
@@ -35,9 +35,9 @@ export function applyPendingRestore(dir: string, options: { dumps?: boolean } = 
   const previous = resolve(dir, `${move ? "pre-move" : "pre-restore"}-${stamp}`);
   mkdirSync(previous, { recursive: true });
   for (const name of [
-    "flowplan.sqlite",
-    "flowplan.sqlite-wal",
-    "flowplan.sqlite-shm",
+    "unpause.sqlite",
+    "unpause.sqlite-wal",
+    "unpause.sqlite-shm",
     ...(keepUploads ? [] : ["uploads"]),
   ])
     if (existsSync(resolve(dir, name)))
@@ -48,11 +48,11 @@ export function applyPendingRestore(dir: string, options: { dumps?: boolean } = 
       if (existsSync(resolve(/*turbopackIgnore: true*/ dir, name))) renameSync(resolve(/*turbopackIgnore: true*/ dir, name), resolve(/*turbopackIgnore: true*/ previous, name));
       renameSync(resolve(pending, name), resolve(dir, name));
     }
-  if (dump) renameSync(resolve(pending, "flowplan.dump"), resolve(dir, "flowplan.dump"));
+  if (dump) renameSync(resolve(pending, "unpause.dump"), resolve(dir, "unpause.dump"));
   else
     renameSync(
-      resolve(pending, "flowplan.sqlite"),
-      resolve(dir, "flowplan.sqlite"),
+      resolve(pending, "unpause.sqlite"),
+      resolve(dir, "unpause.sqlite"),
     );
   if (existsSync(resolve(pending, "uploads")))
     renameSync(resolve(pending, "uploads"), resolve(dir, "uploads"));

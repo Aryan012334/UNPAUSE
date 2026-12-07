@@ -9,8 +9,8 @@ import { join } from "node:path";
 import { EditorState, NodeSelection, TextSelection } from "@tiptap/pm/state";
 import { prosemirrorJSONToYDoc, yDocToProsemirrorJSON } from "y-prosemirror";
 import type { Identity } from "../lib/types";
-process.env.FLOWPLAN_DATA_DIR = mkdtempSync(join(tmpdir(), "flowplan-page-chip-"));
-process.env.APP_URL = "https://flowplan.example.test";
+process.env.UNPAUSE_DATA_DIR = mkdtempSync(join(tmpdir(), "unpause-page-chip-"));
+process.env.APP_URL = "https://unpause.example.test";
 const { id, one, run } = await import("../lib/db");
 const { createWorkspace, createPage } = await import("../lib/seed");
 const { bootstrap, command, pageData } = await import("../lib/api");
@@ -63,7 +63,7 @@ const oldJson = (title: string, href = `/#page=${A}`) => ({
 test("the node: page links with plain text parse as chips, others stay links", () => {
   assert.ok(chip.isPageChipHref(`/#page=${A}`));
   assert.ok(chip.isPageChipHref(`#page=${A}&block=b1`));
-  assert.ok(chip.isPageChipHref(`https://flowplan.example.test/#page=${A}&row=${A}`));
+  assert.ok(chip.isPageChipHref(`https://unpause.example.test/#page=${A}&row=${A}`));
   assert.ok(!chip.isPageChipHref("/api/files/x.pdf#page=3"), "a PDF page is no page link");
   assert.ok(!chip.isPageChipHref(`javascript:alert(1)//#page=${A}`));
   assert.ok(!chip.isPageChipHref("https://example.org/"));

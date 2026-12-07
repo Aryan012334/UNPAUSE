@@ -11,11 +11,11 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { Identity, Page } from "../lib/types";
 
-process.env.FLOWPLAN_DATA_DIR = mkdtempSync(join(tmpdir(), "flowplan-ai-journal-completed-"));
-process.env.FLOWPLAN_AI_REQUESTS_PER_HOUR = "100000";
-delete process.env.FLOWPLAN_AI;
-delete process.env.FLOWPLAN_AI_FEATURES;
-delete process.env.FLOWPLAN_ENCRYPTION_KEY;
+process.env.UNPAUSE_DATA_DIR = mkdtempSync(join(tmpdir(), "unpause-ai-journal-completed-"));
+process.env.UNPAUSE_AI_REQUESTS_PER_HOUR = "100000";
+delete process.env.UNPAUSE_AI;
+delete process.env.UNPAUSE_AI_FEATURES;
+delete process.env.UNPAUSE_ENCRYPTION_KEY;
 const { id, run, one } = await import("../lib/db");
 const { command, database, bootstrap } = await import("../lib/api");
 const { createWorkspace, createPage } = await import("../lib/seed");

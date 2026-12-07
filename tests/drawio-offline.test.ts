@@ -76,9 +76,9 @@ function worker(caches: FakeCaches, fetch: (request: Request) => Promise<Respons
 }
 
 test("the plan: a cache per version, keys without draw.io's parameters", () => {
-  assert.equal(plan.drawioCacheName("32.6.9"), "flowplan-drawio-32.6.9");
-  assert.deepEqual(plan.staleDrawioCaches(["flowplan-data-v1", "flowplan-static-A", "flowplan-drawio-32.6.8", "flowplan-drawio-32.6.9"], "32.6.9"), [
-    "flowplan-drawio-32.6.8",
+  assert.equal(plan.drawioCacheName("32.6.9"), "unpause-drawio-32.6.9");
+  assert.deepEqual(plan.staleDrawioCaches(["unpause-data-v1", "unpause-static-A", "unpause-drawio-32.6.8", "unpause-drawio-32.6.9"], "32.6.9"), [
+    "unpause-drawio-32.6.8",
   ]);
   assert.deepEqual(plan.drawioRequest("/drawio/32.6.9/"), { version: "32.6.9", key: "/drawio/32.6.9/", fresh: true });
   assert.deepEqual(plan.drawioRequest("/drawio/32.6.9/js/PreConfig.js"), { version: "32.6.9", key: "/drawio/32.6.9/js/PreConfig.js", fresh: true });
@@ -92,18 +92,18 @@ test("the plan: a cache per version, keys without draw.io's parameters", () => {
 
 test("public/sw.js plans the same way", () => {
   const { plan: same } = worker(new FakeCaches(), async () => new Response(""));
-  const names = ["flowplan-drawio-1.0.0", "flowplan-drawio-2.0.0", "flowplan-static-B"];
+  const names = ["unpause-drawio-1.0.0", "unpause-drawio-2.0.0", "unpause-static-B"];
   assert.deepEqual(same.staleDrawioCaches(names, "2.0.0"), plan.staleDrawioCaches(names, "2.0.0"));
   assert.equal(same.drawioCacheName("2.0.0"), plan.drawioCacheName("2.0.0"));
-  for (const path of ["/drawio/2.0.0/", "/drawio/2.0.0/index.html", "/drawio/2.0.0/flowplan-offline.json", "/drawio/2.0.0/img/a b.svg", "/drawio/x/", "/x"])
+  for (const path of ["/drawio/2.0.0/", "/drawio/2.0.0/index.html", "/drawio/2.0.0/unpause-offline.json", "/drawio/2.0.0/img/a b.svg", "/drawio/x/", "/x"])
     assert.deepEqual(JSON.parse(JSON.stringify(same.drawioRequest(path))), plan.drawioRequest(path), path);
-  assert.equal(same.isDrawioCache("flowplan-drawio-2.0.0"), true);
-  assert.equal(same.isDrawioCache("flowplan-static-2.0.0"), false);
+  assert.equal(same.isDrawioCache("unpause-drawio-2.0.0"), true);
+  assert.equal(same.isDrawioCache("unpause-static-2.0.0"), false);
 });
 
 // A same-origin answer as the browser's fetch gives it (type "basic").
 const basic = (response: Response) => Object.defineProperty(response, "type", { value: "basic" });
-const drawio = (version: string, body: string) => basic(new Response(body, { headers: { "X-Flowplan-Drawio": version } }));
+const drawio = (version: string, body: string) => basic(new Response(body, { headers: { "X-Unpause-Drawio": version } }));
 
 test("the service worker keeps draw.io's files only with offline use on, and serves them offline", async () => {
   const caches = new FakeCaches();
@@ -119,19 +119,19 @@ test("the service worker keeps draw.io's files only with offline use on, and ser
   // Offline use off: passed on, nothing kept.
   let sw = worker(caches, fetch);
   assert.equal(await (await sw.request("/drawio/32.6.9/js/app.min.js"))!.text(), "body of /drawio/32.6.9/js/app.min.js");
-  assert.deepEqual(await caches.keys(), ["flowplan-settings"]);
+  assert.deepEqual(await caches.keys(), ["unpause-settings"]);
 
   // On: the frame's page (a navigation, with draw.io's parameters) and its files are kept.
-  await (await caches.open("flowplan-settings")).put("/__flowplan-offline", new Response(JSON.stringify({ user: "u" })));
-  await (await caches.open("flowplan-drawio-32.6.8")).put("/drawio/32.6.8/js/app.min.js", drawio("32.6.8", "old"));
+  await (await caches.open("unpause-settings")).put("/__unpause-offline", new Response(JSON.stringify({ user: "u" })));
+  await (await caches.open("unpause-drawio-32.6.8")).put("/drawio/32.6.8/js/app.min.js", drawio("32.6.8", "old"));
   sw = worker(caches, fetch);
   await sw.request("/drawio/32.6.9/?embed=1&proto=json&lang=de", "navigate");
   await sw.request("/drawio/32.6.9/js/app.min.js");
   await sw.request("/drawio/32.6.9/foreign.js");
-  const kept = await caches.open("flowplan-drawio-32.6.9");
+  const kept = await caches.open("unpause-drawio-32.6.9");
   assert.deepEqual([...kept.entries.keys()].sort(), ["/drawio/32.6.9/", "/drawio/32.6.9/js/app.min.js"]);
   // The older version is gone, nothing else was touched.
-  assert.deepEqual((await caches.keys()).sort(), ["flowplan-drawio-32.6.9", "flowplan-settings"]);
+  assert.deepEqual((await caches.keys()).sort(), ["unpause-drawio-32.6.9", "unpause-settings"]);
 
   // Files of a version come from the cache, the page from the network first.
   fetched.length = 0;

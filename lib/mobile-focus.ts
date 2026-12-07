@@ -1,5 +1,5 @@
-// Focus filters of the iPhone and iPad app (iOS "Focus" → Flowplan filter):
-// while a Focus with a Flowplan filter is on, the app may tell the instance
+// Focus filters of the iPhone and iPad app (iOS "Focus" → Unpause filter):
+// while a Focus with a Unpause filter is on, the app may tell the instance
 // to hold back the push notifications of the other workspaces on this
 // device – or all of them, when the Focus belongs to another profile. The
 // notifications stay in the inbox; only the push to this phone is left out
@@ -67,7 +67,7 @@ export async function focusSilences(subscriptionId: string, workspaceId: string 
   return !!workspaceId && workspaceId !== focus.workspace_id;
 }
 
-// Whether a Focus with a Flowplan filter is on for this app installation
+// Whether a Focus with a Unpause filter is on for this app installation
 // right now (for the test notification in the settings, lib/push-test.ts).
 export async function focusActive(deviceId: string, now = Date.now()) {
   return !!(await one("SELECT 1 FROM mobile_focus WHERE device_id=? AND until>?", deviceId, now));

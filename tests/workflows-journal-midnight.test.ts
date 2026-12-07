@@ -18,9 +18,9 @@ import { join } from "node:path";
 import * as Y from "yjs";
 import type { Page } from "../lib/types";
 
-process.env.FLOWPLAN_DATA_DIR = mkdtempSync(join(tmpdir(), "flowplan-wf-journal-midnight-"));
-process.env.FLOWPLAN_AI_REQUESTS_PER_HOUR = "100000";
-delete process.env.FLOWPLAN_AI;
+process.env.UNPAUSE_DATA_DIR = mkdtempSync(join(tmpdir(), "unpause-wf-journal-midnight-"));
+process.env.UNPAUSE_AI_REQUESTS_PER_HOUR = "100000";
+delete process.env.UNPAUSE_AI;
 const { run, one, all } = await import("../lib/db");
 const { database } = await import("../lib/api");
 const { rollJournal, ensureJournalDay } = await import("../lib/journal");

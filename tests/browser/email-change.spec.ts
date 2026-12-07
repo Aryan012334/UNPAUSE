@@ -18,7 +18,7 @@ function passwordHash(password: string) {
   return `scrypt$32768$8$1$${salt.toString("base64url")}$${key.toString("base64url")}`;
 }
 const database = () => {
-  const db = new DatabaseSync(join(process.env.FLOWPLAN_DATA_DIR!, "flowplan.sqlite"));
+  const db = new DatabaseSync(join(process.env.UNPAUSE_DATA_DIR!, "unpause.sqlite"));
   db.exec("PRAGMA busy_timeout=5000;");
   return db;
 };
@@ -41,7 +41,7 @@ async function localAccount(page: Page, name: string, groups: string[] = []) {
   } finally {
     db.close();
   }
-  await page.context().addCookies([{ name: "flowplan_session", value: token, url: origin, httpOnly: true, sameSite: "Lax" }]);
+  await page.context().addCookies([{ name: "unpause_session", value: token, url: origin, httpOnly: true, sameSite: "Lax" }]);
   return { uid, email };
 }
 async function openProfile(page: Page) {
@@ -56,7 +56,7 @@ async function withMail(route: Route) {
 }
 
 test("the dialog asks for the new address and the password, then shows the change as pending", async ({ page }, info) => {
-  test.skip(!process.env.FLOWPLAN_DATA_DIR, "FLOWPLAN_DATA_DIR of the test server is required.");
+  test.skip(!process.env.UNPAUSE_DATA_DIR, "UNPAUSE_DATA_DIR of the test server is required.");
   test.skip(info.project.name !== "desktop", "Once is enough.");
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
@@ -110,7 +110,7 @@ test("the dialog asks for the new address and the password, then shows the chang
 });
 
 test("the link to the new address changes nothing until its button is pressed", async ({ browser }, info) => {
-  test.skip(!process.env.FLOWPLAN_DATA_DIR, "FLOWPLAN_DATA_DIR of the test server is required.");
+  test.skip(!process.env.UNPAUSE_DATA_DIR, "UNPAUSE_DATA_DIR of the test server is required.");
   test.skip(info.project.name !== "desktop", "Once is enough.");
   const context = await browser.newContext({ locale: "de-DE" });
   const page = await context.newPage();
@@ -157,7 +157,7 @@ test("the link to the new address changes nothing until its button is pressed", 
 });
 
 test("without e-mail an administrator changes the address in the account's panel", async ({ browser }, info) => {
-  test.skip(!process.env.FLOWPLAN_DATA_DIR, "FLOWPLAN_DATA_DIR of the test server is required.");
+  test.skip(!process.env.UNPAUSE_DATA_DIR, "UNPAUSE_DATA_DIR of the test server is required.");
   test.skip(info.project.name !== "desktop", "Once is enough.");
   test.setTimeout(90_000);
   const person = await browser.newContext({ locale: "de-DE" });
@@ -176,7 +176,7 @@ test("without e-mail an administrator changes the address in the account's panel
 
     const page = await admin.newPage();
     page.on("pageerror", (e) => errors.push(e.message));
-    await localAccount(page, "Admin Adressen", ["flowplan-admins"]);
+    await localAccount(page, "Admin Adressen", ["unpause-admins"]);
     await page.goto(`${origin}/#settings/instance/users`);
     await page.getByRole("searchbox", { name: "Benutzer suchen" }).fill(name);
     await page.locator(".user-row", { hasText: name }).locator("td.state").click();

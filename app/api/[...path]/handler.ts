@@ -282,7 +282,7 @@ async function handleGET(
         headers: {
           "Content-Type": "text/calendar; charset=utf-8",
           "Cache-Control": "private, no-store",
-          "Content-Disposition": 'inline; filename="flowplan.ics"',
+          "Content-Disposition": 'inline; filename="unpause.ics"',
         },
       });
     // Denying a request for emergency access from the e-mail (#281,
@@ -382,7 +382,7 @@ async function handleGET(
       return new Response("\ufeff" + csv, {
         headers: {
           "Content-Type": "text/csv; charset=utf-8",
-          "Content-Disposition": `attachment; filename="flowplan-aktivitaet-${new Date().toISOString().slice(0, 10)}.csv"`,
+          "Content-Disposition": `attachment; filename="unpause-aktivitaet-${new Date().toISOString().slice(0, 10)}.csv"`,
           "Cache-Control": "no-store",
         },
       });
@@ -915,12 +915,12 @@ async function handleGET(
       );
     if (path[0] === "pages" && path[2] === "rows" && path[3]) {
       const data = await rowDocumentData(user, path[1], path[3]);
-      // Opening a record (dialog or full page, X-Flowplan-Visit) counts for
+      // Opening a record (dialog or full page, X-Unpause-Visit) counts for
       // the person's own quick search (#243); reloads and prefetches do not.
-      if (req.headers.get("x-flowplan-visit") === "1") await recordSearchVisit(user, path[1], path[3]);
+      if (req.headers.get("x-unpause-visit") === "1") await recordSearchVisit(user, path[1], path[3]);
       return jsonWithTag(req, data);
     }
-    // Opening a page (header X-Flowplan-Visit) records the visit: read
+    // Opening a page (header X-Unpause-Visit) records the visit: read
     // receipts and changes since then. Reloads and embeds do not.
     // Today's journal day while it is a draft (lib/journal-days.ts).
     if (path[0] === "pages" && path[1] && path.length === 2 && z.uuid().safeParse(path[1]).success && !(await one("SELECT 1 FROM pages WHERE id=?", path[1]))) {
@@ -929,10 +929,10 @@ async function handleGET(
       if (draft) return NextResponse.json(draft.data, { headers: { "Cache-Control": "no-store" } });
     }
     if (path[0] === "pages" && path[1]) {
-      // Offline refreshes (X-Flowplan-Offline) and loading ahead on hover
-      // (X-Flowplan-Prefetch, components/prefetch.ts) do not count as presence.
-      const presence = req.headers.get("x-flowplan-offline") !== "1" && req.headers.get("x-flowplan-prefetch") !== "1",
-        visit = req.headers.get("x-flowplan-visit") === "1";
+      // Offline refreshes (X-Unpause-Offline) and loading ahead on hover
+      // (X-Unpause-Prefetch, components/prefetch.ts) do not count as presence.
+      const presence = req.headers.get("x-unpause-offline") !== "1" && req.headers.get("x-unpause-prefetch") !== "1",
+        visit = req.headers.get("x-unpause-visit") === "1";
       // The refresh of an open page (no visit): 304 right away while
       // nothing its last answer was read from changed (lib/kept-answers.ts);
       // the person stays present on the page as with a full answer.
@@ -1200,7 +1200,7 @@ async function handleGET(
           "Content-Type": "application/zip",
           "Content-Disposition": `attachment; filename*=UTF-8''${encodeURIComponent(
             exported.name.replace(/[\\/:*?"<>|]/g, "_"),
-          )}.flowplan-template.zip`,
+          )}.unpause-template.zip`,
           "Cache-Control": "no-store",
         },
       });
@@ -1447,7 +1447,7 @@ async function handleGET(
         // administrator may choose, and how the chosen one stands.
         starterSpaces: await starterSpaceChoices(user),
         starter: await starterSpaceStatus(),
-        // FLOWPLAN_MARKETPLACE_URL's origin; null: "off" or unusable.
+        // UNPAUSE_MARKETPLACE_URL's origin; null: "off" or unusable.
         marketplaceOrigin: marketplaceOrigin(),
         // How long sessions last, and what the environment would give (#133).
         sessionPolicy: await sessionSettings(),
@@ -1465,7 +1465,7 @@ async function handleGET(
         adminIds: await adminUserIds(),
         localLogin: localLoginEnabled(),
         emergencyForcedOff: emergencyForcedOff(),
-        // FLOWPLAN_INVITE_LINKS=off (#320): the switch cannot turn them on.
+        // UNPAUSE_INVITE_LINKS=off (#320): the switch cannot turn them on.
         inviteLinksForcedOff: inviteLinksForcedOff(),
         deadManForcedOff: deadmanForcedOff(),
         restorePending: pendingRestore(),
@@ -1481,7 +1481,7 @@ async function handleGET(
       if (path.length === 3 && path[1] === "spaces") return NextResponse.json(await spaceKeys(user, z.uuid().parse(path[2])));
       if (path.length === 4 && path[1] === "spaces" && path[3] === "archive")
         return NextResponse.json(await encryptedArchive(user, z.uuid().parse(path[2])), {
-          headers: { "Content-Disposition": 'attachment; filename="flowplan-encrypted-archive.json"', "Cache-Control": "private, no-store" },
+          headers: { "Content-Disposition": 'attachment; filename="unpause-encrypted-archive.json"', "Cache-Control": "private, no-store" },
         });
       if (path.length === 4 && path[1] === "pages" && path[3] === "log") {
         const after = z.coerce.number().int().min(0).parse(url.searchParams.get("after") || "0");
@@ -1510,7 +1510,7 @@ async function handleGET(
           headers: {
             ...headers,
             "Content-Type": result.mime,
-            "Content-Disposition": `attachment; filename="flowplan.zip"; filename*=UTF-8''${name}`,
+            "Content-Disposition": `attachment; filename="unpause.zip"; filename*=UTF-8''${name}`,
             "X-Content-Type-Options": "nosniff",
           },
         });
@@ -1571,7 +1571,7 @@ async function handleGET(
       ), async (p) => !locked.has(p.id) && await pageRole(user, p));
       return NextResponse.json(
         {
-          format: "flowplan-1",
+          format: "unpause-1",
           exportedAt: new Date().toISOString(),
           // Name, icon, look and link rules (lib/archive.ts).
           workspace: await jsonExportWorkspace(wid),
@@ -1586,7 +1586,7 @@ async function handleGET(
         {
           headers: {
             "Content-Disposition":
-              'attachment; filename="flowplan-export.json"',
+              'attachment; filename="unpause-export.json"',
           },
         },
       );
@@ -2228,7 +2228,7 @@ async function handlePOST(
     }
     // The Markdown/Notion ZIP (lib/zip-import.ts): the form is streamed,
     // its file to disk (lib/importers/upload.ts), up to the person's import
-    // limit (FLOWPLAN_IMPORT_MAX_MB), and read from there; removed after
+    // limit (UNPAUSE_IMPORT_MAX_MB), and read from there; removed after
     // the import.
     if (path[0] === "import" && path[1] === "zip") {
       const upload = await import("@/lib/importers/upload");

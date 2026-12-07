@@ -5,8 +5,8 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import * as Y from "yjs";
 import type { Identity } from "../lib/types";
-process.env.FLOWPLAN_DATA_DIR = mkdtempSync(join(tmpdir(), "flowplan-whiteboard-export-"));
-process.env.APP_URL = "https://flowplan.example.test";
+process.env.UNPAUSE_DATA_DIR = mkdtempSync(join(tmpdir(), "unpause-whiteboard-export-"));
+process.env.APP_URL = "https://unpause.example.test";
 const { run, id } = await import("../lib/db");
 const { createWorkspace } = await import("../lib/seed");
 const { command, bootstrap } = await import("../lib/api");
@@ -42,8 +42,8 @@ const empty = String((await act({ action: "page.create", spaceId: space, title: 
 await act({ action: "page.create", spaceId: space, title: "Tagebuch", kind: "journal", parentId: house });
 // An uploaded image on the board.
 const fileId = id();
-mkdirSync(join(process.env.FLOWPLAN_DATA_DIR!, "uploads"), { recursive: true });
-writeFileSync(join(process.env.FLOWPLAN_DATA_DIR!, "uploads", fileId), Buffer.from("<svg xmlns='http://www.w3.org/2000/svg'/>"));
+mkdirSync(join(process.env.UNPAUSE_DATA_DIR!, "uploads"), { recursive: true });
+writeFileSync(join(process.env.UNPAUSE_DATA_DIR!, "uploads", fileId), Buffer.from("<svg xmlns='http://www.w3.org/2000/svg'/>"));
 await run("INSERT INTO files(id,page_id,name,mime,size,created_by) VALUES(?,?,?,?,?,?)", fileId, plan, "foto.svg", "image/svg+xml", 40, uid);
 await board(plan, [
   { id: "a", type: "sticky", x: 0, y: 0, w: 160, h: 120, z: 1, text: "Haupthahn <Keller>" },
@@ -80,10 +80,10 @@ test("whiteboards come along as SVG images: pages, embeds and their pictures", a
   // The document embeds the image and links the board.
   const index = files.get("index.md")!.toString("utf8");
   assert.match(index, new RegExp(`!\\[Grundriss\\]\\(<${svgName.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}>\\)`));
-  assert.match(index, new RegExp(`\\[Grundriss\\]\\(<https://flowplan\\.example\\.test/#page=${plan}>\\)`));
+  assert.match(index, new RegExp(`\\[Grundriss\\]\\(<https://unpause\\.example\\.test/#page=${plan}>\\)`));
   // An empty board: no image, only the link; its own page says so.
   assert.ok(![...files.keys()].some((n) => n.endsWith(`${empty}.svg`)));
-  assert.match(index, new RegExp(`\\[Leer\\]\\(<https://flowplan\\.example\\.test/#page=${empty}>\\)`));
+  assert.match(index, new RegExp(`\\[Leer\\]\\(<https://unpause\\.example\\.test/#page=${empty}>\\)`));
   const emptyPage = [...files.keys()].find((n) => n.startsWith("pages/") && n.endsWith(`${empty}.md`))!;
   assert.match(files.get(emptyPage)!.toString("utf8"), /leer|empty/);
   // The board's own page shows the image, relative from pages/.
@@ -115,13 +115,13 @@ test("board data from clients cannot break out of the SVG", () => {
 test("a re-import (Git) turns the exported image back into the embed", async () => {
   const files = await readExportZip((await exportMarkdown(ada, { pageId: house, format: "zip", includeSubpages: true })).bytes as Buffer);
   const index = files.get("index.md")!.toString("utf8");
-  assert.match(index, new RegExp(`<!-- flowplan:whiteboard ${plan} 380 -->`));
+  assert.match(index, new RegExp(`<!-- unpause:whiteboard ${plan} 380 -->`));
   const back = markdownToHtml(index, (href) => href, { whiteboard: (id) => id === plan || id === empty });
   assert.match(back, new RegExp(`<div data-whiteboard="${plan}" data-whiteboard-height="380"></div>`));
   assert.match(back, new RegExp(`<div data-whiteboard="${empty}" data-whiteboard-height="300"></div>`));
-  assert.doesNotMatch(back, /\.svg|flowplan:whiteboard/);
+  assert.doesNotMatch(back, /\.svg|unpause:whiteboard/);
   // Elsewhere (a plain Markdown import) the image and link stay, the marker goes.
   const plain = markdownToHtml(index, (href) => href);
-  assert.doesNotMatch(plain, /data-whiteboard|flowplan:whiteboard/);
+  assert.doesNotMatch(plain, /data-whiteboard|unpause:whiteboard/);
   assert.match(plain, /<img src="assets\//);
 });

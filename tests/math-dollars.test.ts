@@ -67,7 +67,7 @@ test("Markdown import reads $…$ and $$…$$ by the same rule", () => {
   assert.equal(html("`$x$` code"), "<p><code>$x$</code> code</p>");
   assert.equal(html("```\n$x$\n```"), "<pre><code>$x$</code></pre>");
   assert.equal(html("$$ alone"), "<p>$$ alone</p>");
-  // Flowplan's own export ($`…`$, escaped dollars in text) reads as before.
+  // Unpause's own export ($`…`$, escaped dollars in text) reads as before.
   assert.equal(html("$`a^2`$ and \\$5"), '<p><span data-math="a^2">a^2</span> and $5</p>');
 });
 
@@ -91,7 +91,7 @@ test("pasted text: $…$ by the rule and only when it looks like LaTeX, $$…$$ 
 
 // ---- The editor ----
 
-const win = new Window({ url: "https://flowplan.test/" });
+const win = new Window({ url: "https://unpause.test/" });
 const g = globalThis as Record<string, unknown>;
 for (const key of ["window", "document", "navigator", "Node", "HTMLElement", "Element", "getComputedStyle", "MutationObserver", "DOMParser", "KeyboardEvent"]) {
   if (!(key in g)) g[key] = key === "window" ? win : (win as unknown as Record<string, unknown>)[key];

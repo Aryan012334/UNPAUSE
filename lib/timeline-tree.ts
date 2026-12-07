@@ -162,7 +162,7 @@ export function anchoredLinks<T extends { from: string; to: string }>(links: T[]
 // Collapsed parents and groups, remembered per view on this device
 // (localStorage; missing or throwing storage keeps nothing).
 type Store = Pick<Storage, "getItem" | "setItem"> | undefined | null;
-export const collapsedKey = (id: string) => `flowplan:timeline-collapsed:${id}`;
+export const collapsedKey = (id: string) => `unpause:timeline-collapsed:${id}`;
 export function readCollapsed(store: Store, id: string): Set<string> {
   try {
     const value = JSON.parse(store?.getItem(collapsedKey(id)) || "[]");

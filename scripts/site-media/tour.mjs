@@ -3,7 +3,7 @@
 // the encoded clips (MEDIA_DIR/demos, run clips.mjs and encode.sh first)
 // with a caption each, and an end card, joined with cross-fades.
 //
-//   WEBSITE=../flowplan-website MEDIA_DIR=… node scripts/site-media/tour.mjs
+//   WEBSITE=../unpause-website MEDIA_DIR=… node scripts/site-media/tour.mjs
 //
 // Cards and captions are HTML in the website's fonts and logo, drawn by
 // Playwright; ffmpeg does the rest.
@@ -13,7 +13,7 @@ import { join } from "node:path";
 import { launch, DIR } from "./lib.mjs";
 
 const SITE = process.env.WEBSITE;
-if (!SITE) throw new Error("WEBSITE: the flowplan-website checkout (fonts and logo)");
+if (!SITE) throw new Error("WEBSITE: the unpause-website checkout (fonts and logo)");
 const W = 1280;
 const H = 720;
 const FPS = 30;
@@ -37,7 +37,7 @@ const SCENES = [
 const font = (f) => `data:font/woff2;base64,${readFileSync(join(SITE, "public/fonts", f)).toString("base64")}`;
 const FONTS = `@font-face{font-family:"Instrument Serif";src:url(${font("instrument-serif-latin-400-normal.woff2")})}
 @font-face{font-family:"Instrument Sans";src:url(${font("instrument-sans-latin-standard-normal.woff2")});font-weight:400 700}`;
-const LOGO = readFileSync(join(SITE, "public/brand/logo/flowplan-logo.svg"), "utf8");
+const LOGO = readFileSync(join(SITE, "public/brand/logo/unpause-logo.svg"), "utf8");
 const PAPER = "radial-gradient(ellipse 75% 42% at 50% 78%,#e4e3fb 0%,rgba(228,227,251,0) 72%),radial-gradient(ellipse 55% 26% at 96% 2%,#fbe6da 0%,rgba(251,230,218,0) 70%),#f6f4ef";
 const card = (inner) => `<!doctype html><html><head><meta charset="utf-8"><style>${FONTS}
 html,body{margin:0;width:${W}px;height:${H}px;overflow:hidden}
@@ -61,7 +61,7 @@ const shot = async (html, file, transparent = false) => {
   await page.screenshot({ path: file, omitBackground: transparent });
 };
 await shot(card(`<div class="logo">${LOGO}</div><h1>Your notes, docs and projects.<br>On your own server.</h1><p>The open-source, self-hosted Notion alternative</p>`), join(work, "intro.png"));
-await shot(card(`<div class="logo">${LOGO}</div><h1 style="font-size:34px">flowplan.org · Open source · AGPL-3.0</h1><p>Try the demo at app.flowplan.org/demo</p>`), join(work, "outro.png"));
+await shot(card(`<div class="logo">${LOGO}</div><h1 style="font-size:34px">github.com/Aryan012334/UNPAUSE · Open source</h1><p>UNPAUSE: save, synchronize and resume your working context</p>`), join(work, "outro.png"));
 for (const [i, [, , , title, sub]] of SCENES.entries()) await shot(caption(title, sub), join(work, `cap${i}.png`), true);
 await browser.close();
 

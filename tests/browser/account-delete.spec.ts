@@ -6,11 +6,11 @@ import { openPasswordForm } from "./sign-in-form";
 
 // Admins delete an account once it is disabled; the dialog says what happens.
 test("an admin deletes a disabled account after seeing what happens", async ({ browser }, info) => {
-  test.skip(!process.env.FLOWPLAN_DATA_DIR, "FLOWPLAN_DATA_DIR of the test server is required.");
+  test.skip(!process.env.UNPAUSE_DATA_DIR, "UNPAUSE_DATA_DIR of the test server is required.");
   test.skip(info.project.name !== "desktop", "Once is enough.");
   test.setTimeout(120_000);
   const origin = process.env.TEST_BASE_URL || "http://127.0.0.1:3000";
-  const db = new DatabaseSync(join(process.env.FLOWPLAN_DATA_DIR!, "flowplan.sqlite"));
+  const db = new DatabaseSync(join(process.env.UNPAUSE_DATA_DIR!, "unpause.sqlite"));
   db.exec("PRAGMA busy_timeout=5000;");
   const make = (name: string, groups: string[]) => {
     const uid = randomUUID(),
@@ -22,13 +22,13 @@ test("an admin deletes a disabled account after seeing what happens", async ({ b
   };
   const name = `Gehend ${Date.now()}`;
   const leaving = make(name, []);
-  const admin = make("Admin Löschen", ["flowplan-admins"]);
+  const admin = make("Admin Löschen", ["unpause-admins"]);
   const errors: string[] = [];
   const context = await browser.newContext({ locale: "de-DE" });
-  await context.addCookies([{ name: "flowplan_session", value: admin.token, url: origin, httpOnly: true, sameSite: "Lax" }]);
+  await context.addCookies([{ name: "unpause_session", value: admin.token, url: origin, httpOnly: true, sameSite: "Lax" }]);
   // The person's own workspace exists after a first visit.
   const visit = await browser.newContext({ locale: "de-DE" });
-  await visit.addCookies([{ name: "flowplan_session", value: leaving.token, url: origin, httpOnly: true, sameSite: "Lax" }]);
+  await visit.addCookies([{ name: "unpause_session", value: leaving.token, url: origin, httpOnly: true, sameSite: "Lax" }]);
   const visitPage = await visit.newPage();
   await visitPage.goto(`${origin}/#home`);
   await expect(visitPage.locator(".workspace-switch").first()).toBeAttached({ timeout: 20_000 });
@@ -66,11 +66,11 @@ test("an admin deletes a disabled account after seeing what happens", async ({ b
 // the plan first, a successor for a shared workspace, the e-mail address to
 // confirm (SSO) – then they land on the sign-in page.
 test("an SSO account deletes itself after choosing a successor", async ({ browser }, info) => {
-  test.skip(!process.env.FLOWPLAN_DATA_DIR, "FLOWPLAN_DATA_DIR of the test server is required.");
+  test.skip(!process.env.UNPAUSE_DATA_DIR, "UNPAUSE_DATA_DIR of the test server is required.");
   test.skip(info.project.name !== "desktop", "Once is enough.");
   test.setTimeout(120_000);
   const origin = process.env.TEST_BASE_URL || "http://127.0.0.1:3000";
-  const db = new DatabaseSync(join(process.env.FLOWPLAN_DATA_DIR!, "flowplan.sqlite"));
+  const db = new DatabaseSync(join(process.env.UNPAUSE_DATA_DIR!, "unpause.sqlite"));
   db.exec("PRAGMA busy_timeout=5000;");
   const stamp = Date.now();
   const person = (name: string) => {
@@ -91,7 +91,7 @@ test("an SSO account deletes itself after choosing a successor", async ({ browse
   db.prepare("INSERT INTO workspaces(id,name,created_by) VALUES(?,?,?)").run(solo, `Solo ${stamp}`, me);
   db.prepare("INSERT INTO members(workspace_id,user_id,role) VALUES(?,?,'owner')").run(solo, me);
   const context = await browser.newContext({ locale: "de-DE" });
-  await context.addCookies([{ name: "flowplan_session", value: token, url: origin, httpOnly: true, sameSite: "Lax" }]);
+  await context.addCookies([{ name: "unpause_session", value: token, url: origin, httpOnly: true, sameSite: "Lax" }]);
   const errors: string[] = [];
   try {
     const page = await context.newPage();
@@ -123,11 +123,11 @@ test("an SSO account deletes itself after choosing a successor", async ({ browse
 });
 
 test("an account with a password confirms with it; the last admin is refused", async ({ browser }, info) => {
-  test.skip(!process.env.FLOWPLAN_DATA_DIR, "FLOWPLAN_DATA_DIR of the test server is required.");
+  test.skip(!process.env.UNPAUSE_DATA_DIR, "UNPAUSE_DATA_DIR of the test server is required.");
   test.skip(info.project.name !== "desktop", "Once is enough.");
   test.setTimeout(120_000);
   const origin = process.env.TEST_BASE_URL || "http://127.0.0.1:3000";
-  const db = new DatabaseSync(join(process.env.FLOWPLAN_DATA_DIR!, "flowplan.sqlite"));
+  const db = new DatabaseSync(join(process.env.UNPAUSE_DATA_DIR!, "unpause.sqlite"));
   db.exec("PRAGMA busy_timeout=5000;");
   db.prepare("INSERT INTO instance_settings(key,value) VALUES('allowSignup','true') ON CONFLICT(key) DO UPDATE SET value=excluded.value").run();
   db.prepare("INSERT OR IGNORE INTO users(id,subject,name,email) VALUES(?,?,?,?)").run("00000000-0000-4000-8000-0000000000aa", "seed:existing", "Bestehend", "existing@example.test");
@@ -144,7 +144,7 @@ test("an account with a password confirms with it; the last admin is refused", a
     await page.getByRole("button", { name: "Konto erstellen" }).click();
     await expect(page.getByLabel("Dokumentinhalt", { exact: true }).or(page.locator(".sidebar"))).toBeVisible({ timeout: 20_000 });
     // A new account starts with the introduction.
-    const intro = page.getByRole("dialog", { name: "Willkommen bei Flowplan" });
+    const intro = page.getByRole("dialog", { name: "Willkommen bei Unpause" });
     await intro.getByRole("button", { name: "Überspringen" }).click();
     await expect(intro).toBeHidden();
     const uid = (db.prepare("SELECT user_id FROM local_accounts WHERE email=?").get(email) as { user_id: string }).user_id;

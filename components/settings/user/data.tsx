@@ -4,7 +4,7 @@
 // Jira/Trello, AFFiNE/Confluence/Evernote/Google Docs/Obsidian with a
 // preview),
 // Export (the workspace as ZIP or JSON, a space as Markdown, PDF or EPUB),
-// Sicherungen (restoring a Flowplan archive; the instance's backups live in
+// Sicherungen (restoring a Unpause archive; the instance's backups live in
 // the administration) and Papierkorb & Aufbewahrung.
 import { useState, type ReactNode } from "react";
 import { ArrowRight, DownloadSimple, Storefront, UploadSimple } from "@phosphor-icons/react";
@@ -229,7 +229,7 @@ export default function DataSection() {
           <SettingRow
             anchor="marketplace-file"
             label={t("Vorlage aus dem Marketplace", "Template from the marketplace")}
-            description={t("Eine heruntergeladene .flowplan-template-Datei: Vorlage, Workflow, Whiteboard-Vorlage, Erscheinungsbild oder automatische Links. Vor dem Import siehst du, was entsteht.", "A downloaded .flowplan-template file: template, workflow, whiteboard template, appearance or automatic links. Before the import you see what will be created.")}
+            description={t("Eine heruntergeladene .unpause-template-Datei: Vorlage, Workflow, Whiteboard-Vorlage, Erscheinungsbild oder automatische Links. Vor dem Import siehst du, was entsteht.", "A downloaded .unpause-template file: template, workflow, whiteboard template, appearance or automatic links. Before the import you see what will be created.")}
           >
             <div className="ws-buttons">
               <TemplateFileButton config={boot.instance.marketplace} />
@@ -259,7 +259,7 @@ export default function DataSection() {
                 try {
                   const response = await fetch(`/api/backup?workspace=${boot.workspace.id}`);
                   if (!response.ok) throw new Error(serverMessage((await response.json()).error));
-                  downloadBlob(`flowplan-${new Date().toISOString().slice(0, 10)}.zip`, await response.blob());
+                  downloadBlob(`unpause-${new Date().toISOString().slice(0, 10)}.zip`, await response.blob());
                 } catch (e) {
                   fail("archive")(e);
                 } finally {
@@ -281,7 +281,7 @@ export default function DataSection() {
                 report("json", null);
                 try {
                   const data = await api(`/api/export?workspace=${boot.workspace.id}`);
-                  download("flowplan-export.json", JSON.stringify(data, null, 2), "application/json");
+                  download("unpause-export.json", JSON.stringify(data, null, 2), "application/json");
                 } catch (e) {
                   fail("json")(e);
                 }
@@ -310,7 +310,7 @@ export default function DataSection() {
 
       <SettingGroup id="backups" title={t("Sicherungen", "Backups")} description={t("Ein Archiv dieses Arbeitsbereichs zurückholen. Die Sicherung der ganzen Instanz ist Sache der Administration.", "Bring back an archive of this workspace. Backing up the whole instance is up to the administration.")}>
         <SettingRow
-          label={t("Flowplan-Archiv wiederherstellen", "Restore a Flowplan archive")}
+          label={t("Unpause-Archiv wiederherstellen", "Restore a Unpause archive")}
           description={t(
             "ZIP-Archive (aus „Arbeitsbereich als ZIP“) werden als Kopien in neuen privaten Bereichen wiederhergestellt. Alte Freigaben und Anmeldedaten werden nicht aktiviert. Maximal 2 GB ZIP / 4 GB entpackt. JSON-Dateien bleiben als älteres Importformat verfügbar.",
             "ZIP archives (from “Workspace as ZIP”) are restored as copies in new private spaces. Old shares and sign-in data are not activated. At most 2 GB ZIP / 4 GB unpacked. JSON files remain available as an older import format.",

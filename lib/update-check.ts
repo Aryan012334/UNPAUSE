@@ -3,7 +3,7 @@ import { releaseChannel } from "./about";
 import { all, one, run } from "./db";
 import { instanceSettings } from "./instance-settings";
 
-// Whether a newer Flowplan release than the running one exists, for the
+// Whether a newer Unpause release than the running one exists, for the
 // instance's administrators (Settings → Instanz auf einen Blick, Instanz →
 // Name & Version, monitoring, the admin app). The server asks GitHub's
 // Releases API for the latest release at most once a day – the time and the
@@ -12,9 +12,9 @@ import { instanceSettings } from "./instance-settings";
 // the day asks, the others read). The request carries nothing about the
 // instance: no version, no address, no id, no cookie, a fixed User-Agent.
 // GitHub unreachable, rate-limited or answering nonsense: silence, the last
-// good answer stays, nothing fails. Off with FLOWPLAN_UPDATE_CHECK=off (wins)
+// good answer stays, nothing fails. Off with UNPAUSE_UPDATE_CHECK=off (wins)
 // or the setting updateCheck (Administration → Name & Version);
-// FLOWPLAN_UPDATE_URL asks a mirror instead (and the tests a local mock).
+// UNPAUSE_UPDATE_URL asks a mirror instead (and the tests a local mock).
 export type UpdateStatus = {
   current: string;
   latest: string;
@@ -24,14 +24,14 @@ export type UpdateStatus = {
   publishedAt: string | null;
   // The lines of the release notes' "Security" section (plain text).
   security: string[];
-  // A :beta build (FLOWPLAN_CHANNEL=beta): `current` is the release it was
+  // A :beta build (UNPAUSE_CHANNEL=beta): `current` is the release it was
   // built on, and `latest` a stable release that came out after it.
   beta: boolean;
 };
 type Release = { version: string; url: string; name: string; publishedAt: string | null; security: string[] };
 type Stored = { checkedAt: number; release: Release | null };
 
-export const RELEASES_URL = "https://api.github.com/repos/yannicschuller/flowplan/releases/latest";
+export const RELEASES_URL = "https://api.github.com/repos/Aryan012334/UNPAUSE/releases/latest";
 export const DAY_MS = 24 * 60 * 60 * 1000;
 const TIMEOUT_MS = 5000;
 const STATE_KEY = "updateCheck";
@@ -78,9 +78,9 @@ export function updateFor(current: string, channel: string, release: Pick<Releas
   return { beta: releaseChannel(channel) === "beta" };
 }
 
-// FLOWPLAN_UPDATE_CHECK=off (also false, 0, no) turns the check off for
+// UNPAUSE_UPDATE_CHECK=off (also false, 0, no) turns the check off for
 // good; the setting can then not turn it on.
-export const updateCheckForcedOff = () => /^(false|0|off|no)$/i.test((process.env.FLOWPLAN_UPDATE_CHECK || "").trim());
+export const updateCheckForcedOff = () => /^(false|0|off|no)$/i.test((process.env.UNPAUSE_UPDATE_CHECK || "").trim());
 export const updateCheckEnabled = () => !updateCheckForcedOff();
 async function checkOn() {
   if (updateCheckForcedOff()) return false;
@@ -93,7 +93,7 @@ async function checkOn() {
 
 // Why a check stayed silent, at debug level only (at most once a day):
 // never a warning – a missing update hint is no problem.
-const debug = (message: string) => console.debug(`Flowplan update check: ${message}`);
+const debug = (message: string) => console.debug(`Unpause update check: ${message}`);
 
 // "### Security" of the release body (scripts/release-notes.mjs writes the
 // curated sections as "### <Heading>" with "- " lines): its lines as plain
@@ -173,7 +173,7 @@ async function ask(fetcher: typeof fetch, url: string): Promise<Release | null> 
     // Nothing about the instance: a fixed User-Agent (GitHub requires one),
     // no cookies, no referrer, no credentials.
     const res = await fetcher(url, {
-      headers: { Accept: "application/vnd.github+json", "User-Agent": "Flowplan" },
+      headers: { Accept: "application/vnd.github+json", "User-Agent": "Unpause" },
       credentials: "omit",
       referrerPolicy: "no-referrer",
       cache: "no-store",
@@ -199,7 +199,7 @@ let inFlight: Promise<Release | null> | null = null;
 // The latest release: the stored one while it is younger than a day,
 // otherwise asked once (per instance and day), the last good one on failure.
 async function latestRelease(fetcher: typeof fetch, now: number): Promise<Release | null> {
-  const url = process.env.FLOWPLAN_UPDATE_URL || RELEASES_URL;
+  const url = process.env.UNPAUSE_UPDATE_URL || RELEASES_URL;
   let raw: string | null = null;
   try {
     raw = await rawStored();
@@ -224,7 +224,7 @@ async function latestRelease(fetcher: typeof fetch, now: number): Promise<Releas
 
 function statusOf(release: Release | null): UpdateStatus | null {
   const current = buildInfo().version;
-  const verdict = updateFor(current, process.env.FLOWPLAN_CHANNEL || "", release);
+  const verdict = updateFor(current, process.env.UNPAUSE_CHANNEL || "", release);
   if (!verdict || !release) return null;
   return { current, latest: release.version, url: release.url, name: release.name, publishedAt: release.publishedAt, security: release.security, beta: verdict.beta };
 }
@@ -242,7 +242,7 @@ export async function updateStatus(fetcher: typeof fetch = fetch, now = Date.now
 }
 
 // What the last check found, without asking GitHub (Settings → Über
-// Flowplan, the recommendations; the administration runs the check).
+// Unpause, the recommendations; the administration runs the check).
 export async function knownUpdate(): Promise<UpdateStatus | null> {
   if (!parse(buildInfo().version) || !(await checkOn())) return null;
   return statusOf((await readStored())?.release ?? null);

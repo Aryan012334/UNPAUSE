@@ -11,7 +11,7 @@
 // most every WRITE_EVERY ms per person and page, so the others see it; the
 // table is read alongside. A single instance never touches the table.
 //
-// Several processes on one host (FLOWPLAN_PROCESSES, without cluster mode):
+// Several processes on one host (UNPAUSE_PROCESSES, without cluster mode):
 // no table either – what one process saw goes to the others over the bus
 // ("presence"), at most every WRITE_EVERY ms per person and page, and they
 // keep it in their memory alongside their own.
@@ -25,9 +25,9 @@ export const PRESENT_MS = 45_000;
 const WRITE_EVERY = 15_000;
 
 type Seen = Map<string, number>; // user id → last request (ms)
-const runtime = globalThis as { flowplanPagePresence?: Map<string, Seen>; flowplanPresenceWritten?: Map<string, number> };
-const seenByPage = () => (runtime.flowplanPagePresence ??= new Map());
-const written = () => (runtime.flowplanPresenceWritten ??= new Map());
+const runtime = globalThis as { unpausePagePresence?: Map<string, Seen>; unpausePresenceWritten?: Map<string, number> };
+const seenByPage = () => (runtime.unpausePagePresence ??= new Map());
+const written = () => (runtime.unpausePresenceWritten ??= new Map());
 
 // Drops what is older than the window (all pages now and then).
 let lastSweep = 0;
@@ -54,10 +54,10 @@ function seenAt(pageId: string, userId: string, at: number, now: number) {
   if (arrived) noteNamesWritten([presenceName(pageId)]);
   return arrived;
 }
-const shared = globalThis as { flowplanPresenceBus?: boolean };
+const shared = globalThis as { unpausePresenceBus?: boolean };
 function listen() {
-  if (shared.flowplanPresenceBus) return;
-  shared.flowplanPresenceBus = true;
+  if (shared.unpausePresenceBus) return;
+  shared.unpausePresenceBus = true;
   onBus("presence", (payload) => {
     const m = payload as { p?: unknown; u?: unknown; at?: unknown; gone?: unknown };
     if (typeof m?.p !== "string") return;

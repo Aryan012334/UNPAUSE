@@ -127,7 +127,7 @@ test("offline: today's journal entry opens and is created later, records wait, n
     .poll(async () => ((await (await page.request.get(`/api/pages/${database}`)).json()).rows as unknown[]).length, { timeout: 20_000 })
     .toBe(1);
   // Nothing left waiting on the device.
-  expect(await page.evaluate(() => Object.keys(localStorage).filter((k) => k.startsWith("flowplan:journal-offline:")))).toEqual([]);
+  expect(await page.evaluate(() => Object.keys(localStorage).filter((k) => k.startsWith("unpause:journal-offline:")))).toEqual([]);
   expect(errors).toEqual([]);
 });
 

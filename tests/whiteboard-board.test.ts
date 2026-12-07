@@ -10,7 +10,7 @@ import * as Y from "yjs";
 import type { Identity } from "../lib/types";
 import type { WhiteboardItem } from "../lib/whiteboard-model";
 import type { Span } from "../lib/whiteboard-richtext";
-process.env.FLOWPLAN_DATA_DIR = mkdtempSync(join(tmpdir(), "flowplan-whiteboard-board-"));
+process.env.UNPAUSE_DATA_DIR = mkdtempSync(join(tmpdir(), "unpause-whiteboard-board-"));
 const { id, run } = await import("../lib/db");
 const { command, bootstrap } = await import("../lib/api");
 const { createWorkspace } = await import("../lib/seed");

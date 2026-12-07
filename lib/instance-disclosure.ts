@@ -1,10 +1,10 @@
 // What an instance tells people without a session about itself (issue #41):
 // the API description only to signed-in people and API tokens unless
-// FLOWPLAN_PUBLIC_API_DOCS=true, never the exact version to visitors, and
+// UNPAUSE_PUBLIC_API_DOCS=true, never the exact version to visitors, and
 // the health check without internal details.
 import type { Identity } from "./types";
 
-export const publicApiDocs = () => process.env.FLOWPLAN_PUBLIC_API_DOCS === "true";
+export const publicApiDocs = () => process.env.UNPAUSE_PUBLIC_API_DOCS === "true";
 
 // Who may read /api/openapi.json and /api/docs: everyone on instances that
 // opted in, otherwise a signed-in person (session or API token) who does not

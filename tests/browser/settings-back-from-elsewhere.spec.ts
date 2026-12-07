@@ -5,19 +5,19 @@ import { join } from "node:path";
 
 // #775: a section of the settings opened from another place – an incident
 // from the inbox, a settings link on a page – is one step of the history:
-// the browser's back, the app's swipe (window.FlowplanNavigation.back(),
+// the browser's back, the app's swipe (window.UnpauseNavigation.back(),
 // lib/app-back.ts) and the section's own back button (phones) go back to
 // that place, and the back button names it ("Posteingang"). Opened from the
 // settings' start page, back still goes to the start page.
 const origin = process.env.TEST_BASE_URL || "http://127.0.0.1:3000";
 
 function seed() {
-  const d = new DatabaseSync(join(process.env.FLOWPLAN_DATA_DIR!, "flowplan.sqlite"));
+  const d = new DatabaseSync(join(process.env.UNPAUSE_DATA_DIR!, "unpause.sqlite"));
   d.exec("PRAGMA busy_timeout=5000;");
   const uid = randomUUID(),
     token = randomBytes(32).toString("hex");
   d.prepare("INSERT INTO users(id,subject,name,email,onboarded_at) VALUES(?,?,?,?,?)").run(uid, `back775:${uid}`, "Ada Admin", `${uid}@example.test`, Date.now());
-  d.prepare("INSERT INTO sessions(token,user_id,groups_json,expires) VALUES(?,?,?,?)").run(createHash("sha256").update(token).digest("hex"), uid, JSON.stringify(["flowplan-admins"]), Date.now() + 600_000);
+  d.prepare("INSERT INTO sessions(token,user_id,groups_json,expires) VALUES(?,?,?,?)").run(createHash("sha256").update(token).digest("hex"), uid, JSON.stringify(["unpause-admins"]), Date.now() + 600_000);
   const incident = randomUUID(),
     marker = `m${randomBytes(4).toString("hex")}`,
     now = Date.now();
@@ -39,23 +39,23 @@ function seed() {
 }
 
 // On phones the page runs as in the iPhone app (its web view, the bridge of
-// flowplan-app's src/bridge-script.ts), with the left edge on "Zurück".
+// unpause-app's src/bridge-script.ts), with the left edge on "Zurück".
 async function signIn(page: Page, token: string, app: boolean) {
-  await page.context().addCookies([{ name: "flowplan_session", value: token, url: origin, httpOnly: true, sameSite: "Lax" }]);
+  await page.context().addCookies([{ name: "unpause_session", value: token, url: origin, httpOnly: true, sameSite: "Lax" }]);
   await page.addInitScript((app) => {
     try {
-      localStorage.setItem("flowplan-app-promo", "1");
-      localStorage.setItem("flowplan-offline-offer", "never");
-      if (app) localStorage.setItem("flowplan.edge-swipe", "back");
+      localStorage.setItem("unpause-app-promo", "1");
+      localStorage.setItem("unpause-offline-offer", "never");
+      if (app) localStorage.setItem("unpause.edge-swipe", "back");
     } catch {}
     if (!app) return;
     const w = window as unknown as Record<string, unknown>;
     w.ReactNativeWebView = { postMessage: () => {} };
-    w.FlowplanApp = { platform: "ios", version: "1.1.9", refresh: () => {}, haptic: () => {}, backState: () => {}, openSettings: () => {}, edgeSwipe: () => {}, forwardState: () => {} };
+    w.UnpauseApp = { platform: "ios", version: "1.1.9", refresh: () => {}, haptic: () => {}, backState: () => {}, openSettings: () => {}, edgeSwipe: () => {}, forwardState: () => {} };
   }, app);
 }
 // What the app's swipe from the left edge calls (lib/app-back.ts).
-const appBack = (page: Page) => page.evaluate(() => (window as unknown as { FlowplanNavigation: { back: () => boolean } }).FlowplanNavigation.back());
+const appBack = (page: Page) => page.evaluate(() => (window as unknown as { UnpauseNavigation: { back: () => boolean } }).UnpauseNavigation.back());
 
 const incidentHeading = (page: Page) => page.getByRole("heading", { name: "Abtasten von Adressen und IDs" });
 const sectionBack = (page: Page) => page.locator(".settings-detail-bar .settings-back");
@@ -75,7 +75,7 @@ const openIncident = async (page: Page) => {
 };
 
 test("an incident opened from the inbox goes back to the inbox", async ({ page }, testInfo) => {
-  test.skip(!process.env.FLOWPLAN_DATA_DIR, "FLOWPLAN_DATA_DIR of the test server is required.");
+  test.skip(!process.env.UNPAUSE_DATA_DIR, "UNPAUSE_DATA_DIR of the test server is required.");
   test.setTimeout(120_000);
   const mobile = testInfo.project.name === "mobile";
   const errors: string[] = [];
@@ -117,7 +117,7 @@ test("an incident opened from the inbox goes back to the inbox", async ({ page }
 });
 
 test("a settings link from a page goes back to the page; within the settings back goes to the start page", async ({ page }, testInfo) => {
-  test.skip(!process.env.FLOWPLAN_DATA_DIR, "FLOWPLAN_DATA_DIR of the test server is required.");
+  test.skip(!process.env.UNPAUSE_DATA_DIR, "UNPAUSE_DATA_DIR of the test server is required.");
   test.setTimeout(120_000);
   const mobile = testInfo.project.name === "mobile";
   const errors: string[] = [];

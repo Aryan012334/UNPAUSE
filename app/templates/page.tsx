@@ -28,7 +28,7 @@ export default async function Templates({
   const { category } = await searchParams;
   const active = category && category in templateCategories ? category : "";
   const list = await publicTemplates(active || undefined);
-  // Templates that come with Flowplan, then those admins published.
+  // Templates that come with Unpause, then those admins published.
   const builtIn = Object.entries(catalogFor(await requestLocale())).filter(([, t]) => !active || t.category === active);
   return (
     <main className="public-page template-gallery-page">

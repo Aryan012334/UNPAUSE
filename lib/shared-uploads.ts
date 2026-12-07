@@ -66,7 +66,7 @@ export async function guestUpload(token: string, pageId: string, file: File) {
     throw new HttpError(415, "Der Dateiinhalt passt nicht zum Dateityp.");
   if (file.type === "text/plain" && data.includes(0))
     throw new HttpError(415, "Keine Textdatei.");
-  const dir = resolve(process.env.FLOWPLAN_DATA_DIR || "./data", "uploads");
+  const dir = resolve(process.env.UNPAUSE_DATA_DIR || "./data", "uploads");
   return await transaction(async () => {
     // A shared record (lib/record-share.ts): uploads belong to its database
     // and are readable through this link only until the record uses them.
@@ -129,7 +129,7 @@ export async function purgeUnusedGuestUploads(now = Date.now()) {
      WHERE s.created_at<? LIMIT 50`,
     now - DAY,
   );
-  const dir = resolve(process.env.FLOWPLAN_DATA_DIR || "./data", "uploads");
+  const dir = resolve(process.env.UNPAUSE_DATA_DIR || "./data", "uploads");
   for (const f of stale) {
     const needle = `%/api/files/${f.id}%`;
     const used = (await all(

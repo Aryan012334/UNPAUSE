@@ -21,7 +21,7 @@ import { dollarMathAt } from "./math-dollars";
 const escaped = (text: string) =>
   text.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;");
 // A block of the source view kept aside (lib/markdown.ts writes it).
-export const BLOCK_MARKER = /^<!-- flowplan:block (\d{1,5})(?: [^\n]*?)? -->\s*$/;
+export const BLOCK_MARKER = /^<!-- unpause:block (\d{1,5})(?: [^\n]*?)? -->\s*$/;
 
 // GitHub alerts (> [!WARNING]) and Obsidian callouts (> [!danger] Title)
 // become callouts; Obsidian's further kinds map to the nearest of the five.
@@ -34,8 +34,8 @@ const ALERTS: Record<string, CalloutType> = {
   caution: "caution", danger: "caution", error: "caution", bug: "caution", failure: "caution", fail: "caution", missing: "caution",
 };
 // A callout's own colour, written by lib/markdown.ts as
-// <!-- flowplan:callout color=green --> at its end (see the html renderer).
-const CALLOUT_MARK = /\s*<!--flowplan-callout:([a-z]+)-->\s*$/;
+// <!-- unpause:callout color=green --> at its end (see the html renderer).
+const CALLOUT_MARK = /\s*<!--unpause-callout:([a-z]+)-->\s*$/;
 // Inline tags that may open and close within a callout's title line.
 const TITLE_TAG = /<(\/?)([a-z][a-z0-9]*)\b[^>]*>/gi;
 const VOID_TAGS = new Set(["img", "br", "input", "wbr"]);
@@ -68,7 +68,7 @@ function alert(body: string) {
     if (calloutColor(color[1])) colour = ` data-callout-color="${color[1]}"`;
   }
   // A single emoji or symbol leading the text is the callout's own symbol
-  // ("> 💡 Text", as Flowplan writes it and Notion shows callouts).
+  // ("> 💡 Text", as Unpause writes it and Notion shows callouts).
   const lead = /^<p>([^\s<]{1,32})(?: +|\n|<br>|(?=<\/p>))/.exec(rest);
   const icon = lead && calloutIcon(decode(lead[1]));
   if (lead && icon) {
@@ -166,7 +166,7 @@ function footnoteDefinitions(markdown: string) {
 // below a table, "Listing: …" below a code block.
 const TABLE_CAPTION = /^(?:table)?:[ \t]+(\S[^\n]*)$/i,
   LISTING_CAPTION = /^listing:[ \t]+(\S[^\n]*)$/i;
-type Captioned = { flowplanCaption?: string };
+type Captioned = { unpauseCaption?: string };
 const captionPlain = (markdown: string) =>
   decode((new Marked({ gfm: true, async: false }).parseInline(markdown) as string).replace(/<[^>]*>/g, "")).replace(/\s+/g, " ").trim().slice(0, 500);
 function attachCaptions(tokens: Token[]) {
@@ -182,7 +182,7 @@ function attachCaptions(tokens: Token[]) {
     const line = tokens[next]?.type === "paragraph" ? pattern.exec((tokens[next] as Tokens.Paragraph).text.trim()) : null;
     const caption = line && captionPlain(line[1]);
     if (!caption) continue;
-    (token as Captioned).flowplanCaption = caption;
+    (token as Captioned).unpauseCaption = caption;
     tokens.splice(next, 1);
   }
   return tokens;
@@ -242,7 +242,7 @@ function cellTasks(tokens: Token[]): CellRun[] | null {
 const footnote = (note: string) => `<sup data-footnote="${escaped(footnoteText(note))}"></sup>`;
 
 export type MarkdownImportOptions = {
-  // Embedded whiteboards from Flowplan's own export (lib/markdown.ts): the
+  // Embedded whiteboards from Unpause's own export (lib/markdown.ts): the
   // marker, the SVG and the link become the embed again when the board may
   // be embedded here; otherwise the image and link stay as they are.
   whiteboard?: (pageId: string) => boolean;
@@ -263,9 +263,9 @@ export function markdownToRawHtml(
   // The link parts match in linear time ("\]" and "\)" end them), so a large
   // file cannot hold up the server.
   markdown = markdown.replace(
-    /<!-- flowplan:whiteboard ([0-9a-f-]{36}) (\d{2,4}) -->\n(?:!\[(?:\\.|[^\]\\\n])*\]\((?:<[^>\n]*>|[^)\n]*)\)\n\n)?\[(?:\\.|[^\]\\\n])*\]\((?:<[^>\n]*>|[^)\n]*)\)/g,
+    /<!-- unpause:whiteboard ([0-9a-f-]{36}) (\d{2,4}) -->\n(?:!\[(?:\\.|[^\]\\\n])*\]\((?:<[^>\n]*>|[^)\n]*)\)\n\n)?\[(?:\\.|[^\]\\\n])*\]\((?:<[^>\n]*>|[^)\n]*)\)/g,
     (block, pageId: string, height: string) =>
-      options.whiteboard?.(pageId) ? `<!-- flowplan:whiteboard ${pageId} ${height} -->` : block.replace(/^<!--[^\n]*-->\n/, ""),
+      options.whiteboard?.(pageId) ? `<!-- unpause:whiteboard ${pageId} ${height} -->` : block.replace(/^<!--[^\n]*-->\n/, ""),
   );
   const { markdown: body, notes } = footnoteDefinitions(notionCallouts(markdown));
   const footnoteRef: TokenizerAndRendererExtension = {
@@ -333,7 +333,7 @@ export function markdownToRawHtml(
   // as Pandoc reads them; pasted text follows it too, lib/chat-paste.ts):
   // $…$ and $$…$$ inside text are inline formulas – the editor has no
   // display formula inside a line – and $$…$$ on lines of its own a formula
-  // block. $`…`$ (GitLab, Flowplan's own export) is read below.
+  // block. $`…`$ (GitLab, Unpause's own export) is read below.
   const dollarMath: TokenizerAndRendererExtension = {
     name: "dollarMath",
     level: "inline",
@@ -396,7 +396,7 @@ export function markdownToRawHtml(
         // An empty header row is how Markdown writes a table without one
         // (lib/markdown.ts does so): the table starts with its rows.
         if (token.rows.length && token.header.every((cell) => !cell.text.trim())) html = html.replace(/<thead>[\s\S]*?<\/thead>\n?/, "");
-        const caption = (token as Captioned).flowplanCaption;
+        const caption = (token as Captioned).unpauseCaption;
         return caption ? html.replace(/^<table>/, `<table><caption>${escaped(caption)}</caption>`) : html;
       },
       // Checkboxes in a table cell (#658): "[ ] …", "- [x] …" or an
@@ -464,21 +464,21 @@ export function markdownToRawHtml(
           .call(this, { ...token, lang: language ? fenceLanguage(language) : "" })
           .trim()
           .replace(/^<pre>/, `<pre${importedCodeAttributes(language, meta)}>`);
-        const caption = (token as Captioned).flowplanCaption;
+        const caption = (token as Captioned).unpauseCaption;
         return caption ? `<figure class="block-figure">${code}<figcaption>${escaped(caption)}</figcaption></figure>` : code + "\n";
       },
       // Raw HTML in Markdown is shown as text, never interpreted – except
-      // the few tags Flowplan's own export writes.
+      // the few tags Unpause's own export writes.
       html({ text }: Tokens.HTML | Tokens.Tag) {
         // Only a marker the caller vouched for above becomes an embed.
-        const board = /^<!-- flowplan:whiteboard ([0-9a-f-]{36}) (\d{2,4}) -->\s*$/.exec(text);
+        const board = /^<!-- unpause:whiteboard ([0-9a-f-]{36}) (\d{2,4}) -->\s*$/.exec(text);
         if (board && options.whiteboard?.(board[1]))
           return `<div data-whiteboard="${board[1]}" data-whiteboard-height="${Math.min(2000, Math.max(120, Number(board[2])))}"></div>`;
         if (board) return "";
         // A callout's own colour; alert() above takes it from the end of
         // the callout (elsewhere the cleaning drops the comment).
-        const callout = /^<!-- flowplan:callout color=([a-z]+) -->\s*$/.exec(text);
-        if (callout) return calloutColor(callout[1]) ? `<!--flowplan-callout:${callout[1]}-->` : "";
+        const callout = /^<!-- unpause:callout color=([a-z]+) -->\s*$/.exec(text);
+        if (callout) return calloutColor(callout[1]) ? `<!--unpause-callout:${callout[1]}-->` : "";
         const kept = BLOCK_MARKER.exec(text);
         if (kept && options.blocks) return options.blocks(Number(kept[1])) ?? "";
         // Toggles: <details><summary>Title</summary> … </details>
@@ -491,10 +491,10 @@ export function markdownToRawHtml(
         // A block colour (#238, lib/block-colors.ts): a marker the next
         // block takes as its attribute below.
         const color = BLOCK_COLOR_COMMENT.exec(text.trim());
-        if (color) return blockColor(color[1]) ? `<!--flowplan-color:${color[1]}-->` : "";
+        if (color) return blockColor(color[1]) ? `<!--unpause-color:${color[1]}-->` : "";
         // Cell colours of the table that follows (#240).
         const cellColors = CELL_COLORS_COMMENT.exec(text.trim());
-        if (cellColors) return `<!--flowplan-cells:${[...parseCellColors(cellColors[1])].map(([at, value]) => `${at}=${value}`).join(" ")}-->`;
+        if (cellColors) return `<!--unpause-cells:${[...parseCellColors(cellColors[1])].map(([at, value]) => `${at}=${value}`).join(" ")}-->`;
         if (/^<\/details>\s*$/i.test(text)) return "</div></details>";
         // <code> as lib/markdown.ts writes code with "\|" in table cells.
         if (/^<\/?(?:u|mark|sup|sub|strong|em|s|code)>$|^<br\s*\/?>$/i.test(text)) return text;
@@ -518,18 +518,18 @@ export function markdownToRawHtml(
     .replace(/\$<code>([^<]*)<\/code>\$/g, (_, expression: string) => `<span data-math="${expression}">${expression}</span>`)
     // Block colours (#238): the marker before a block (or at the start of
     // a list item's text) becomes the block's attribute; others are dropped.
-    .replace(/<!--flowplan-color:([a-z-]+)-->\s*<(p|h[1-6]|blockquote|details)\b/g, (_, color: string, tag: string) => `<${tag} data-block-color="${color}"`)
+    .replace(/<!--unpause-color:([a-z-]+)-->\s*<(p|h[1-6]|blockquote|details)\b/g, (_, color: string, tag: string) => `<${tag} data-block-color="${color}"`)
     // The whitespace before the marker is trimmed in the callback: a "\s*"
     // after the lazy body would rescan every run of spaces from each of
     // its characters (quadratic in the item's length).
     .replace(
-      /<li\b([^>]*)>((?:(?!<\/?(?:li|ul|ol)\b)[\s\S])*?)<!--flowplan-color:([a-z-]+)-->/g,
+      /<li\b([^>]*)>((?:(?!<\/?(?:li|ul|ol)\b)[\s\S])*?)<!--unpause-color:([a-z-]+)-->/g,
       (_, attrs: string, before: string, color: string) => `<li${attrs} data-block-color="${color}">${before.trimEnd()}`,
     )
-    .replace(/<!--flowplan-color:[a-z-]+-->/g, "")
+    .replace(/<!--unpause-color:[a-z-]+-->/g, "")
     // Cell colours (#240): onto the cells of the table right after the marker.
-    .replace(/<!--flowplan-cells:([^>]*)-->\s*(<table>[\s\S]*?<\/table>)/g, (_, spec: string, table: string) => colorCells(table, parseCellColors(spec)))
-    .replace(/<!--flowplan-cells:[^>]*-->/g, "");
+    .replace(/<!--unpause-cells:([^>]*)-->\s*(<table>[\s\S]*?<\/table>)/g, (_, spec: string, table: string) => colorCells(table, parseCellColors(spec)))
+    .replace(/<!--unpause-cells:[^>]*-->/g, "");
   return html;
 }
 

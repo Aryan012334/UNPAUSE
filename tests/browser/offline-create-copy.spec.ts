@@ -32,12 +32,12 @@ test("offline: a new document opens in the editor although the copy of the app's
   // for this build (and nothing of it on the device), refreshed just now so
   // no refresh stores it again during the test.
   await page.evaluate(async () => {
-    const settings = await caches.open("flowplan-settings");
-    const marker = await (await settings.match("/__flowplan-offline"))!.json();
+    const settings = await caches.open("unpause-settings");
+    const marker = await (await settings.match("/__unpause-offline"))!.json();
     marker.app = { ...marker.app, complete: false, stored: 0 };
     marker.lastRefresh = Date.now();
-    await settings.put("/__flowplan-offline", new Response(JSON.stringify(marker), { headers: { "Content-Type": "application/json" } }));
-    for (const name of await caches.keys()) if (name.startsWith("flowplan-static-")) await caches.delete(name);
+    await settings.put("/__unpause-offline", new Response(JSON.stringify(marker), { headers: { "Content-Type": "application/json" } }));
+    for (const name of await caches.keys()) if (name.startsWith("unpause-static-")) await caches.delete(name);
   });
   // A fresh start online, on the home screen: no document opened.
   await page.goto("/?v=1");

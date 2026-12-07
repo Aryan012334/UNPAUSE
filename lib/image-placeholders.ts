@@ -37,10 +37,10 @@ export const MAX_PLACEHOLDER_IDS = 100;
 
 /** Decoding needs memory (inflated pixel data up to 64 MB, a JPEG's
  *  coefficients): one image at a time, however many uploads arrive at once. */
-const decoding = globalThis as typeof globalThis & { flowplanImageDecode?: Promise<unknown> };
+const decoding = globalThis as typeof globalThis & { unpauseImageDecode?: Promise<unknown> };
 function oneAtATime<T>(work: () => Promise<T>): Promise<T> {
-  const result = (decoding.flowplanImageDecode ?? Promise.resolve()).then(work);
-  decoding.flowplanImageDecode = result.catch(() => {});
+  const result = (decoding.unpauseImageDecode ?? Promise.resolve()).then(work);
+  decoding.unpauseImageDecode = result.catch(() => {});
   return result;
 }
 
@@ -101,10 +101,10 @@ export async function placeholderForUpload(fileId: string, mime: string, pageId:
 // ---- computing later (files from before, copies, imports) ----
 
 const state = globalThis as typeof globalThis & {
-  flowplanPlaceholders?: { pending: Map<string, Promise<void>>; queue: Promise<void> };
+  unpausePlaceholders?: { pending: Map<string, Promise<void>>; queue: Promise<void> };
 };
 function queueState() {
-  return (state.flowplanPlaceholders ??= { pending: new Map(), queue: Promise.resolve() });
+  return (state.unpausePlaceholders ??= { pending: new Map(), queue: Promise.resolve() });
 }
 
 async function backfillFile(fileId: string) {

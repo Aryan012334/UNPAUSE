@@ -2,7 +2,7 @@
 // Administration → Erweiterungen & Domains: where block extensions may come
 // from (lib/plugins.ts) and whether owners may serve publications under
 // their own domain (lib/custom-domains.ts), and whether the instance uses
-// the Flowplan Marketplace (lib/marketplace-config.ts).
+// the Unpause Marketplace (lib/marketplace-config.ts).
 import { useT } from "../../i18n";
 import { SettingGroup, SettingRow } from "../../settings-ui";
 import { useAdminData } from "../admin-context";
@@ -84,8 +84,8 @@ export default function ExtensionsSection() {
         id="marketplace"
         title={t("Marketplace", "Marketplace")}
         description={t(
-          "Vorlagen, Workflows, Whiteboard-Vorlagen, Erscheinungsbilder und automatische Links im Flowplan Marketplace veröffentlichen und von dort übernehmen. Die Übergabe läuft im Browser – diese Instanz verbindet sich nie selbst mit dem Marketplace.",
-          "Publish templates, workflows, whiteboard templates, appearances and automatic links to the Flowplan Marketplace and take them over from there. The hand-over runs in the browser – this instance never connects to the marketplace itself.",
+          "Vorlagen, Workflows, Whiteboard-Vorlagen, Erscheinungsbilder und automatische Links im Unpause Marketplace veröffentlichen und von dort übernehmen. Die Übergabe läuft im Browser – diese Instanz verbindet sich nie selbst mit dem Marketplace.",
+          "Publish templates, workflows, whiteboard templates, appearances and automatic links to the Unpause Marketplace and take them over from there. The hand-over runs in the browser – this instance never connects to the marketplace itself.",
         )}
       >
         <InstanceSwitch
@@ -96,11 +96,11 @@ export default function ExtensionsSection() {
           description={
             data.marketplaceOrigin ? (
               <>
-                {t("Ausgeschaltet zeigt Flowplan keine Marketplace-Schaltflächen und nimmt keine Vorlagen an. Adresse:", "When off, Flowplan shows no marketplace buttons and accepts no templates. Address:")} <code>{data.marketplaceOrigin}</code>
+                {t("Ausgeschaltet zeigt Unpause keine Marketplace-Schaltflächen und nimmt keine Vorlagen an. Adresse:", "When off, Unpause shows no marketplace buttons and accepts no templates. Address:")} <code>{data.marketplaceOrigin}</code>
               </>
             ) : (
               <>
-                {t("Abgeschaltet mit", "Switched off with")} <code>FLOWPLAN_MARKETPLACE_URL=off</code>.
+                {t("Abgeschaltet mit", "Switched off with")} <code>UNPAUSE_MARKETPLACE_URL=off</code>.
               </>
             )
           }

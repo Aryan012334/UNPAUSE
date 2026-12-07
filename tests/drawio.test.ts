@@ -9,11 +9,11 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { Identity } from "../lib/types";
 
-process.env.FLOWPLAN_DATA_DIR = mkdtempSync(join(tmpdir(), "flowplan-drawio-"));
-process.env.APP_URL = "https://flowplan.example.test";
+process.env.UNPAUSE_DATA_DIR = mkdtempSync(join(tmpdir(), "unpause-drawio-"));
+process.env.APP_URL = "https://unpause.example.test";
 delete process.env.DRAWIO_URL;
 // No shipped draw.io unless a test makes one (vendor/drawio may exist here).
-process.env.FLOWPLAN_DRAWIO_DIR = join(process.env.FLOWPLAN_DATA_DIR, "no-drawio");
+process.env.UNPAUSE_DRAWIO_DIR = join(process.env.UNPAUSE_DATA_DIR, "no-drawio");
 const { drawioConfig, drawioEditorUrl, drawioDark, parseDrawioMessage, svgFromDataUrl, drawioSvgFile, drawioImageUrl, isDrawioXml, DEFAULT_DRAWIO_URL } = await import(
   "../lib/drawio"
 );
@@ -57,7 +57,7 @@ test("the editor address: embed mode with JSON messages, interface, theme and la
   assert.equal(plain.searchParams.get("dark"), "0");
   assert.equal(plain.searchParams.has("lang"), false);
   assert.equal(new URL(drawioEditorUrl(config, { ui: "min" })).searchParams.get("ui"), "min");
-  // Automatic follows Flowplan's theme.
+  // Automatic follows Unpause's theme.
   assert.equal(drawioDark("auto", true), true);
   assert.equal(drawioDark("auto", false), false);
   assert.equal(drawioDark("light", true), false);

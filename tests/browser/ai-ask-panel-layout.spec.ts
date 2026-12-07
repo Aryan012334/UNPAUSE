@@ -57,7 +57,7 @@ async function setup(page: Page, tag: string) {
   await command({ action: "admin.ai", settings: { enabled: true, provider: { kind: "openai", baseUrl: mock.base, model: "mock-model", embeddingModel: "" } } });
   await command({ action: "ai.settings", enabled: true });
   const doc = await command({ action: "page.create", spaceId: boot.spaces[0].id, title: `Ausflug ${tag}`, kind: "document" });
-  const d = new DatabaseSync(join(process.env.FLOWPLAN_DATA_DIR!, "flowplan.sqlite"));
+  const d = new DatabaseSync(join(process.env.UNPAUSE_DATA_DIR!, "unpause.sqlite"));
   d.exec("PRAGMA busy_timeout=5000;");
   d.prepare("UPDATE documents SET html=?,state=NULL,generation=? WHERE page_id=?").run(`<p>Einleitung.</p>${[1, 2, 3, 4, 5, 6].map(section).join("")}`, randomUUID(), doc.id);
   d.close();
@@ -65,9 +65,9 @@ async function setup(page: Page, tag: string) {
   await page.addInitScript(() => {
     if (sessionStorage.getItem("layout-test")) return;
     sessionStorage.setItem("layout-test", "1");
-    localStorage.removeItem("flowplan-ask-width");
-    localStorage.removeItem("flowplan-ask-pinned");
-    localStorage.setItem("flowplan.outline", "1");
+    localStorage.removeItem("unpause-ask-width");
+    localStorage.removeItem("unpause-ask-pinned");
+    localStorage.setItem("unpause.outline", "1");
   });
   return { mock, doc };
 }
@@ -94,7 +94,7 @@ async function openPanel(page: Page) {
 }
 
 test("Ask AI beside the page: the layout follows the room that is left", async ({ page }, info) => {
-  test.skip(!process.env.FLOWPLAN_DATA_DIR, "Needs the isolated test data directory");
+  test.skip(!process.env.UNPAUSE_DATA_DIR, "Needs the isolated test data directory");
   test.skip(info.project.name === "mobile", "Desktop windows; phones keep the bottom sheet (ai-ask-panel.spec.ts)");
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
@@ -129,7 +129,7 @@ test("Ask AI beside the page: the layout follows the room that is left", async (
     await pin.click();
     await expect(pin).toHaveAttribute("aria-pressed", "true");
     await expect(shell).toHaveClass(/ask-open/);
-    expect(await page.evaluate(() => localStorage.getItem("flowplan-ask-pinned"))).toBe("1");
+    expect(await page.evaluate(() => localStorage.getItem("unpause-ask-pinned"))).toBe("1");
     await expect.poll(async () => (await box(main)).width).toBeLessThan(600);
     const docked = await box(panel);
     const mainBox = await box(main);
@@ -181,13 +181,13 @@ test("Ask AI beside the page: the layout follows the room that is left", async (
     await page.keyboard.press("Shift+ArrowLeft");
     await expect(handle).toHaveAttribute("aria-valuenow", "450");
     await expect.poll(async () => (await box(panel)).width).toBe(450);
-    expect(await page.evaluate(() => localStorage.getItem("flowplan-ask-width"))).toBe("450");
+    expect(await page.evaluate(() => localStorage.getItem("unpause-ask-width"))).toBe("450");
     await page.keyboard.press("ArrowRight");
     await page.keyboard.press("ArrowRight");
     await expect(handle).toHaveAttribute("aria-valuenow", "418");
     await page.keyboard.press("Home");
     await expect(handle).toHaveAttribute("aria-valuenow", "420");
-    expect(await page.evaluate(() => localStorage.getItem("flowplan-ask-width"))).toBeNull();
+    expect(await page.evaluate(() => localStorage.getItem("unpause-ask-width"))).toBeNull();
     await expectNoSidewaysScroll(page);
 
     // An instance section beside the docked panel (the pin is remembered).
@@ -212,7 +212,7 @@ test("Ask AI beside the page: the layout follows the room that is left", async (
     // Unpinned: over the page again.
     await panel.getByRole("button", { name: "Anheften" }).click();
     await expect(shell).toHaveClass(/ask-overlay/);
-    expect(await page.evaluate(() => localStorage.getItem("flowplan-ask-pinned"))).toBeNull();
+    expect(await page.evaluate(() => localStorage.getItem("unpause-ask-pinned"))).toBeNull();
     await expectNoSidewaysScroll(page);
 
     // A wide window: always docked, no pin; the table of contents fits

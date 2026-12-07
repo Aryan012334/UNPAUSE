@@ -1,7 +1,7 @@
 // Back-link comments of the Git connection (#184): with an access token
 // stored for the connection, a pull/merge request that names ticket numbers
 // of the database gets one comment linking to those records ("Linked in
-// Flowplan: [WEB-12 Login](…)"). Later events of the same request (an edited
+// Unpause: [WEB-12 Login](…)"). Later events of the same request (an edited
 // title, merged, closed) update that comment instead of writing another;
 // git_backlinks remembers its id per database and request (schema 98).
 //
@@ -34,7 +34,7 @@ import type { Field, Identity, Page } from "./types";
 const MINUTE = 60_000;
 const MAX_RECORDS = 20;
 const MAX_PENDING = 100;
-const MARKER = "<!-- flowplan-backlink -->";
+const MARKER = "<!-- unpause-backlink -->";
 
 /* ---------- The request a webhook is about ---------- */
 
@@ -119,12 +119,12 @@ export async function gitBackLinkStatus(pageId: string) {
 
 type Job = { pageId: string; target: BackLinkTarget; rowIds: string[] };
 type Queue = { pending: Map<string, Job>; running: boolean; sent: number[]; backoffUntil: number; timer?: ReturnType<typeof setTimeout> };
-const runtime = globalThis as typeof globalThis & { flowplanGitBackLinks?: Map<string, Queue>; flowplanGitBackLinkLimit?: number };
-const queues = () => (runtime.flowplanGitBackLinks ??= new Map());
-const perMinute = () => runtime.flowplanGitBackLinkLimit ?? 30;
+const runtime = globalThis as typeof globalThis & { unpauseGitBackLinks?: Map<string, Queue>; unpauseGitBackLinkLimit?: number };
+const queues = () => (runtime.unpauseGitBackLinks ??= new Map());
+const perMinute = () => runtime.unpauseGitBackLinkLimit ?? 30;
 // Tests lower the writes per minute and connection; undefined restores 30.
 export function setGitBackLinkLimit(limit?: number) {
-  runtime.flowplanGitBackLinkLimit = limit;
+  runtime.unpauseGitBackLinkLimit = limit;
   for (const [pageId, q] of queues()) {
     clearTimeout(q.timer);
     q.timer = undefined;
@@ -236,9 +236,9 @@ async function commentBody(page: Page, rowIds: string[]) {
     });
 }
 export function renderComment(lines: string[]) {
-  if (!lines.length) return `${MARKER}\nNo longer linked in Flowplan.`;
-  if (lines.length === 1) return `${MARKER}\nLinked in Flowplan: ${lines[0]}`;
-  return `${MARKER}\nLinked in Flowplan:\n${lines.map((line) => `- ${line}`).join("\n")}`;
+  if (!lines.length) return `${MARKER}\nNo longer linked in Unpause.`;
+  if (lines.length === 1) return `${MARKER}\nLinked in Unpause: ${lines[0]}`;
+  return `${MARKER}\nLinked in Unpause:\n${lines.map((line) => `- ${line}`).join("\n")}`;
 }
 
 function paths(target: BackLinkTarget, commentId?: string) {

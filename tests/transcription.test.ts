@@ -6,10 +6,10 @@ import { existsSync, mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 
-process.env.FLOWPLAN_DATA_DIR = mkdtempSync(join(tmpdir(), "flowplan-transcription-"));
-process.env.APP_URL = "https://flowplan.example.test";
-process.env.FLOWPLAN_AI_REQUESTS_PER_HOUR = "100000";
-delete process.env.FLOWPLAN_AI;
+process.env.UNPAUSE_DATA_DIR = mkdtempSync(join(tmpdir(), "unpause-transcription-"));
+process.env.APP_URL = "https://unpause.example.test";
+process.env.UNPAUSE_AI_REQUESTS_PER_HOUR = "100000";
+delete process.env.UNPAUSE_AI;
 const { run, one, id } = await import("../lib/db");
 const { createWorkspace, createPage } = await import("../lib/seed");
 const { identityFromToken } = await import("../lib/auth");
@@ -135,7 +135,7 @@ test("long recordings: chunks put together on the server, owner and size checked
   await assert.rejects(storeTranscribeChunk(ben, { uploadId: upload, pageId: meeting, index: 2 }, new Uint8Array(TRANSCRIBE_CHUNK_BYTES + 1)), /zu groß/);
   await assert.rejects(finishTranscribeUpload(ben, { uploadId: upload, pageId: meeting, parts: 3, name: "a.webm", type: "audio/webm" }), /unvollständig/);
   // A failed finish removes the upload.
-  assert.equal(existsSync(resolve(process.env.FLOWPLAN_DATA_DIR!, "tmp", "transcribe", upload)), false);
+  assert.equal(existsSync(resolve(process.env.UNPAUSE_DATA_DIR!, "tmp", "transcribe", upload)), false);
 
   const second = randomUUID();
   await storeTranscribeChunk(ben, { uploadId: second, pageId: meeting, index: 0 }, part(1));

@@ -507,11 +507,11 @@ export async function buildDocx(options: DocxOptions): Promise<Buffer> {
       case "flowDiagram":
         return codeParagraph(String(node.attrs.source || ""), block);
       case "functionPlot":
-        return paragraph(run({ text: ct("Funktionsgraph (nur in Flowplan)", "Function plot (only in Flowplan)"), props: { i: true } }), paragraphProps(null, block));
+        return paragraph(run({ text: ct("Funktionsgraph (nur in Unpause)", "Function plot (only in Unpause)"), props: { i: true } }), paragraphProps(null, block));
       case "drawioBlock":
         return paragraph(run({ text: ct("draw.io-Diagramm (in Word nicht als Bild enthalten)", "draw.io diagram (not included as a picture in Word)"), props: { i: true } }), paragraphProps(null, block));
       case "metricBlock":
-        return paragraph(run({ text: ct("Kennzahl (nur in Flowplan)", "Metric (only in Flowplan)"), props: { i: true } }), paragraphProps(null, block));
+        return paragraph(run({ text: ct("Kennzahl (nur in Unpause)", "Metric (only in Unpause)"), props: { i: true } }), paragraphProps(null, block));
       case "bibliography": {
         paragraph(run({ text: String(node.attrs.title || ct("Literaturverzeichnis", "References")) }), paragraphProps(null, block, "Heading2"));
         for (const item of citedWorks(cited))
@@ -693,7 +693,7 @@ export async function buildDocx(options: DocxOptions): Promise<Buffer> {
   const now = new Date().toISOString().replace(/\.\d{3}Z$/, "Z");
   const core =
     `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><cp:coreProperties xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">` +
-    `<dc:title>${esc(options.title)}</dc:title><dc:creator>${esc(options.creator || "Flowplan")}</dc:creator><dcterms:created xsi:type="dcterms:W3CDTF">${now}</dcterms:created><dcterms:modified xsi:type="dcterms:W3CDTF">${now}</dcterms:modified></cp:coreProperties>`;
+    `<dc:title>${esc(options.title)}</dc:title><dc:creator>${esc(options.creator || "Unpause")}</dc:creator><dcterms:created xsi:type="dcterms:W3CDTF">${now}</dcterms:created><dcterms:modified xsi:type="dcterms:W3CDTF">${now}</dcterms:modified></cp:coreProperties>`;
   const extensions = new Set([...media.keys()].map((path) => path.slice(path.lastIndexOf(".") + 1)));
   const contentTypes =
     `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">` +
@@ -759,7 +759,7 @@ async function docxHere(user: Identity, options: { pageId: string; rowId?: strin
   return { bytes, name: `${exportName(collected.name)}.docx`, mime: DOCX_MIME };
 }
 
-// Links an export keeps: web addresses, mail, and pages of Flowplan the
+// Links an export keeps: web addresses, mail, and pages of Unpause the
 // person may read (as absolute addresses); files only when readable.
 export function exportUrl(raw: string, readable: (idOrUrl: string) => unknown, pageUrl: (id: string) => string, file?: (raw: string) => unknown) {
   const base = appUrl();

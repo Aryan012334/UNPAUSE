@@ -236,7 +236,7 @@ export async function duplicatePages(
       }>("SELECT * FROM files WHERE page_id=?", p.id)) {
         if (hiddenFiles.has(f.id)) continue;
         const fid = fileIds.get(f.id)!,
-          dir = resolve(process.env.FLOWPLAN_DATA_DIR || "./data", "uploads");
+          dir = resolve(process.env.UNPAUSE_DATA_DIR || "./data", "uploads");
         mkdirSync(dir, { recursive: true });
         const destination = resolve(dir, fid);
         // Through the storage layer: the source may live only in the bucket.

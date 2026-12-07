@@ -1,9 +1,9 @@
 # Builds the Docker image and publishes it to the GitHub Container Registry:
-#   ghcr.io/yannicschuller/flowplan:latest         the latest release
-#   ghcr.io/yannicschuller/flowplan:1.2.3, :1.2, :1  a release (tag v1.2.3)
-#   ghcr.io/yannicschuller/flowplan:beta           the latest manual build, or a
+#   ghcr.io/aryan012334/unpause:latest         the latest release
+#   ghcr.io/aryan012334/unpause:1.2.3, :1.2, :1  a release (tag v1.2.3)
+#   ghcr.io/aryan012334/unpause:beta           the latest manual build, or a
 #                                                  release newer than it
-#   ghcr.io/yannicschuller/flowplan:sha-abc1234    every build
+#   ghcr.io/aryan012334/unpause:sha-abc1234    every build
 # For linux/amd64 and linux/arm64, each built natively on GitHub's runners
 # (ubuntu-latest and ubuntu-24.04-arm, free for public repositories) in
 # parallel, then joined into one multi-platform image. Images are only built for a release
@@ -79,13 +79,13 @@ jobs:
           platforms: ${{ matrix.platform }}
           outputs: type=image,name=ghcr.io/${{ github.repository }},push-by-digest=true,name-canonical=true,push=true
           build-args: |
-            FLOWPLAN_SKIP_TYPECHECK=1
+            UNPAUSE_SKIP_TYPECHECK=1
             GIT_COMMIT=${{ github.sha }}
-            FLOWPLAN_CHANNEL=${{ (inputs.version || github.ref_type == 'tag') && 'release' || 'beta' }}
+            UNPAUSE_CHANNEL=${{ (inputs.version || github.ref_type == 'tag') && 'release' || 'beta' }}
           # GitHub's Actions cache, one scope per platform, kept between runs.
           # BuildKit takes a layer from it only for the same instruction on
           # the same inputs (base image digest, files, build arguments – the
-          # build stage differs between beta and release by FLOWPLAN_CHANNEL
+          # build stage differs between beta and release by UNPAUSE_CHANNEL
           # alone). One layer would go stale that way: the runtime stage's
           # `apt-get upgrade`, whose input never changes while the base image
           # stays. A release builds that stage afresh, with the security
@@ -193,12 +193,12 @@ jobs:
           docker buildx imagetools inspect "ghcr.io/${{ github.repository }}:${{ steps.meta.outputs.version }}"
 
   # A release also gets the app as plain archives, one per platform:
-  # flowplan-<version>-linux-<amd64|arm64>.tar.gz with a .sha256 next to it,
+  # unpause-<version>-linux-<amd64|arm64>.tar.gz with a .sha256 next to it,
   # attached to the GitHub release. They hold the image's /app (the Next.js
   # standalone build, static files, scripts) and run with `node server.js`
-  # (several processes: `FLOWPLAN_PROCESSES=… node processes.mjs`) on
+  # (several processes: `UNPAUSE_PROCESSES=… node processes.mjs`) on
   # Node.js 26 – for installs without Docker such as the YunoHost package
-  # (yannicschuller/flowplan_ynh). Taken from the published image, so the
+  # (Aryan012334/UNPAUSE_ynh). Taken from the published image, so the
   # archive is exactly what the image runs; a rebuild (version given)
   # replaces them.
   archives:
@@ -230,7 +230,7 @@ jobs:
           ARCH: ${{ matrix.arch }}
         run: |
           image="ghcr.io/${GITHUB_REPOSITORY,,}:$VERSION"
-          name="flowplan-$VERSION-linux-$ARCH"
+          name="unpause-$VERSION-linux-$ARCH"
           cd "$RUNNER_TEMP"
           docker pull --platform "linux/$ARCH" "$image"
           id=$(docker create --platform "linux/$ARCH" "$image")

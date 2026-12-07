@@ -447,7 +447,7 @@ export async function bootstrap(user: Identity, wid?: string, agent?: string | n
     workspaces,
     workspace,
     // The workspace's look (#196, lib/workspace-theme.ts) and whether this
-    // person chose Flowplan's own look or their own colours instead (#796:
+    // person chose Unpause's own look or their own colours instead (#796:
     // lookChoice, plainLook, personalLook).
     look: await workspaceLook(workspace.id),
     ...(await userLook(user.id)),
@@ -565,7 +565,7 @@ export async function bootstrap(user: Identity, wid?: string, agent?: string | n
       legal: legalLinks(),
       // The marketplace's origin and this version (lib/marketplace-config.ts); null: off.
       marketplace: await marketplaceConfig(),
-      // Settings → Über Flowplan; a newer release for administrators.
+      // Settings → Über Unpause; a newer release for administrators.
       // `diagnostics`: the backend part of "Für Bug-Report kopieren" (#630,
       // lib/diagnostics.ts), with the instance details for administrators.
       about: { ...aboutInfo(agent), diagnostics: await backendDiagnostics(user), ...(user.isAdmin ? { update: await knownUpdate().catch(() => null) } : {}) },
@@ -1194,7 +1194,7 @@ async function runCommand(
       case "home.default":
         result = await setTeamDefault(user, b);
         break;
-      // Flowplan's own look instead of the workspaces' (#196).
+      // Unpause's own look instead of the workspaces' (#196).
       case "profile.plainLook":
         result = await setPlainLook(user, b.plain);
         break;
@@ -1202,7 +1202,7 @@ async function runCommand(
       case "profile.personalLook":
         result = await setPersonalLook(user, b.look);
         break;
-      // The typeface this person reads Flowplan in (#512, lib/personal-font.ts).
+      // The typeface this person reads Unpause in (#512, lib/personal-font.ts).
       case "profile.font":
         result = await setUserFont(user, b.font);
         break;
@@ -1514,7 +1514,7 @@ async function runCommand(
           throw new HttpError(403, "Kein Zugriff");
         const backup = z
           .object({
-            format: z.literal("flowplan-1"),
+            format: z.literal("unpause-1"),
             // Look and link rules (#196, #202): exports from before have
             // none; checked like the ZIP archive's further down.
             workspace: z.object({ theme: z.unknown().optional(), linkRules: z.unknown().optional(), printPresets: z.unknown().optional(), navigation: z.unknown().optional() }).optional(),
@@ -3980,7 +3980,7 @@ async function runCommand(
         {
           const ws = await one<{ name: string }>("SELECT name FROM workspaces WHERE id=?", wid());
           const token = target ? undefined : (await one<{ token: string }>("SELECT token FROM invites WHERE workspace_id=? AND email=?", wid(), email))?.token;
-          const invite = { email, inviter: user.name, workspace: ws?.name || "Flowplan", guest: b.guest === true, token };
+          const invite = { email, inviter: user.name, workspace: ws?.name || "Unpause", guest: b.guest === true, token };
           if (mailAllowed(email))
             afterCommit.push(async () => {
               if (await queueInviteMail(invite)) void dispatchMail();
@@ -4021,7 +4021,7 @@ async function runCommand(
             token = inviteToken();
             await run("UPDATE invites SET token=? WHERE id=?", token, uuid.parse(b.inviteId));
           }
-          const mail = { email: invite.email, inviter: user.name, workspace: ws?.name || "Flowplan", guest: !!invite.guest, page: invite.guest ? page?.title : undefined, token };
+          const mail = { email: invite.email, inviter: user.name, workspace: ws?.name || "Unpause", guest: !!invite.guest, page: invite.guest ? page?.title : undefined, token };
           limitInviter(user.id);
           if (!mailAllowed(invite.email)) throw new HttpError(429, "Zu viele Einladungen in kurzer Zeit. Bitte später erneut versuchen.");
           await run("UPDATE invites SET created_at=? WHERE id=?", Date.now(), uuid.parse(b.inviteId));
@@ -4320,7 +4320,7 @@ async function runCommand(
         break;
       }
       case "page.fromShare": {
-        // "Teilen an Flowplan": text and link from another app as a page.
+        // "Teilen an Unpause": text and link from another app as a page.
         await requireMember(user, wid(), "editor");
         const sid = uuid.parse(b.spaceId);
         const shareSpace = await one<Space>("SELECT * FROM spaces WHERE id=? AND workspace_id=? AND deleted_at IS NULL", sid, wid());

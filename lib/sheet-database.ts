@@ -1,4 +1,4 @@
-// Spreadsheets as databases (#779). Flowplan does not edit spreadsheets; a
+// Spreadsheets as databases (#779). Unpause does not edit spreadsheets; a
 // sheet becomes a database instead, where records are edited and formulas
 // and AI actions work per record. The file itself stays as it is.
 //

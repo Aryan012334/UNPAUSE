@@ -3,7 +3,7 @@
 // step, an unlocked share link). One implementation for all stored secrets:
 // lib/ai/secrets.ts (AES-256-GCM, the additional data binds a value to its
 // place, e.g. "totp:<userId>", so a value copied into another row does not
-// open; key from FLOWPLAN_ENCRYPTION_KEY, FLOWPLAN_SECRETS_KEY or the
+// open; key from UNPAUSE_ENCRYPTION_KEY, UNPAUSE_SECRETS_KEY or the
 // generated secrets.key in the data folder).
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { openSecret, sealSecret, signingKey } from "./ai/secrets";

@@ -93,7 +93,7 @@ export function MySessions({ onError }: { onError: (message: string) => void }) 
       ) : (
         <ul className="my-sessions">
           {sessions.map((s) => {
-            const Icon = s.app === "Flowplan desktop" ? Desktop : ["iPhone", "Android"].includes(s.system) || s.app ? DeviceMobile : Globe;
+            const Icon = s.app === "Unpause desktop" ? Desktop : ["iPhone", "Android"].includes(s.system) || s.app ? DeviceMobile : Globe;
             // Sessions from before this list have no device details.
             const rawName = s.app || s.browser || s.system ? [s.app || s.browser, s.system].filter(Boolean).join(t(" auf ", " on ")) : t("Unbekanntes Gerät", "Unknown device");
             const name = productText(rawName);

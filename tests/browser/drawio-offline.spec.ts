@@ -1,6 +1,6 @@
 import { test, expect, type Page } from "@playwright/test";
 
-// The draw.io Flowplan ships (#454): the real draw.io from /drawio/<version>/
+// The draw.io Unpause ships (#454): the real draw.io from /drawio/<version>/
 // edits a diagram without asking any other host and without breaking its
 // own Content Security Policy; with offline use on, a page with a diagram
 // keeps draw.io on the device, and the editor opens, edits and saves
@@ -33,7 +33,7 @@ async function addShapeAndSave(page: Page) {
 // Shapes of the stored diagram (its XML, escaped in the page's HTML).
 const shapes = (html: string) => (html.match(/vertex=(?:"|&quot;)1/g) || []).length;
 
-test("the shipped draw.io edits a diagram on Flowplan's origin, also offline", async ({ page, context }, info) => {
+test("the shipped draw.io edits a diagram on Unpause's origin, also offline", async ({ page, context }, info) => {
   test.setTimeout(240_000);
   const f = await fixture(page, `draw.io offline ${info.project.name} ${Date.now()}`);
   test.skip(!f.drawio?.bundled, "This build has no shipped draw.io (scripts/drawio-fetch.mjs).");
@@ -90,12 +90,12 @@ test("the shipped draw.io edits a diagram on Flowplan's origin, also offline", a
     async ({ user, workspace }) => {
       await navigator.serviceWorker.register("/sw.js", { scope: "/" });
       await navigator.serviceWorker.ready;
-      await (await caches.open("flowplan-settings")).put(
-        "/__flowplan-offline",
+      await (await caches.open("unpause-settings")).put(
+        "/__unpause-offline",
         new Response(JSON.stringify({ user, workspace, since: Date.now() }), { headers: { "Content-Type": "application/json" } }),
       );
       // The worker reads the switch anew (components/offline.ts notifyWorker).
-      (await navigator.serviceWorker.getRegistration())?.active?.postMessage({ type: "flowplan-offline" });
+      (await navigator.serviceWorker.getRegistration())?.active?.postMessage({ type: "unpause-offline" });
     },
     { user: f.boot.user.id, workspace: f.boot.workspace.id },
   );
@@ -104,7 +104,7 @@ test("the shipped draw.io edits a diagram on Flowplan's origin, also offline", a
   await page.reload();
   await expect(block).toHaveAttribute("data-drawio-state", "ready");
   expect(await page.evaluate(() => !!navigator.serviceWorker.controller)).toBe(true);
-  const cache = `flowplan-drawio-${f.drawio.bundled}`;
+  const cache = `unpause-drawio-${f.drawio.bundled}`;
   const kept = () =>
     page.evaluate(async (name) => ((await caches.has(name)) ? (await (await caches.open(name)).keys()).map((r) => new URL(r.url).pathname) : []), cache);
   await expect.poll(kept, { timeout: 60_000 }).toEqual(

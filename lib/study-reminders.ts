@@ -60,7 +60,7 @@ export function reminderText(decks: { title: string; due: number }[]) {
   const more = open.length - 1;
   return `${cards} – „${first}“${more === 1 ? " und ein weiterer Stapel" : more > 1 ? ` und ${more} weitere Stapel` : ""}.`;
 }
-export const PAUSED_TEXT = "Lernerinnerungen pausiert: Du hast seit 30 Tagen nicht gelernt. Sobald du wieder lernst, erinnert Flowplan dich wieder.";
+export const PAUSED_TEXT = "Lernerinnerungen pausiert: Du hast seit 30 Tagen nicht gelernt. Sobald du wieder lernst, erinnert Unpause dich wieder.";
 
 const asIdentity = async (userId: string): Promise<Identity | null> => {
   const person = await one<Identity>("SELECT * FROM users WHERE id=? AND disabled=0 AND demo_until IS NULL", userId);
@@ -154,7 +154,7 @@ export async function processStudyReminders(now = Date.now()) {
   return sent;
 }
 
-const runtime = globalThis as typeof globalThis & { flowplanStudyReminderTimer?: ReturnType<typeof setInterval> };
+const runtime = globalThis as typeof globalThis & { unpauseStudyReminderTimer?: ReturnType<typeof setInterval> };
 // One round: the reminders sent, null when it did not run – while the
 // instance moves or flashcards are switched off for it (#386).
 export async function studyReminderRound(): Promise<number | null> {
@@ -162,7 +162,7 @@ export async function studyReminderRound(): Promise<number | null> {
   return await processStudyReminders();
 }
 export function startStudyReminderWorker(onSent: () => void) {
-  if (runtime.flowplanStudyReminderTimer) return;
+  if (runtime.unpauseStudyReminderTimer) return;
   const tick = () =>
     leaderDuty("study-reminders", async () => {
       // Cluster mode: the leader only (lib/cluster/leader.ts).
@@ -172,7 +172,7 @@ export function startStudyReminderWorker(onSent: () => void) {
         console.error("Study reminders failed", error);
       }
     });
-  runtime.flowplanStudyReminderTimer = setInterval(tick, REMINDER_INTERVAL_MS);
-  runtime.flowplanStudyReminderTimer.unref();
+  runtime.unpauseStudyReminderTimer = setInterval(tick, REMINDER_INTERVAL_MS);
+  runtime.unpauseStudyReminderTimer.unref();
   void tick();
 }

@@ -4,7 +4,7 @@ import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import * as Y from "yjs";
-process.env.FLOWPLAN_DATA_DIR = mkdtempSync(join(tmpdir(), "flowplan-tests-"));
+process.env.UNPAUSE_DATA_DIR = mkdtempSync(join(tmpdir(), "unpause-tests-"));
 const { one, run, id, sql } = await import("../lib/db");
 const { createWorkspace } = await import("../lib/seed");
 const { command, bootstrap, pageData } = await import("../lib/api");
@@ -31,7 +31,7 @@ async function user(name: string, groups: string[] = []): Promise<Identity> {
     disabled: 0,
     created_at: "",
     groups,
-    isAdmin: groups.includes("flowplan-admins"),
+    isAdmin: groups.includes("unpause-admins"),
   };
 }
 const owner = await user("owner"),
@@ -88,13 +88,13 @@ test("private spaces and explicit grants are enforced", async () => {
 test("admin requires exact verified group, never a substring", async () => {
   assert.throws(() => requireAdmin(owner), /Gruppe/);
   await assert.rejects(
-    async () => requireAdmin(await user("fake", ["not-flowplan-admins"])),
+    async () => requireAdmin(await user("fake", ["not-unpause-admins"])),
     /Gruppe/,
   );
-  await assert.doesNotReject(async () => requireAdmin(await user("admin", ["flowplan-admins"])));
-  assert.deepEqual(extractGroups({ groups: ["x", 3, "flowplan-admins"] }), [
+  await assert.doesNotReject(async () => requireAdmin(await user("admin", ["unpause-admins"])));
+  assert.deepEqual(extractGroups({ groups: ["x", 3, "unpause-admins"] }), [
     "x",
-    "flowplan-admins",
+    "unpause-admins",
   ]);
 });
 test("expired and disabled sessions are rejected", async () => {
@@ -671,12 +671,12 @@ test("publications require edit access to the full tree, publish only selected d
 test("media responses support range seeking and never render executable uploads inline", async () => {
   const { fileResponse } = await import("../lib/file-response");
   const { mkdirSync, writeFileSync } = await import("node:fs");
-  mkdirSync(join(process.env.FLOWPLAN_DATA_DIR!, "uploads"), {
+  mkdirSync(join(process.env.UNPAUSE_DATA_DIR!, "uploads"), {
     recursive: true,
   });
   const fid = id();
   writeFileSync(
-    join(process.env.FLOWPLAN_DATA_DIR!, "uploads", fid),
+    join(process.env.UNPAUSE_DATA_DIR!, "uploads", fid),
     "0123456789",
   );
   const file = { id: fid, name: "sound.mp3", mime: "audio/mpeg" };
@@ -721,7 +721,7 @@ test("legacy JSON import remaps page links and row relations without changing li
     first = id(),
     second = id();
   const backup = {
-    format: "flowplan-1",
+    format: "unpause-1",
     pages: [
       {
         id: oldPage,

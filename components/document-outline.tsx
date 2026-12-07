@@ -16,7 +16,7 @@ import { useT } from "./i18n";
 import { reveal } from "@/lib/motion";
 
 export type OutlineHeading = { text: string; pos: number; level: number };
-const KEY = "flowplan.outline";
+const KEY = "unpause.outline";
 
 export function useOutlineOpen(): [boolean, (open: boolean) => void] {
   const [open, setOpen] = useState(false);

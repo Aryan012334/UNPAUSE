@@ -4,11 +4,11 @@ import { mkdtempSync, statSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { Identity } from "../lib/types";
-const dataDir = mkdtempSync(join(tmpdir(), "flowplan-two-factor-"));
-process.env.FLOWPLAN_DATA_DIR = dataDir;
-process.env.APP_URL = "https://flowplan.example.test";
-delete process.env.FLOWPLAN_ENCRYPTION_KEY;
-delete process.env.FLOWPLAN_SECRETS_KEY;
+const dataDir = mkdtempSync(join(tmpdir(), "unpause-two-factor-"));
+process.env.UNPAUSE_DATA_DIR = dataDir;
+process.env.APP_URL = "https://unpause.example.test";
+delete process.env.UNPAUSE_ENCRYPTION_KEY;
+delete process.env.UNPAUSE_SECRETS_KEY;
 const { one, run, all, id } = await import("../lib/db");
 const auth = await import("../lib/local-auth");
 const { hash, identityFromToken, adminGroup } = await import("../lib/auth");
@@ -59,7 +59,7 @@ test("TOTP codes follow RFC 6238, accept one step either side and never count tw
   assert.equal(totp.matchTotp(secret, totp.totpCode(secret, T0), T0, step), null);
   assert.equal(totp.matchTotp(secret, "12345", T0), null);
   assert.equal(totp.matchTotp(secret, "abcdef", T0), null);
-  assert.match(totp.otpauthUri(secret, "ana@example.test", "Flowplan"), /^otpauth:\/\/totp\/Flowplan:ana%40example\.test\?secret=GEZ/);
+  assert.match(totp.otpauthUri(secret, "ana@example.test", "Unpause"), /^otpauth:\/\/totp\/Unpause:ana%40example\.test\?secret=GEZ/);
 });
 
 test("secrets are sealed with a key file of their own and bound to their place", () => {
@@ -68,17 +68,17 @@ test("secrets are sealed with a key file of their own and bound to their place",
   assert.equal(box.openSecret(sealed, "totp:a"), "JBSWY3DPEHPK3PXP");
   assert.throws(() => box.openSecret(sealed, "totp:b"), "another account's row does not open it");
   assert.equal(statSync(join(dataDir, "secrets.key")).mode & 0o777, 0o600);
-  // With FLOWPLAN_SECRETS_KEY set, older values stay readable through the key file.
-  process.env.FLOWPLAN_SECRETS_KEY = Buffer.alloc(32, 7).toString("base64");
+  // With UNPAUSE_SECRETS_KEY set, older values stay readable through the key file.
+  process.env.UNPAUSE_SECRETS_KEY = Buffer.alloc(32, 7).toString("base64");
   let newer = "";
   try {
     assert.equal(box.openSecret(sealed, "totp:a"), "JBSWY3DPEHPK3PXP");
     newer = box.sealSecret("x", "y");
     assert.equal(box.openSecret(newer, "y"), "x");
   } finally {
-    delete process.env.FLOWPLAN_SECRETS_KEY;
+    delete process.env.UNPAUSE_SECRETS_KEY;
   }
-  // The newer value was sealed with FLOWPLAN_SECRETS_KEY, not the key file.
+  // The newer value was sealed with UNPAUSE_SECRETS_KEY, not the key file.
   assert.throws(() => box.openSecret(newer, "y"));
   const signature = box.signValue("test", "data");
   assert.equal(box.validSignature("test", "data", signature), true);
@@ -90,7 +90,7 @@ test("setting up: QR code, confirmation with a code, recovery codes shown once a
   const ana = await account("ana");
   assert.equal(await policy.totpEnabled(ana.id), false);
   const setup = await tf.startTotpSetup({ id: ana.id }, "de");
-  assert.match(setup.uri, /^otpauth:\/\/totp\/Flowplan:ana%40example\.test\?secret=/);
+  assert.match(setup.uri, /^otpauth:\/\/totp\/Unpause:ana%40example\.test\?secret=/);
   assert.ok(setup.qr && setup.qr.size >= 21 && setup.qr.path.startsWith("M"));
   const stored = (await one<{ secret: string; enabled: number }>("SELECT secret,enabled FROM user_totp WHERE user_id=?", ana.id))!;
   assert.equal(stored.enabled, 0);

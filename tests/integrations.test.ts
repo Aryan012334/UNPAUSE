@@ -7,11 +7,11 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { mapAsync } from "../lib/each-async";
 
-process.env.FLOWPLAN_DATA_DIR = mkdtempSync(join(tmpdir(), "flowplan-integrations-"));
+process.env.UNPAUSE_DATA_DIR = mkdtempSync(join(tmpdir(), "unpause-integrations-"));
 // The scheduled backups here are the portable SQLite copy on PostgreSQL too
 // (the pg_dump archives: tests/pg-backup.test.ts).
-process.env.FLOWPLAN_BACKUP_FORMAT = "sqlite";
-process.env.APP_URL = "https://flowplan.example.test";
+process.env.UNPAUSE_BACKUP_FORMAT = "sqlite";
+process.env.APP_URL = "https://unpause.example.test";
 const { run, one, all, id } = await import("../lib/db");
 const { createWorkspace, createPage } = await import("../lib/seed");
 const { identityFromToken } = await import("../lib/auth");
@@ -103,7 +103,7 @@ test("webhooks are signed, refuse internal addresses and retry failures", async 
         res.writeHead(500).end();
         return;
       }
-      received.push({ body, signature: String(req.headers["x-flowplan-signature"]) });
+      received.push({ body, signature: String(req.headers["x-unpause-signature"]) });
       res.writeHead(204).end();
     });
   });
@@ -112,7 +112,7 @@ test("webhooks are signed, refuse internal addresses and retry failures", async 
   const target = `http://127.0.0.1:${(server.address() as { port: number }).port}/hook`;
   await assert.rejects(createWebhook(ana, { workspaceId: wid, url: target, events: ["row.created"] }), /HTTPS|Interne/);
   await assert.rejects(createWebhook(ben, { workspaceId: wid, url: "https://example.com", events: ["row.created"] }), /Eigentümer/);
-  process.env.FLOWPLAN_WEBHOOK_ALLOW_PRIVATE = "true";
+  process.env.UNPAUSE_WEBHOOK_ALLOW_PRIVATE = "true";
   const hook = await createWebhook(ana, { workspaceId: wid, url: target, events: ["row.created", "row.updated"] });
   const row = ((await command(ben, { action: "row.create", pageId: db, cells: { title: "Neu" } })) as { id: string }).id;
   // The first attempt goes out right away and fails; the retry delivers.
@@ -125,7 +125,7 @@ test("webhooks are signed, refuse internal addresses and retry failures", async 
   assert.equal(payload.data.rowId, row);
   assert.equal(payload.data.cells.title, "Neu");
   assert.equal(received[0].signature, `sha256=${createHmac("sha256", hook.secret).update(received[0].body).digest("hex")}`);
-  delete process.env.FLOWPLAN_WEBHOOK_ALLOW_PRIVATE;
+  delete process.env.UNPAUSE_WEBHOOK_ALLOW_PRIVATE;
 });
 
 test("invitations and unread notifications go out by e-mail when SMTP is set", async () => {
@@ -136,14 +136,14 @@ test("invitations and unread notifications go out by e-mail when SMTP is set", a
   await mail.flushMailQueue();
   assert.equal(sent.length, 0);
   process.env.SMTP_HOST = "smtp.example.test";
-  process.env.SMTP_FROM = "Flowplan <flowplan@example.test>";
+  process.env.SMTP_FROM = "Unpause <unpause@example.test>";
   await command(ana, { action: "member.invite", workspaceId: wid, email: "gast@example.test", role: "viewer", guest: true });
   // The invitation goes out right away; a parallel run does not send it twice.
   await Promise.all([mail.dispatchMail(), mail.flushMailQueue()]);
   assert.equal(sent.length, 1);
   assert.equal(sent[0].to, "gast@example.test");
   assert.match(sent[0].subject, /Ana hat dich als Gast zu „Team“ eingeladen/);
-  assert.match(sent[0].text, /https:\/\/flowplan\.example\.test/);
+  assert.match(sent[0].text, /https:\/\/unpause\.example\.test/);
   // Two unread notifications for Ben become one summary; read ones do not.
   const old = "2020-01-01 00:00:00";
   for (const body of ["Ana hat dich erwähnt", "Neue Antwort"])
@@ -156,7 +156,7 @@ test("invitations and unread notifications go out by e-mail when SMTP is set", a
   assert.equal(digest.to, "ben@example.test");
   assert.match(digest.subject, /2 neue Benachrichtigungen/);
   assert.doesNotMatch(digest.text, /Gelesen/);
-  // Someone who uses Flowplan in English gets the summary in English.
+  // Someone who uses Unpause in English gets the summary in English.
   await run("UPDATE users SET locale='en' WHERE id=?", ben.id);
   await run("INSERT INTO notifications(id,user_id,body,page_id,kind,created_at) VALUES(?,?,?,?,?,?)", id(), ben.id, "Ana hat dich in „Plan“ erwähnt", db, "mention", old);
   assert.equal(await mail.queueNotificationDigests(), 1);
@@ -184,9 +184,9 @@ test("scheduled backups keep the newest copies; inactive accounts are disabled",
   await saveInstanceSettings({ backupKeep: 2 });
   for (const at of [1, 2, 3].map((d) => Date.UTC(2026, 8, d)))
     assert.equal((await runScheduledBackup(at)).error, null);
-  const folder = join(process.env.FLOWPLAN_DATA_DIR!, "backups");
+  const folder = join(process.env.UNPAUSE_DATA_DIR!, "backups");
   assert.ok(existsSync(folder));
-  assert.deepEqual(readdirSync(folder).sort(), ["flowplan-2026-09-02-00-00.sqlite", "flowplan-2026-09-03-00-00.sqlite"]);
+  assert.deepEqual(readdirSync(folder).sort(), ["unpause-2026-09-02-00-00.sqlite", "unpause-2026-09-03-00-00.sqlite"]);
   // Inactivity: off by default, then after the chosen days.
   await run("UPDATE users SET last_login_at=? WHERE id=?", Date.now() - 400 * 86400_000, ben.id);
   assert.deepEqual(await disableInactiveAccounts(), []);
@@ -208,7 +208,7 @@ test("owners register and remove webhooks with a write API token (n8n trigger); 
   const writer = (await identityFromApiToken(`Bearer ${write.token}`))!;
   const reader = (await identityFromApiToken(`Bearer ${read.token}`))!;
   await assert.rejects(createWebhook(reader, { workspaceId: wid, url: "https://example.com/hook", events: ["row.created"] }), /nur lesen/);
-  process.env.FLOWPLAN_WEBHOOK_ALLOW_PRIVATE = "true";
+  process.env.UNPAUSE_WEBHOOK_ALLOW_PRIVATE = "true";
   try {
     const hook = await createWebhook(writer, { workspaceId: wid, url: "http://n8n.internal:5678/webhook/abc", events: ["row.created", "page.created"], pageId: db });
     assert.match(hook.secret, /^[A-Za-z0-9_-]{20,}$/);
@@ -218,6 +218,6 @@ test("owners register and remove webhooks with a write API token (n8n trigger); 
     await command(writer, { action: "webhook.delete", workspaceId: wid, id: hook.id });
     assert.equal((await listWebhooks(ana, wid)).some((h) => h.id === hook.id), false);
   } finally {
-    delete process.env.FLOWPLAN_WEBHOOK_ALLOW_PRIVATE;
+    delete process.env.UNPAUSE_WEBHOOK_ALLOW_PRIVATE;
   }
 });

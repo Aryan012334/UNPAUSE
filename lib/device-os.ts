@@ -1,7 +1,7 @@
 // The operating system of THIS device – not of the account: the same person
 // sees ⌘ on their Mac and Ctrl on their Windows laptop. Read in the browser
 // from navigator.userAgentData.platform, navigator.platform and the user
-// agent (the desktop app, flowplan-desktop, is Electron and names the real
+// agent (the desktop app, unpause-desktop, is Electron and names the real
 // system in all of them; the mobile apps' web views do as well).
 export type DeviceOS = "macos" | "ios" | "ipados" | "windows" | "chromeos" | "android" | "linux" | "unknown";
 

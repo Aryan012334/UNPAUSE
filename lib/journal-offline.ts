@@ -23,7 +23,7 @@ export type OfflineJournalEntry = {
   at: number;
 };
 
-export const offlineJournalKey = (userId: string) => `flowplan:journal-offline:${userId}`;
+export const offlineJournalKey = (userId: string) => `unpause:journal-offline:${userId}`;
 
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 const ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -84,7 +84,7 @@ export function offlineEntryCommand(entry: OfflineJournalEntry, today: string): 
 
 // The journal page asks for today's page when it opens (journal.roll,
 // components/journal-view.tsx). When that fails (#456): only a failure
-// while the device is offline, or one that never reached Flowplan (no
+// while the device is offline, or one that never reached Unpause (no
 // answer, a gateway error), is "offline" – "Heute" then opens the entry on
 // this device. It is asked again once the device is back online and, while
 // it is online all along (the server restarted, a proxy dropped the

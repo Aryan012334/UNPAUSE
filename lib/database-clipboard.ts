@@ -1,6 +1,6 @@
 // Selected records of a table view for the clipboard (issue #119): the
 // visible properties as tab-separated text (Excel, Numbers, Google Sheets)
-// and as an HTML table (rich editors such as a Flowplan document). Values are
+// and as an HTML table (rich editors such as a Unpause document). Values are
 // written as people read them in the table – names instead of ids, formatted
 // numbers and dates. Client-safe and pure.
 import { CSV_FORMULA, cellText } from "./cell-text";

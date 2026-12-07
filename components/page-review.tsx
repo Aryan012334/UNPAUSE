@@ -1,7 +1,7 @@
 "use client";
 // Page owner and review date ("Prüfdatum"): a quiet hint on pages whose
 // review is due, with "Geprüft", and the dialog to set owner and date. The
-// page menu opens the dialog with the event "flowplan:page-review".
+// page menu opens the dialog with the event "unpause:page-review".
 import { useEffect, useState } from "react";
 import { SealCheck, UserCircle } from "@phosphor-icons/react";
 import { useT } from "./i18n";
@@ -17,15 +17,15 @@ const todayLocal = () => {
   const d = new Date();
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 };
-export const openPageReview = (pageId: string) => window.dispatchEvent(new CustomEvent("flowplan:page-review", { detail: pageId }));
+export const openPageReview = (pageId: string) => window.dispatchEvent(new CustomEvent("unpause:page-review", { detail: pageId }));
 
 export function PageReview({ page, members, editable, act }: { page: Page; members: Member[]; editable: boolean; act: Act }) {
   const t = useT();
   const [open, setOpen] = useState(false);
   useEffect(() => {
     const listen = (e: Event) => (e as CustomEvent<string>).detail === page.id && setOpen(true);
-    window.addEventListener("flowplan:page-review", listen);
-    return () => window.removeEventListener("flowplan:page-review", listen);
+    window.addEventListener("unpause:page-review", listen);
+    return () => window.removeEventListener("unpause:page-review", listen);
   }, [page.id]);
   const owner = members.find((m) => m.id === page.owner_id);
   const due = !!page.review_at && page.review_at <= todayLocal();

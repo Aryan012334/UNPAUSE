@@ -42,7 +42,7 @@ export default async function TemplatePreview({
 }) {
   const t = await serverT();
   const { id } = await params;
-  // Templates that come with Flowplan: "starter-<key>".
+  // Templates that come with Unpause: "starter-<key>".
   const builtIn = id.startsWith("starter-") ? catalogFor(await requestLocale())[id.slice(8)] : undefined;
   if (id.startsWith("starter-") && !builtIn) notFound();
   if (builtIn) {

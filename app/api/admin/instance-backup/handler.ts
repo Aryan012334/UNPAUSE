@@ -27,7 +27,7 @@ const failure = (e: unknown) => {
   );
 };
 // Download of the whole instance (admins only), streamed. With
-// FLOWPLAN_ENCRYPTION_KEY encrypted on the way (flowplan-instanz-….zip.enc).
+// UNPAUSE_ENCRYPTION_KEY encrypted on the way (unpause-instanz-….zip.enc).
 export async function GET() {
   try {
     const user = await requireUser();
@@ -45,7 +45,7 @@ export async function GET() {
       {
         headers: {
           "Content-Type": encrypted ? "application/octet-stream" : "application/zip",
-          "Content-Disposition": `attachment; filename="flowplan-instanz-${new Date().toISOString().slice(0, 10)}.zip${encrypted ? ".enc" : ""}"`,
+          "Content-Disposition": `attachment; filename="unpause-instanz-${new Date().toISOString().slice(0, 10)}.zip${encrypted ? ".enc" : ""}"`,
           "Cache-Control": "private, no-store",
         },
       },
@@ -57,11 +57,11 @@ export async function GET() {
 // Upload of a backup; it is checked now and applied on the next restart.
 // An encrypted one (.zip.enc, .dump.enc) is decrypted first, with the
 // current or an earlier key. The whole instance (.zip), or on PostgreSQL a
-// scheduled backup (flowplan-….dump, pg_dump): only the database, the
+// scheduled backup (unpause-….dump, pg_dump): only the database, the
 // files stay (lib/instance-backup.ts, stageDumpRestore). The file name
 // comes as ?name= (the date of a scheduled backup is in it).
 export async function POST(req: Request) {
-  const dir = resolve(process.env.FLOWPLAN_DATA_DIR || "./data", "tmp");
+  const dir = resolve(process.env.UNPAUSE_DATA_DIR || "./data", "tmp");
   const file = resolve(dir, `instance-upload-${randomUUID()}.zip`);
   const plain = `${file}.plain`;
   try {

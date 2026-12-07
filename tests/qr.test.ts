@@ -145,7 +145,7 @@ function decode(m: boolean[][]) {
 }
 
 test("a form link encodes and decodes back (level M, version 5, 37 modules)", () => {
-  const link = "https://flowplan.example.org/forms/3f2b8c1e-9a4d-4f6b-8e21-7c5d0a9b1e44";
+  const link = "https://unpause.example.org/forms/3f2b8c1e-9a4d-4f6b-8e21-7c5d0a9b1e44";
   const modules = qrModules(link);
   assert.equal(modules.length, 37);
   const decoded = decode(modules);
@@ -157,11 +157,11 @@ test("short and long texts, UTF-8 and several masks read back", () => {
   const masks = new Set<number>();
   for (const text of [
     "https://a.example/forms/x",
-    "https://flowplan.example/forms/äöü-ß-表单",
-    "otpauth://totp/Flowplan:ada%40example.org?secret=JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP&issuer=Flowplan&algorithm=SHA1&digits=6&period=30",
+    "https://unpause.example/forms/äöü-ß-表单",
+    "otpauth://totp/Unpause:ada%40example.org?secret=JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP&issuer=Unpause&algorithm=SHA1&digits=6&period=30",
     "x".repeat(150),
     "y".repeat(213),
-    ...Array.from({ length: 24 }, (_, i) => `https://flowplan.example/forms/${i.toString(36).repeat(i + 1)}`),
+    ...Array.from({ length: 24 }, (_, i) => `https://unpause.example/forms/${i.toString(36).repeat(i + 1)}`),
   ]) {
     const decoded = decode(qrModules(text));
     assert.equal(decoded.text, text);
@@ -173,7 +173,7 @@ test("short and long texts, UTF-8 and several masks read back", () => {
 });
 
 test("the SVG file: white tile with a quiet zone, the modules as one path", () => {
-  const modules = qrModules("https://flowplan.example/forms/abc");
+  const modules = qrModules("https://unpause.example/forms/abc");
   const total = modules.length + 2 * QR_QUIET_ZONE;
   const svg = qrSvg(modules);
   assert.match(svg, /^<svg xmlns="http:\/\/www\.w3\.org\/2000\/svg" /);

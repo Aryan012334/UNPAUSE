@@ -1,14 +1,14 @@
-// Rebuilds Flowplan's full-text index (docs/architecture/database.md §5a):
+// Rebuilds Unpause's full-text index (docs/architecture/database.md §5a):
 // marks it as not built, and the instance indexes every page, record,
 // comment, message and file again in the background – within seconds when
 // it runs (the search worker looks every 5 s), else at its next start.
 // Searches work meanwhile and find more as the index fills.
 //
-//   node scripts/db-search-rebuild.mjs                       # DATABASE_URL, or ./data/flowplan.sqlite
-//   node scripts/db-search-rebuild.mjs --sqlite /app/data/flowplan.sqlite
-//   DATABASE_URL=postgres://… FLOWPLAN_PG_SCHEMA=flowplan node scripts/db-search-rebuild.mjs
+//   node scripts/db-search-rebuild.mjs                       # DATABASE_URL, or ./data/unpause.sqlite
+//   node scripts/db-search-rebuild.mjs --sqlite /app/data/unpause.sqlite
+//   DATABASE_URL=postgres://… UNPAUSE_PG_SCHEMA=unpause node scripts/db-search-rebuild.mjs
 //
-// In the Docker image: docker exec flowplan node /app/scripts/db-search-rebuild.mjs
+// In the Docker image: docker exec unpause node /app/scripts/db-search-rebuild.mjs
 // On PostgreSQL it also rebuilds the trigram indexes (REINDEX), e.g. after
 // pg_trgm was installed or upgraded.
 // db-dialect-scan: sqlite-only file – the SQLite branch edits the file directly.
@@ -22,8 +22,8 @@ const sqliteArg = args.includes("--sqlite") ? args[args.indexOf("--sqlite") + 1]
 const url = process.env.DATABASE_URL?.trim() || "";
 if (!sqliteArg && /^postgres(ql)?:\/\//i.test(url)) {
   const { default: pg } = await import("pg");
-  const schema = process.env.FLOWPLAN_PG_SCHEMA?.trim() || "public";
-  if (!/^[a-z_][a-z0-9_]{0,62}$/.test(schema)) throw new Error(`FLOWPLAN_PG_SCHEMA is not a plain identifier: ${schema}`);
+  const schema = process.env.UNPAUSE_PG_SCHEMA?.trim() || "public";
+  if (!/^[a-z_][a-z0-9_]{0,62}$/.test(schema)) throw new Error(`UNPAUSE_PG_SCHEMA is not a plain identifier: ${schema}`);
   const client = new pg.Client({ connectionString: url, options: `-c search_path=${schema}` });
   await client.connect();
   try {
@@ -35,7 +35,7 @@ if (!sqliteArg && /^postgres(ql)?:\/\//i.test(url)) {
     await client.end();
   }
 } else {
-  const file = resolve(sqliteArg || `${process.env.FLOWPLAN_DATA_DIR || "./data"}/flowplan.sqlite`);
+  const file = resolve(sqliteArg || `${process.env.UNPAUSE_DATA_DIR || "./data"}/unpause.sqlite`);
   if (!existsSync(file)) throw new Error(`${file} does not exist (--sqlite <file>, or DATABASE_URL=postgres://…)`);
   const { DatabaseSync } = await import("node:sqlite");
   const d = new DatabaseSync(file);

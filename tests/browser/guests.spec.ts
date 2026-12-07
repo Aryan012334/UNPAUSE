@@ -38,8 +38,8 @@ test("owners turn members into guests who only see shared pages", async ({
   // A second person with their own session.
   const db = new DatabaseSync(
     join(
-      process.env.FLOWPLAN_DATA_DIR || join(process.cwd(), "data"),
-      "flowplan.sqlite",
+      process.env.UNPAUSE_DATA_DIR || join(process.cwd(), "data"),
+      "unpause.sqlite",
     ),
   );
   db.exec("PRAGMA foreign_keys=ON; PRAGMA busy_timeout=5000;");
@@ -92,7 +92,7 @@ test("owners turn members into guests who only see shared pages", async ({
   try {
     await guest.addCookies([
       {
-        name: "flowplan_session",
+        name: "unpause_session",
         value: token,
         url: origin,
         httpOnly: true,

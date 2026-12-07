@@ -7,8 +7,8 @@ import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
-process.env.FLOWPLAN_DATA_DIR = mkdtempSync(join(tmpdir(), "flowplan-mcp-write-"));
-process.env.APP_URL = "https://flowplan.example.test";
+process.env.UNPAUSE_DATA_DIR = mkdtempSync(join(tmpdir(), "unpause-mcp-write-"));
+process.env.APP_URL = "https://unpause.example.test";
 const { run, one, id } = await import("../lib/db");
 const { createWorkspace, createPage } = await import("../lib/seed");
 const { identityFromToken } = await import("../lib/auth");
@@ -347,8 +347,8 @@ test("Markdown written through MCP keeps only images uploaded here; remote image
     "![Spur](https://evil.example/pixel.png?d=geheim)",
     "![Daten](data:image/png;base64,iVBORw0KGgo=)",
     "![Protokoll](//evil.example/x.png)",
-    "![Andere Route](https://flowplan.example.test/api/workflows/x)",
-    `![Eigenes Bild](https://flowplan.example.test/api/files/${file})`,
+    "![Andere Route](https://unpause.example.test/api/workflows/x)",
+    `![Eigenes Bild](https://unpause.example.test/api/files/${file})`,
     `![Relativ](/api/files/${file})`,
     "[Ein Link](https://example.org/doc)",
   ].join("\n\n");

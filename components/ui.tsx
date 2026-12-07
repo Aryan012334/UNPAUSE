@@ -578,7 +578,7 @@ export class ApiError extends Error {
   constructor(
     message: string,
     readonly status: number,
-    // No answer from Flowplan itself (e.g. the proxy's error page while the
+    // No answer from Unpause itself (e.g. the proxy's error page while the
     // server restarts): worth trying again shortly.
     readonly transient = false,
   ) {
@@ -587,12 +587,12 @@ export class ApiError extends Error {
 }
 export const unavailableMessage =
   "Der Server ist gerade nicht erreichbar. Bitte gleich noch einmal versuchen.";
-// A request that did not reach Flowplan or got no answer from it.
+// A request that did not reach Unpause or got no answer from it.
 export const isTransient = (e: unknown) =>
   e instanceof TypeError || (e instanceof ApiError && e.transient);
 // The session ended (signed out elsewhere, expired): in the app, reload once –
 // "/" then shows the sign-in page and returns to the same page afterwards.
-// A listener that cancels the "flowplan:signed-out" event shows a banner
+// A listener that cancels the "unpause:signed-out" event shows a banner
 // instead, so unsaved changes stay on this device until the reader signs in.
 let signingIn = false;
 // Once the session ended, the tab sends nothing more to the API until the
@@ -608,7 +608,7 @@ const sessionPath = (url: string) => {
   const path = url.startsWith("http") ? new URL(url).pathname : url;
   return path.startsWith("/api/") && !path.startsWith("/api/auth/");
 };
-export const SIGNED_OUT_EVENT = "flowplan:signed-out";
+export const SIGNED_OUT_EVENT = "unpause:signed-out";
 export const signedOutMessage = () =>
   tr("Du wurdest abgemeldet – melde dich erneut an, um deine Änderungen zu behalten.", "You were signed out – sign in again to keep your changes.");
 export function endedSession(url: string, status: number) {

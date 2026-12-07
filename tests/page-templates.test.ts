@@ -10,8 +10,8 @@ import {
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { Identity } from "../lib/types";
-process.env.FLOWPLAN_DATA_DIR = mkdtempSync(
-  join(tmpdir(), "flowplan-template-assets-"),
+process.env.UNPAUSE_DATA_DIR = mkdtempSync(
+  join(tmpdir(), "unpause-template-assets-"),
 );
 const { id, one, run } = await import("../lib/db");
 const { command, bootstrap } = await import("../lib/api");
@@ -46,7 +46,7 @@ const wid = await createWorkspace(owner.id, "Template tests");
 await run("INSERT INTO members VALUES(?,?,?)", wid, editor.id, "editor");
 await run("INSERT INTO members VALUES(?,?,?)", wid, viewer.id, "viewer");
 const boot = await bootstrap(owner, wid);
-const dir = join(process.env.FLOWPLAN_DATA_DIR!, "uploads");
+const dir = join(process.env.UNPAUSE_DATA_DIR!, "uploads");
 mkdirSync(dir, { recursive: true });
 const bytes = Buffer.from("Saved independent attachment\0original bytes");
 async function fixture() {

@@ -27,7 +27,7 @@ export const openWebhookSecret = (hook: { id: string; secret: string }) => openS
 // secret empty, both in `sealed`; `tokenHash` finds the database for the
 // address /api/git/<token> without the token being stored.
 export type StoredGit = { token: string; secret: string; createdAt: string; sealed?: string; tokenHash?: string };
-export const gitTokenHash = (token: string) => createHash("sha256").update(`flowplan-git\0${token}`).digest("hex");
+export const gitTokenHash = (token: string) => createHash("sha256").update(`unpause-git\0${token}`).digest("hex");
 export function sealGit(pageId: string, git: { token: string; secret: string; createdAt: string }): StoredGit {
   return {
     token: "",
@@ -74,7 +74,7 @@ export const SEALED_SECRETS_MIGRATION = "sealed-secrets-92";
 // each sealed to its own row. A webhook's token is found by its hash.
 export const workflowCredentialAad = (credentialId: string) => `workflow-credential:${credentialId}`;
 export const workflowHookAad = (hookId: string) => `workflow-hook:${hookId}`;
-export const workflowHookTokenHash = (token: string) => createHash("sha256").update(`flowplan-workflow-hook\0${token}`).digest("hex");
+export const workflowHookTokenHash = (token: string) => createHash("sha256").update(`unpause-workflow-hook\0${token}`).digest("hex");
 export const sealWorkflowCredential = (credentialId: string, secret: Record<string, string>) => sealSecret(JSON.stringify(secret), workflowCredentialAad(credentialId));
 export function openWorkflowCredential(row: { id: string; sealed: string }): Record<string, string> | null {
   try {

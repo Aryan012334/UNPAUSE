@@ -9,7 +9,7 @@
 //   (lib/study-queue.ts buildQueue/sessionOrder, lib/fsrs schedule), from
 //   that state with the ratings still waiting applied on top.
 // - Ratings wait in a queue of their own in IndexedDB (database
-//   "flowplan-study", per person: every entry names its user) – not in the
+//   "unpause-study", per person: every entry names its user) – not in the
 //   record queue (lib/offline-queue.ts): a rating is no change of a record
 //   and has no conflicts. They are sent as study.reviews (up to 500 at a
 //   time, in the order made) once the connection is back; the server keeps
@@ -146,7 +146,7 @@ export function reviewBatches(pending: PendingReview[], userId: string) {
 
 // ---- IndexedDB ----
 
-const DB_NAME = "flowplan-study";
+const DB_NAME = "unpause-study";
 const STORE = "reviews";
 // Fired on window when the waiting ratings changed (detail: none).
 export { STUDY_PENDING };

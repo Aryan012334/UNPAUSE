@@ -6,7 +6,7 @@ import { join } from "node:path";
 import type { Identity, Field, View } from "../lib/types";
 import { queryRows } from "../lib/database";
 import { mapAsync } from "../lib/each-async";
-process.env.FLOWPLAN_DATA_DIR = mkdtempSync(join(tmpdir(), "flowplan-order-"));
+process.env.UNPAUSE_DATA_DIR = mkdtempSync(join(tmpdir(), "unpause-order-"));
 const { id, run, one } = await import("../lib/db");
 const { command, database, rows, bootstrap } = await import("../lib/api");
 const { createWorkspace } = await import("../lib/seed");
@@ -362,7 +362,7 @@ test("page copies, templates, legacy JSON and ZIP archives remap view row IDs in
     workspaceId: wid,
     spaceId: boot.spaces[0].id,
     backup: {
-      format: "flowplan-1",
+      format: "unpause-1",
       pages: [
         {
           id: page,

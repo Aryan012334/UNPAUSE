@@ -2,8 +2,8 @@
 // of the workspace the widget's content belongs to, for light and dark, with
 // the text colour on it – derived exactly as the web app derives them
 // (lib/workspace-theme.ts derivePalette: contrast-checked, WCAG AA). A
-// workspace without its own accent, a person who chose Flowplan's own look
-// (users.plain_look) or no workspace at all: Flowplan's accent
+// workspace without its own accent, a person who chose Unpause's own look
+// (users.plain_look) or no workspace at all: Unpause's accent
 // (app/globals.css --blue / --on-accent). A person with their own accent
 // (#796, users.personal_look): theirs, in every workspace. The app uses it when a widget's
 // colour setting is "accent" (the default); older apps ignore it.
@@ -12,12 +12,12 @@ import { derivePalette, lookChoiceOf, parsePersonalLook, parseTheme, type Person
 import type { Identity } from "./types";
 
 export type WidgetTheme = { workspaceId: string | null; accent: string; accentDark: string; onAccent: string; onAccentDark: string };
-export const FLOWPLAN_THEME = { accent: "#3b3fd8", accentDark: "#959bff", onAccent: "#ffffff", onAccentDark: "#121117" } as const;
+export const UNPAUSE_THEME = { accent: "#3b3fd8", accentDark: "#959bff", onAccent: "#ffffff", onAccentDark: "#121117" } as const;
 
-// `plain`: Flowplan's own look; a personal look (#796) replaces the workspace's.
+// `plain`: Unpause's own look; a personal look (#796) replaces the workspace's.
 export function themeOf(workspaceId: string | null, raw: unknown, plain: boolean, own: PersonalLook | null = null): WidgetTheme {
   const theme = own ?? (plain ? null : parseTheme(raw));
-  if (!theme?.accent) return { workspaceId, ...FLOWPLAN_THEME };
+  if (!theme?.accent) return { workspaceId, ...UNPAUSE_THEME };
   const light = derivePalette(theme.accent, "light", theme.background ?? "standard"),
     dark = derivePalette(theme.accent, "dark", theme.background ?? "standard");
   return { workspaceId, accent: light.blue, accentDark: dark.blue, onAccent: light.onAccent, onAccentDark: dark.onAccent };

@@ -3,7 +3,7 @@
 // uploads are mirrored anyway; without S3 to backups/ in the data folder.
 // The newest N copies are kept. Complements Litestream (continuous but
 // only for the database) and the manual instance backup.
-// With FLOWPLAN_ENCRYPTION_KEY the copy is encrypted (flowplan-….sqlite.enc,
+// With UNPAUSE_ENCRYPTION_KEY the copy is encrypted (unpause-….sqlite.enc,
 // lib/encryption.ts), in the bucket and in the data folder alike. Daily, or
 // hourly when Litestream is off and the encrypted copies replace it.
 // An SFTP server (lib/sftp-backup.ts, #128) receives the same copy as well.
@@ -25,12 +25,12 @@ import { firstAccount } from "./local-auth";
 import { leaderDuty } from "./cluster/leader";
 import { workersPaused } from "./instance-read-only";
 
-const dataDir = () => resolve(/*turbopackIgnore: true*/ process.env.FLOWPLAN_DATA_DIR || "./data");
+const dataDir = () => resolve(/*turbopackIgnore: true*/ process.env.UNPAUSE_DATA_DIR || "./data");
 const DAY_MS = 86400_000;
 const HOUR_MS = 3600_000;
 // Plain and encrypted copies count alike when old ones are removed, SQLite
 // copies and pg_dump archives as well (they sort by time all the same).
-const BACKUP_NAME = /flowplan-[\d-]+\.(sqlite|dump)(\.enc)?$/;
+const BACKUP_NAME = /unpause-[\d-]+\.(sqlite|dump)(\.enc)?$/;
 
 export type BackupRun = { at: number; target: "s3" | "local"; name: string; bytes: number; error: string | null };
 
@@ -178,10 +178,10 @@ export async function scheduledBackupStatus() {
   };
 }
 
-const runtime = globalThis as unknown as { flowplanBackupTimer?: ReturnType<typeof setInterval>; flowplanBackupBusy?: boolean };
+const runtime = globalThis as unknown as { unpauseBackupTimer?: ReturnType<typeof setInterval>; unpauseBackupBusy?: boolean };
 // Checks every 10 minutes whether the next backup is due.
 export function startBackupWorker() {
-  if (runtime.flowplanBackupTimer) return;
+  if (runtime.unpauseBackupTimer) return;
   const backupDue = async () => {
     const status = await scheduledBackupStatus();
     if (!status.enabled) return false;
@@ -196,8 +196,8 @@ export function startBackupWorker() {
   const tick = () => leaderDuty("scheduled-backup", round);
   const round = async () => {
     // Cluster mode: the leader only (lib/cluster/leader.ts).
-    if (runtime.flowplanBackupBusy || (await workersPaused())) return;
-    runtime.flowplanBackupBusy = true;
+    if (runtime.unpauseBackupBusy || (await workersPaused())) return;
+    runtime.unpauseBackupBusy = true;
     try {
       if (await backupDue()) {
         await runScheduledBackup();
@@ -214,10 +214,10 @@ export function startBackupWorker() {
       // Nothing here may become an unhandled rejection of the interval.
       console.error("Scheduled backup check failed", error);
     } finally {
-      runtime.flowplanBackupBusy = false;
+      runtime.unpauseBackupBusy = false;
     }
   };
-  runtime.flowplanBackupTimer = setInterval(() => void tick(), 10 * 60_000);
-  runtime.flowplanBackupTimer.unref?.();
+  runtime.unpauseBackupTimer = setInterval(() => void tick(), 10 * 60_000);
+  runtime.unpauseBackupTimer.unref?.();
   setTimeout(() => void tick(), 60_000).unref?.();
 }

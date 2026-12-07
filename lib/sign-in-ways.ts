@@ -6,7 +6,7 @@
 // the instance has turned off are not offered at all.
 export type SignInWay = "proxy" | "sso" | "passkey" | "password";
 
-export const LAST_SIGN_IN_KEY = "flowplan:last-sign-in";
+export const LAST_SIGN_IN_KEY = "unpause:last-sign-in";
 const ORDER: SignInWay[] = ["proxy", "sso", "passkey", "password"];
 
 export const isSignInWay = (value: unknown): value is SignInWay => ORDER.includes(value as SignInWay);
@@ -14,7 +14,7 @@ export const isSignInWay = (value: unknown): value is SignInWay => ORDER.include
 // What the instance and this browser allow:
 // - proxy: the portal of a reverse proxy (AUTH_PROXY_LOGIN_URL, lib/proxy-auth.ts);
 // - sso: OIDC is set up (OIDC_ISSUER);
-// - passkey: accounts of the instance (FLOWPLAN_LOCAL_LOGIN) and passkeys in
+// - passkey: accounts of the instance (UNPAUSE_LOCAL_LOGIN) and passkeys in
 //   this browser – or the app, which hands passkeys over to the system browser;
 // - password: accounts of the instance or the LDAP directory.
 export function availableSignInWays(flags: { proxy?: boolean; sso: boolean; passkey: boolean; password: boolean }): SignInWay[] {

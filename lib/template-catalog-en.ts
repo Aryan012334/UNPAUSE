@@ -1,4 +1,4 @@
-// The templates that come with Flowplan, in English (same keys, ids and
+// The templates that come with Unpause, in English (same keys, ids and
 // structure as lib/template-catalog.ts). Client-safe: plain data only.
 import type { View } from "./types";
 import {
@@ -197,7 +197,7 @@ export const templateCatalogEn: Record<TemplateKey, CatalogTemplate> = {
     category: "knowledge",
     icon: "🗂️",
     kind: "database",
-    description: "Cards with a front and a back that Flowplan quizzes you on with spaced repetition – everyone with their own learning state.",
+    description: "Cards with a front and a back that Unpause quizzes you on with spaced repetition – everyone with their own learning state.",
     fields: [
       { id: "title", name: "Front", type: "text" },
       { id: "back", name: "Back", type: "text" },
@@ -227,7 +227,7 @@ export const templateCatalogEn: Record<TemplateKey, CatalogTemplate> = {
     category: "personal",
     icon: "🔤",
     kind: "database",
-    description: "Words with a translation, an example sentence and a lesson – Flowplan asks them both ways, you type the answer.",
+    description: "Words with a translation, an example sentence and a lesson – Unpause asks them both ways, you type the answer.",
     fields: [
       { id: "title", name: "Word", type: "text" },
       { id: "translation", name: "Translation", type: "text" },
@@ -252,11 +252,11 @@ export const templateCatalogEn: Record<TemplateKey, CatalogTemplate> = {
     ],
   },
   shortcuts: {
-    name: "Flowplan keyboard shortcuts",
+    name: "Unpause keyboard shortcuts",
     category: "knowledge",
     icon: "⌨️",
     kind: "database",
-    description: "Flashcards of Flowplan's keyboard shortcuts: “What does ⌘ K do?” and the other way round, with the keys for the Mac and for Windows and Linux.",
+    description: "Flashcards of Unpause's keyboard shortcuts: “What does ⌘ K do?” and the other way round, with the keys for the Mac and for Windows and Linux.",
     fields: [
       { id: "title", name: "Action", type: "text" },
       { id: "mac", name: "macOS", type: "text" },
@@ -587,6 +587,23 @@ export const templateCatalogEn: Record<TemplateKey, CatalogTemplate> = {
       { cells: { title: "27-inch monitor", location: "Office", condition: "New", count: 8, price: 320 } },
       { cells: { title: "Projector", location: "Storage", condition: "Repair", count: 1, price: 650 } },
     ],
+  },
+  lecture: {
+    name: "Lecture notes",
+    category: "knowledge",
+    icon: "🎓",
+    kind: "document",
+    description: "Structured notes for a lecture or seminar: topic, key points, questions and follow-up.",
+    html:
+      "<h2>Topic</h2><p></p>" +
+      "<h2>Key points</h2>" +
+      tasks(task(""), task(""), task("")) +
+      "<h2>Definitions &amp; terms</h2>" +
+      table([["Term", "Definition"], ["", ""], ["", ""]]) +
+      "<h2>Questions &amp; gaps</h2>" +
+      tasks(task(""), task("")) +
+      "<h2>Follow-up</h2>" +
+      callout("<p>Note what to dig into further – readings, exercises, cross-references.</p>"),
   },
   event: {
     name: "Event planner",

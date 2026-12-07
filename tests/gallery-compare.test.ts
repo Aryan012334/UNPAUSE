@@ -108,7 +108,7 @@ test("sortChanges keeps the manifest's order", () => {
   assert.deepEqual(sorted.map((c) => c.scene), ["a", "b"]);
 });
 
-test("themeCss takes Flowplan's light and dark tokens from app/globals.css", () => {
+test("themeCss takes Unpause's light and dark tokens from app/globals.css", () => {
   const globals = readFileSync(join(import.meta.dirname, "..", "app/globals.css"), "utf8");
   const css = themeCss(globals);
   for (const token of ["--bg", "--surface", "--text", "--muted", "--border", "--blue", "--radius", "--font-ui"])

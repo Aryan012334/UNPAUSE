@@ -36,11 +36,11 @@ export const DEFAULT_PRESETS: InkPreset[] = [
   { type: "highlighter", color: "#ffd43b", width: 14 },
 ];
 
-const PRESETS_KEY = "flowplan-ink-presets";
-const PENCIL_KEY = "flowplan-ink-pencil";
-const SNAP_KEY = "flowplan-ink-snap";
-const COLORS_KEY = "flowplan-ink-colors";
-const TEXT_KEY = "flowplan-ink-text";
+const PRESETS_KEY = "unpause-ink-presets";
+const PENCIL_KEY = "unpause-ink-pencil";
+const SNAP_KEY = "unpause-ink-snap";
+const COLORS_KEY = "unpause-ink-colors";
+const TEXT_KEY = "unpause-ink-text";
 
 function read(key: string) {
   try {

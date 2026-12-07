@@ -10,7 +10,7 @@ import { join } from "node:path";
 import * as Y from "yjs";
 import type { Identity } from "../lib/types";
 
-process.env.FLOWPLAN_DATA_DIR = mkdtempSync(join(tmpdir(), "flowplan-archive-extras-"));
+process.env.UNPAUSE_DATA_DIR = mkdtempSync(join(tmpdir(), "unpause-archive-extras-"));
 const { one, all, run, id } = await import("../lib/db");
 const { createWorkspace } = await import("../lib/seed");
 const { command, database, rows } = await import("../lib/api");
@@ -92,10 +92,10 @@ await setHtml(
 // A PDF with ink.
 const fid = id();
 const pdfBytes = Buffer.from("%PDF-1.4\n%%EOF\n");
-mkdirSync(join(process.env.FLOWPLAN_DATA_DIR!, "uploads"), { recursive: true });
-writeFileSync(join(process.env.FLOWPLAN_DATA_DIR!, "uploads", fid), pdfBytes);
+mkdirSync(join(process.env.UNPAUSE_DATA_DIR!, "uploads"), { recursive: true });
+writeFileSync(join(process.env.UNPAUSE_DATA_DIR!, "uploads", fid), pdfBytes);
 await run("INSERT INTO files(id,page_id,name,mime,size,created_by) VALUES(?,?,?,?,?,?)", fid, guide, "notes.pdf", "application/pdf", pdfBytes.length, owner.id);
-await saveFileInk(owner, fid, { base: 0, doc: { format: "flowplan-ink", version: 1, unit: "pt", pages: { "1": [{ id: "a1", type: "pen", color: "#1f1f1f", width: 2, points: [10, 10, 0.5, 40, 40, 0.5] }] } } });
+await saveFileInk(owner, fid, { base: 0, doc: { format: "unpause-ink", version: 1, unit: "pt", pages: { "1": [{ id: "a1", type: "pen", color: "#1f1f1f", width: 2, points: [10, 10, 0.5, 40, 40, 0.5] }] } } });
 
 // The exporter's start page, pinning the guide.
 await act({
@@ -106,7 +106,7 @@ await act({
 });
 
 const archive = await exportArchive(owner, wid);
-const manifest = JSON.parse((await readZip(archive)).get("flowplan.json")!.toString("utf8"));
+const manifest = JSON.parse((await readZip(archive)).get("unpause.json")!.toString("utf8"));
 
 test("the export carries settings without secrets, journals, ink, home and the synced flag", () => {
   const db = manifest.pages.find((p: any) => p.id === tickets).database;
@@ -210,7 +210,7 @@ test("an existing start page is kept, and older archives without the new parts s
   }
   for (const f of legacy.files) delete f.ink;
   const entries = await readZip(archive);
-  entries.set("flowplan.json", Buffer.from(JSON.stringify(legacy)));
+  entries.set("unpause.json", Buffer.from(JSON.stringify(legacy)));
   const result = await importArchive(other, target, await writeZip(entries));
   assert.equal(result.pages, manifest.pages.length);
   // Without the exporter, their assignments are not anyone's.

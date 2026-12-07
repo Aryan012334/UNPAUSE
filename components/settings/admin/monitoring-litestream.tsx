@@ -47,8 +47,8 @@ export function LitestreamWarning({ s, reload }: { s: SystemOverview; reload: ()
     if (
       await confirmDanger(
         t(
-          "Replik jetzt neu aufbauen? Beim nächsten Neustart löscht Flowplan den Ordner db/ der Litestream-Replik im Bucket und lädt einen vollständigen Snapshot hoch. Bis dahin gibt es im Bucket keinen früheren Zeitpunkt zum Wiederherstellen; Dateien, Sicherungen und die Datenbank im Volume bleiben. Sind geplante Sicherungen an, legt Flowplan vorher eine an.",
-          "Rebuild the replica now? On the next restart Flowplan deletes the db/ folder of the Litestream replica in the bucket and uploads a full snapshot. Until then there is no earlier point in time to restore from the bucket; files, backups and the database in the volume stay. If scheduled backups are on, Flowplan makes one first.",
+          "Replik jetzt neu aufbauen? Beim nächsten Neustart löscht Unpause den Ordner db/ der Litestream-Replik im Bucket und lädt einen vollständigen Snapshot hoch. Bis dahin gibt es im Bucket keinen früheren Zeitpunkt zum Wiederherstellen; Dateien, Sicherungen und die Datenbank im Volume bleiben. Sind geplante Sicherungen an, legt Unpause vorher eine an.",
+          "Rebuild the replica now? On the next restart Unpause deletes the db/ folder of the Litestream replica in the bucket and uploads a full snapshot. Until then there is no earlier point in time to restore from the bucket; files, backups and the database in the volume stay. If scheduled backups are on, Unpause makes one first.",
         ),
         t("Neu aufbauen", "Rebuild"),
       )
@@ -59,7 +59,7 @@ export function LitestreamWarning({ s, reload }: { s: SystemOverview; reload: ()
     if (
       confirm(
         t(
-          "Flowplan jetzt neu starten? Alle sind für einen Moment getrennt. Der Container startet nur von selbst wieder, wenn er eine Neustart-Richtlinie hat (etwa restart: unless-stopped; in Coolify der Standard).",
+          "Unpause jetzt neu starten? Alle sind für einen Moment getrennt. Der Container startet nur von selbst wieder, wenn er eine Neustart-Richtlinie hat (etwa restart: unless-stopped; in Coolify der Standard).",
           "Restart UNPAUSE now? Everyone is disconnected for a moment. The container only starts again by itself if it has a restart policy (such as restart: unless-stopped; the default in Coolify).",
         ),
       )
@@ -72,8 +72,8 @@ export function LitestreamWarning({ s, reload }: { s: SystemOverview; reload: ()
     </a>
   );
   const scheduledText = t(
-    "Die Replik wird beim nächsten Neustart repariert: Flowplan löscht dann den Ordner db/ im Bucket, und Litestream beginnt mit einem vollständigen Snapshot. Das passiert beim nächsten Update oder Neustart von selbst – oder jetzt mit „Jetzt neu starten“.",
-    "The replica is repaired on the next restart: Flowplan then deletes the db/ folder in the bucket, and Litestream starts over with a full snapshot. That happens by itself with the next update or restart – or now with “Restart now”.",
+    "Die Replik wird beim nächsten Neustart repariert: Unpause löscht dann den Ordner db/ im Bucket, und Litestream beginnt mit einem vollständigen Snapshot. Das passiert beim nächsten Update oder Neustart von selbst – oder jetzt mit „Jetzt neu starten“.",
+    "The replica is repaired on the next restart: Unpause then deletes the db/ folder in the bucket, and Litestream starts over with a full snapshot. That happens by itself with the next update or restart – or now with “Restart now”.",
   );
   const buttons = (
     <span className="mon-note-actions">
@@ -99,7 +99,7 @@ export function LitestreamWarning({ s, reload }: { s: SystemOverview; reload: ()
     return (
       <p className="mon-note" role="status">
         <ArrowClockwise size={16} aria-hidden />
-        <span>{t("Flowplan startet neu und repariert dabei die Litestream-Replik. Die Seite verbindet sich danach von selbst wieder.", "UNPAUSE is restarting and repairs the Litestream replica on the way. The page reconnects by itself afterwards.")}</span>
+        <span>{t("Unpause startet neu und repariert dabei die Litestream-Replik. Die Seite verbindet sich danach von selbst wieder.", "UNPAUSE is restarting and repairs the Litestream replica on the way. The page reconnects by itself afterwards.")}</span>
       </p>
     );
   if (!incident && !scheduled && memory)
@@ -108,8 +108,8 @@ export function LitestreamWarning({ s, reload }: { s: SystemOverview; reload: ()
         <WarningCircle size={16} aria-hidden />
         <span>
           {t(
-            `Litestream braucht gerade viel Arbeitsspeicher: ${bytes(memory.rss)} (Hinweis ab ${bytes(memory.threshold)}). Steigt das stetig weiter, hängt meist die Replik im Bucket – das erkennt Flowplan nach einigen Minuten und merkt die Reparatur vor. Ohne Reparatur beendet das System Litestream irgendwann wegen Speichermangels, und mit ihm den Container.`,
-            `Litestream is using a lot of memory right now: ${bytes(memory.rss)} (hint from ${bytes(memory.threshold)}). If it keeps climbing, the replica in the bucket is usually stuck – Flowplan detects that after a few minutes and schedules the repair. Without a repair the system eventually ends Litestream for lack of memory, and the container with it.`,
+            `Litestream braucht gerade viel Arbeitsspeicher: ${bytes(memory.rss)} (Hinweis ab ${bytes(memory.threshold)}). Steigt das stetig weiter, hängt meist die Replik im Bucket – das erkennt Unpause nach einigen Minuten und merkt die Reparatur vor. Ohne Reparatur beendet das System Litestream irgendwann wegen Speichermangels, und mit ihm den Container.`,
+            `Litestream is using a lot of memory right now: ${bytes(memory.rss)} (hint from ${bytes(memory.threshold)}). If it keeps climbing, the replica in the bucket is usually stuck – Unpause detects that after a few minutes and schedules the repair. Without a repair the system eventually ends Litestream for lack of memory, and the container with it.`,
           )}{" "}
           {link}
         </span>
@@ -157,7 +157,7 @@ export function LitestreamWarning({ s, reload }: { s: SystemOverview; reload: ()
             : incident.repair === "cancelled"
               ? t("Die Reparatur wurde abgebrochen.", "The repair was cancelled.")
               : !ls.autoheal
-                ? t("Die automatische Reparatur ist aus (FLOWPLAN_LITESTREAM_AUTOHEAL=off).", "Automatic repair is off (FLOWPLAN_LITESTREAM_AUTOHEAL=off).")
+                ? t("Die automatische Reparatur ist aus (UNPAUSE_LITESTREAM_AUTOHEAL=off).", "Automatic repair is off (UNPAUSE_LITESTREAM_AUTOHEAL=off).")
                 : null}{" "}
         {scheduled && backup && !backup.error && backup.name
           ? t(`Vorher gesichert: ${backup.name} (${dateTime(backup.at)}).`, `Backed up first: ${backup.name} (${dateTime(backup.at)}).`)

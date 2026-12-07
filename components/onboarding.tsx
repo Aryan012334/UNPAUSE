@@ -2,14 +2,14 @@
 // The introduction after creating an account: a few settings (language,
 // appearance), for administrators the state of the instance (mail, SSO,
 // backup, AI, HTTPS), where the person comes from – with the export guide,
-// the import and the tool's terms in Flowplan –, what they use Flowplan for
+// the import and the tool's terms in Unpause –, what they use Unpause for
 // with matching pages to start with and a sample space to try things, a
 // short tour and notifications. Shown once (users.onboarded_at); Settings →
 // Appearance & language and the command palette open it again. Finishing
 // or skipping starts the checklist "Erste Schritte" (lib/getting-started.ts).
 // Loaded only when shown (components/workspace-app.tsx).
 import { useKeyboardHints } from "@/lib/keyboard-hints";
-import { useInFlowplanApp } from "@/lib/native-app";
+import { useInUnpauseApp } from "@/lib/native-app";
 import { useEffect, useRef, useState } from "react";
 import { prefersReducedMotion } from "@/lib/motion";
 import {
@@ -97,7 +97,7 @@ export function Onboarding({
   const t = useT();
   const keyHints = useKeyboardHints();
   // Inside the apps "automatic" follows the device, not a browser.
-  const inApp = useInFlowplanApp();
+  const inApp = useInUnpauseApp();
   const locale = useLocale();
   const owner = boot.workspace.role === "owner";
   const canCreate = boot.workspace.role !== "viewer" && !boot.workspace.guest;
@@ -115,7 +115,7 @@ export function Onboarding({
   const [created, setCreated] = useState<{ id: string; title: string }[]>([]);
   // French and Chinese: the docs have a translated "first steps" page and
   // show the other pages in English with a note (#367).
-  const docs = (slug: string) => `https://docs.flowplan.org/${docsLanguage(locale)}/${slug}`;
+  const docs = (slug: string) => `https://github.com/Aryan012334/UNPAUSE)}/${slug}`;
   const tool = source && source !== "fresh" ? migrationSource(source) : null;
   // Offline use on this device (#295, lib/offline-offer.ts): asked here on
   // the device the introduction runs on.
@@ -132,7 +132,7 @@ export function Onboarding({
   // Each step starts at its heading, not at the Close button: screen readers
   // hear what the step is about first.
   const heading = useRef<HTMLHeadingElement>(null);
-  // "Das kann Flowplan": on phones the feature tabs are one row that scrolls
+  // "Das kann Unpause": on phones the feature tabs are one row that scrolls
   // sideways; the chosen one ("Nächste Funktion") scrolls into view – the
   // row only, not the dialog around it.
   const featureTabs = useRef<HTMLDivElement>(null);

@@ -3,7 +3,7 @@
 // a local file) and draws the grid, the "Changed" view and the lightbox.
 "use strict";
 
-const REPO = "https://github.com/yannicschuller/flowplan";
+const REPO = "https://github.com/Aryan012334/UNPAUSE";
 const DEVICE = { desktop: "Desktop", phone: "Phone" };
 const THEME = { light: "Light", dark: "Dark" };
 const label = (v) => DEVICE[v.split("-")[0]] + " · " + THEME[v.split("-")[1]];
@@ -145,7 +145,7 @@ function syncControls() {
   if (!changed) $("tabAll").setAttribute("aria-current", "page");
   $("tabChanged").toggleAttribute("aria-current", changed);
   if (changed) $("tabChanged").setAttribute("aria-current", "page");
-  document.title = (changed ? "Changed – " : "") + "Flowplan UI gallery";
+  document.title = (changed ? "Changed – " : "") + "Unpause UI gallery";
 }
 
 function thumbButton(shot, opts) {

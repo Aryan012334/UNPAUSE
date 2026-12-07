@@ -51,8 +51,8 @@ const port = (server.address() as { port: number }).port;
 // server gone. unref() lets the process end without it.
 server.unref();
 
-const dir = mkdtempSync(join(tmpdir(), "flowplan-storage-"));
-process.env.FLOWPLAN_DATA_DIR = dir;
+const dir = mkdtempSync(join(tmpdir(), "unpause-storage-"));
+process.env.UNPAUSE_DATA_DIR = dir;
 process.env.S3_ENDPOINT = `http://127.0.0.1:${port}`;
 process.env.S3_BUCKET = "bucket";
 process.env.S3_ACCESS_KEY_ID = "key";
@@ -68,7 +68,7 @@ const page = await createPage(workspace, space, user, "Dateien");
 
 const uploads = join(dir, "uploads");
 mkdirSync(uploads, { recursive: true });
-const object = (key: string) => `/bucket/flowplan/uploads/${key}`;
+const object = (key: string) => `/bucket/unpause/uploads/${key}`;
 const until = async (check: () => boolean | Promise<boolean>, label: string) => {
   for (let i = 0; i < 200; i++) {
     if (await check()) return;
@@ -110,7 +110,7 @@ test("new files are uploaded, deleted files removed, rolled back files never sen
   await run("DELETE FROM files WHERE id=?", fid);
   await until(() => !objects.has(object(fid)), "delete");
   // Moved aside, not lost: the scheduled backups may still refer to it.
-  const moved = [...objects.keys()].filter((k) => k.startsWith(`/bucket/flowplan/.deleted/uploads/${fid}.`));
+  const moved = [...objects.keys()].filter((k) => k.startsWith(`/bucket/unpause/.deleted/uploads/${fid}.`));
   assert.equal(moved.length, 1);
   assert.equal(objects.get(moved[0])!.toString(), "hallo");
   await new Promise((r) => setTimeout(r, 100));
@@ -147,7 +147,7 @@ test("failed uploads are retried with backoff instead of lost", async () => {
 test("deleted files leave the bucket once no kept backup refers to them", async () => {
   const { runScheduledBackup } = await import("../lib/scheduled-backup");
   const now = Date.now();
-  const trash = (fid: string, at: number) => `/bucket/flowplan/.deleted/uploads/${fid}.${at}`;
+  const trash = (fid: string, at: number) => `/bucket/unpause/.deleted/uploads/${fid}.${at}`;
   // Moved before the oldest kept backup: goes.
   const longAgo = trash(id(), now - 30 * 86_400_000);
   // Moved since: a kept backup may refer to it.
@@ -159,7 +159,7 @@ test("deleted files leave the bucket once no kept backup refers to them", async 
   const again = trash(back, now - 60_000);
   for (const key of [longAgo, recent, again]) objects.set(key, Buffer.from("alt"));
   // The oldest kept backup is from 5 days ago.
-  objects.set(`/bucket/flowplan/backups/flowplan-${new Date(now - 5 * 86_400_000).toISOString().slice(0, 16).replace(/[:T]/g, "-")}.sqlite`, Buffer.from("x"));
+  objects.set(`/bucket/unpause/backups/unpause-${new Date(now - 5 * 86_400_000).toISOString().slice(0, 16).replace(/[:T]/g, "-")}.sqlite`, Buffer.from("x"));
   const result = await runScheduledBackup(now);
   assert.equal(result.error, null);
   assert.ok(!objects.has(longAgo));

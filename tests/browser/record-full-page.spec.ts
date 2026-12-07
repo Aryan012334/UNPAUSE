@@ -177,7 +177,7 @@ test("a long path folds into …; guests see no titles of private pages above", 
   await expect(path.getByRole("link")).toHaveText([`Privat ${tag}`, `Ebene 2 ${tag}`, `Ebene 3 ${tag}`]);
 
   // A guest with a share on "Geteilt" (and so its sub-pages).
-  const store = new DatabaseSync(join(process.env.FLOWPLAN_DATA_DIR || join(process.cwd(), "data"), "flowplan.sqlite"));
+  const store = new DatabaseSync(join(process.env.UNPAUSE_DATA_DIR || join(process.cwd(), "data"), "unpause.sqlite"));
   store.exec("PRAGMA foreign_keys=ON; PRAGMA busy_timeout=5000;");
   const uid = randomUUID(),
     token = randomBytes(32).toString("hex");
@@ -189,7 +189,7 @@ test("a long path folds into …; guests see no titles of private pages above", 
   await command({ action: "member.guest", workspaceId: boot.workspace.id, userId: uid, guest: true });
   const context = await browser.newContext({ viewport: page.viewportSize()! });
   try {
-    await context.addCookies([{ name: "flowplan_session", value: token, url: origin, httpOnly: true, sameSite: "Lax" }]);
+    await context.addCookies([{ name: "unpause_session", value: token, url: origin, httpOnly: true, sameSite: "Lax" }]);
     const guest = await context.newPage();
     guest.on("pageerror", (e) => errors.push(e.message));
     await guest.goto(`${origin}/#page=${db.id}&row=${row.id}&full=1`);

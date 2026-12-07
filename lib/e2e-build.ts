@@ -6,18 +6,18 @@
 // Two keys, both needed:
 //
 // 1. A build-time constant. next.config.ts always defines
-//    FLOWPLAN_E2E_BUILD in its `env`, so Next.js replaces
-//    `process.env.FLOWPLAN_E2E_BUILD` below with a string literal while
-//    bundling: "1" only when the build itself ran with FLOWPLAN_E2E_BUILD=1
+//    UNPAUSE_E2E_BUILD in its `env`, so Next.js replaces
+//    `process.env.UNPAUSE_E2E_BUILD` below with a string literal while
+//    bundling: "1" only when the build itself ran with UNPAUSE_E2E_BUILD=1
 //    (scripts/build-e2e.mjs), "" in every other build. In a normal build
 //    `e2eBuild` is the constant `false` – there is no lookup of the variable
 //    left in the server's code, so setting it on a running server (a Docker
 //    image's environment, an .env file) changes nothing. The Dockerfile
-//    builds with the variable emptied (`FLOWPLAN_E2E_BUILD= npm run build`)
-//    and next.config.ts refuses the switch together with FLOWPLAN_CHANNEL
+//    builds with the variable emptied (`UNPAUSE_E2E_BUILD= npm run build`)
+//    and next.config.ts refuses the switch together with UNPAUSE_CHANNEL
 //    (set by every image build in docker.yml); tests/e2e-build.test.ts
 //    holds both in place.
-// 2. A runtime opt-in, FLOWPLAN_E2E_DEMO=1, which only the specs' servers
+// 2. A runtime opt-in, UNPAUSE_E2E_DEMO=1, which only the specs' servers
 //    get (playwright.config.ts). The specs' build is uploaded as a workflow
 //    artifact; started by hand without it, it refuses the demo sign-in like
 //    any production server.
@@ -25,9 +25,9 @@
 // Public/demo sign-in is unavailable in normal development, test, and release
 // builds. Only the isolated browser-test build can enable it, and only when
 // its e2e server supplies the runtime opt-in.
-export const e2eBuild = process.env.FLOWPLAN_E2E_BUILD === "1";
+export const e2eBuild = process.env.UNPAUSE_E2E_BUILD === "1";
 
 export function demoSignInAllowed() {
   if (process.env.NODE_ENV !== "production") return false;
-  return e2eBuild && process.env.FLOWPLAN_E2E_DEMO === "1";
+  return e2eBuild && process.env.UNPAUSE_E2E_DEMO === "1";
 }

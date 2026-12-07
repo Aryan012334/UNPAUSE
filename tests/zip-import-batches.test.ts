@@ -20,9 +20,9 @@ import { ZipFile } from "yazl";
 import type { Identity } from "../lib/types";
 import { onPostgres, sqliteOnly } from "./helpers/backend";
 
-const dataDir = mkdtempSync(join(tmpdir(), "flowplan-zip-batches-"));
-process.env.FLOWPLAN_DATA_DIR = dataDir;
-process.env.APP_URL = "https://flowplan.example.test";
+const dataDir = mkdtempSync(join(tmpdir(), "unpause-zip-batches-"));
+process.env.UNPAUSE_DATA_DIR = dataDir;
+process.env.APP_URL = "https://unpause.example.test";
 const { inRequestScope } = await import("./helpers/next-request");
 const { all, one, run, id, transaction } = await import("../lib/db");
 const { createSession, cookieName } = await import("../lib/auth");
@@ -35,7 +35,7 @@ const { importRun, sweepAbandonedImports, IMPORT_RUN_STALE_MS } = await import("
 const { uploadsDir } = await import("../lib/storage");
 const general = await import("../app/api/[...path]/handler");
 
-const APP = "https://flowplan.example.test";
+const APP = "https://unpause.example.test";
 const uid = id();
 await run("INSERT INTO users(id,subject,name,email) VALUES(?,?,?,?)", uid, uid, "batches", "batches@example.test");
 const owner = { id: uid, name: "batches", email: "batches@example.test", groups: [], isAdmin: false, disabled: 0, created_at: "" } as Identity;
@@ -44,7 +44,7 @@ const spaces = (await bootstrap(owner, wid)).spaces;
 const space = spaces[0].id;
 const { token } = await createSession(uid, [], undefined, {}, new Headers());
 
-const zips = mkdtempSync(join(tmpdir(), "flowplan-zip-batches-files-"));
+const zips = mkdtempSync(join(tmpdir(), "unpause-zip-batches-files-"));
 test.after(() => rmSync(zips, { recursive: true, force: true }));
 const imports = join(dataDir, "tmp", "imports");
 const leftovers = () => (existsSync(imports) ? readdirSync(imports) : []);
@@ -88,18 +88,18 @@ test("POST /api/import/zip streams the form to disk, imports from there and leav
   assert.equal(result.pages, 2);
   assert.deepEqual(leftovers(), [], "the upload is removed after the import");
   assert.equal(await runRecords(), 0);
-  // Above the import limit (FLOWPLAN_IMPORT_MAX_MB): 413, nothing kept.
-  process.env.FLOWPLAN_IMPORT_MAX_MB = "1";
+  // Above the import limit (UNPAUSE_IMPORT_MAX_MB): 413, nothing kept.
+  process.env.UNPAUSE_IMPORT_MAX_MB = "1";
   try {
     const big = await zipOnDisk("Groß.zip", (zip) => zip.addBuffer(Buffer.alloc(3 * 1024 * 1024, 7), "Groß/daten.bin", { compress: false }));
     const refused = await postZip(big, { workspaceId: wid, spaceId: space });
     assert.equal(refused.status, 413);
-    assert.match(((await refused.json()) as { error: string }).error, /FLOWPLAN_IMPORT_MAX_MB/);
+    assert.match(((await refused.json()) as { error: string }).error, /UNPAUSE_IMPORT_MAX_MB/);
     // Without the declared size the limit holds while the form is read.
     const streamed = await postZip(big, { workspaceId: wid, spaceId: space }, { "content-length": "1000" });
     assert.ok([400, 413].includes(streamed.status), String(streamed.status));
   } finally {
-    delete process.env.FLOWPLAN_IMPORT_MAX_MB;
+    delete process.env.UNPAUSE_IMPORT_MAX_MB;
   }
   // Rights are checked before the file is read.
   const denied = await postZip(path, { workspaceId: wid, spaceId: "00000000-0000-4000-8000-000000000000" });
@@ -193,7 +193,7 @@ function otherProcessWriter() {
      }
      db.close();
      parentPort.postMessage({ waits, errors });`,
-    { eval: true, workerData: { path: join(dataDir, "flowplan.sqlite"), stop } },
+    { eval: true, workerData: { path: join(dataDir, "unpause.sqlite"), stop } },
   );
   const done = new Promise<{ waits: number[]; errors: string[] }>((resolve, reject) => {
     worker.once("message", resolve);

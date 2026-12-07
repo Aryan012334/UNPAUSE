@@ -2,7 +2,7 @@
 #   docker compose -f redis.yaml up -d
 # Pub/sub, presence and rate limits only – nothing to persist. Listens on
 # the private network only and requires a password.
-name: flowplan-redis
+name: unpause-redis
 
 services:
   redis:

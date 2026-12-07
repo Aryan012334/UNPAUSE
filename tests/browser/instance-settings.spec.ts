@@ -8,7 +8,7 @@ test("admins set the instance name and an announcement for everyone", async ({
   browser,
 }, testInfo) => {
   test.skip(
-    !process.env.FLOWPLAN_DATA_DIR,
+    !process.env.UNPAUSE_DATA_DIR,
     "Needs the test server data directory.",
   );
   test.skip(
@@ -17,7 +17,7 @@ test("admins set the instance name and an announcement for everyone", async ({
   );
   const origin = process.env.TEST_BASE_URL || "http://127.0.0.1:3000";
   const db = new DatabaseSync(
-    join(process.env.FLOWPLAN_DATA_DIR!, "flowplan.sqlite"),
+    join(process.env.UNPAUSE_DATA_DIR!, "unpause.sqlite"),
   );
   db.exec("PRAGMA foreign_keys=ON; PRAGMA busy_timeout=5000;");
   const uid = randomUUID(),
@@ -34,14 +34,14 @@ test("admins set the instance name and an announcement for everyone", async ({
   ).run(
     createHash("sha256").update(token).digest("hex"),
     uid,
-    JSON.stringify(["flowplan-admins"]),
+    JSON.stringify(["unpause-admins"]),
     Date.now() + 300000,
   );
   db.close();
   const adminContext = await browser.newContext();
   await adminContext.addCookies([
     {
-      name: "flowplan_session",
+      name: "unpause_session",
       value: token,
       url: origin,
       httpOnly: true,

@@ -40,7 +40,7 @@ async function setup(page: Page) {
 // the specs' build (components/workspace-app.tsx) from hydration on.
 async function hydrated(page: Page) {
   await expect
-    .poll(() => page.evaluate(() => (window as unknown as { __flowplanWorkspaceRenders?: number }).__flowplanWorkspaceRenders ?? -1), { timeout: 20_000 })
+    .poll(() => page.evaluate(() => (window as unknown as { __unpauseWorkspaceRenders?: number }).__unpauseWorkspaceRenders ?? -1), { timeout: 20_000 })
     .toBeGreaterThan(0);
 }
 

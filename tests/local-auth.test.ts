@@ -3,8 +3,8 @@ import assert from "node:assert/strict";
 import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-process.env.FLOWPLAN_DATA_DIR = mkdtempSync(join(tmpdir(), "flowplan-local-auth-"));
-process.env.APP_URL = "https://flowplan.example.test";
+process.env.UNPAUSE_DATA_DIR = mkdtempSync(join(tmpdir(), "unpause-local-auth-"));
+process.env.APP_URL = "https://unpause.example.test";
 const { one, run, id } = await import("../lib/db");
 const auth = await import("../lib/local-auth");
 const mail = await import("../lib/mail");
@@ -54,12 +54,12 @@ test("an invitation link offers creating the account while sign-ups are closed",
     assert.equal((await auth.loginOptions(undefined, other)).invitedEmail, "");
   }
   // Without password sign-in (SSO only) the link offers no account either.
-  process.env.FLOWPLAN_LOCAL_LOGIN = "false";
+  process.env.UNPAUSE_LOCAL_LOGIN = "false";
   try {
     assert.equal(await auth.signupOpen(undefined, token), false);
     assert.equal((await auth.loginOptions(undefined, token)).invitedEmail, "");
   } finally {
-    delete process.env.FLOWPLAN_LOCAL_LOGIN;
+    delete process.env.UNPAUSE_LOCAL_LOGIN;
   }
   // The link creates an account only for the invited address (not one per
   // made-up address), and without e-mail the address alone is no proof.
@@ -113,7 +113,7 @@ test("signing in with e-mail and password; failed attempts are limited", async (
 
 test("open sign-ups, confirmation by e-mail accepts invitations", async () => {
   process.env.SMTP_HOST = "smtp.example.test";
-  process.env.SMTP_FROM = "Flowplan <flowplan@example.test>";
+  process.env.SMTP_FROM = "Unpause <unpause@example.test>";
   // An invited address may create its account even with sign-ups closed.
   const ana = (await one<{ user_id: string }>("SELECT user_id FROM local_accounts WHERE email='ana@example.test'"))!.user_id;
   const wid = id();
@@ -187,7 +187,7 @@ test("password reset by e-mail and by an administrator's link", async () => {
   const resets = sent.filter((m) => /zurücksetzen/.test(m.subject));
   assert.deepEqual(resets.map((m) => m.to), ["dana@example.test"], "only existing accounts get a mail");
   const link = linkIn(resets[0].text);
-  assert.match(link, /^https:\/\/flowplan\.example\.test\/reset\?token=/);
+  assert.match(link, /^https:\/\/unpause\.example\.test\/reset\?token=/);
   const token = new URL(link).searchParams.get("token")!;
   const dana = (await one<{ user_id: string }>("SELECT user_id FROM local_accounts WHERE email='dana@example.test'"))!.user_id;
   await run("INSERT INTO sessions(token,user_id,groups_json,expires) VALUES(?,?,?,?)", "s-dana", dana, "[]", Date.now() + 60_000);
@@ -217,7 +217,7 @@ test("passkeys: options for local accounts, unknown passkeys are refused", async
   const cem = (await one<{ user_id: string; email: string }>("SELECT user_id,email FROM local_accounts WHERE email='cem@example.test'"))!;
   const user = { id: cem.user_id, name: "Cem", email: cem.email, disabled: 0, created_at: "" };
   const { options, token } = await auth.passkeyRegistrationOptions(user, "de");
-  assert.equal(options.rp.id, "flowplan.example.test");
+  assert.equal(options.rp.id, "unpause.example.test");
   assert.equal(options.authenticatorSelection?.residentKey, "required");
   assert.ok(token.length > 20);
   // A forged registration is not stored.
@@ -232,12 +232,12 @@ test("passkeys: options for local accounts, unknown passkeys are refused", async
   assert.deepEqual(await auth.listPasskeys(cem.user_id), []);
 });
 
-test("FLOWPLAN_LOCAL_LOGIN=false leaves only single sign-on", async () => {
-  process.env.FLOWPLAN_LOCAL_LOGIN = "false";
+test("UNPAUSE_LOCAL_LOGIN=false leaves only single sign-on", async () => {
+  process.env.UNPAUSE_LOCAL_LOGIN = "false";
   assert.equal((await auth.loginOptions()).localLogin, false);
   assert.equal(await auth.signupOpen(), false);
   await assert.rejects(auth.passwordLogin({ email: "ana@example.test", password: "ein-langes-passwort" }, "10.0.6.1", "de"), /ausgeschaltet/);
-  delete process.env.FLOWPLAN_LOCAL_LOGIN;
+  delete process.env.UNPAUSE_LOCAL_LOGIN;
 });
 
 test("failed sign-ins: per account and address, a ceiling per account, a growing delay", async () => {

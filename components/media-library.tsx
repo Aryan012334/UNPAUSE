@@ -205,8 +205,8 @@ export function MediaLibrary({
   // Files uploaded as pages meanwhile (#569) show up here too.
   useEffect(() => {
     const changed = () => setReload((n) => n + 1);
-    window.addEventListener("flowplan:pages-changed", changed);
-    return () => window.removeEventListener("flowplan:pages-changed", changed);
+    window.addEventListener("unpause:pages-changed", changed);
+    return () => window.removeEventListener("unpause:pages-changed", changed);
   }, []);
   const toggle = (id: string) =>
     setSelected((current) => {

@@ -4,8 +4,8 @@ import { mkdtempSync, mkdirSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { Identity } from "../lib/types";
-process.env.FLOWPLAN_DATA_DIR = mkdtempSync(join(tmpdir(), "flowplan-export-formats-"));
-process.env.APP_URL = "https://flowplan.example.test";
+process.env.UNPAUSE_DATA_DIR = mkdtempSync(join(tmpdir(), "unpause-export-formats-"));
+process.env.APP_URL = "https://unpause.example.test";
 const { run, id } = await import("../lib/db");
 const { createWorkspace } = await import("../lib/seed");
 const { command, database } = await import("../lib/api");
@@ -43,8 +43,8 @@ const png = Buffer.concat([
 ]);
 async function file(pageId: string, name: string, mime: string, bytes: Buffer) {
   const fid = id();
-  mkdirSync(join(process.env.FLOWPLAN_DATA_DIR!, "uploads"), { recursive: true });
-  writeFileSync(join(process.env.FLOWPLAN_DATA_DIR!, "uploads", fid), bytes);
+  mkdirSync(join(process.env.UNPAUSE_DATA_DIR!, "uploads"), { recursive: true });
+  writeFileSync(join(process.env.UNPAUSE_DATA_DIR!, "uploads", fid), bytes);
   await run("INSERT INTO files(id,page_id,name,mime,size,created_by) VALUES(?,?,?,?,?,?)", fid, pageId, name, mime, bytes.length, owner.id);
   return { id: fid, url: `/api/files/${fid}` };
 }
@@ -117,7 +117,7 @@ test("a page becomes a valid Word file with styles, lists, tasks, tables, pictur
   assert.equal(parts.size, [...parts.keys()].filter((name) => name.startsWith("word/media/")).length + 9, "only the one readable picture is embedded");
   const rels = parts.get("word/_rels/document.xml.rels")!.toString("utf8");
   assert.match(rels, /Target="https:\/\/example.org\/" TargetMode="External"/);
-  assert.match(rels, new RegExp(`Target="https://flowplan.example.test/#page=${chapter}" TargetMode="External"`));
+  assert.match(rels, new RegExp(`Target="https://unpause.example.test/#page=${chapter}" TargetMode="External"`));
   assert.doesNotMatch(rels, new RegExp(hidden));
   assert.match(rels, /Target="media\/image1.png"/);
   const footnotes = parts.get("word/footnotes.xml")!.toString("utf8");

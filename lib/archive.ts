@@ -112,7 +112,7 @@ const EXPANDED_LIMIT = 4 * 1024 * 1024 * 1024,
 // Records per database (lib/archive-limits.ts), pages per archive and
 // comments per page (a database's record comments belong to its page): far
 // beyond real workspaces. What bounds an archive is its size – MANIFEST_LIMIT
-// (lib/archive-limits.ts, 64 MB) for flowplan.json, EXPANDED_LIMIT for all
+// (lib/archive-limits.ts, 64 MB) for unpause.json, EXPANDED_LIMIT for all
 // of it.
 export { MAX_ARCHIVE_ROWS };
 const MAX_ARCHIVE_PAGES = 50_000;
@@ -149,7 +149,7 @@ const str = z.string().max(500),
 const cells = z.record(z.string().max(500), z.unknown());
 const snapshot = z.object({
   appearance: appearanceSchema.nullable().optional(),
-  // Database versions hold all records; flowplan.json's size bounds them.
+  // Database versions hold all records; unpause.json's size bounds them.
   html: z.string().max(MANIFEST_LIMIT),
   title: z.string().max(500).default(""),
   created_at: str,
@@ -211,7 +211,7 @@ async function inkBlocksArchive(pageId: string) {
   return Object.keys(inkBlocks).length ? { inkBlocks } : {};
 }
 export const archiveSchema = z.object({
-  format: z.literal("flowplan-2"),
+  format: z.literal("unpause-2"),
   // Text properties hold inline Markdown (#126). Archives from before carry
   // plain text, escaped on import so it shows as written.
   formattedText: z.boolean().optional(),
@@ -240,7 +240,7 @@ export const archiveSchema = z.object({
   home: z.unknown().optional(),
   // The workspace's look (#196, lib/workspace-fonts.ts): its theme and the
   // faces its owners uploaded (fonts/<id>). Taken over on import by an owner
-  // into a workspace with Flowplan's own look. Checked there like the
+  // into a workspace with Unpause's own look. Checked there like the
   // settings (theme, font type, size, count, quota): what does not pass is
   // left out and counted, so the limits here only bound the archive.
   look: z
@@ -254,7 +254,7 @@ export const archiveSchema = z.object({
     .optional(),
   // The workspace's automatic link rules (#202, lib/auto-link-rules.ts),
   // checked rule by rule on import (importLinkRules). Archives from before
-  // have none; an older Flowplan ignores the key (zod strips it).
+  // have none; an older Unpause ignores the key (zod strips it).
   linkRules: z.unknown().optional(),
   // The workspace's print presets (#215, lib/print-settings.ts), checked
   // preset by preset on import (importPrintPresets).
@@ -419,7 +419,7 @@ const archivedVersion = (s: StoredVersion): ArchivedVersion => ({
 // Each version of a database holds all its records – a database with tens of
 // thousands of records and months of daily versions would not fit any
 // archive. Versions go in newest first (across all databases) while
-// flowplan.json stays within MANIFEST_LIMIT; older ones stay behind, the
+// unpause.json stays within MANIFEST_LIMIT; older ones stay behind, the
 // current records always go. Only the chosen versions are read.
 async function addDatabaseVersions(
   manifest: { pages: { id: string; snapshots: ArchivedVersion[] }[] },
@@ -427,7 +427,7 @@ async function addDatabaseVersions(
 ) {
   if (!versions.length) return;
   const byId = new Map(manifest.pages.map((p) => [p.id, p]));
-  // Room left in flowplan.json, with a margin.
+  // Room left in unpause.json, with a margin.
   let room = MANIFEST_LIMIT - Buffer.byteLength(JSON.stringify(manifest)) - 1024 * 1024;
   for (const v of [...versions].sort((a, b) => b.created_at.localeCompare(a.created_at))) {
     if (v.bytes + 1024 > room) continue;
@@ -481,7 +481,7 @@ async function snapshotFor(user: Identity, wid: string) {
     return [];
   };
   const manifest = {
-    format: "flowplan-2",
+    format: "unpause-2",
     formattedText: true,
     relationPairs: (await relationPairs()).filter(
       (p) => pageIds.has(p.left_page) && pageIds.has(p.right_page),
@@ -767,7 +767,7 @@ async function snapshotFor(user: Identity, wid: string) {
   if (encoded.length > MANIFEST_LIMIT) throw new HttpError(413, MANIFEST_TOO_LARGE);
   if (encoded.length + bytes > EXPANDED_LIMIT)
     throw new HttpError(413, "Inhaltsarchiv zu groß.");
-  binaries.set("flowplan.json", encoded);
+  binaries.set("unpause.json", encoded);
   return binaries;
 }
 function zipFile(entries: Map<string, ArchiveEntry>) {
@@ -798,7 +798,7 @@ export async function writeZip(entries: Map<string, ArchiveEntry>) {
     zip.outputStream.once("end", () => resolve(Buffer.concat(chunks)));
   });
 }
-// The workspace part of the JSON export (GET /api/export, "flowplan-1"):
+// The workspace part of the JSON export (GET /api/export, "unpause-1"):
 // name, icon, look (#196; uploaded faces only in the ZIP archive) and link
 // rules (#202) – what every member and guest sees anyway. Imported by the
 // workspace.import command (lib/api.ts).
@@ -826,14 +826,14 @@ export async function exportArchive(user: Identity, wid: string) {
 // Foreign exports (Notion, AppFlowy, Markdown) use arbitrary names; they only
 // skip folders and macOS metadata instead of rejecting unknown entries.
 // Foreign ZIPs (imports, Git) are unpacked in memory: they get a smaller
-// budget than Flowplan's own archives, shared across nested ZIPs through
+// budget than Unpause's own archives, shared across nested ZIPs through
 // `budget`, and entries that unpack hundreds of times larger than they are
 // (zip bombs) are refused.
 // A foreign entry may be as large as an upload (archiveFileLimit, at least
 // 10 MB); nested ZIPs (Notion's "Export-…-Part-1.zip") and entries matching
 // `largeEntries` (PDFs of an import) as large as a ZIP itself – the budget
 // bounds them all together.
-// `own` (foreign only): a ZIP Flowplan just wrote itself (the Markdown export
+// `own` (foreign only): a ZIP Unpause just wrote itself (the Markdown export
 // the Git syncs unpack): entries up to `own.entryBytes`, no zip-bomb check.
 export type ZipOptions = {
   foreign?: boolean;
@@ -903,7 +903,7 @@ export async function readZip(
             entry.isEncrypted() ||
             result.has(name) ||
             (!options.foreign &&
-              !/^flowplan\.json$|^(?:files|template-files|fonts)\/[a-f0-9-]{36}$/.test(
+              !/^unpause\.json$|^(?:files|template-files|fonts)\/[a-f0-9-]{36}$/.test(
                 name,
               ))
           ) {
@@ -916,12 +916,12 @@ export async function readZip(
             return;
           }
           const max =
-            name === "flowplan.json"
+            name === "unpause.json"
               ? MANIFEST_LIMIT
               : options.foreign && !options.own && (/\.zip$/i.test(name) || options.largeEntries?.test(name))
                 ? Math.max(ARCHIVE_LIMIT, perFile)
                 : perFile;
-          if (!options.foreign && name === "flowplan.json" && entry.uncompressedSize > MANIFEST_LIMIT) {
+          if (!options.foreign && name === "unpause.json" && entry.uncompressedSize > MANIFEST_LIMIT) {
             fail(new HttpError(413, MANIFEST_TOO_LARGE));
             return;
           }
@@ -1026,7 +1026,7 @@ export async function readArchiveFile(
             count > MAX_ARCHIVE_FILES + 1 ||
             entry.isEncrypted() ||
             result.has(entry.fileName) ||
-            !/^flowplan\.json$|^(?:files|template-files|fonts)\/[a-f0-9-]{36}$/.test(
+            !/^unpause\.json$|^(?:files|template-files|fonts)\/[a-f0-9-]{36}$/.test(
               entry.fileName,
             )
           ) {
@@ -1038,7 +1038,7 @@ export async function readArchiveFile(
             );
             return;
           }
-          const manifest = entry.fileName === "flowplan.json";
+          const manifest = entry.fileName === "unpause.json";
           const max = manifest ? MANIFEST_LIMIT : perFile;
           if (manifest && entry.uncompressedSize > MANIFEST_LIMIT) return fail(new HttpError(413, MANIFEST_TOO_LARGE));
           if (
@@ -1097,7 +1097,7 @@ export async function readArchiveFile(
 // (lib/zip-names.ts), each entry's size, the compression ratio – plus a
 // total for everything unpacked: LAZY_ZIP_TOTAL, or twice the ZIP when
 // that is more (an instance that allows larger imports,
-// FLOWPLAN_IMPORT_MAX_MB, lib/importers/upload.ts). Lazy entries are read
+// UNPAUSE_IMPORT_MAX_MB, lib/importers/upload.ts). Lazy entries are read
 // through lib/zip-file.ts.
 export const LAZY_ZIP_TOTAL = 2 * 1024 * 1024 * 1024;
 export const LAZY_ZIP_TEXT = 512 * 1024 * 1024;
@@ -1278,7 +1278,7 @@ export async function importArchive(
 ) {
   await requireMember(user, wid, "editor");
   const spool = resolve(
-    process.env.FLOWPLAN_DATA_DIR || "./data",
+    process.env.UNPAUSE_DATA_DIR || "./data",
     "tmp",
     `archive-${id()}`,
   );
@@ -1301,12 +1301,12 @@ async function importEntries(
 ) {
   let raw: unknown;
   try {
-    const manifest = entries.get("flowplan.json");
+    const manifest = entries.get("unpause.json");
     raw = JSON.parse(
       Buffer.isBuffer(manifest) ? manifest.toString("utf8") : "",
     );
   } catch {
-    throw new HttpError(400, "flowplan.json fehlt oder ist beschädigt.");
+    throw new HttpError(400, "unpause.json fehlt oder ist beschädigt.");
   }
   const data = validateArchive(raw, entries),
     written: string[] = [];
@@ -1446,7 +1446,7 @@ async function importEntries(
             return [key, value];
           }),
         );
-      const dir = resolve(process.env.FLOWPLAN_DATA_DIR || "./data", "uploads");
+      const dir = resolve(process.env.UNPAUSE_DATA_DIR || "./data", "uploads");
       mkdirSync(dir, { recursive: true });
       for (const f of data.files) {
         const path = resolve(dir, fileMap.get(f.id)!);

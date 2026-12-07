@@ -15,18 +15,18 @@ import { join } from "node:path";
 const origin = process.env.TEST_BASE_URL || "http://127.0.0.1:3000";
 
 async function signIn(page: Page, admin: boolean) {
-  const d = new DatabaseSync(join(process.env.FLOWPLAN_DATA_DIR!, "flowplan.sqlite"));
+  const d = new DatabaseSync(join(process.env.UNPAUSE_DATA_DIR!, "unpause.sqlite"));
   d.exec("PRAGMA busy_timeout=5000;");
   const uid = randomUUID(),
     token = randomBytes(32).toString("hex");
   d.prepare("INSERT INTO users(id,subject,name,email,onboarded_at) VALUES(?,?,?,?,?)").run(uid, `settings-start:${uid}`, admin ? "Ada Admin" : "Max Member", `${uid}@example.test`, Date.now());
-  d.prepare("INSERT INTO sessions(token,user_id,groups_json,expires) VALUES(?,?,?,?)").run(createHash("sha256").update(token).digest("hex"), uid, JSON.stringify(admin ? ["flowplan-admins"] : []), Date.now() + 600_000);
+  d.prepare("INSERT INTO sessions(token,user_id,groups_json,expires) VALUES(?,?,?,?)").run(createHash("sha256").update(token).digest("hex"), uid, JSON.stringify(admin ? ["unpause-admins"] : []), Date.now() + 600_000);
   d.close();
-  await page.context().addCookies([{ name: "flowplan_session", value: token, url: origin, httpOnly: true, sameSite: "Lax" }]);
+  await page.context().addCookies([{ name: "unpause_session", value: token, url: origin, httpOnly: true, sameSite: "Lax" }]);
   await page.addInitScript(() => {
     try {
-      localStorage.setItem("flowplan-app-promo", "1");
-      localStorage.setItem("flowplan-offline-offer", "never");
+      localStorage.setItem("unpause-app-promo", "1");
+      localStorage.setItem("unpause-offline-offer", "never");
     } catch {}
   });
 }
@@ -38,7 +38,7 @@ async function open(page: Page, hash: string) {
 const nav = (page: Page) => page.getByRole("navigation", { name: "Bereiche der Einstellungen" });
 
 test.beforeEach(() => {
-  test.skip(!process.env.FLOWPLAN_DATA_DIR, "FLOWPLAN_DATA_DIR of the test server is required.");
+  test.skip(!process.env.UNPAUSE_DATA_DIR, "UNPAUSE_DATA_DIR of the test server is required.");
 });
 
 test("a member: the start page's tiles, no instance anywhere", async ({ page }) => {
@@ -187,7 +187,7 @@ test("phones: the start page stacks, the list follows, a section opens full scre
 // feature is there, each linked to its section; phones show four and "Alle
 // Diagramme" (remembered on the device).
 function database() {
-  const d = new DatabaseSync(join(process.env.FLOWPLAN_DATA_DIR!, "flowplan.sqlite"));
+  const d = new DatabaseSync(join(process.env.UNPAUSE_DATA_DIR!, "unpause.sqlite"));
   d.exec("PRAGMA busy_timeout=5000;");
   const setMetrics = (enabled: boolean) => d.prepare("INSERT INTO instance_settings(key,value) VALUES('metrics',?) ON CONFLICT(key) DO UPDATE SET value=excluded.value").run(JSON.stringify({ enabled }));
   const ai = d.prepare("SELECT config FROM ai_instance WHERE id=1").get() as { config: string } | undefined;
@@ -382,7 +382,7 @@ test("screenshots of the live panels", async ({ browser }, info) => {
       db.d
         .prepare("INSERT OR IGNORE INTO metrics_ai_usage(day,model,source,workspace_id,user_id,feature,requests,tokens_in,tokens_out) VALUES(?,?,?,?,?,?,?,?,?)")
         .run(day(now - i * DAY), "shots", "instance", "", `shots-${i % 3}`, ["write", "summarize", "ask"][i % 3], 3 + (i % 4), 1200 + ((i * 937) % 2400), 300 + ((i * 211) % 700));
-    const runs = Array.from({ length: 10 }, (_, i) => ({ at: now - (10 - i) * DAY, target: "local", name: `flowplan-${i}.sqlite`, bytes: 4_000_000 + i * 120_000, error: i === 6 ? "x" : null }));
+    const runs = Array.from({ length: 10 }, (_, i) => ({ at: now - (10 - i) * DAY, target: "local", name: `unpause-${i}.sqlite`, bytes: 4_000_000 + i * 120_000, error: i === 6 ? "x" : null }));
     db.d.prepare("INSERT INTO instance_state(key,value) VALUES('scheduledBackupRuns',?) ON CONFLICT(key) DO UPDATE SET value=excluded.value").run(JSON.stringify(runs));
     db.setAi(true);
     // The server caches the facts a minute per statistics switch: off and on renews them.

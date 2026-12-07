@@ -1,6 +1,6 @@
 // Contacts from the LDAP directory (issue #64): import people of an
 // organizational unit into a contacts database and keep them in step,
-// one way – the directory is the source, Flowplan follows.
+// one way – the directory is the source, Unpause follows.
 //
 // - The server, the search account and TLS are those of the LDAP sign-in
 //   (lib/ldap.ts: LDAP_URL, LDAP_BIND_DN/PASSWORD, LDAP_TLS_CA,
@@ -21,7 +21,7 @@
 //   administrator adds in Administration → Anmeldung & SSO.
 // - The sync (every LDAP_CONTACTS_SYNC_MINUTES, default 60, and "Jetzt
 //   abgleichen") writes the mapped properties: they are read-only in
-//   Flowplan (lib/contacts.ts). The free text and every other property stay
+//   Unpause (lib/contacts.ts). The free text and every other property stay
 //   editable. Entries that left the directory are tagged "Nicht mehr im
 //   Verzeichnis" and kept; a run that would mark more than half of the
 //   records (at least five) stops instead – more likely a wrong
@@ -748,7 +748,7 @@ export async function storeContactPhoto(page: { id: string; workspace_id: string
   } catch {
     return false;
   }
-  const dir = resolve(process.env.FLOWPLAN_DATA_DIR || "./data", "uploads");
+  const dir = resolve(process.env.UNPAUSE_DATA_DIR || "./data", "uploads");
   const fid = id();
   mkdirSync(dir, { recursive: true });
   writeFileSync(resolve(dir, fid), bytes);
@@ -785,9 +785,9 @@ export async function syncAllContactSources(now = Date.now()) {
   }
   return results;
 }
-const runtime = globalThis as unknown as { flowplanContactsLdapTimer?: ReturnType<typeof setInterval> };
+const runtime = globalThis as unknown as { unpauseContactsLdapTimer?: ReturnType<typeof setInterval> };
 export function startContactsSyncWorker() {
-  if (runtime.flowplanContactsLdapTimer || !process.env.LDAP_URL?.trim()) return;
+  if (runtime.unpauseContactsLdapTimer || !process.env.LDAP_URL?.trim()) return;
   const sync = () => syncAllContactSources().catch((error) => console.error("LDAP contacts sync failed", error instanceof Error ? error.message : error));
   // Checked every 15 minutes; each run waits for the configured interval.
   let last = 0;
@@ -800,6 +800,6 @@ export function startContactsSyncWorker() {
     await sync();
   });
   setTimeout(due, 90_000).unref?.();
-  runtime.flowplanContactsLdapTimer = setInterval(due, 15 * 60_000);
-  runtime.flowplanContactsLdapTimer.unref?.();
+  runtime.unpauseContactsLdapTimer = setInterval(due, 15 * 60_000);
+  runtime.unpauseContactsLdapTimer.unref?.();
 }

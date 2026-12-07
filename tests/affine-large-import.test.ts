@@ -10,7 +10,7 @@ import { join } from "node:path";
 import { setFlagsFromString } from "node:v8";
 import { runInNewContext } from "node:vm";
 import type { Identity } from "../lib/types";
-process.env.FLOWPLAN_DATA_DIR = mkdtempSync(join(tmpdir(), "flowplan-affine-large-test-"));
+process.env.UNPAUSE_DATA_DIR = mkdtempSync(join(tmpdir(), "unpause-affine-large-test-"));
 const { id, run } = await import("../lib/db");
 const { htmlState, htmlJson, jsonHtml } = await import("../lib/document-server");
 const { launchJob, jobOutcome, runningJob } = await import("../lib/background-jobs");
@@ -45,7 +45,7 @@ test("HTML to the editor's state keeps nothing per page while one task runs (#16
 });
 
 test("a large workspace file: imported in the background within a small heap, and again after its pages were deleted (#163)", () => {
-  const dir = mkdtempSync(join(tmpdir(), "flowplan-affine-large-file-"));
+  const dir = mkdtempSync(join(tmpdir(), "unpause-affine-large-file-"));
   try {
     const file = join(dir, "large.affine");
     largeAffine(file, 300, 60, 20_000);

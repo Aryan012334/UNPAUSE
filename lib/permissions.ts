@@ -194,9 +194,9 @@ function knownRole(user: Identity, page: Page, known = peekMemo<WorkspaceRoles>(
 // Remembered within a request until the next write (lib/read-memo.ts)
 // and across requests while the version "roles" stays
 // (lib/cache-versions.ts); pageRole() answers from either.
-const kept = globalThis as { flowplanRoles?: VersionedCache<WorkspaceRoles>; flowplanPageLinks?: VersionedCache<ReadonlyMap<string, PageLink>> };
-const keptAcross = (kept.flowplanRoles ??= new VersionedCache<WorkspaceRoles>(500));
-const keptLinks = (kept.flowplanPageLinks ??= new VersionedCache<ReadonlyMap<string, PageLink>>(50));
+const kept = globalThis as { unpauseRoles?: VersionedCache<WorkspaceRoles>; unpausePageLinks?: VersionedCache<ReadonlyMap<string, PageLink>> };
+const keptAcross = (kept.unpauseRoles ??= new VersionedCache<WorkspaceRoles>(500));
+const keptLinks = (kept.unpausePageLinks ??= new VersionedCache<ReadonlyMap<string, PageLink>>(50));
 const pageLinks = async (workspace: string) =>
   new Map((await all<PageLink>("SELECT id,workspace_id,space_id,parent_id,parent_row_id,template_draft,created_by FROM pages WHERE workspace_id=?", workspace)).map((p) => [p.id, Object.freeze(p)]));
 export async function workspaceRoles(user: Identity, workspace: string): Promise<WorkspaceRoles> {

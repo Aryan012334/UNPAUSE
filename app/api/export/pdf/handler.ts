@@ -14,7 +14,7 @@ export const GET = exportRoute(async (user, query, job) => {
   return new Response(result.html, {
     headers: {
       "Content-Type": "text/html; charset=utf-8",
-      "Content-Disposition": `inline; filename="flowplan.html"; filename*=UTF-8''${name}`,
+      "Content-Disposition": `inline; filename="unpause.html"; filename*=UTF-8''${name}`,
       "Cache-Control": "private, no-store",
       "X-Content-Type-Options": "nosniff",
       "Referrer-Policy": "no-referrer",

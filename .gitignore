@@ -11,5 +11,7 @@ __pycache__/
 extensions/browser/dist/
 gallery-out/
 test-results-e2ee/
-# The draw.io editor Flowplan ships (scripts/drawio-fetch.mjs, #454)
+# The draw.io editor Unpause ships (scripts/drawio-fetch.mjs, #454)
 vendor/
+
+test-run.log

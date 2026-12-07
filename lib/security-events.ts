@@ -8,9 +8,9 @@
 // Privacy: the database keeps the network of an address (/24, /48) and a
 // keyed hash of the address – enough to group and block, not the address
 // itself; account names of failed sign-ins only masked. Only the log line
-// on stdout carries the full address (FLOWPLAN_SECURITY_LOG=anonymous
+// on stdout carries the full address (UNPAUSE_SECURITY_LOG=anonymous
 // leaves it out, =off writes none). Events are deleted after
-// FLOWPLAN_SECURITY_RETENTION_DAYS (default 90).
+// UNPAUSE_SECURITY_RETENTION_DAYS (default 90).
 import { createHmac, randomBytes } from "node:crypto";
 import { isIP } from "node:net";
 import { headers as requestHeaders } from "next/headers";
@@ -51,24 +51,24 @@ type Context = { address: string; agent: string; country: string };
 const NONE: Context = { address: "", agent: "", country: "" };
 
 const state = globalThis as unknown as {
-  flowplanSecurityPepper?: string;
-  flowplanSecurityCounts?: Map<string, number>;
-  flowplanSecurityOtlp?: { queue: object[]; timer: ReturnType<typeof setTimeout> | null; failed: boolean };
-  flowplanSecurityBlocks?: { at: number; addresses: Set<string>; networks: Set<string> };
+  unpauseSecurityPepper?: string;
+  unpauseSecurityCounts?: Map<string, number>;
+  unpauseSecurityOtlp?: { queue: object[]; timer: ReturnType<typeof setTimeout> | null; failed: boolean };
+  unpauseSecurityBlocks?: { at: number; addresses: Set<string>; networks: Set<string> };
 };
 
 /* ---------- Addresses: network and keyed hash ---------- */
 
 // A secret of this instance for the hashes, made once.
 async function pepper() {
-  if (state.flowplanSecurityPepper) return state.flowplanSecurityPepper;
+  if (state.unpauseSecurityPepper) return state.unpauseSecurityPepper;
   const read = async () => (await one<{ value: string }>("SELECT value FROM instance_settings WHERE key='securityPepper'"))?.value;
   let value = await read();
   if (!value) {
     await run("INSERT INTO instance_settings(key,value) VALUES('securityPepper',?) ON CONFLICT DO NOTHING", JSON.stringify(randomBytes(32).toString("hex")));
     value = await read();
   }
-  return (state.flowplanSecurityPepper = JSON.parse(value || '""') as string);
+  return (state.unpauseSecurityPepper = JSON.parse(value || '""') as string);
 }
 const keyed = async (purpose: string, value: string) =>
   createHmac("sha256", await pepper()).update(`${purpose}:${value}`).digest("hex").slice(0, 32);
@@ -106,14 +106,14 @@ export function maskSubject(subject: string) {
 export const subjectHash = async (subject: string) => (subject.trim() ? (await keyed("subject", subject.trim().toLowerCase())) : "");
 
 // The country of the request, when the proxy in front says it
-// (FLOWPLAN_COUNTRY_HEADER, e.g. CF-IPCountry) – never from the client.
+// (UNPAUSE_COUNTRY_HEADER, e.g. CF-IPCountry) – never from the client.
 function countryOf(h: Headers) {
-  const name = process.env.FLOWPLAN_COUNTRY_HEADER?.trim();
+  const name = process.env.UNPAUSE_COUNTRY_HEADER?.trim();
   if (!name) return "";
   const value = (h.get(name) || "").trim().toUpperCase();
   return /^[A-Z]{2}$/.test(value) && value !== "XX" ? value : "";
 }
-export const countryHeaderConfigured = () => !!process.env.FLOWPLAN_COUNTRY_HEADER?.trim();
+export const countryHeaderConfigured = () => !!process.env.UNPAUSE_COUNTRY_HEADER?.trim();
 export function requestContext(h: Headers): Context {
   return { address: clientAddress(h), agent: (h.get("user-agent") || "").slice(0, 300), country: countryOf(h) };
 }
@@ -125,14 +125,14 @@ export function requestContext(h: Headers): Context {
 // asynchronous transaction (lib/db-driver) may still be open then: the
 // write waits until it has ended (afterTransaction).
 // Writes under way (their database round trips), for securityWritesSettled().
-const writing = ((globalThis as { flowplanSecurityWrites?: Set<Promise<unknown>> }).flowplanSecurityWrites ??= new Set());
+const writing = ((globalThis as { unpauseSecurityWrites?: Set<Promise<unknown>> }).unpauseSecurityWrites ??= new Set());
 // One write after the other in a process: the detection of an event
 // (lib/security-detect.ts) counts the events before it and opens or counts
 // an incident (select, then insert or update). Written concurrently, as on
 // Postgres where every write waits for the network, an event's detection
 // saw later events too (the tenth failure counted twice) and two writes
 // could both open the same incident.
-const queue = ((globalThis as { flowplanSecurityQueue?: { tail: Promise<unknown> } }).flowplanSecurityQueue ??= { tail: Promise.resolve() });
+const queue = ((globalThis as { unpauseSecurityQueue?: { tail: Promise<unknown> } }).unpauseSecurityQueue ??= { tail: Promise.resolve() });
 function tracked(start: () => Promise<unknown>) {
   const work = queue.tail.then(start, start);
   queue.tail = work.catch(() => {});
@@ -199,7 +199,7 @@ async function write(kind: SecurityKind, input: SecurityInput, context: Context)
     console.error("Security event not stored", error);
     return;
   }
-  const counts = (state.flowplanSecurityCounts ??= new Map());
+  const counts = (state.unpauseSecurityCounts ??= new Map());
   const counter = `${kind}|${event.severity}`;
   counts.set(counter, (counts.get(counter) || 0) + 1);
   logLine(event, normalAddress(context.address));
@@ -213,7 +213,7 @@ async function write(kind: SecurityKind, input: SecurityInput, context: Context)
 
 // Counted since the process started (Prometheus counters).
 export function securityCounters() {
-  return [...(state.flowplanSecurityCounts ?? new Map<string, number>()).entries()].map(([key, value]) => {
+  return [...(state.unpauseSecurityCounts ?? new Map<string, number>()).entries()].map(([key, value]) => {
     const [kind, severity] = key.split("|");
     return { kind, severity, value };
   });
@@ -222,7 +222,7 @@ export function securityCounters() {
 /* ---------- Log line and OpenTelemetry ---------- */
 
 export function securityLogMode(): "on" | "anonymous" | "off" {
-  const raw = (process.env.FLOWPLAN_SECURITY_LOG || "").trim().toLowerCase();
+  const raw = (process.env.UNPAUSE_SECURITY_LOG || "").trim().toLowerCase();
   if (raw === "off" || raw === "false" || raw === "0") return "off";
   if (raw === "anonymous") return "anonymous";
   if (!raw && process.env.NODE_TEST_CONTEXT) return "off";
@@ -232,7 +232,7 @@ export function securityLogRecord(event: Omit<SecurityEvent, "id">, address: str
   return {
     ts: new Date(event.at).toISOString(),
     level: event.severity === "info" ? "info" : event.severity === "warn" ? "warn" : "error",
-    logger: "flowplan.security",
+    logger: "unpause.security",
     event: event.kind,
     severity: event.severity,
     ...(mode === "on" && address ? { ip: address } : {}),
@@ -258,7 +258,7 @@ export function otlpLogsEndpoint() {
   const base = process.env.OTEL_EXPORTER_OTLP_ENDPOINT?.trim();
   return base ? `${base.replace(/\/+$/, "")}/v1/logs` : "";
 }
-// "api-key=abc,x-scope=flowplan" (the OpenTelemetry convention).
+// "api-key=abc,x-scope=unpause" (the OpenTelemetry convention).
 export function otlpHeaders(raw = process.env.OTEL_EXPORTER_OTLP_LOGS_HEADERS || process.env.OTEL_EXPORTER_OTLP_HEADERS || "") {
   const result: Record<string, string> = {};
   for (const part of raw.split(",")) {
@@ -280,28 +280,28 @@ export function otlpRecord(event: Omit<SecurityEvent, "id">, address: string) {
     body: { stringValue: event.kind },
     attributes: Object.entries(record)
       .filter(([key]) => !["ts", "level", "logger"].includes(key))
-      .map(([key, value]) => ({ key: `flowplan.${key}`, value: { stringValue: String(value) } })),
+      .map(([key, value]) => ({ key: `unpause.${key}`, value: { stringValue: String(value) } })),
   };
 }
 function exportOtlp(event: Omit<SecurityEvent, "id">, address: string) {
   const endpoint = otlpLogsEndpoint();
   if (!endpoint) return;
-  const otlp = (state.flowplanSecurityOtlp ??= { queue: [], timer: null, failed: false });
+  const otlp = (state.unpauseSecurityOtlp ??= { queue: [], timer: null, failed: false });
   if (otlp.queue.length < 5000) otlp.queue.push(otlpRecord(event, address));
   if (otlp.timer) return;
   otlp.timer = setTimeout(() => void flushOtlp(endpoint), 2000);
   otlp.timer.unref?.();
 }
 async function flushOtlp(endpoint: string) {
-  const otlp = state.flowplanSecurityOtlp!;
+  const otlp = state.unpauseSecurityOtlp!;
   otlp.timer = null;
   const records = otlp.queue.splice(0, otlp.queue.length);
   if (!records.length) return;
   const body = {
     resourceLogs: [
       {
-        resource: { attributes: [{ key: "service.name", value: { stringValue: process.env.OTEL_SERVICE_NAME || "flowplan" } }] },
-        scopeLogs: [{ scope: { name: "flowplan.security" }, logRecords: records }],
+        resource: { attributes: [{ key: "service.name", value: { stringValue: process.env.OTEL_SERVICE_NAME || "unpause" } }] },
+        scopeLogs: [{ scope: { name: "unpause.security" }, logRecords: records }],
       },
     ],
   };
@@ -334,17 +334,17 @@ export function noteDangerousHtml(html: string, input: { actorId?: string | null
 /* ---------- Blocked addresses and networks ---------- */
 
 async function blocks(now = Date.now()) {
-  const cached = state.flowplanSecurityBlocks;
+  const cached = state.unpauseSecurityBlocks;
   if (cached && now - cached.at < 15_000) return cached;
   const rows = await all<{ kind: string; value: string }>("SELECT kind,value FROM security_blocks WHERE until IS NULL OR until>?", now);
-  return (state.flowplanSecurityBlocks = {
+  return (state.unpauseSecurityBlocks = {
     at: now,
     addresses: new Set(rows.filter((r) => r.kind === "address").map((r) => r.value)),
     networks: new Set(rows.filter((r) => r.kind === "network").map((r) => r.value)),
   });
 }
 export function invalidateSecurityBlocks() {
-  state.flowplanSecurityBlocks = undefined;
+  state.unpauseSecurityBlocks = undefined;
 }
 // Whether the administrators blocked this address or its network.
 export async function blockedAddress(address: string, now = Date.now()) {
@@ -378,7 +378,7 @@ export async function blockedRequest(h: Headers, now = Date.now()) {
 /* ---------- Retention ---------- */
 
 export function securityRetentionDays() {
-  const days = Number.parseInt(process.env.FLOWPLAN_SECURITY_RETENTION_DAYS || "", 10);
+  const days = Number.parseInt(process.env.UNPAUSE_SECURITY_RETENTION_DAYS || "", 10);
   return Number.isFinite(days) && days >= 7 ? Math.min(days, 3650) : 90;
 }
 export async function sweepSecurityEvents(now = Date.now()) {

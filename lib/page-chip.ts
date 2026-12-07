@@ -20,7 +20,7 @@ export const PAGE_CHIP = "pageLink";
 // The longest text a chip keeps (a title, an alias, "Page › block text").
 export const MAX_CHIP_TITLE = 500;
 
-// Whether a link address is one of Flowplan's page links – relative
+// Whether a link address is one of Unpause's page links – relative
 // ("/#page=…", "#page=…") or absolute ("https://host/#page=…") – with a
 // valid page location (page, record, block, comment, element).
 export function isPageChipHref(href: unknown): href is string {

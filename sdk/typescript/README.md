@@ -1,21 +1,21 @@
-# Flowplan TypeScript client
+# Unpause TypeScript client
 
-A thin, dependency-free client for the Flowplan HTTP API: one file, ESM, built on `fetch`, typed from the instance's OpenAPI document. Works in Node 18+, Deno, Bun and browsers.
+A thin, dependency-free client for the Unpause HTTP API: one file, ESM, built on `fetch`, typed from the instance's OpenAPI document. Works in Node 18+, Deno, Bun and browsers.
 
-`flowplan.ts` is generated from `lib/openapi.ts` in the Flowplan repository (`npm run sdk`); do not edit it by hand.
+`unpause.ts` is generated from `lib/openapi.ts` in the Unpause repository (`npm run sdk`); do not edit it by hand.
 
 ## Install
 
-Copy `flowplan.ts` into your project (or import it from a checkout of the repository). There is nothing else to install.
+Copy `unpause.ts` into your project (or import it from a checkout of the repository). There is nothing else to install.
 
 ## Use
 
 ```ts
-import { FlowplanClient, FlowplanError } from "./flowplan.js";
+import { UnpauseClient, UnpauseError } from "./unpause.js";
 
-const client = new FlowplanClient({
-  baseUrl: "https://flowplan.example.com",
-  token: process.env.FLOWPLAN_TOKEN, // a personal API token, Settings → API & Webhooks
+const client = new UnpauseClient({
+  baseUrl: "https://unpause.example.com",
+  token: process.env.UNPAUSE_TOKEN, // a personal API token, Settings → API & Webhooks
 });
 
 const { workspace, pages } = await client.bootstrap();
@@ -38,7 +38,7 @@ await client.uploadFile({ pageId, file: new Blob([bytes], { type: "image/png" })
 
 Binary answers (`getFile`, `markdownExport`, `exportBackup`) return the `Response`, so you decide between `.blob()`, `.arrayBuffer()` and streaming.
 
-Errors outside 2xx throw `FlowplanError` with `status`, the server's `message` (in the reader's language), validation `details` (400) and `retryAfter` seconds (429).
+Errors outside 2xx throw `UnpauseError` with `status`, the server's `message` (in the reader's language), validation `details` (400) and `retryAfter` seconds (429).
 
 Changes (`command`, uploads, imports, webhooks) carry an `Idempotency-Key`: a new UUID per call, kept when the client retries the call after a network error, 429, 502–504 or 409 while the first attempt still runs (`retries`, default 2). The server applies the change once. To repeat the same action later – after a crash, from a queue – pass its key yourself:
 
@@ -72,4 +72,4 @@ await client.runWorkflow(pageId, { inputs: { Title: "From the SDK" } });
 
 Anything not covered by a generated method goes through `client.request(method, path, { query, json, form, raw })`.
 
-See `example.ts` for a complete script, `/api/docs` on your instance for the reference and [docs.flowplan.org/api-and-webhooks](https://docs.flowplan.org/api-and-webhooks) for the guide.
+See `example.ts` for a complete script, `/api/docs` on your instance for the reference and [github.com/Aryan012334/UNPAUSE/api-and-webhooks](https://github.com/Aryan012334/UNPAUSE) for the guide.

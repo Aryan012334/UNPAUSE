@@ -13,7 +13,7 @@
 // instance in flight – not N times the limit. If Redis is away, each
 // instance keeps counting on its own (logged), as a single container does.
 //
-// Several processes on one host (FLOWPLAN_PROCESSES, without cluster mode):
+// Several processes on one host (UNPAUSE_PROCESSES, without cluster mode):
 // the same, with the supervisor (scripts/processes.mjs) keeping the shared
 // window instead of Redis: across N processes a key gets at most its limit
 // plus about one action per process in flight.
@@ -48,10 +48,10 @@ function block(key: string, until: number) {
     for (const [k, at] of blocked) if (at <= now) blocked.delete(k);
   }
 }
-const listening = globalThis as unknown as { flowplanLimitBus?: boolean };
+const listening = globalThis as unknown as { unpauseLimitBus?: boolean };
 function listen() {
-  if (listening.flowplanLimitBus) return;
-  listening.flowplanLimitBus = true;
+  if (listening.unpauseLimitBus) return;
+  listening.unpauseLimitBus = true;
   onBus("limit", (payload) => {
     const { key, until } = payload as { key: string; until: number };
     if (typeof key === "string" && typeof until === "number") block(key, until);
@@ -109,8 +109,8 @@ const HOUR = 3_600_000;
 export const limitInviter = (userId: string) => requireAllowed(`inviter:${userId}`, 40, HOUR);
 export const mailAllowed = (email: string) => allow(`mail:${email.toLowerCase()}`, 5, HOUR);
 // AI requests per person (lib/ai/run.ts): a burst limit and an hourly one,
-// FLOWPLAN_AI_REQUESTS_PER_HOUR to change the latter.
-const aiPerHour = () => Math.max(1, Number(process.env.FLOWPLAN_AI_REQUESTS_PER_HOUR) || 300);
+// UNPAUSE_AI_REQUESTS_PER_HOUR to change the latter.
+const aiPerHour = () => Math.max(1, Number(process.env.UNPAUSE_AI_REQUESTS_PER_HOUR) || 300);
 export function limitAi(userId: string) {
   if (!allow(`ai:${userId}`, 30, 60_000) || !allow(`ai-hour:${userId}`, aiPerHour(), HOUR))
     throw new HttpError(429, "Zu viele KI-Anfragen in kurzer Zeit. Bitte später erneut versuchen.");

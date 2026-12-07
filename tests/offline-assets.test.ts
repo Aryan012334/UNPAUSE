@@ -62,20 +62,20 @@ test("without BUILD_ID the build is named after its files", (t) => {
   assert.equal(readBuildId(dir, files), id);
 });
 
-test("the build is found where the server runs: standalone config, FLOWPLAN_DIST_DIR or .next", () => {
-  const saved = { config: process.env.__NEXT_PRIVATE_STANDALONE_CONFIG, dist: process.env.FLOWPLAN_DIST_DIR };
+test("the build is found where the server runs: standalone config, UNPAUSE_DIST_DIR or .next", () => {
+  const saved = { config: process.env.__NEXT_PRIVATE_STANDALONE_CONFIG, dist: process.env.UNPAUSE_DIST_DIR };
   try {
     delete process.env.__NEXT_PRIVATE_STANDALONE_CONFIG;
-    delete process.env.FLOWPLAN_DIST_DIR;
+    delete process.env.UNPAUSE_DIST_DIR;
     assert.equal(distDir("/app"), "/app/.next");
-    process.env.FLOWPLAN_DIST_DIR = ".next-e2e";
+    process.env.UNPAUSE_DIST_DIR = ".next-e2e";
     assert.equal(distDir("/app"), "/app/.next-e2e");
     process.env.__NEXT_PRIVATE_STANDALONE_CONFIG = JSON.stringify({ distDir: "./.next" });
     assert.equal(distDir("/app"), "/app/.next");
   } finally {
     for (const [key, value] of [
       ["__NEXT_PRIVATE_STANDALONE_CONFIG", saved.config],
-      ["FLOWPLAN_DIST_DIR", saved.dist],
+      ["UNPAUSE_DIST_DIR", saved.dist],
     ] as const)
       if (value === undefined) delete process.env[key];
       else process.env[key] = value;
@@ -83,10 +83,10 @@ test("the build is found where the server runs: standalone config, FLOWPLAN_DIST
 });
 
 test("caches of other builds and the shared one before #47 are stale", () => {
-  const names = ["flowplan-settings", "flowplan-data-v1", "flowplan-static-v1", "flowplan-static-A", "flowplan-static-B"];
-  assert.equal(assets.staticCacheName("B"), "flowplan-static-B");
-  assert.deepEqual(assets.staleStaticCaches(names, "B"), ["flowplan-static-v1", "flowplan-static-A"]);
-  assert.deepEqual(assets.staleStaticCaches(names, "C"), ["flowplan-static-v1", "flowplan-static-A", "flowplan-static-B"]);
+  const names = ["unpause-settings", "unpause-data-v1", "unpause-static-v1", "unpause-static-A", "unpause-static-B"];
+  assert.equal(assets.staticCacheName("B"), "unpause-static-B");
+  assert.deepEqual(assets.staleStaticCaches(names, "B"), ["unpause-static-v1", "unpause-static-A"]);
+  assert.deepEqual(assets.staleStaticCaches(names, "C"), ["unpause-static-v1", "unpause-static-A", "unpause-static-B"]);
   const files = [
     { path: "/_next/static/a.js", size: 1 },
     { path: "/_next/static/b.js", size: 2 },
@@ -104,7 +104,7 @@ test("the service worker plans the same way", () => {
   };
   runInNewContext(`${readFileSync("public/sw.js", "utf8")}\nself.offlineAssets = offlineAssets;`, context);
   const worker = (context.self as { offlineAssets: typeof assets }).offlineAssets;
-  const names = ["flowplan-data-v1", "flowplan-static-v1", "flowplan-static-A", "flowplan-static-B"];
+  const names = ["unpause-data-v1", "unpause-static-v1", "unpause-static-A", "unpause-static-B"];
   assert.deepEqual(worker.staleStaticCaches(names, "B"), assets.staleStaticCaches(names, "B"));
   assert.equal(worker.staticCacheName("B"), assets.staticCacheName("B"));
   const files = [{ path: "/x", size: 1 }, { path: "/y", size: 1 }];
@@ -206,10 +206,10 @@ for (const [name, store] of [
 ] as const) {
   test(`${name} stores every file of a new build and removes older builds once its page is stored`, async () => {
     const caches = new FakeCaches();
-    (await caches.open("flowplan-data-v1")).put("/", new Response("<html>"));
-    (await caches.open("flowplan-static-v1")).put("/_next/static/chunks/ancient.js", new Response("old"));
+    (await caches.open("unpause-data-v1")).put("/", new Response("<html>"));
+    (await caches.open("unpause-static-v1")).put("/_next/static/chunks/ancient.js", new Response("old"));
     // An unchanged chunk keeps its name: copied from the older build.
-    (await caches.open("flowplan-static-B1")).put("/_next/static/chunks/shared.js", new Response("shared"));
+    (await caches.open("unpause-static-B1")).put("/_next/static/chunks/shared.js", new Response("shared"));
     const fetched: string[] = [];
     const env = {
       caches,
@@ -229,24 +229,24 @@ for (const [name, store] of [
     let app = await store(list, false, env);
     assert.deepEqual(app, { build: "B2", version: "0.7.0", stored: 4, total: 4, bytes: 40, complete: true, shell: false });
     assert.deepEqual(fetched.sort(), ["/_next/static/chunks/calendar.js", "/_next/static/chunks/dashboard.js", "/_next/static/chunks/editor.js"]);
-    assert.equal(await (await caches.open("flowplan-static-B2")).match("/_next/static/chunks/shared.js").then((r) => r?.text()), "shared");
-    assert.deepEqual((await caches.keys()).sort(), ["flowplan-data-v1", "flowplan-static-B1", "flowplan-static-B2", "flowplan-static-v1"]);
+    assert.equal(await (await caches.open("unpause-static-B2")).match("/_next/static/chunks/shared.js").then((r) => r?.text()), "shared");
+    assert.deepEqual((await caches.keys()).sort(), ["unpause-data-v1", "unpause-static-B1", "unpause-static-B2", "unpause-static-v1"]);
     // With its page: nothing is fetched again, the older builds go.
     fetched.length = 0;
     app = await store(list, true, env);
     assert.equal(app?.complete, true);
     assert.deepEqual(fetched, []);
-    assert.deepEqual((await caches.keys()).sort(), ["flowplan-data-v1", "flowplan-static-B2"]);
-    assert.equal((await (await caches.open("flowplan-static-B2")).keys()).length, 4);
+    assert.deepEqual((await caches.keys()).sort(), ["unpause-data-v1", "unpause-static-B2"]);
+    assert.equal((await (await caches.open("unpause-static-B2")).keys()).length, 4);
 
     // A file that fails: incomplete, and the older build is kept.
-    (await caches.open("flowplan-static-B2")).put("/_next/static/chunks/keep.js", new Response("x"));
+    (await caches.open("unpause-static-B2")).put("/_next/static/chunks/keep.js", new Response("x"));
     const next = { ...list, build: "B3", files: [...list.files, { path: "/_next/static/chunks/broken.js", size: 10 }] };
     app = await store(next, true, env);
     assert.equal(app?.complete, false);
     assert.equal(app?.stored, 4);
     assert.equal(app?.total, 5);
-    assert.deepEqual((await caches.keys()).sort(), ["flowplan-data-v1", "flowplan-static-B2", "flowplan-static-B3"]);
+    assert.deepEqual((await caches.keys()).sort(), ["unpause-data-v1", "unpause-static-B2", "unpause-static-B3"]);
   });
 
   // With Next.js's deployment id (next.config.ts) the page asks for
@@ -254,7 +254,7 @@ for (const [name, store] of [
   // unchanged file of the previous deployment is copied, not fetched again.
   test(`${name} copies unchanged files from a build of another deployment id`, async () => {
     const caches = new FakeCaches();
-    (await caches.open("flowplan-static-B1")).put("/_next/static/chunks/shared.js?dpl=v1-aaa", new Response("shared"));
+    (await caches.open("unpause-static-B1")).put("/_next/static/chunks/shared.js?dpl=v1-aaa", new Response("shared"));
     const fetched: string[] = [];
     const list: assets.OfflineAssets = {
       build: "B2",
@@ -271,7 +271,7 @@ for (const [name, store] of [
     });
     assert.equal(app?.complete, true);
     assert.deepEqual(fetched, ["/_next/static/chunks/new.js?dpl=v2-bbb"]);
-    const copy = await caches.open("flowplan-static-B2");
+    const copy = await caches.open("unpause-static-B2");
     assert.equal(await copy.match("/_next/static/chunks/shared.js?dpl=v2-bbb").then((r) => r?.text()), "shared", "under the address the page asks for");
   });
 

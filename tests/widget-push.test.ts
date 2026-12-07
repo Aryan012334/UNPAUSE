@@ -11,7 +11,7 @@ import { join } from "node:path";
 import { randomBytes, randomUUID } from "node:crypto";
 import type { Identity } from "../lib/types";
 
-process.env.FLOWPLAN_DATA_DIR = mkdtempSync(join(tmpdir(), "flowplan-widget-push-"));
+process.env.UNPAUSE_DATA_DIR = mkdtempSync(join(tmpdir(), "unpause-widget-push-"));
 process.env.APP_URL = "https://app.example.test";
 // Never contacted: the tests hand their own sender to the flush.
 process.env.PUSH_RELAY_URL = "http://localhost:9";

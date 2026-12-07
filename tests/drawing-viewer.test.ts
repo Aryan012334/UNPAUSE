@@ -479,10 +479,10 @@ test("DWG: a file LibreDWG cannot read gives a critical error (the viewer then s
 
 // No DWG sample is committed: none was found whose licence allows it, and
 // this LibreDWG build cannot write DWG files to make one. Point
-// FLOWPLAN_DWG_SAMPLE at a DWG file (e.g. one exported from a CAD program)
+// UNPAUSE_DWG_SAMPLE at a DWG file (e.g. one exported from a CAD program)
 // to read it with the same build and check it draws something.
-const SAMPLE = process.env.FLOWPLAN_DWG_SAMPLE || "";
-test("DWG: a real drawing read by LibreDWG (FLOWPLAN_DWG_SAMPLE)", { skip: !SAMPLE || !existsSync(SAMPLE) ? "set FLOWPLAN_DWG_SAMPLE to a DWG file to run this" : false }, async () => {
+const SAMPLE = process.env.UNPAUSE_DWG_SAMPLE || "";
+test("DWG: a real drawing read by LibreDWG (UNPAUSE_DWG_SAMPLE)", { skip: !SAMPLE || !existsSync(SAMPLE) ? "set UNPAUSE_DWG_SAMPLE to a DWG file to run this" : false }, async () => {
   const lib = await libredwg();
   const bytes = readFileSync(SAMPLE);
   assert.ok(dwgVersion(bytes), "a DWG header");

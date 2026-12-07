@@ -20,6 +20,19 @@ type Point = { x: number; y: number; vx: number; vy: number };
 // pages, springs along edges and a pull to the middle.
 export function layoutGraph(nodes: Node[], edges: Edge[], steps = 300) {
   const pos = new Map<string, Point>();
+  const linkPairs = new Set(edges.filter((edge) => edge.kind === "link").map((edge) => [edge.from, edge.to].sort().join("|")));
+  const complete = nodes.length > 30 && linkPairs.size >= nodes.length * (nodes.length - 1) / 2;
+  if (complete) {
+    // A force simulation collapses a complete graph into a knot because each
+    // node has identical degree. A stable perimeter keeps the full mesh
+    // legible and makes the all-to-all relationship structure obvious.
+    const radius = Math.max(300, nodes.length * 6);
+    nodes.forEach((node, i) => {
+      const angle = -Math.PI / 2 + (2 * Math.PI * i) / nodes.length;
+      pos.set(node.id, { x: Math.cos(angle) * radius, y: Math.sin(angle) * radius, vx: 0, vy: 0 });
+    });
+    return pos;
+  }
   nodes.forEach((node, i) => {
     const angle = i * 2.399963;
     const radius = 30 * Math.sqrt(i + 1);
@@ -105,7 +118,7 @@ export function PageGraph({
   const [filter, setFilter] = useState("");
   const [days, setDays] = useState<DaysMode>(() => {
     try {
-      const kept = localStorage.getItem("flowplan:graph-days");
+      const kept = localStorage.getItem("unpause:graph-days");
       return kept === "hide" || kept === "show" ? kept : "month";
     } catch {
       return "month";
@@ -114,7 +127,7 @@ export function PageGraph({
   const chooseDays = (next: DaysMode) => {
     setDays(next);
     try {
-      localStorage.setItem("flowplan:graph-days", next);
+      localStorage.setItem("unpause:graph-days", next);
     } catch {}
   };
   const [hover, setHover] = useState<string | null>(null);
@@ -165,9 +178,10 @@ export function PageGraph({
   const needle = filter.trim().toLocaleLowerCase("de");
   const focus = hover || currentId || null;
   const near = focus ? neighbours.get(focus) : undefined;
+  const dense = nodes.length > 30;
   // Dots and labels keep their size on screen when zoomed out.
   const screen = 1 / Math.min(1, view.k);
-  const radius = (n: Node) => (5 + Math.min(12, Math.sqrt(n.links) * 2.4)) * screen;
+  const radius = (n: Node) => (dense ? 7 : 5 + Math.min(12, Math.sqrt(n.links) * 2.4)) * screen;
   const open = (node: Node) =>
     node.journalId ? onOpen(node.journalId) : node.pageId ? onOpen(node.pageId, node.id) : onOpen(node.id);
   const dayCount = nodes.reduce((sum, n) => sum + (n.kind === "journal-month" ? n.days || 0 : 0), 0);
@@ -237,7 +251,7 @@ export function PageGraph({
       ) : (
         <svg
           ref={svg}
-          className="graph-canvas"
+          className={`graph-canvas${dense ? " graph-canvas-dense" : ""}`}
           role="img"
           aria-label={t(`Graph mit ${nodes.length} Seiten`, `Graph with ${nodes.length} pages`)}
           onPointerDown={(e) => {
@@ -275,8 +289,11 @@ export function PageGraph({
             {nodes.map((node) => {
               const p = positions.get(node.id)!;
               const match = needle && node.title.toLocaleLowerCase("de").includes(needle);
-              const dim = (focus && node.id !== focus && !near?.has(node.id)) || (needle && !match);
-              const showLabel = node.links > 0 || node.id === focus || near?.has(node.id) || match || view.k > 0.9;
+              const dim = (focus && node.id !== focus && !dense && !near?.has(node.id)) || (needle && !match);
+              // Complete showcase graphs have many overlapping names. Keep
+              // every edge visible, but reveal labels on focus/search or when
+              // the user zooms in enough to inspect a dense cluster.
+              const showLabel = node.id === focus || match || (dense ? view.k > 1.6 : near?.has(node.id) || node.links > 0 || view.k > 0.9);
               return (
                 <g
                   key={node.id}

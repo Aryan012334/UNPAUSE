@@ -8,8 +8,8 @@ import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { randomBytes, createHash } from "node:crypto";
-process.env.FLOWPLAN_DATA_DIR = mkdtempSync(join(tmpdir(), "flowplan-db-driver-"));
-process.env.APP_URL = "https://flowplan.example.test";
+process.env.UNPAUSE_DATA_DIR = mkdtempSync(join(tmpdir(), "unpause-db-driver-"));
+process.env.APP_URL = "https://unpause.example.test";
 const legacy = await import("../lib/db");
 const { db, uniqueViolation } = await import("../lib/db-driver");
 const { afterTransaction } = await import("../lib/db-driver/context");
@@ -227,7 +227,7 @@ test("the Postgres schema file matches the SQLite schema of this version", { ski
 
 test("a SQLite database at main's schema 93 (files in the trash, no seq) upgrades to the current one",{ skip: backend !== "sqlite" }, async () => {
   const { DatabaseSync } = await import("node:sqlite");
-  const file = join(mkdtempSync(join(tmpdir(), "flowplan-schema93-")), "old.sqlite");
+  const file = join(mkdtempSync(join(tmpdir(), "unpause-schema93-")), "old.sqlite");
   legacy.db().exec(`VACUUM INTO '${file.replace(/'/g, "''")}'`); // sqlite-only
   // Back to main's 93: without the insertion order of #127 (seq columns, their triggers).
   const old = new DatabaseSync(file);
@@ -257,7 +257,7 @@ test("a SQLite database at main's schema 93 (files in the trash, no seq) upgrade
 
 test("schema 95: issue connections allow Forgejo/Gitea, mappings survive the copy", { skip: backend !== "sqlite" }, async () => {
   const { DatabaseSync } = await import("node:sqlite");
-  const file = join(mkdtempSync(join(tmpdir(), "flowplan-schema94-")), "old.sqlite");
+  const file = join(mkdtempSync(join(tmpdir(), "unpause-schema94-")), "old.sqlite");
   legacy.db().exec(`VACUUM INTO '${file.replace(/'/g, "''")}'`); // sqlite-only
   const old = new DatabaseSync(file);
   old.exec("PRAGMA foreign_keys=ON");
@@ -320,7 +320,7 @@ test("schema 95 on PostgreSQL: the data step widens the CHECK of an existing tab
 
 test("schema 96: the status log gets who completed, the view choices “Nur meine”; old entries stay NULL", { skip: backend !== "sqlite" }, async () => {
   const { DatabaseSync } = await import("node:sqlite");
-  const file = join(mkdtempSync(join(tmpdir(), "flowplan-schema95-")), "old.sqlite");
+  const file = join(mkdtempSync(join(tmpdir(), "unpause-schema95-")), "old.sqlite");
   legacy.db().exec(`VACUUM INTO '${file.replace(/'/g, "''")}'`); // sqlite-only
   const old = new DatabaseSync(file);
   // Back to 95: neither column.
@@ -354,7 +354,7 @@ test("schema 96 on PostgreSQL: an existing database gets the new columns, old en
   await db.run("ALTER TABLE row_status_log DROP COLUMN user_id");
   await db.run("ALTER TABLE page_view_prefs DROP COLUMN completed_mine");
   await db.run("INSERT INTO row_status_log(id,page_id,row_id,done,at) VALUES('l95',?,'r1',1,7)", pid);
-  await db.run("UPDATE flowplan_meta SET value='95' WHERE key='sqlite_schema'");
+  await db.run("UPDATE unpause_meta SET value='95' WHERE key='sqlite_schema'");
   const result = await ensureCurrentPostgresSchema(db);
   assert.deepEqual({ from: result?.from, to: result?.to, applied: result?.applied }, { from: 95, to: legacy.SCHEMA_VERSION, applied: true });
   assert.deepEqual(await db.one("SELECT row_id,user_id FROM row_status_log WHERE id='l95'"), { row_id: "r1", user_id: null });
@@ -367,7 +367,7 @@ test("schema 96 on PostgreSQL: an existing database gets the new columns, old en
 
 test("schema 99: the record properties' choices per device; existing view choices stay", { skip: backend !== "sqlite" }, async () => {
   const { DatabaseSync } = await import("node:sqlite");
-  const file = join(mkdtempSync(join(tmpdir(), "flowplan-schema98-")), "old.sqlite");
+  const file = join(mkdtempSync(join(tmpdir(), "unpause-schema98-")), "old.sqlite");
   legacy.db().exec(`VACUUM INTO '${file.replace(/'/g, "''")}'`); // sqlite-only
   const old = new DatabaseSync(file);
   old.exec("ALTER TABLE page_view_prefs DROP COLUMN record_properties_phone; ALTER TABLE page_view_prefs DROP COLUMN record_properties_desktop;");
@@ -399,7 +399,7 @@ test("schema 99 on PostgreSQL: an existing database gets the new columns", { ski
   await db.run("ALTER TABLE page_view_prefs DROP COLUMN record_properties_phone");
   await db.run("ALTER TABLE page_view_prefs DROP COLUMN record_properties_desktop");
   await db.run("INSERT INTO page_view_prefs(user_id,page_id,properties_collapsed,updated_at) VALUES(?,?,1,7)", uid, pid);
-  await db.run("UPDATE flowplan_meta SET value='98' WHERE key='sqlite_schema'");
+  await db.run("UPDATE unpause_meta SET value='98' WHERE key='sqlite_schema'");
   const result = await ensureCurrentPostgresSchema(db);
   assert.deepEqual({ from: result?.from, to: result?.to, applied: result?.applied }, { from: 98, to: legacy.SCHEMA_VERSION, applied: true });
   assert.deepEqual(

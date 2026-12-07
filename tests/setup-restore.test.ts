@@ -15,8 +15,8 @@ import { DatabaseSync } from "node:sqlite";
 import type { Identity } from "../lib/types";
 import { startSftpServer } from "./helpers/sftp-server";
 
-const old = mkdtempSync(join(tmpdir(), "flowplan-setup-restore-old-"));
-process.env.FLOWPLAN_DATA_DIR = old;
+const old = mkdtempSync(join(tmpdir(), "unpause-setup-restore-old-"));
+process.env.UNPAUSE_DATA_DIR = old;
 const { SCHEMA_VERSION, id, one, reopenDatabase, run } = await import("../lib/db");
 const { createWorkspace } = await import("../lib/seed");
 const { command, bootstrap } = await import("../lib/api");
@@ -39,27 +39,27 @@ const fid = id();
 mkdirSync(join(old, "uploads"), { recursive: true });
 writeFileSync(join(old, "uploads", fid), "Anhang der alten Instanz");
 await run("INSERT INTO files(id,page_id,name,mime,size,created_by) VALUES(?,?,?,?,?,?)", fid, page, "anhang.txt", "text/plain", 24, uid);
-const keep = mkdtempSync(join(tmpdir(), "flowplan-setup-restore-files-"));
+const keep = mkdtempSync(join(tmpdir(), "unpause-setup-restore-files-"));
 // On PostgreSQL an instance is a schema of its own (as a data folder is on SQLite).
-const oldSchema = process.env.FLOWPLAN_PG_SCHEMA;
+const oldSchema = process.env.UNPAUSE_PG_SCHEMA;
 after(() => {
-  process.env.FLOWPLAN_DATA_DIR = old;
-  if (onPostgres) process.env.FLOWPLAN_PG_SCHEMA = oldSchema;
+  process.env.UNPAUSE_DATA_DIR = old;
+  if (onPostgres) process.env.UNPAUSE_PG_SCHEMA = oldSchema;
 });
 
 // Every scenario starts on a fresh, empty instance.
 async function freshInstance() {
-  delete process.env.FLOWPLAN_ENCRYPTION_KEY;
-  const dir = mkdtempSync(join(tmpdir(), "flowplan-setup-restore-new-"));
-  process.env.FLOWPLAN_DATA_DIR = dir;
+  delete process.env.UNPAUSE_ENCRYPTION_KEY;
+  const dir = mkdtempSync(join(tmpdir(), "unpause-setup-restore-new-"));
+  process.env.UNPAUSE_DATA_DIR = dir;
   if (onPostgres) await (await import("./helpers/postgres-backend")).preparePostgres(process.env.DATABASE_URL!);
   await reopenDatabase();
   assert.equal(await firstAccount(), true);
   return dir;
 }
 async function backOnOld() {
-  process.env.FLOWPLAN_DATA_DIR = old;
-  if (onPostgres) process.env.FLOWPLAN_PG_SCHEMA = oldSchema;
+  process.env.UNPAUSE_DATA_DIR = old;
+  if (onPostgres) process.env.UNPAUSE_PG_SCHEMA = oldSchema;
   await reopenDatabase();
 }
 async function restoredPage(dir: string) {
@@ -101,8 +101,8 @@ test("round trip: scheduled backup → fresh instance → restore → data prese
 
 test("an encrypted instance download needs the key and brings the files", async () => {
   const key = randomBytes(32).toString("base64");
-  process.env.FLOWPLAN_ENCRYPTION_KEY = key;
-  const file = join(keep, "flowplan-instanz.zip.enc");
+  process.env.UNPAUSE_ENCRYPTION_KEY = key;
+  const file = join(keep, "unpause-instanz.zip.enc");
   await pipeline((await instanceBackupStream()).pipe(sealStream()), createWriteStream(file));
   const dir = await freshInstance();
   await assert.rejects(restore.restoreUpload(file, ""), (e: Error & { needsKey?: boolean }) => e.needsKey === true && /verschlüsselt/.test(e.message));
@@ -118,34 +118,34 @@ test("an encrypted instance download needs the key and brings the files", async 
 });
 
 test("refuses while an account exists, and backups from a newer version", async () => {
-  // The portable SQLite copy (on PostgreSQL too: FLOWPLAN_BACKUP_FORMAT=sqlite),
+  // The portable SQLite copy (on PostgreSQL too: UNPAUSE_BACKUP_FORMAT=sqlite),
   // which this test can change.
-  process.env.FLOWPLAN_BACKUP_FORMAT = "sqlite";
-  const result = await runScheduledBackup(Date.UTC(2026, 10, 6, 4, 0)).finally(() => delete process.env.FLOWPLAN_BACKUP_FORMAT);
+  process.env.UNPAUSE_BACKUP_FORMAT = "sqlite";
+  const result = await runScheduledBackup(Date.UTC(2026, 10, 6, 4, 0)).finally(() => delete process.env.UNPAUSE_BACKUP_FORMAT);
   const file = join(keep, result.name);
   copyFileSync(join(old, "backups", result.name), file);
   // On the old instance (it has accounts) the setup restore is closed.
   assert.equal(await restore.setupRestoreOpen(), false);
   await assert.rejects(restore.restoreUpload(file, ""), /schon eingerichtet/);
-  // A database from a newer Flowplan.
-  const newer = join(keep, "flowplan-2099-01-01-00-00.sqlite");
+  // A database from a newer Unpause.
+  const newer = join(keep, "unpause-2099-01-01-00-00.sqlite");
   copyFileSync(file, newer);
   const db = new DatabaseSync(newer);
   db.exec(`PRAGMA user_version=${SCHEMA_VERSION + 1}`);
   db.close();
   await freshInstance();
-  await assert.rejects(restore.restoreUpload(newer, ""), /neueren Flowplan-Version/);
+  await assert.rejects(restore.restoreUpload(newer, ""), /neueren Unpause-Version/);
   // Neither SQLite nor ZIP.
   const junk = join(keep, "junk.bin");
   writeFileSync(junk, "kein Backup");
-  await assert.rejects(restore.restoreUpload(junk, ""), /keine Flowplan-Sicherung/);
+  await assert.rejects(restore.restoreUpload(junk, ""), /keine Unpause-Sicherung/);
   assert.equal(await firstAccount(), true);
   await backOnOld();
 });
 
-test("a pg_dump with a function Flowplan does not make is refused, nothing is staged", { skip: !onPostgres && "PostgreSQL only" }, async () => {
+test("a pg_dump with a function Unpause does not make is refused, nothing is staged", { skip: !onPostgres && "PostgreSQL only" }, async () => {
   // A trigger on users calling a function of the archive: on a restore it
-  // would run as Flowplan's database role (lib/pg-backup.ts restoreDump).
+  // would run as Unpause's database role (lib/pg-backup.ts restoreDump).
   await run("CREATE FUNCTION fremd() RETURNS trigger LANGUAGE plpgsql AS $f$ BEGIN RETURN NULL; END $f$");
   await run("CREATE TRIGGER fremd_users AFTER INSERT ON users FOR EACH ROW EXECUTE FUNCTION fremd()");
   const result = await runScheduledBackup(Date.UTC(2026, 10, 6, 5, 0)).finally(async () => {
@@ -155,21 +155,21 @@ test("a pg_dump with a function Flowplan does not make is refused, nothing is st
   const file = join(keep, result.name);
   copyFileSync(join(old, "backups", result.name), file);
   const dir = await freshInstance();
-  await assert.rejects(restore.restoreUpload(file, ""), /Datenbankobjekte, die Flowplan nicht selbst anlegt/);
+  await assert.rejects(restore.restoreUpload(file, ""), /Datenbankobjekte, die Unpause nicht selbst anlegt/);
   assert.equal(await firstAccount(), true, "nothing was replaced");
   assert.ok(!existsSync(join(dir, "restore-pending")));
   await backOnOld();
 });
 
-test("with FLOWPLAN_SETUP_TOKEN only with the token", async () => {
+test("with UNPAUSE_SETUP_TOKEN only with the token", async () => {
   const dir = await freshInstance();
-  process.env.FLOWPLAN_SETUP_TOKEN = "einrichten";
+  process.env.UNPAUSE_SETUP_TOKEN = "einrichten";
   try {
     assert.equal(await restore.setupRestoreOpen(""), false);
     await assert.rejects(async () => restore.requireSetupRestore("falsch"), /Einrichtungslink/);
     assert.equal(await restore.setupRestoreOpen("einrichten"), true);
   } finally {
-    delete process.env.FLOWPLAN_SETUP_TOKEN;
+    delete process.env.UNPAUSE_SETUP_TOKEN;
   }
   assert.ok(dir);
   await backOnOld();
@@ -178,7 +178,7 @@ test("with FLOWPLAN_SETUP_TOKEN only with the token", async () => {
 test("an archive with an entry outside its folders is refused", async () => {
   const { ZipFile } = await import("yazl");
   const zip = new ZipFile();
-  zip.addBuffer(Buffer.from(JSON.stringify({ format: "flowplan-instance-1" })), "manifest.json");
+  zip.addBuffer(Buffer.from(JSON.stringify({ format: "unpause-instance-1" })), "manifest.json");
   // yazl refuses such a name: written with a placeholder of the same
   // length, swapped in the finished bytes (local header and directory).
   const evil = "uploads/a/../../../evil",
@@ -197,17 +197,17 @@ test("an archive with an entry outside its folders is refused", async () => {
 
 test("the newest backup from an SFTP server, with its files, encrypted", async () => {
   const key = randomBytes(32).toString("base64");
-  process.env.FLOWPLAN_ENCRYPTION_KEY = key;
-  const remote = mkdtempSync(join(tmpdir(), "flowplan-setup-restore-sftp-"));
+  process.env.UNPAUSE_ENCRYPTION_KEY = key;
+  const remote = mkdtempSync(join(tmpdir(), "unpause-setup-restore-sftp-"));
   const server = await startSftpServer(remote, { user: "backup", password: "geheim-genug" });
   try {
-    const target = { host: "127.0.0.1", port: server.port, username: "backup", password: "geheim-genug", directory: "flowplan" };
+    const target = { host: "127.0.0.1", port: server.port, username: "backup", password: "geheim-genug", directory: "unpause" };
     await sftpBackup.saveSftpBackup(uid, { ...target, enabled: true, auth: "password", keep: 5, uploads: true });
     await sftpBackup.trustSftpHostKey(uid, (await sftpBackup.testSftpBackup()).fingerprint);
     assert.equal((await sftpBackup.runSftpBackup(Date.UTC(2026, 10, 6, 5, 0))).error, null);
     assert.equal((await sftpBackup.runSftpBackup(Date.UTC(2026, 10, 6, 6, 0))).error, null);
     // On the server everything is encrypted.
-    assert.equal(readFileSync(join(remote, "flowplan/uploads", fid)).subarray(0, 4).toString(), "FPE1");
+    assert.equal(readFileSync(join(remote, "unpause/uploads", fid)).subarray(0, 4).toString(), "FPE1");
     const dir = await freshInstance();
     // The host key is looked at first, without the password.
     const before = server.logins;
@@ -229,16 +229,16 @@ test("the newest backup from an SFTP server, with its files, encrypted", async (
     assert.equal(await restoredPage(dir), "Anhang der alten Instanz");
   } finally {
     await server.close();
-    delete process.env.FLOWPLAN_ENCRYPTION_KEY;
+    delete process.env.UNPAUSE_ENCRYPTION_KEY;
   }
   await backOnOld();
 });
 
 test("an older SFTP backup finds a file deleted since then in .deleted/", async () => {
-  const remote = mkdtempSync(join(tmpdir(), "flowplan-setup-restore-sftp-deleted-"));
+  const remote = mkdtempSync(join(tmpdir(), "unpause-setup-restore-sftp-deleted-"));
   const server = await startSftpServer(remote, { user: "backup", password: "geheim-genug" });
   try {
-    const target = { host: "127.0.0.1", port: server.port, username: "backup", password: "geheim-genug", directory: "flowplan" };
+    const target = { host: "127.0.0.1", port: server.port, username: "backup", password: "geheim-genug", directory: "unpause" };
     await sftpBackup.saveSftpBackup(uid, { ...target, enabled: true, auth: "password", keep: 5, uploads: true });
     await sftpBackup.trustSftpHostKey(uid, (await sftpBackup.testSftpBackup()).fingerprint);
     assert.equal((await sftpBackup.runSftpBackup(Date.UTC(2026, 10, 7, 3, 0))).error, null);
@@ -250,10 +250,10 @@ test("an older SFTP backup finds a file deleted since then in .deleted/", async 
     writeFileSync(join(old, "uploads", fid), content);
     await run("INSERT INTO files(id,page_id,name,mime,size,created_by) VALUES(?,?,?,?,?,?)", fid, page, "anhang.txt", "text/plain", 24, uid);
     assert.deepEqual([next.error, next.removed], [null, 1]);
-    assert.ok(!existsSync(join(remote, "flowplan/uploads", fid)));
-    assert.equal(readdirSync(join(remote, "flowplan/.deleted/uploads")).length, 1);
+    assert.ok(!existsSync(join(remote, "unpause/uploads", fid)));
+    assert.equal(readdirSync(join(remote, "unpause/.deleted/uploads")).length, 1);
     // The 03:00 backup is the one restored (the newer one set aside).
-    rmSync(join(remote, `flowplan/flowplan-2026-11-07-04-00.${onPostgres ? "dump" : "sqlite"}`));
+    rmSync(join(remote, `unpause/unpause-2026-11-07-04-00.${onPostgres ? "dump" : "sqlite"}`));
     const dir = await freshInstance();
     restore.startRemoteRestore("sftp", { ...target, fingerprint: server.hostKey }, "");
     const done = await restore.setupRestoreSettled();
@@ -284,10 +284,10 @@ test("from S3: a file deleted after the backup comes from .deleted/", async () =
   try {
     const copy = join(old, "tmp", "s3-copy.sqlite");
     const made = await databaseCopy(Date.UTC(2026, 10, 8, 3, 0), copy);
-    objects.set(`/bucket/flowplan/backups/${made.name}`, readFileSync(copy));
+    objects.set(`/bucket/unpause/backups/${made.name}`, readFileSync(copy));
     rmSync(copy);
     // Deleted after that backup: lib/storage.ts moved it aside.
-    objects.set(`/bucket/flowplan/.deleted/uploads/${fid}.${Date.UTC(2026, 10, 8, 9, 0)}`, readFileSync(join(old, "uploads", fid)));
+    objects.set(`/bucket/unpause/.deleted/uploads/${fid}.${Date.UTC(2026, 10, 8, 9, 0)}`, readFileSync(join(old, "uploads", fid)));
     const dir = await freshInstance();
     const input = { endpoint: `http://127.0.0.1:${(s3.address() as { port: number }).port}`, bucket: "bucket", accessKeyId: "a", secretAccessKey: "b" };
     restore.startRemoteRestore("s3", input, "");
@@ -321,7 +321,7 @@ test("an uploaded database-only backup counts the files this instance's own buck
   const bucket = { S3_ENDPOINT: `http://127.0.0.1:${(s3.address() as { port: number }).port}`, S3_BUCKET: "bucket", S3_ACCESS_KEY_ID: "a", S3_SECRET_ACCESS_KEY: "b" };
   try {
     // The old instance mirrored its files to the bucket this one uses too.
-    objects.set(`/bucket/flowplan/uploads/${fid}`, readFileSync(join(old, "uploads", fid)));
+    objects.set(`/bucket/unpause/uploads/${fid}`, readFileSync(join(old, "uploads", fid)));
     Object.assign(process.env, bucket);
     const dir = await freshInstance();
     const restored = await restore.restoreUpload(file, "", result.name);

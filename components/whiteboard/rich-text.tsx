@@ -19,7 +19,7 @@ function SpanView({ span }: { span: Span }) {
   if (span.underline) node = <u>{node}</u>;
   if (!span.href) return <>{node}</>;
   // Mentions (#567): a page, whiteboard, journal day or record opens in
-  // Flowplan (the same address as a page link in a document); a person is
+  // Unpause (the same address as a page link in a document); a person is
   // a name.
   const mention = parseMention(span.href);
   if (mention?.kind === "person") return <span className="wb-mention wb-mention-person">{node}</span>;

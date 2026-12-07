@@ -21,7 +21,7 @@ const HTML =
   "<h2>End</h2><p>India Juliett Kilo</p>";
 
 async function fixture(page: Page) {
-  if (!process.env.FLOWPLAN_DATA_DIR?.startsWith("/tmp/flowplan-inline-e2e."))
+  if (!process.env.UNPAUSE_DATA_DIR?.startsWith("/tmp/unpause-inline-e2e."))
     throw new Error("Use isolated inline-comment data.");
   await page.request.post("/api/auth/demo", { headers: { origin } });
   const boot = await (await page.request.get("/api/bootstrap")).json();
@@ -38,7 +38,7 @@ async function fixture(page: Page) {
   await page.request.get(`/api/pages/${database.id}/rows/${row.id}`);
   // Imported here, not at the top: see playwright.config.ts.
   const { htmlState } = await import("../../lib/document-server");
-  const db = new DatabaseSync(join(process.env.FLOWPLAN_DATA_DIR, "flowplan.sqlite"));
+  const db = new DatabaseSync(join(process.env.UNPAUSE_DATA_DIR, "unpause.sqlite"));
   db.exec("PRAGMA busy_timeout=5000;");
   const state = htmlState(HTML);
   db.prepare("UPDATE documents SET state=?,html=? WHERE page_id=?").run(state, HTML, doc.id);
@@ -95,7 +95,7 @@ test.describe("text comments in the margin (#387)", () => {
     const f = await fixture(page);
     await page.addInitScript(() => {
       try {
-        localStorage.setItem("flowplan.outline", "1");
+        localStorage.setItem("unpause.outline", "1");
       } catch {}
     });
     await open(page, `#page=${f.doc.id}`);

@@ -4,7 +4,7 @@ import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { sqliteOnly } from "./helpers/backend";
-process.env.FLOWPLAN_DATA_DIR = mkdtempSync(join(tmpdir(), "flowplan-rows-383-"));
+process.env.UNPAUSE_DATA_DIR = mkdtempSync(join(tmpdir(), "unpause-rows-383-"));
 const { sqliteAll, sqliteOne, sqliteRun } = await import("../lib/db");
 
 // The SQLite helpers hand out plain objects (Object's prototype), one per

@@ -73,7 +73,7 @@ export type ExportContent = {
   file: (raw: string) => ExportFile | null;
   // A page the person may read, by its id or a #page= link; null otherwise.
   readable: (idOrUrl: string) => Page | null;
-  // The link to a page in Flowplan.
+  // The link to a page in Unpause.
   pageUrl: (id: string) => string;
   // A page's whiteboard picture, for embedded boards.
   boardSvg: (pageId: string) => string | null;
@@ -163,7 +163,7 @@ async function collect(user: Identity, options: ExportSelection): Promise<Collec
     if (!/^[a-f0-9-]{36}$/i.test(id)) {
       try {
         const url = new URL(idOrUrl, appUrl());
-        // Only Flowplan's own page links, not a #page= on another site.
+        // Only Unpause's own page links, not a #page= on another site.
         id =
           url.origin === new URL(appUrl()).origin && url.hash.startsWith("#page=")
             ? new URLSearchParams(url.hash.slice(1)).get("page") || ""

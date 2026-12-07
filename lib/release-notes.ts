@@ -1,7 +1,7 @@
 // The curated release notes (#223): one file per version in release-notes/
 // (release-notes/0.9.4.json), written before a release and read by the
 // release workflow (scripts/release-notes.mjs: GitHub release and
-// CHANGELOG.md) and by the server for the "Neu in Flowplan" dialog. The
+// CHANGELOG.md) and by the server for the "Neu in Unpause" dialog. The
 // files are part of the build (next.config.ts traces them into the image), so
 // the server never asks the internet what changed.
 import { readdirSync, readFileSync } from "node:fs";
@@ -15,7 +15,7 @@ export const VERSION_PATTERN = /^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/;
 export const isVersion = (value: unknown): value is string => typeof value === "string" && VERSION_PATTERN.test(value);
 const isPreRelease = (version: string) => version.includes("-");
 
-// One short line for people using Flowplan: no Markdown, no line breaks.
+// One short line for people using Unpause: no Markdown, no line breaks.
 const text = z
   .string()
   .trim()
@@ -104,4 +104,4 @@ export function notesForLevel(list: ReleaseNotes[], level: UpdateNotesLevel): Re
 }
 
 // The full changelog on GitHub (the dialog's link).
-export const CHANGELOG_URL = "https://github.com/yannicschuller/flowplan/blob/main/CHANGELOG.md";
+export const CHANGELOG_URL = "https://github.com/Aryan012334/UNPAUSE/blob/main/CHANGELOG.md";

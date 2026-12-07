@@ -10,8 +10,8 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { Identity } from "../lib/types";
 
-process.env.FLOWPLAN_DATA_DIR = mkdtempSync(join(tmpdir(), "flowplan-settings-level-"));
-process.env.APP_URL = "https://flowplan.example.test";
+process.env.UNPAUSE_DATA_DIR = mkdtempSync(join(tmpdir(), "unpause-settings-level-"));
+process.env.APP_URL = "https://unpause.example.test";
 delete process.env.OIDC_ISSUER;
 const { SETTINGS_SECTIONS, findSection, searchSettings } = await import("../lib/settings-sections");
 const {

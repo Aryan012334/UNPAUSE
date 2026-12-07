@@ -6,8 +6,8 @@ import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
-process.env.FLOWPLAN_DATA_DIR = mkdtempSync(join(tmpdir(), "flowplan-chat-notifications-"));
-process.env.APP_URL = "https://flowplan.example.test";
+process.env.UNPAUSE_DATA_DIR = mkdtempSync(join(tmpdir(), "unpause-chat-notifications-"));
+process.env.APP_URL = "https://unpause.example.test";
 const { run, one, all, id, transaction } = await import("../lib/db");
 const { createWorkspace, createPage } = await import("../lib/seed");
 const { identityFromToken } = await import("../lib/auth");
@@ -24,7 +24,7 @@ const notice: Notice = {
   event: "row.updated",
   title: "Launch *beta* <now>",
   page: "Projekte",
-  url: "https://flowplan.example.test/#page=p&row=r",
+  url: "https://unpause.example.test/#page=p&row=r",
   actor: "Ana",
   at: "2026-10-21T08:30:00.000Z",
   changes: [
@@ -61,9 +61,9 @@ test("placeholders are filled with escaped values; unknown ones stay", () => {
   // The title's * and < are literal, never markup.
   assert.equal(
     toSlack(text),
-    "Ana: <https://flowplan.example.test/#page=p&amp;row=r|Launch *beta* &lt;now&gt;> in Projekte {unknown}\n• *Status:* In Arbeit\n• *Fällig am:* 2026-10-22",
+    "Ana: <https://unpause.example.test/#page=p&amp;row=r|Launch *beta* &lt;now&gt;> in Projekte {unknown}\n• *Status:* In Arbeit\n• *Fällig am:* 2026-10-22",
   );
-  assert.match(toMatrixHtml(text), /<a href="https:\/\/flowplan\.example\.test\/#page=p&amp;row=r">Launch \*beta\* &lt;now&gt;<\/a>/);
+  assert.match(toMatrixHtml(text), /<a href="https:\/\/unpause\.example\.test\/#page=p&amp;row=r">Launch \*beta\* &lt;now&gt;<\/a>/);
   // {date}, {count} and {text}
   const comment = fillTemplate("{count}|{text}|{date}", { ...notice, event: "comment.created", text: "line\nbreak _x_" }, "de");
   assert.match(toPlain(comment), /^2\|line break _x_\|21\.10\.2026, \d\d:30$/);
@@ -97,7 +97,7 @@ test("Slack: header, section with the record as link, fields for the changes, co
   const payload = renderSlack(notice, { config: { language: "de", timeZone: "Europe/Berlin" } });
   const [header, section, fields, context] = payload.blocks as Record<string, unknown>[];
   assert.deepEqual(header, { type: "header", text: { type: "plain_text", text: "Eintrag geändert · Projekte", emoji: true } });
-  assert.equal((section.text as { text: string }).text, "Ana hat <https://flowplan.example.test/#page=p&amp;row=r|Launch *beta* &lt;now&gt;> in *Projekte* geändert.");
+  assert.equal((section.text as { text: string }).text, "Ana hat <https://unpause.example.test/#page=p&amp;row=r|Launch *beta* &lt;now&gt;> in *Projekte* geändert.");
   assert.deepEqual(
     (fields.fields as { text: string }[]).map((f) => f.text),
     ["*Status*\nIn Arbeit", "*Fällig am*\n2026-10-22"],
@@ -130,7 +130,7 @@ test("Matrix: HTML subset and plain body; Teams: Adaptive Card; Discord: embed",
   const card = attachment.content as { type: string; version: string; body: Record<string, unknown>[]; actions: { url: string }[] };
   assert.equal(card.type, "AdaptiveCard");
   assert.deepEqual(card.body.map((b) => b.type), ["TextBlock", "TextBlock", "FactSet", "TextBlock"]);
-  assert.equal(card.body[1].text, "Ana changed [Launch \\*beta\\* <now>](https://flowplan.example.test/#page=p&row=r) in **Projekte**.");
+  assert.equal(card.body[1].text, "Ana changed [Launch \\*beta\\* <now>](https://unpause.example.test/#page=p&row=r) in **Projekte**.");
   assert.deepEqual(card.body[2].facts, [
     { title: "Status", value: "In Arbeit" },
     { title: "Fällig am", value: "2026-10-22" },
@@ -141,7 +141,7 @@ test("Matrix: HTML subset and plain body; Teams: Adaptive Card; Discord: embed",
   const embed = discord.embeds[0] as Record<string, unknown>;
   assert.equal(embed.title, "Record changed · Projekte");
   assert.equal(embed.url, notice.url);
-  assert.equal(embed.description, "Ana changed [Launch \\*beta\\* <now>](https://flowplan.example.test/#page=p&row=r) in **Projekte**.");
+  assert.equal(embed.description, "Ana changed [Launch \\*beta\\* <now>](https://unpause.example.test/#page=p&row=r) in **Projekte**.");
   assert.deepEqual(discord.allowed_mentions, { parse: [] });
   assert.equal((embed.fields as unknown[]).length, 2);
 });
@@ -191,7 +191,7 @@ await new Promise<void>((done) => server.listen(0, "127.0.0.1", done));
 // server gone. unref() lets the process end without it.
 server.unref();
 const base = `http://127.0.0.1:${(server.address() as { port: number }).port}`;
-process.env.FLOWPLAN_WEBHOOK_ALLOW_PRIVATE = "true";
+process.env.UNPAUSE_WEBHOOK_ALLOW_PRIVATE = "true";
 // Waits until the automatic dispatch started by an event has finished: a
 // delivery it claimed carries a next_at ten minutes ahead until it is done.
 // A fixed pause was too short on a busy machine.
@@ -227,7 +227,7 @@ test("chat webhooks render at delivery; record done, comments and the test messa
   assert.ok(headers.includes("Eintrag geändert · Aufgaben"), headers.join());
   assert.ok(headers.includes("Eintrag erledigt · Aufgaben"), headers.join());
   const changed = slackPosts.find((p) => p.blocks[0].text.text.startsWith("Eintrag geändert"));
-  assert.match(changed.blocks[1].text.text, /^Ana hat <https:\/\/flowplan\.example\.test\/#page=[^|]+&amp;row=[^|]+\|Angebot> in \*Aufgaben\* geändert\.$/);
+  assert.match(changed.blocks[1].text.text, /^Ana hat <https:\/\/unpause\.example\.test\/#page=[^|]+&amp;row=[^|]+\|Angebot> in \*Aufgaben\* geändert\.$/);
   assert.deepEqual(changed.blocks[2].fields, [{ type: "mrkdwn", text: "*Status*\nErledigt" }]);
 
   await command(ana, { action: "comment.create", pageId: db, rowId: row, body: "Bitte *heute* prüfen" });
@@ -247,7 +247,7 @@ test("chat webhooks render at delivery; record done, comments and the test messa
   assert.deepEqual(result, { ok: true, status: 200, error: null });
   const test = JSON.parse(received.at(-1)!.body);
   assert.equal(test.embeds[0].title, "Testnachricht");
-  assert.match(test.embeds[0].description, /^Flowplan ist verbunden: \[Team\]\(https:\/\/flowplan\.example\.test\)$/);
+  assert.match(test.embeds[0].description, /^Unpause ist verbunden: \[Team\]\(https:\/\/unpause\.example\.test\)$/);
 });
 
 test("JSON webhooks keep the signed envelope; Matrix uses the client API with a sealed token", async () => {
@@ -276,7 +276,7 @@ test("JSON webhooks keep the signed envelope; Matrix uses the client API with a 
   const content = JSON.parse(put.body);
   assert.equal(content.format, "org.matrix.custom.html");
   assert.match(content.formatted_body, /^<strong>New record · Aufgaben<\/strong><br>Ana created <a href=/);
-  const done = received.filter((r) => r.url === "/json").map((r) => ({ body: r.body, signature: r.headers["x-flowplan-signature"] }));
+  const done = received.filter((r) => r.url === "/json").map((r) => ({ body: r.body, signature: r.headers["x-unpause-signature"] }));
   assert.equal(done.length, 1, "done once: it was done at creation, then open, then done");
   const envelope = JSON.parse(done[0].body);
   assert.equal(envelope.event, "row.done");
@@ -343,7 +343,7 @@ test("Slack thread replies become comments when the signature is valid", async (
   });
   const listed = (await listWebhooks(ana, wid)).find((h) => h.id === hookId)!;
   assert.equal(listed.url, templates.SLACK_POST_MESSAGE);
-  assert.equal(listed.repliesUrl, `https://flowplan.example.test/api/webhooks/slack/${hookId}`);
+  assert.equal(listed.repliesUrl, `https://unpause.example.test/api/webhooks/slack/${hookId}`);
   const row = ((await command(ana, { action: "row.create", pageId: db, cells: { title: "Thread" } })) as { id: string }).id;
   await run("INSERT INTO webhook_messages(webhook_id,ts,page_id,row_id,created_at) VALUES(?,?,?,?,?)", hookId, "1700000000.000100", db, row, Date.now());
   const secret = "8f742231b10e8888abcd99yyyzzz85a5";

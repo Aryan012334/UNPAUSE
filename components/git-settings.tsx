@@ -226,8 +226,8 @@ function BackLinkSettings({
       </h3>
       <p className="muted">
         {t(
-          "Mit einem Zugangstoken schreibt Flowplan in jeden Pull/Merge Request, der eine Ticketnummer dieser Datenbank nennt, einen Kommentar mit dem Link zum Eintrag – und aktualisiert ihn später, statt neue zu schreiben. Er zeigt Ticketnummer und Titel; bei privaten Einträgen nur die Ticketnummer.",
-          "With an access token, Flowplan comments on every pull/merge request that names a ticket number of this database with the link to the record – and later updates that comment instead of writing new ones. It shows the ticket number and title; for private records only the ticket number.",
+          "Mit einem Zugangstoken schreibt Unpause in jeden Pull/Merge Request, der eine Ticketnummer dieser Datenbank nennt, einen Kommentar mit dem Link zum Eintrag – und aktualisiert ihn später, statt neue zu schreiben. Er zeigt Ticketnummer und Titel; bei privaten Einträgen nur die Ticketnummer.",
+          "With an access token, Unpause comments on every pull/merge request that names a ticket number of this database with the link to the record – and later updates that comment instead of writing new ones. It shows the ticket number and title; for private records only the ticket number.",
         )}
       </p>
       {access ? (

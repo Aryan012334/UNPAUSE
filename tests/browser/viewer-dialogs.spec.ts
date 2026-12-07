@@ -64,9 +64,9 @@ test("the PDF, 3D and 2D viewers take the focus and give it back to their opener
     { name: "Grundriss.dxf", buffer: Buffer.from(dxfPlan()) },
   ]);
   for (const [event, title] of [
-    ["flowplan:pdf", "Plan.pdf"],
-    ["flowplan:model", "Würfel.stl"],
-    ["flowplan:model", "Grundriss.dxf"],
+    ["unpause:pdf", "Plan.pdf"],
+    ["unpause:model", "Würfel.stl"],
+    ["unpause:model", "Grundriss.dxf"],
   ]) {
     await openFrom(page, event, urls[title], title);
     const dialog = page.getByRole("dialog", { name: title });
@@ -93,7 +93,7 @@ test("a viewer still loading shows its frame; one that cannot load says so on sc
     await new Promise((resolve) => setTimeout(resolve, 1500));
     await route.continue();
   });
-  await openFrom(page, "flowplan:sheet", urls["Liste.csv"], "Liste.csv");
+  await openFrom(page, "unpause:sheet", urls["Liste.csv"], "Liste.csv");
   const sheet = page.getByRole("dialog", { name: "Liste.csv" });
   await expect(sheet.getByRole("status")).toHaveText("Wird geladen …");
   await expect(sheet.getByRole("status")).toBeInViewport();
@@ -111,7 +111,7 @@ test("a viewer still loading shows its frame; one that cannot load says so on sc
   // the viewer's frame over the page (not below the app's shell).
   await context.setOffline(true);
   await context.route(chunks, (route) => route.abort("internetdisconnected"));
-  await openFrom(page, "flowplan:html", urls["seite.html"], "seite.html");
+  await openFrom(page, "unpause:html", urls["seite.html"], "seite.html");
   const html = page.getByRole("dialog", { name: "seite.html" });
   const card = html.getByRole("alert");
   await expect(card).toContainText("Nicht offline verfügbar – versuche es wieder, wenn du online bist.", { timeout: 15_000 });
@@ -121,12 +121,12 @@ test("a viewer still loading shows its frame; one that cannot load says so on sc
   await page.keyboard.press("Escape");
   await expect(html).toHaveCount(0);
   await expect.poll(() => focusedId(page)).toBe("viewer-opener");
-  await openFrom(page, "flowplan:html", urls["seite.html"], "seite.html");
+  await openFrom(page, "unpause:html", urls["seite.html"], "seite.html");
   await expect(card).toBeVisible();
   await html.getByRole("button", { name: "Schließen" }).click();
   await expect(html).toHaveCount(0);
   // Back online with the card open: the viewer loads by itself.
-  await openFrom(page, "flowplan:html", urls["seite.html"], "seite.html");
+  await openFrom(page, "unpause:html", urls["seite.html"], "seite.html");
   await expect(card).toBeVisible();
   await context.unrouteAll();
   await context.setOffline(false);
@@ -138,7 +138,7 @@ test("Escape closes the HTML preview after a click into the page", async ({ page
   test.skip(info.project.name !== "desktop", "a mouse click into the frame");
   test.setTimeout(60_000);
   const urls = await setup(page, [{ name: "seite.html", buffer: Buffer.from(HTML), mime: "text/html" }]);
-  await openFrom(page, "flowplan:html", urls["seite.html"], "seite.html");
+  await openFrom(page, "unpause:html", urls["seite.html"], "seite.html");
   const html = page.getByRole("dialog", { name: "seite.html" });
   const frame = html.locator(".html-viewer-frame");
   await expect(frame).toBeVisible({ timeout: 20_000 });
@@ -161,7 +161,7 @@ test("PDF viewer: ⌘/Ctrl+S without changes saves nothing; pages follow their a
   page.on("request", (request) => {
     if (request.method() === "POST" && /\/ink(\?|$)/.test(request.url())) saves.push(request.url());
   });
-  await openFrom(page, "flowplan:pdf", urls["Lang.pdf"], "Lang.pdf");
+  await openFrom(page, "unpause:pdf", urls["Lang.pdf"], "Lang.pdf");
   const viewer = page.getByRole("dialog", { name: "Lang.pdf" });
   await expect(viewer).toContainText("Seite 1 von 8", { timeout: 20_000 });
   const first = viewer.locator("canvas.pdf-page").first();
@@ -211,6 +211,6 @@ test("PDF viewer: ⌘/Ctrl+S without changes saves nothing; pages follow their a
   await expect(viewer).toHaveCount(0);
 
   // Opened at a page: the viewer shows that page.
-  await openFrom(page, "flowplan:pdf", urls["Lang.pdf"], "Lang.pdf", { page: 6 });
+  await openFrom(page, "unpause:pdf", urls["Lang.pdf"], "Lang.pdf", { page: 6 });
   await expect(viewer).toContainText("Seite 6 von 8", { timeout: 20_000 });
 });

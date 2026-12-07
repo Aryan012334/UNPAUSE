@@ -11,10 +11,10 @@ import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
-process.env.FLOWPLAN_DATA_DIR = mkdtempSync(join(tmpdir(), "flowplan-ai-device-"));
-process.env.APP_URL = "https://flowplan.example.test";
-delete process.env.FLOWPLAN_AI;
-delete process.env.FLOWPLAN_AI_DEVICE;
+process.env.UNPAUSE_DATA_DIR = mkdtempSync(join(tmpdir(), "unpause-ai-device-"));
+process.env.APP_URL = "https://unpause.example.test";
+delete process.env.UNPAUSE_AI;
+delete process.env.UNPAUSE_AI_DEVICE;
 const { run, one, id } = await import("../lib/db");
 const { createWorkspace, createPage } = await import("../lib/seed");
 const { identityFromToken } = await import("../lib/auth");
@@ -101,7 +101,7 @@ test("the administration switches it off for the instance, the feature switches 
   await setAi({ guests: true });
   assert.ok(await device(gus));
   await setAi({ guests: false });
-  // FLOWPLAN_AI_DEVICE=off as the default before an administrator saves.
+  // UNPAUSE_AI_DEVICE=off as the default before an administrator saves.
   assert.equal((await instanceAiSettings()).device, true);
 });
 

@@ -11,14 +11,14 @@ import { join } from "node:path";
 // themselves are covered by tests/push-status.test.ts against local servers.
 async function signInAdmin(page: Page) {
   const origin = process.env.TEST_BASE_URL || "http://127.0.0.1:3000";
-  const db = new DatabaseSync(join(process.env.FLOWPLAN_DATA_DIR!, "flowplan.sqlite"));
+  const db = new DatabaseSync(join(process.env.UNPAUSE_DATA_DIR!, "unpause.sqlite"));
   db.exec("PRAGMA busy_timeout=5000;");
   const uid = randomUUID(),
     token = randomBytes(32).toString("hex");
   db.prepare("INSERT INTO users(id,subject,name,email,onboarded_at) VALUES(?,?,?,?,?)").run(uid, `push-admin:${uid}`, "Push Admin", `${uid}@example.test`, Date.now());
-  db.prepare("INSERT INTO sessions(token,user_id,groups_json,expires) VALUES(?,?,?,?)").run(createHash("sha256").update(token).digest("hex"), uid, JSON.stringify(["flowplan-admins"]), Date.now() + 600000);
+  db.prepare("INSERT INTO sessions(token,user_id,groups_json,expires) VALUES(?,?,?,?)").run(createHash("sha256").update(token).digest("hex"), uid, JSON.stringify(["unpause-admins"]), Date.now() + 600000);
   db.close();
-  await page.context().addCookies([{ name: "flowplan_session", value: token, url: origin, httpOnly: true, sameSite: "Lax" }]);
+  await page.context().addCookies([{ name: "unpause_session", value: token, url: origin, httpOnly: true, sameSite: "Lax" }]);
 }
 
 const now = Date.now();
@@ -32,12 +32,12 @@ const status = (health: Record<string, unknown>) => ({
   relay: {
     enabled: true,
     reason: null,
-    url: "https://push.flowplan.org",
+    url: "https://github.com/Aryan012334/UNPAUSE",
     official: true,
     custom: false,
-    instance: "https://flowplan.example.test",
+    instance: "https://unpause.example.test",
     wellKnown: true,
-    wellKnownUrl: "https://flowplan.example.test/.well-known/flowplan-push",
+    wellKnownUrl: "https://unpause.example.test/.well-known/unpause-push",
     health,
     self: { ok: false, ms: null, httpStatus: null, error: "dns", version: null, at: now - 20_000 },
     keys: [
@@ -62,7 +62,7 @@ const summary = (health: { ok: boolean; ms: number | null; error: string | null;
   tone: health.ok ? "ok" : "error",
   enabled: true,
   reason: null,
-  url: "https://push.flowplan.org",
+  url: "https://github.com/Aryan012334/UNPAUSE",
   official: true,
   health,
   self: { ok: true, error: null },
@@ -81,7 +81,7 @@ async function patch(route: Route, edit: (body: Record<string, unknown>) => void
 }
 
 test("admins see the push relay's state: tile, monitoring and detail page", async ({ page }, info) => {
-  test.skip(!process.env.FLOWPLAN_DATA_DIR, "FLOWPLAN_DATA_DIR of the test server is required.");
+  test.skip(!process.env.UNPAUSE_DATA_DIR, "UNPAUSE_DATA_DIR of the test server is required.");
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
   await signInAdmin(page);
@@ -114,7 +114,7 @@ test("admins see the push relay's state: tile, monitoring and detail page", asyn
   await page.locator(".sv-side").getByRole("button", { name: "Dienste", exact: true }).click();
   await expect(tile).toBeVisible();
   await expect(tile).toContainText("Push-Benachrichtigungen");
-  await expect(tile).toContainText("push.flowplan.org");
+  await expect(tile).toContainText("github.com/Aryan012334/UNPAUSE");
   await tile.scrollIntoViewIfNeeded();
   await shot("tile");
 
@@ -124,10 +124,10 @@ test("admins see the push relay's state: tile, monitoring and detail page", asyn
   const health = page.getByTestId("push-relay-health");
   await expect(health).toHaveText("Erreichbar (85 ms)");
   const relay = page.locator("#relay");
-  await expect(relay).toContainText("https://push.flowplan.org");
+  await expect(relay).toContainText("https://github.com/Aryan012334/UNPAUSE");
   await expect(relay).toContainText("Offizielles Relay");
   await expect(relay).toContainText("Version 1.4.2");
-  await expect(relay).toContainText("https://flowplan.example.test");
+  await expect(relay).toContainText("https://unpause.example.test");
   // Not reachable from inside: a warning with the explanation, no error.
   await expect(page.getByTestId("push-well-known")).toContainText("Veröffentlicht · von hier nicht erreichbar");
   await expect(page.getByTestId("push-well-known").locator(".status-badge")).toHaveClass(/warn/);
@@ -140,9 +140,9 @@ test("admins see the push relay's state: tile, monitoring and detail page", asyn
   await expect(deliveries).toContainText("Fehler · unreachable");
   await expect(deliveries).toContainText("3 App-Installationen: 2 über das Relay (1 nur Relay), 2 mit Expo-Token. 4 Browser mit Web Push.");
   await expect(page.locator("#channels")).toContainText("Nur verschlüsselt");
-  await expect(page.locator("#channels")).toContainText("Von Flowplan erzeugt");
+  await expect(page.locator("#channels")).toContainText("Von Unpause erzeugt");
   await expect(page.locator('a[href="#settings/notifications/push-test"]').first()).toBeVisible();
-  await expect(page.locator('a[href^="https://docs.flowplan.org/de/configuration-ai-push#push-relay"]').first()).toBeVisible();
+  await expect(page.locator('a[href^="https://github.com/Aryan012334/UNPAUSE"]').first()).toBeVisible();
   // No "Aktualisieren" next to the title: the page has its own check.
   await expect(page.getByRole("button", { name: "Aktualisieren" })).toHaveCount(0);
   await shot("detail");
@@ -180,14 +180,14 @@ test("admins see the push relay's state: tile, monitoring and detail page", asyn
   const monitoringTile = page.locator(".mon-health-tile", { hasText: "Push-Relay" });
   await expect(monitoringTile).toBeVisible();
   await expect(monitoringTile).toHaveClass(/error/);
-  await expect(monitoringTile).toContainText("push.flowplan.org · Nicht erreichbar: Zeitüberschreitung (5 s)");
+  await expect(monitoringTile).toContainText("github.com/Aryan012334/UNPAUSE · Nicht erreichbar: Zeitüberschreitung (5 s)");
   await monitoringTile.scrollIntoViewIfNeeded();
   await shot("monitoring");
   expect(errors).toEqual([]);
 });
 
 test("the real endpoint answers for administrators and refuses everyone else", async ({ page, request }, info) => {
-  test.skip(!process.env.FLOWPLAN_DATA_DIR, "FLOWPLAN_DATA_DIR of the test server is required.");
+  test.skip(!process.env.UNPAUSE_DATA_DIR, "UNPAUSE_DATA_DIR of the test server is required.");
   test.skip(info.project.name !== "desktop", "Once is enough.");
   expect((await request.get("/api/admin/push")).status()).toBe(401);
   await signInAdmin(page);

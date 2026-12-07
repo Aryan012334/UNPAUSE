@@ -7,7 +7,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { Identity, Page } from "../lib/types";
 import { filterAsync, mapAsync } from "../lib/each-async";
-process.env.FLOWPLAN_DATA_DIR = mkdtempSync(join(tmpdir(), "flowplan-page-properties-"));
+process.env.UNPAUSE_DATA_DIR = mkdtempSync(join(tmpdir(), "unpause-page-properties-"));
 const { db, one, all, run, id, tableNames } = await import("../lib/db");
 const { createWorkspace } = await import("../lib/seed");
 const { command, bootstrap, pageData } = await import("../lib/api");
@@ -52,7 +52,7 @@ test("schema 82: tables, created_at on pages", async () => {
   const created = (await one<{ created_at: string | null }>("SELECT created_at FROM pages WHERE id=?", angebot))!;
   assert.match(String(created.created_at), /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/);
   // Migrating again changes nothing (idempotent).
-  (globalThis as { flowplanSchema?: number }).flowplanSchema = undefined;
+  (globalThis as { unpauseSchema?: number }).unpauseSchema = undefined;
   db();
   assert.equal((await one<{ n: number }>("SELECT COUNT(*) n FROM page_tags"))!.n, 0);
 });

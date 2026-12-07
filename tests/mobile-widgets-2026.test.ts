@@ -10,7 +10,7 @@ import { join } from "node:path";
 import { createHash, randomUUID } from "node:crypto";
 import type { Field, Identity, View } from "../lib/types";
 
-process.env.FLOWPLAN_DATA_DIR = mkdtempSync(join(tmpdir(), "flowplan-widgets-2026-"));
+process.env.UNPAUSE_DATA_DIR = mkdtempSync(join(tmpdir(), "unpause-widgets-2026-"));
 delete process.env.MEETING_HOSTS;
 const { id, one, run } = await import("../lib/db");
 const { command, bootstrap, database } = await import("../lib/api");
@@ -19,7 +19,7 @@ const { htmlState } = await import("../lib/document-server");
 const { registerMobileDevice } = await import("../lib/mobile-devices");
 const { withContentLocale } = await import("../lib/content-locale");
 const { derivePalette } = await import("../lib/workspace-theme");
-const { FLOWPLAN_THEME } = await import("../lib/mobile-widget-theme");
+const { UNPAUSE_THEME } = await import("../lib/mobile-widget-theme");
 const { joinUrl } = await import("../lib/mobile-widget-kinds");
 const { taskKey } = await import("../lib/doc-tasks");
 const W = await import("../lib/mobile-widgets");
@@ -86,7 +86,7 @@ test("every answer carries the colours of its workspace: custom accent, default,
     { kind: "pinned", config: { mode: "page", pageId: doc } },
     { kind: "counter", config: { pageId: randomUUID() } },
   ]);
-  assert.deepEqual(mine.theme, { workspaceId: wid, ...FLOWPLAN_THEME });
+  assert.deepEqual(mine.theme, { workspaceId: wid, ...UNPAUSE_THEME });
   const light = derivePalette("#e0a000", "light", "sepia"),
     dark = derivePalette("#e0a000", "dark", "sepia");
   assert.deepEqual(page.theme, { workspaceId: second, accent: light.blue, accentDark: dark.blue, onAccent: light.onAccent, onAccentDark: dark.onAccent });
@@ -95,15 +95,15 @@ test("every answer carries the colours of its workspace: custom accent, default,
   // A failed widget still gets colours (the person's workspace).
   assert.equal(broken.ok, false);
   assert.equal(broken.theme.workspaceId, wid);
-  // The person chose Flowplan's own look: Flowplan's colours everywhere.
+  // The person chose Unpause's own look: Unpause's colours everywhere.
   await run("UPDATE users SET plain_look=1 WHERE id=?", owner.user.id);
-  assert.deepEqual((await widgets(O, [{ kind: "pinned", config: { mode: "page", pageId: doc } }]))[0].theme, { workspaceId: second, ...FLOWPLAN_THEME });
+  assert.deepEqual((await widgets(O, [{ kind: "pinned", config: { mode: "page", pageId: doc } }]))[0].theme, { workspaceId: second, ...UNPAUSE_THEME });
   await run("UPDATE users SET plain_look=0 WHERE id=?", owner.user.id);
   // Someone else's page: not its workspace's colours, the person's own.
   const foreign = (await widgets(S, [{ kind: "pinned", config: { mode: "page", pageId: doc } }]))[0];
   assert.equal(foreign.ok, false);
   assert.notEqual(foreign.theme.workspaceId, second);
-  assert.equal(foreign.theme.accent, FLOWPLAN_THEME.accent);
+  assert.equal(foreign.theme.accent, UNPAUSE_THEME.accent);
 });
 
 // ---- event ----
@@ -116,8 +116,8 @@ test("join links: only known video-meeting hosts, https, never arbitrary URLs", 
     "https://teams.live.com/meet/9876543210",
     "https://meet.google.com/abc-defg-hij",
     "https://acme.webex.com/meet/jdoe",
-    "https://meet.jit.si/FlowplanStandup",
-    "https://whereby.com/flowplan",
+    "https://meet.jit.si/UnpauseStandup",
+    "https://whereby.com/unpause",
   ];
   for (const link of ok) assert.equal(joinUrl([`Dial in: ${link}.`]), new URL(link).href, link);
   for (const text of [

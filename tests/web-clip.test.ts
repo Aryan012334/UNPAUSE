@@ -4,7 +4,7 @@ import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { Identity } from "../lib/types";
-process.env.FLOWPLAN_DATA_DIR = mkdtempSync(join(tmpdir(), "flowplan-clip-"));
+process.env.UNPAUSE_DATA_DIR = mkdtempSync(join(tmpdir(), "unpause-clip-"));
 const { run, id, all, one } = await import("../lib/db");
 const { createWorkspace } = await import("../lib/seed");
 const { command, bootstrap } = await import("../lib/api");
@@ -134,9 +134,9 @@ test("imports and clips land in the space's bookmarks database", async () => {
 });
 
 test("the bookmarklet opens the save window with title, address and selection", () => {
-  const link = bookmarklet("https://flowplan.example");
+  const link = bookmarklet("https://unpause.example");
   assert.ok(link.startsWith("javascript:"));
   const code = decodeURIComponent(link.slice("javascript:".length));
-  assert.match(code, /https:\/\/flowplan\.example\/share-target\?/);
+  assert.match(code, /https:\/\/unpause\.example\/share-target\?/);
   assert.match(code, /getSelection/);
 });

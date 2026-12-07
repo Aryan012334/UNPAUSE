@@ -4,7 +4,7 @@
 // invitation. Only a workspace id is taken; bootstrap (lib/api.ts) opens it
 // only for a member and else the first workspace, as before.
 // Runs in the browser and on the server.
-export const WORKSPACE_COOKIE = "flowplan-workspace";
+export const WORKSPACE_COOKIE = "unpause-workspace";
 
 const workspaceId = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 

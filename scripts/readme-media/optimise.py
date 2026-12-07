@@ -10,7 +10,7 @@ import tempfile
 from pathlib import Path
 from PIL import Image, ImageDraw
 
-DIR = Path(os.environ.get("MEDIA_DIR", os.path.join(tempfile.gettempdir(), "flowplan-readme-media"))) / "shots"
+DIR = Path(os.environ.get("MEDIA_DIR", os.path.join(tempfile.gettempdir(), "unpause-readme-media"))) / "shots"
 OUT = Path(__file__).resolve().parents[2] / ".github" / "assets" / "readme"
 WIDTH = 1600
 BACKGROUND = {"light": (238, 236, 246), "dark": (22, 21, 28)}

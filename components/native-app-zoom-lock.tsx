@@ -8,7 +8,7 @@ import { appViewportContent, isMobileApp } from "@/lib/app-zoom";
 // set touch-action themselves and keep working.
 export function NativeAppZoomLock() {
   useEffect(() => {
-    if (!isMobileApp(window as unknown as { FlowplanApp?: unknown }, navigator.userAgent)) return;
+    if (!isMobileApp(window as unknown as { UnpauseApp?: unknown }, navigator.userAgent)) return;
     const meta = document.querySelector<HTMLMetaElement>('meta[name="viewport"]');
     const before = meta?.content;
     if (meta) meta.content = appViewportContent(before || "width=device-width, initial-scale=1");

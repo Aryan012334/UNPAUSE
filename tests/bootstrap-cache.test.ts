@@ -10,7 +10,7 @@ import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { Identity } from "../lib/types";
-process.env.FLOWPLAN_DATA_DIR = mkdtempSync(join(tmpdir(), "flowplan-bootstrap-cache-"));
+process.env.UNPAUSE_DATA_DIR = mkdtempSync(join(tmpdir(), "unpause-bootstrap-cache-"));
 const { id, run, one, transaction } = await import("../lib/db");
 const { bootstrap, command } = await import("../lib/api");
 const { createWorkspace } = await import("../lib/seed");
@@ -52,7 +52,7 @@ async function moves(write: () => Promise<unknown>, expected: { roles: boolean; 
 }
 const forget = () => {
   const g = globalThis as unknown as Record<string, { clear(): void } | undefined>;
-  for (const name of ["flowplanRoles", "flowplanWorkspacePages", "flowplanPageLists", "flowplanMemberLists", "flowplanReadablePages", "flowplanPageIndexes"]) g[name]?.clear();
+  for (const name of ["unpauseRoles", "unpauseWorkspacePages", "unpausePageLists", "unpauseMemberLists", "unpauseReadablePages", "unpausePageIndexes"]) g[name]?.clear();
 };
 const request = (tag?: string | null) => new Request("http://localhost/api/bootstrap", { headers: tag ? { "if-none-match": tag } : {} });
 // One GET as the route answers it (in a read memo, as every request).
@@ -254,7 +254,7 @@ test("a kept page is frozen: a caller that changed it would fail instead of chan
 
 test("a saved page keeps who reads what: the list comes from the kept bits until roles move", async () => {
   const kept = () => {
-    const cache = (globalThis as unknown as { flowplanReadablePages?: { entries: Map<string, { value: unknown }> } }).flowplanReadablePages;
+    const cache = (globalThis as unknown as { unpauseReadablePages?: { entries: Map<string, { value: unknown }> } }).unpauseReadablePages;
     return cache?.entries.get(`${wid}:${viewer.id}:0`)?.value;
   };
   forget();

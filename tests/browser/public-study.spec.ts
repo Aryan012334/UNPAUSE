@@ -7,11 +7,11 @@ import { diagramPng } from "../helpers/png";
 // Flashcards on a public link (docs/specs/flashcards.md §7.3): a published
 // deck shows its cards to browse (a click turns one) and to practise
 // without an account – the state in localStorage under
-// flowplan-study:<token>, no cookie, nothing sent to the server; the
+// unpause-study:<token>, no cookie, nothing sent to the server; the
 // one-time note with "Fortschritt löschen". Private records and
 // properties with a read rule stay out, pictures come through the share,
-// a signed-in member gets "In Flowplan lernen", a password protects the
-// cards like everything else of the link. "In Flowplan lernen" starts the
+// a signed-in member gets "In Unpause lernen", a password protects the
+// cards like everything else of the link. "In Unpause lernen" starts the
 // session of the view in the app (#340); without JavaScript a card turns
 // with <details>.
 // PUBLIC_STUDY_SCREENSHOTS=<dir> keeps pictures (light and dark).
@@ -51,9 +51,9 @@ test("a published deck: browse, practise in the browser only, delete the progres
   await command({ action: "page.publish", pageId, enabled: true });
   const token = (await (await page.request.get(`/api/pages/${pageId}`)).json()).page.public_token as string;
 
-  // A signed-in member is offered the deck in Flowplan.
+  // A signed-in member is offered the deck in Unpause.
   await page.goto(`/share/${token}`);
-  await expect(page.getByRole("link", { name: "In Flowplan lernen" })).toHaveAttribute("href", new RegExp(`^/#page=${pageId}&view=[\\w-]+&study=1$`));
+  await expect(page.getByRole("link", { name: "In Unpause lernen" })).toHaveAttribute("href", new RegExp(`^/#page=${pageId}&view=[\\w-]+&study=1$`));
   // With the script the cards turn with their button, not <details>.
   await expect(page.locator(".public-flashcard-turn").first()).toHaveAttribute("aria-pressed", "false");
   await expect(page.locator(".public-flashcard-reveal")).toHaveCount(0);
@@ -66,7 +66,7 @@ test("a published deck: browse, practise in the browser only, delete the progres
   const cards = visitor.locator(".public-flashcard");
   // A card, two clozes, a typed one and two masks; the private record not.
   await expect(cards).toHaveCount(6);
-  await expect(visitor.getByRole("link", { name: "In Flowplan lernen" })).toHaveCount(0);
+  await expect(visitor.getByRole("link", { name: "In Unpause lernen" })).toHaveCount(0);
   await expect(visitor.locator("body")).not.toContainText("Nur für mich");
   await expect(visitor.locator(".public-flashcard .occlusion-card img").first()).toHaveAttribute("src", new RegExp(`^/api/share/${token}/files/`));
   // A click turns a card over.
@@ -84,7 +84,7 @@ test("a published deck: browse, practise in the browser only, delete the progres
   });
   await visitor.getByRole("button", { name: "Üben" }).click();
   const focus = visitor.getByRole("dialog", { name: /^Lernen: / });
-  await expect(focus.locator(".public-study-note")).toContainText("Dein Fortschritt bleibt nur in diesem Browser. Flowplan speichert nichts davon.");
+  await expect(focus.locator(".public-study-note")).toContainText("Dein Fortschritt bleibt nur in diesem Browser. Unpause speichert nichts davon.");
   if (shots) await visitor.screenshot({ path: `${shots}/fc7-practice-${info.project.name}-light.png` });
   await focus.getByRole("button", { name: "Verstanden" }).click();
   await expect(focus.locator(".public-study-note")).toHaveCount(0);
@@ -99,7 +99,7 @@ test("a published deck: browse, practise in the browser only, delete the progres
   await expect(focus.locator(".study-progress")).toHaveAttribute("value", "3");
   expect(requests.every((r) => r.startsWith(`GET /api/share/${token}?study=1`)), requests.join("\n")).toBe(true);
   expect(requests.length).toBe(1);
-  const stored = await visitor.evaluate((key) => localStorage.getItem(key), `flowplan-study:${token}`);
+  const stored = await visitor.evaluate((key) => localStorage.getItem(key), `unpause-study:${token}`);
   const progress = JSON.parse(stored || "{}");
   expect(progress.noted).toBe(true);
   expect(progress.decks[pageId].reviews).toHaveLength(3);
@@ -117,7 +117,7 @@ test("a published deck: browse, practise in the browser only, delete the progres
   await visitor.keyboard.press("Escape");
   // "Fortschritt löschen" removes it.
   await visitor.getByRole("button", { name: "Fortschritt löschen" }).click();
-  expect(await visitor.evaluate((key) => localStorage.getItem(key), `flowplan-study:${token}`)).toBeNull();
+  expect(await visitor.evaluate((key) => localStorage.getItem(key), `unpause-study:${token}`)).toBeNull();
   await expect(visitor.getByRole("button", { name: "Fortschritt löschen" })).toHaveCount(0);
 
   if (shots) {
@@ -168,7 +168,7 @@ test("a share link with a password: the cards only after it, practice included",
 const contextFor = (browser: Browser, info: TestInfo, extra: Parameters<Browser["newContext"]>[0] = {}) =>
   browser.newContext({ ...(info.project.use.viewport ? { viewport: info.project.use.viewport } : {}), isMobile: info.project.name === "mobile", hasTouch: info.project.name === "mobile", locale: "de-DE", ...extra });
 
-test("\"In Flowplan lernen\" starts the session of the view with the person's own state", async ({ page }, info) => {
+test("\"In Unpause lernen\" starts the session of the view with the person's own state", async ({ page }, info) => {
   const title = `Lernlink ${info.project.name} ${Date.now()}`;
   const { command, pageId } = await deck(page, title);
   await command({ action: "page.publish", pageId, enabled: true });
@@ -176,7 +176,7 @@ test("\"In Flowplan lernen\" starts the session of the view with the person's ow
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
   await page.goto(`/share/${token}`);
-  await page.getByRole("link", { name: "In Flowplan lernen" }).click();
+  await page.getByRole("link", { name: "In Unpause lernen" }).click();
   const focus = page.getByRole("dialog", { name: `Lernen: ${title}` });
   await expect(focus.locator(".study-card")).toBeVisible();
   // The view leaves the address: a reload does not start again.
@@ -203,14 +203,14 @@ test("\"In Flowplan lernen\" starts the session of the view with the person's ow
   expect(errors).toEqual([]);
 });
 
-test("\"In Flowplan lernen\" needs read access: no link and no session for a member outside the deck's space", async ({ page, browser }, info) => {
+test("\"In Unpause lernen\" needs read access: no link and no session for a member outside the deck's space", async ({ page, browser }, info) => {
   const { command, pageId, boot } = await deck(page, `Privat ${info.project.name} ${Date.now()}`, "private");
   await command({ action: "page.publish", pageId, enabled: true });
   const token = (await (await page.request.get(`/api/pages/${pageId}`)).json()).page.public_token as string;
   await page.goto(`/share/${token}`);
-  const href = (await page.getByRole("link", { name: "In Flowplan lernen" }).getAttribute("href"))!;
+  const href = (await page.getByRole("link", { name: "In Unpause lernen" }).getAttribute("href"))!;
   // Another member of the workspace, outside the private space.
-  const db = new DatabaseSync(join(process.env.FLOWPLAN_DATA_DIR!, "flowplan.sqlite"));
+  const db = new DatabaseSync(join(process.env.UNPAUSE_DATA_DIR!, "unpause.sqlite"));
   db.exec("PRAGMA busy_timeout=5000;");
   const other = randomUUID();
   db.prepare("INSERT INTO users(id,subject,name,email,onboarded_at) VALUES(?,?,?,?,?)").run(other, `self:${other}`, "Ole Ohne", `${other}@example.test`, Date.now());
@@ -218,13 +218,13 @@ test("\"In Flowplan lernen\" needs read access: no link and no session for a mem
   const session = randomBytes(32).toString("hex");
   db.prepare("INSERT INTO sessions(token,user_id,groups_json,expires) VALUES(?,?,?,?)").run(createHash("sha256").update(session).digest("hex"), other, "[]", Date.now() + 600000);
   db.close();
-  const context = await contextFor(browser, info, { storageState: { cookies: [], origins: [{ origin: new URL(origin).origin, localStorage: [{ name: "flowplan-offline-offer", value: "never" }] }] } });
-  await context.addCookies([{ name: "flowplan_session", value: session, url: origin, httpOnly: true, sameSite: "Lax" }]);
+  const context = await contextFor(browser, info, { storageState: { cookies: [], origins: [{ origin: new URL(origin).origin, localStorage: [{ name: "unpause-offline-offer", value: "never" }] }] } });
+  await context.addCookies([{ name: "unpause_session", value: session, url: origin, httpOnly: true, sameSite: "Lax" }]);
   try {
     const visitor = await context.newPage();
     await visitor.goto(`${origin}/share/${token}`);
     await expect(visitor.locator(".public-flashcard")).toHaveCount(6);
-    await expect(visitor.getByRole("link", { name: "In Flowplan lernen" })).toHaveCount(0);
+    await expect(visitor.getByRole("link", { name: "In Unpause lernen" })).toHaveCount(0);
     // The link itself: the page does not open, no session starts.
     const opened = visitor.waitForResponse((r) => new URL(r.url()).pathname === `/api/pages/${pageId}`);
     await visitor.goto(`${origin}/?workspace=${boot.workspace.id}${href.slice(1)}`);

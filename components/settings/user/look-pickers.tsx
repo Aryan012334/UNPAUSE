@@ -19,7 +19,7 @@ export function backgroundName(id: string, t: Say) {
 }
 
 // The accent: "Standard" (only where a look may have none), the swatches
-// and an own colour; below, what Flowplan uses where the colour had to be
+// and an own colour; below, what Unpause uses where the colour had to be
 // fitted to 4.5:1 on `background`.
 export function AccentPicker({
   value,
@@ -85,8 +85,8 @@ export function AccentPicker({
           <Info size={16} aria-hidden />
           <span>
             {t(
-              "Für die Lesbarkeit angepasst, damit Text auf der Farbe und die Farbe als Text mindestens 4,5 : 1 Kontrast haben. Flowplan verwendet:",
-              "Adjusted for readability, so that text on the colour and the colour as text have a contrast of at least 4.5 : 1. Flowplan uses:",
+              "Für die Lesbarkeit angepasst, damit Text auf der Farbe und die Farbe als Text mindestens 4,5 : 1 Kontrast haben. Unpause verwendet:",
+              "Adjusted for readability, so that text on the colour and the colour as text have a contrast of at least 4.5 : 1. Unpause uses:",
             )}
             {(["light", "dark"] as const)
               .filter((mode) => palettes[mode].adjusted)

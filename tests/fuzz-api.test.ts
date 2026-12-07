@@ -13,8 +13,8 @@ import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
-process.env.FLOWPLAN_DATA_DIR = mkdtempSync(join(tmpdir(), "flowplan-fuzz-api-"));
-process.env.APP_URL = "https://flowplan.example.test";
+process.env.UNPAUSE_DATA_DIR = mkdtempSync(join(tmpdir(), "unpause-fuzz-api-"));
+process.env.APP_URL = "https://unpause.example.test";
 const fuzz = await import("./helpers/fuzz");
 
 // Fixed, so CI is reproducible; FUZZ_SEED tries another one.

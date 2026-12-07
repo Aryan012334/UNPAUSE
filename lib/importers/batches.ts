@@ -1,7 +1,7 @@
 // Imports write in short transactions (0.12.3). One transaction for a whole
 // import held SQLite's write lock for up to a minute: other requests of the
 // same process waited for it, those of the other processes
-// (FLOWPLAN_PROCESSES) failed after the busy timeout with "database is
+// (UNPAUSE_PROCESSES) failed after the busy timeout with "database is
 // locked". Now the writers (lib/importers/write.ts, lib/zip-import.ts)
 // hand their work to an ImportRun: `each` groups items into transactions
 // of about BATCH_MS, `step` runs one piece of work in a transaction of its

@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 import { serverMessage } from "@/lib/server-message";
 import { useT } from "./i18n";
 import { useMemo, useState } from "react";
@@ -86,7 +86,7 @@ export default function FormClient({
     return (
       <main className="public-page survey-page">
         <a href="/" className="public-brand">
-          flowplan
+          UNPAUSE
         </a>
         <div className="form-preview">
           {closed ? (
@@ -118,11 +118,11 @@ export default function FormClient({
                   }}
                 />
               ) : (
-                <p className="muted">{t("Wird geladen …", "Loading …")}</p>
+                <p className="muted">{t("Wird geladen â€¦", "Loading â€¦")}</p>
               )}
               <p className="muted small survey-privacy">
                 {anonymous
-                  ? t("Diese Umfrage erfasst keine Benutzeridentität.", "This survey does not record who you are.")
+                  ? t("Diese Umfrage erfasst keine BenutzeridentitÃ¤t.", "This survey does not record who you are.")
                   : t("Deine Antwort wird deinem angemeldeten Konto zugeordnet.", "Your answer is linked to your signed-in account.")}
               </p>
             </>
@@ -133,7 +133,7 @@ export default function FormClient({
   return (
     <main className="public-page">
       <a href="/" className="public-brand">
-        flowplan
+        UNPAUSE
       </a>
       <div className="form-preview">
         <div className="form-heading">
@@ -141,7 +141,7 @@ export default function FormClient({
           {config.description && <p className="form-description"><FormText value={config.description} /></p>}
           <p className="muted">
             {anonymous
-              ? t("Dieses Formular erfasst keine Benutzeridentität.", "This form does not record who you are.")
+              ? t("Dieses Formular erfasst keine BenutzeridentitÃ¤t.", "This form does not record who you are.")
               : t("Deine Antwort wird deinem angemeldeten Konto zugeordnet.", "Your answer is linked to your signed-in account.")}
           </p>
         </div>
@@ -163,7 +163,7 @@ export default function FormClient({
             onSubmit={submit}
           />
         ) : (
-          <p className="muted">{t("Wird geladen …", "Loading …")}</p>
+          <p className="muted">{t("Wird geladen â€¦", "Loading â€¦")}</p>
         )}
       </div>
     </main>

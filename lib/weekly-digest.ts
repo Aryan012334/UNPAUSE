@@ -170,7 +170,7 @@ export async function weeklyDigestMail(name: string, digest: WeeklyDigest, summa
   const link = (pageId: string) => `${url}/#page=${pageId}`;
   const e = mailEscape;
   const textSections: string[] = [];
-  const htmlSections: string[] = [t(`Hallo ${e(name)}, das war deine Woche in Flowplan:`, `Hello ${e(name)}, this was your week in Flowplan:`)];
+  const htmlSections: string[] = [t(`Hallo ${e(name)}, das war deine Woche in Unpause:`, `Hello ${e(name)}, this was your week in Unpause:`)];
   if (summary) {
     textSections.push(`${t("Zusammenfassung (KI)", "Summary (AI)")}\n${summary}`);
     htmlSections.push(`<strong>${t("Zusammenfassung (KI)", "Summary (AI)")}</strong><br>${e(summary).replace(/\n/g, "<br>")}`);
@@ -196,17 +196,17 @@ export async function weeklyDigestMail(name: string, digest: WeeklyDigest, summa
     t("Offene Aufgaben", "Open tasks"),
     digest.open.map((task) => ({ label: task.text, href: link(task.pageId), note: [task.due, task.title].filter(Boolean).join(" · ") })),
   );
-  const subject = t("Deine Woche in Flowplan", "Your week in Flowplan");
+  const subject = t("Deine Woche in Unpause", "Your week in Unpause");
   const text = `${t("Hallo", "Hello")} ${name},\n\n${textSections.join("\n\n")}\n\n${t("Wöchentliche Zusammenfassung abbestellen: Einstellungen → Benachrichtigungen", "Unsubscribe from the weekly digest: Settings → Notifications")}\n`;
-  const html = await mailLayout(subject, htmlSections, { label: t("Flowplan öffnen", "Open Flowplan"), url }, locale);
+  const html = await mailLayout(subject, htmlSections, { label: t("Unpause öffnen", "Open Unpause"), url }, locale);
   return { subject, text, html };
 }
 
-const runtime = globalThis as typeof globalThis & { flowplanWeeklyDigestRun?: Promise<number> };
+const runtime = globalThis as typeof globalThis & { unpauseWeeklyDigestRun?: Promise<number> };
 
 // Queues the digests that are due now; returns how many. One run at a time.
 export function queueWeeklyDigests(now = Date.now()): Promise<number> {
-  runtime.flowplanWeeklyDigestRun ??= (async () => {
+  runtime.unpauseWeeklyDigestRun ??= (async () => {
     if (!mailConfig()) return 0;
     let queued = 0;
     const people = await all<{ user_id: string; ai_summary: number; time_zone: string; last_week: string | null; email: string; name: string }>(
@@ -229,7 +229,7 @@ export function queueWeeklyDigests(now = Date.now()): Promise<number> {
     }
     return queued;
   })().finally(() => {
-    runtime.flowplanWeeklyDigestRun = undefined;
+    runtime.unpauseWeeklyDigestRun = undefined;
   });
-  return runtime.flowplanWeeklyDigestRun;
+  return runtime.unpauseWeeklyDigestRun;
 }

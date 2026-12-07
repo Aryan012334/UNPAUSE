@@ -26,10 +26,10 @@ import { OFFICE_LIMITS, OFFICE_PREVIEW_LIMIT, officeKindOf, type OfficeBlock, ty
 import { attributes, isType, relationships, relsOf, zipParts, type Part } from "./sheet-xlsx";
 import { localUpload, uploadPath } from "./storage";
 
-// The largest file the preview reads: FLOWPLAN_OFFICE_PREVIEW_MB, default
+// The largest file the preview reads: UNPAUSE_OFFICE_PREVIEW_MB, default
 // 20 MB, at most 100 MB – the whole file is read into memory.
 export const OFFICE_PREVIEW_MAX_MB = 100;
-export function officePreviewLimit(raw = process.env.FLOWPLAN_OFFICE_PREVIEW_MB) {
+export function officePreviewLimit(raw = process.env.UNPAUSE_OFFICE_PREVIEW_MB) {
   const mb = Number(raw);
   if (!raw || !Number.isFinite(mb) || mb <= 0) return OFFICE_PREVIEW_LIMIT;
   return Math.round(Math.min(mb, OFFICE_PREVIEW_MAX_MB) * 1024 * 1024);

@@ -2,97 +2,131 @@
 
 **Never lose your flow.**
 
-UNPAUSE is a cross-device workspace continuity product directed by Aryan Yewale. It preserves the productivity workspace while adding a Recovery Engine that captures the active workspace, page, route, scroll position, editor selection, and a bounded TipTap document snapshot for authenticated cross-device resume.
+UNPAUSE is a workspace continuity product directed by Aryan Yewale. It helps people preserve supported working context, synchronize it when online, and resume an unfinished workflow after an interruption or on another authenticated device.
 
-Built for WD-01 StateSync Web: Websites That Resume Themselves.
+> **Hackathon track: 01SNH-WD-01 — StateSync Web: Websites That Resume Themselves.** This repository contains a full workspace application and a Recovery Engine implementation. The boundaries and current limits below describe what the code does today.
 
----
+## Contents
 
-## The problem
+- [At a glance](#at-a-glance)
+- [The StateSync problem](#the-statesync-problem)
+- [Product capabilities](#product-capabilities)
+- [System design](#system-design)
+- [Recovery behavior and limits](#recovery-behavior-and-limits)
+- [Showcase workspaces](#showcase-workspaces)
+- [Run locally](#run-locally)
+- [Cross-device demo](#cross-device-demo)
+- [Security and privacy](#security-and-privacy)
+- [Technology](#technology)
+- [Development and verification](#development-and-verification)
+- [Project map](#project-map)
+- [Known boundaries](#known-boundaries)
 
-A saved document is not a saved workflow. When you switch devices or resume after an interruption, your content may be there but your operational context is gone. You start from scratch: navigating back to the right workspace, reopening the right page, reapplying filters, re-selecting the record you were reviewing.
+## At a glance
 
-UNPAUSE addresses this by capturing, synchronizing, and restoring supported workspace context — not just a URL.
+| | |
+|---|---|
+| Product | UNPAUSE workspace continuity and recovery |
+| Promise | Save supported working context, synchronize it, resume the workflow |
+| Challenge | WD-01 StateSync Web |
+| Interface | Responsive web application; no standalone native iOS or Android app is included here |
+| Local database | SQLite by default; PostgreSQL is supported when configured |
+| Authentication | Account sign-in, passkeys/WebAuthn, and configured OIDC/SSO options |
+| Offline | Browser-local storage and queued operations, with explicit sync status |
+| Sample content | Two seeded showcase workspaces plus the existing engineering sample space |
 
----
+## The StateSync problem
 
-## How it works
+Websites commonly retain saved document contents but lose the work situation around them: which workspace and page were open, where the user was, what draft was in progress, and what should happen next. StateSync asks for more than reopening a URL. It asks the application to capture supported context, synchronize it safely, and reconstruct the unfinished workflow after a device change, interruption, or offline period.
 
-1. **Capture** — UNPAUSE saves supported context locally, including workspace, page, route, scroll position, cursor/selection, and a bounded serialized editor draft when available.
-2. **Synchronize** — When online, the checkpoint is sent to the server and acknowledged. Only authenticated devices belonging to your account can retrieve it.
-3. **Resume** — On another device, sign in and choose a checkpoint. UNPAUSE revalidates your permissions and restores the supported editor draft and location when the resource remains accessible. Oversized drafts are omitted rather than truncated; the current document is left unchanged if the saved draft cannot be validated.
+UNPAUSE's recovery flow separates local capture from server synchronization. An offline device can keep its own pending work; another device can only retrieve checkpoints that reached the server. Conflicting revisions are retained for an explicit choice instead of silently overwriting one another.
 
-### The offline truth
+## Product capabilities
 
-A laptop with no internet cannot send new changes to the server. The phone can only access the most recent checkpoint that was **successfully synchronized before the interruption**. New laptop-only edits remain local until connectivity returns.
+UNPAUSE is a broad workspace application. Existing modules include:
 
----
+- **Pages and documents:** rich text editing, nested pages, comments, mentions, version history, search, import/export, and collaborative editing.
+- **Structured work:** databases, records, custom fields, views, relations, formulas, filters, task boards, and project planning.
+- **Planning and collaboration:** calendars, meetings, sprints, workflows, whiteboards, shared work, notifications, and activity surfaces.
+- **Knowledge and learning:** notebooks, flashcards and study tools, reading lists, journals, and reusable templates.
+- **Recovery and offline:** checkpoint capture, cross-device retrieval, local storage, queued changes, conflict review, and reconnection handling.
+- **Extension points:** configured AI providers, email/calendar services, webhooks, Git and issue-tracker connections, and API integrations. External providers require their own configuration and credentials.
 
-## Recovery Engine
+Availability of a particular integration depends on the instance configuration. The sample workspace is real persisted content in the normal application; it is not a fake sign-in or a simulated product shell.
 
-The Recovery Engine is the core of UNPAUSE's StateSync implementation.
+## System design
 
-### Context captured by the current UI
+The diagrams are also seeded as the **UNPAUSE System Design** page in Product Studio, so they can be opened from the running app and explored alongside the actual sample workspace.
 
-- Workspace and page reference
-- Route and navigation location
-- Scroll position
-- Editor selection where available
-- TipTap document JSON up to 48 KB; larger snapshots are explicitly omitted
+### Platform overview
 
-The checkpoint schema can represent other context such as database views, filters, records and panels, but those fields are not all wired into automatic capture yet. Editor snapshots are stored only inside an authenticated checkpoint, are limited to 48 KB, and omit sensitive form fields.
+![UNPAUSE platform architecture](docs/architecture/diagrams/01-platform-overview.png)
 
-### Never persisted
+### StateSync recovery
 
-- Passwords, tokens, API keys, secrets
-- Authentication cookies
-- Sensitive form fields
+![UNPAUSE cross-device recovery architecture](docs/architecture/diagrams/02-statesync-recovery.png)
 
-### Checkpoint lifecycle
+### Workspace capabilities and data
 
-```
-Local capture → IndexedDB → Authenticated API → Server (SQLite/PostgreSQL)
-                                                       ↓
-                                              Revision validation
-                                                       ↓
-                                           Permission revalidation
-                                                       ↓
-                                              Restore on Device B
-```
+![UNPAUSE workspace capabilities and data architecture](docs/architecture/diagrams/03-capabilities-and-data.png)
 
----
+The diagrams show the main boundaries: browser UI and local storage; the Next.js application and authenticated API; permission checks; domain services; configured persistence; and optional third-party providers. In-app Mermaid diagrams add the StateSync sequence, recovery lifecycle, conflict branches, privacy boundary, and workspace data relationships.
 
-## Technology stack
+## Recovery behavior and limits
 
-- **Framework:** Next.js 16 (App Router, Turbopack)
-- **Frontend:** React 19, TypeScript 7
-- **Editor:** Tiptap 3 with Yjs CRDT collaboration
-- **Database:** SQLite (default) · PostgreSQL (optional)
-- **3D:** Three.js 0.187
-- **Auth:** Password, Passkeys (WebAuthn), OIDC/SSO
-- **Offline:** IndexedDB, service worker, offline queue
-- **Validation:** Zod 4
-- **Testing:** Node.js built-in test runner, Playwright
+### Currently captured by the recovery UI
 
----
+- Workspace, page, route, and navigation location
+- Scroll position and editor selection where available
+- A TipTap document JSON snapshot up to 48 KB
+- Checkpoint identity, revision metadata, device and sync state
 
-## Local install and run
+Larger editor snapshots are omitted instead of being truncated. The schema can represent richer state such as database views, filters, selected records, and panels, but these are not all wired into automatic capture. A restored checkpoint is validated, and resource permissions are checked again before protected content is shown.
 
-Requirements: **Node.js ≥ 24**, npm.
+### Offline behavior
+
+Local capture does not mean server synchronization. During an outage, new edits remain on that browser/device until connectivity returns and upload is acknowledged. A second device can restore the last successfully synchronized checkpoint, not unsent local changes from the offline device.
+
+### Conflict behavior
+
+Checkpoints carry revision information. If a submitted update is based on a stale revision, the server preserves a conflict branch so the user can choose what to resume. This protects user work; it does not automatically merge arbitrary document edits.
+
+## Showcase workspaces
+
+The idempotent seed command creates demonstration content in the normal authenticated application:
+
+- **UNPAUSE Product Studio:** roadmap, project plans, sprint and task boards, meeting material, decisions, operational lists, recovery runbooks, architecture pages, and a guided StateSync presentation.
+- **UNPAUSE Learning & Operations:** flashcards, vocabulary, reading, habits, contacts, applications, inventory, and related workflows.
+- **UNPAUSE Engineering:** the existing local sample space, with engineering project/sprint databases, decisions, wiki material, architecture and recovery documents, and a runbook.
+
+The two showcase graphs are intentionally seeded as complete graphs: every pair of pages has a real navigation link, so every page node connects to every other page node. This is an illustrative demo relationship map, not a claim that every page is semantically related in normal workspaces. The system-design pages are real documents and their Mermaid diagrams render inside the application.
+
+The seed command targets an existing local account. It does not create a public demo account, bypass authentication, or grant access to other users.
+
+## Run locally
+
+Requirements: **Node.js 24 or newer** and npm.
 
 ```bash
-cd unpause-main
 npm ci
 npm run dev
 ```
 
-App starts at: **http://127.0.0.1:3000**
+Open [http://127.0.0.1:3000](http://127.0.0.1:3000). SQLite initializes locally by default. On first startup, use the secure first-run setup flow to create the initial administrator. Keep `APP_URL` aligned with the exact local origin used in the browser; origin mismatches are rejected by the security checks.
 
-No external services required. SQLite initializes automatically on first request.
+### Seed the showcase
 
-### Test on a phone over your private Wi-Fi
+After creating or signing in to the local account, run:
 
-The laptop runs the only server and owns the shared SQLite database. Keep the laptop and phone on the same trusted Wi-Fi network. Find the laptop's private IPv4 address with `ipconfig` on Windows or `ip addr` on Linux/macOS. Then start a LAN-only development server, replacing the example address with that private IPv4 address:
+```bash
+npm run seed:demo -- you@example.com
+```
+
+The seeder is idempotent: rerunning it does not duplicate existing sample pages and rows. It may report skipped workspaces if the instance configuration disallows creating additional workspaces. Never put a real password, API key, or other secret in the command line or README.
+
+### Test from a phone on the same private Wi-Fi
+
+The laptop hosts the server and database; the phone uses its browser. Find the laptop's private IP, then run in PowerShell (replace the example IP):
 
 ```powershell
 $env:UNPAUSE_LAN_HOST = "192.168.1.42"
@@ -100,52 +134,67 @@ $env:APP_URL = "http://192.168.1.42:3000"
 npm run dev:lan
 ```
 
-Open that same `http://192.168.1.42:3000` address on both laptop and phone, create/sign in to the same authorized account, and use the Recovery Center. If Windows Firewall prompts, allow Node.js only on the **Private** network. Stop the server with Ctrl+C when finished. The regular `npm run dev` remains bound to localhost.
+Open that same address on both devices and authenticate as the same account. Allow Node.js through Windows Firewall only on a trusted Private network if prompted. This is for a local demo network, not public exposure. Browser APIs such as passkeys may require HTTPS and may not work on a plain HTTP private-IP origin.
 
-Plain HTTP on a LAN is for a trusted local demo only. Passkeys/WebAuthn and other secure-context browser APIs may require HTTPS and may not work at the phone's private-IP origin. Authentication and origin checks remain enabled; do not expose this development server to public networks.
+## Cross-device demo
 
----
+1. On Device A, sign in and open a seeded project, sprint, or recovery document.
+2. Make a visible draft change. Move to a useful scroll position and wait for the recovery UI to confirm synchronization.
+3. On Device B, sign in to the same account. Open Resume/Recovery and inspect the actual checkpoint from Device A.
+4. Restore it and show the permitted page and supported draft context returning.
+5. For offline truth, disconnect Device A, make another local edit, and show that it remains pending there. Reconnect and wait for acknowledged sync before expecting it on Device B.
+6. To demonstrate conflict safety, submit a checkpoint against a stale base revision and show that both branches remain available for an explicit decision.
 
-## First-run setup
+Use two browser profiles on one laptop if a physical second device is unavailable. A responsive viewport can illustrate phone layout, but it is not a separate native mobile app.
 
-On first visit, create the initial administrator account through the secure setup form. This is a one-time flow — once an administrator exists, the form is no longer accessible.
+## Security and privacy
 
-### Try the sample workspace
+- Authenticated APIs enforce origin, session, membership, and resource-permission checks.
+- Cross-device checkpoint reads revalidate access to the referenced workspace and page.
+- Recovery data is size-bounded and schema-validated; sensitive form fields, passwords, tokens, API keys, and authentication cookies are not checkpoint content.
+- Browser-local state is distinct from server-synchronized state. Do not describe local-only data as backed up or available on another device.
+- Configure secrets through local environment files or a secret manager. Keep `.env` files, database files, and generated runtime data out of source control.
+- AI and other external integrations are optional and require provider configuration. No live AI provider is implied by the sample content.
 
-After signing in, choose **Create sample space** from the getting-started flow to add a private **UNPAUSE Engineering** space with project and sprint databases, engineering decisions, a wiki, architecture and recovery documents, a whiteboard, and a guided runbook. It uses regular workspace records and works with the normal editor and database features. Creating it again returns the existing sample space instead of duplicating it. You can remove the sample later; pages you added yourself are kept.
+## Technology
 
-The sample space is optional. It is not a demo account and does not bypass authentication or workspace permissions.
+- Next.js 16 App Router, React 19, TypeScript
+- Tiptap editor and Yjs collaboration
+- SQLite by default; PostgreSQL as a configured alternative
+- IndexedDB, service worker, offline queue, and server checkpoint APIs
+- Three.js for the cinematic product experience
+- Zod validation, Node.js test runner, and Playwright browser tests
 
----
+Check `package.json` for the current exact scripts and installed versions.
 
-## Cross-device recovery walkthrough
-
-1. Open UNPAUSE in Browser A and sign in.
-2. Open an editable document and make a visible text change.
-3. Wait for the debounced local capture and server sync indicator.
-4. Open UNPAUSE in Browser B (different profile or device), sign in with the same account, and open Recovery Lab or Resume.
-5. Select the checkpoint from Browser A and preview its actual saved context.
-6. Resume; the app rechecks permissions, preserves the current draft as a separate local checkpoint, and restores the saved editor content and location where supported.
-
-The Device A to Device B Resume flow is covered by `tests/browser/recovery-cross-device.spec.ts`.
-
----
-
-## Commands
+## Development and verification
 
 ```bash
-npm run dev          # Development server
-npm run build        # Production build
-npm run typecheck    # TypeScript check
-npm run test         # Unit tests
-npm run test:db      # Database tests
-npm run test:e2e     # End-to-end tests
+npm run dev
+npm run typecheck
+node --import tsx --import ./tests/helpers/cleanup.mjs --test tests/page-graph.test.ts
+npm run build
 ```
 
----
+The repository has a large test suite; prefer focused tests for the area changed before running the entire suite. Browser recovery coverage is in `tests/browser/recovery-cross-device.spec.ts`; graph logic coverage is in `tests/page-graph.test.ts`.
 
-## Product direction and provenance
+## Project map
 
-Product direction and the UNPAUSE transformation: Aryan Yewale. This codebase incorporates the [Flowplan upstream project](https://github.com/yannicschuller/flowplan) and third-party components; this attribution does not claim authorship of all inherited modules.
+| Area | Location |
+|---|---|
+| App pages and layouts | `app/` |
+| Shared UI and workspace | `components/` |
+| Database, auth, recovery, graph and domain services | `lib/` |
+| API route handlers | `app/api/` |
+| Focused and integration tests | `tests/` |
+| Recovery browser scenario | `tests/browser/recovery-cross-device.spec.ts` |
+| Local demo seeder | `scripts/seed-demo-workspaces.ts` |
+| Architecture diagrams | `docs/architecture/diagrams/` |
 
-The `package.json` metadata declares `AGPL-3.0-only`. The rebrand has not changed that metadata. Retain applicable upstream and third-party notices when modifying or redistributing the project.
+## Known boundaries
+
+- Automatic checkpoint capture does not yet serialize every possible UI state (for example, all database filters and temporary calculations).
+- An offline device cannot synchronize until it reconnects; another device sees only acknowledged server checkpoints.
+- The demo graph is deliberately complete and therefore visually dense; use search, hover, keyboard focus, and zoom to inspect individual nodes.
+- Optional provider integrations are not automatically connected by the sample seed. Configure and verify each provider independently.
+- This repository provides a responsive web application, not standalone native phone binaries.

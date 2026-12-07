@@ -1,6 +1,6 @@
 // SCIM 2.0 provisioning (RFC 7643/7644) at /api/scim/v2: identity providers
 // such as Okta, Microsoft Entra ID, Authentik or Keycloak create, update and
-// deactivate Flowplan accounts and push their groups.
+// deactivate Unpause accounts and push their groups.
 //
 // - Authentication: a bearer token created by an administrator
 //   (Administration → Users → User provisioning); only its SHA-256 hash is
@@ -32,8 +32,8 @@
 //   with added_by. The client sees those that are SCIM users; replacing the
 //   members never removes those it cannot see (no SCIM user), and DELETE
 //   /Users keeps the hand-made ones. Responses keep the standard shape.
-// - Only linking: a POST /Users with the Flowplan extension
-//   {"urn:ietf:params:scim:schemas:extension:flowplan:2.0:User":
+// - Only linking: a POST /Users with the Unpause extension
+//   {"urn:ietf:params:scim:schemas:extension:unpause:2.0:User":
 //   {"linkExisting": true}} never creates an account – without an existing
 //   one with that confirmed address it is answered 404 (for services that
 //   manage what existing accounts get, not who has one).
@@ -62,7 +62,7 @@ import { mapAsync } from "./each-async";
 const ERROR_SCHEMA = "urn:ietf:params:scim:api:messages:2.0:Error";
 const LIST_SCHEMA = "urn:ietf:params:scim:api:messages:2.0:ListResponse";
 const PATCH_SCHEMA = "urn:ietf:params:scim:api:messages:2.0:PatchOp";
-export const FLOWPLAN_USER_SCHEMA = "urn:ietf:params:scim:schemas:extension:flowplan:2.0:User";
+export const UNPAUSE_USER_SCHEMA = "urn:ietf:params:scim:schemas:extension:unpause:2.0:User";
 export const SCIM_CONTENT_TYPE = "application/scim+json; charset=utf-8";
 const MAX_COUNT = 200;
 const MAX_TOKENS = 20;
@@ -294,10 +294,10 @@ function userInput(r: unknown): UserInput {
     active: bool(rawActive, true),
     named: !!(givenName || familyName || displayName),
     activeGiven: rawActive !== undefined && rawActive !== null,
-    linkExisting: bool(getKey(getKey(r, FLOWPLAN_USER_SCHEMA), "linkExisting"), false),
+    linkExisting: bool(getKey(getKey(r, UNPAUSE_USER_SCHEMA), "linkExisting"), false),
   };
 }
-const flowplanName = (u: UserInput) => (u.displayName || [u.givenName, u.familyName].filter(Boolean).join(" ") || u.userName).slice(0, 80);
+const unpauseName = (u: UserInput) => (u.displayName || [u.givenName, u.familyName].filter(Boolean).join(" ") || u.userName).slice(0, 80);
 type GroupInput = { displayName: string; externalId: string | null; members: string[] | null };
 function groupInput(r: unknown): GroupInput {
   if (!r || typeof r !== "object" || Array.isArray(r)) throw new ScimError(400, "A JSON object is expected.", "invalidSyntax");
@@ -436,7 +436,7 @@ const isLocal = async (userId: string) => !!(await one("SELECT 1 FROM local_acco
 async function updateProfile(userId: string, input: UserInput, linking = false) {
   // Linking an existing account: its name stays unless the request names
   // the person (the userName alone is no name).
-  if (!linking || input.named) await run("UPDATE users SET name=? WHERE id=?", flowplanName(input), userId);
+  if (!linking || input.named) await run("UPDATE users SET name=? WHERE id=?", unpauseName(input), userId);
   // An account with e-mail and password keeps its address: it signs in with it.
   // A different address is confirmed by nobody yet: the old confirmation goes.
   if (input.email && !(await isLocal(userId)))
@@ -466,7 +466,7 @@ async function createUser(body: unknown) {
     if (!userId) {
       if (input.linkExisting) throw new ScimError(404, "No account with this confirmed e-mail address.", "noTarget");
       userId = id();
-      await run("INSERT INTO users(id,subject,name,email) VALUES(?,?,?,?)", userId, subject, flowplanName(input), input.email);
+      await run("INSERT INTO users(id,subject,name,email) VALUES(?,?,?,?)", userId, subject, unpauseName(input), input.email);
     } else await updateProfile(userId, input, true);
     const scimId = id();
     const now = Date.now();
@@ -656,7 +656,7 @@ function list(resources: Json[], query: URLSearchParams) {
 function serviceProviderConfig() {
   return {
     schemas: ["urn:ietf:params:scim:schemas:core:2.0:ServiceProviderConfig"],
-    documentationUri: "https://docs.flowplan.org/en/scim-and-ldap#user-provisioning-scim",
+    documentationUri: "https://github.com/Aryan012334/UNPAUSE",
     patch: { supported: true },
     bulk: { supported: false, maxOperations: 0, maxPayloadSize: 0 },
     filter: { supported: true, maxResults: MAX_COUNT },
@@ -680,11 +680,11 @@ const resourceTypes = () => [
     id: "User",
     name: "User",
     endpoint: "/Users",
-    description: "Flowplan account",
+    description: "Unpause account",
     schema: USER_SCHEMA,
     schemaExtensions: [
       { schema: ENTERPRISE_SCHEMA, required: false },
-      { schema: FLOWPLAN_USER_SCHEMA, required: false },
+      { schema: UNPAUSE_USER_SCHEMA, required: false },
     ],
     meta: { resourceType: "ResourceType", location: `${scimBase()}/ResourceTypes/User` },
   },
@@ -738,9 +738,9 @@ const schemas = () => [
     meta: { resourceType: "Schema", location: `${scimBase()}/Schemas/${USER_SCHEMA}` },
   },
   {
-    id: FLOWPLAN_USER_SCHEMA,
-    name: "FlowplanUser",
-    description: "Flowplan's request-only options for creating users",
+    id: UNPAUSE_USER_SCHEMA,
+    name: "UnpauseUser",
+    description: "Unpause's request-only options for creating users",
     attributes: [
       attribute("linkExisting", {
         type: "boolean",
@@ -749,7 +749,7 @@ const schemas = () => [
         description: "Only link an existing account with this confirmed e-mail address; never create one (404 without).",
       }),
     ],
-    meta: { resourceType: "Schema", location: `${scimBase()}/Schemas/${FLOWPLAN_USER_SCHEMA}` },
+    meta: { resourceType: "Schema", location: `${scimBase()}/Schemas/${UNPAUSE_USER_SCHEMA}` },
   },
   {
     id: GROUP_SCHEMA,

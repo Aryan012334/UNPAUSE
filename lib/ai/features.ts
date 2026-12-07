@@ -173,7 +173,7 @@ export type AiStatus = {
   scope: "all" | "selected";
   // Pages of this workspace (visible to the person) the AI may not read.
   excludedPages: string[];
-  // Apple's on-device model in the Flowplan apps (lib/ai/device.ts): the
+  // Apple's on-device model in the Unpause apps (lib/ai/device.ts): the
   // features that may run there for this person, how they want it, and the
   // pages it may not read (end-to-end encrypted ones it may: nothing leaves
   // the device). null: not at all – switched off by the administration or

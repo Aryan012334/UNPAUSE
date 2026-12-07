@@ -64,7 +64,7 @@ async function store(
   // Writes the file inside the transaction (null: it is in place already).
   write: ((path: string) => void) | null,
 ) {
-  const dir = resolve(process.env.FLOWPLAN_DATA_DIR || "./data", "uploads"),
+  const dir = resolve(process.env.UNPAUSE_DATA_DIR || "./data", "uploads"),
     path = resolve(dir, file.id);
   mkdirSync(dir, { recursive: true });
   // The id of the page the file now belongs to.

@@ -5,8 +5,8 @@
 // confirmed it; after a lost connection the queue goes on by itself, and
 // before "finish" the server is asked which pieces it has.
 //
-// System sound (desktop app, flowplan-desktop's preload): window.
-// FlowplanDesktop.systemAudio says whether it works on this computer;
+// System sound (desktop app, unpause-desktop's preload): window.
+// UnpauseDesktop.systemAudio says whether it works on this computer;
 // armSystemAudio() makes the next getDisplayMedia answer without a picker
 // with the loopback audio (and a screen video track this page stops at
 // once). On macOS a missing "Screen & System Audio Recording" permission
@@ -31,7 +31,7 @@ type Bridge = {
   systemAudio?: { supported: boolean; platform?: string; needsPermission?: boolean; reason?: string };
   armSystemAudio?: () => Promise<{ ok: boolean; reason?: string }>;
 };
-const bridge = () => (typeof window === "undefined" ? null : ((window as unknown as { FlowplanDesktop?: Bridge }).FlowplanDesktop ?? null));
+const bridge = () => (typeof window === "undefined" ? null : ((window as unknown as { UnpauseDesktop?: Bridge }).UnpauseDesktop ?? null));
 
 // "browser": no desktop app; "update": an older desktop app; "permission",
 // "os-version", "platform" and others from the desktop app.
@@ -150,7 +150,7 @@ export class MeetingRecorder {
       pageId: string;
       rowId?: string | null;
       consent: boolean;
-      // The desktop app's system sound (window.FlowplanDesktop).
+      // The desktop app's system sound (window.UnpauseDesktop).
       system: boolean;
       // "browser": everyone in the call through the browser's screen sharing
       // (Chrome/Edge), instead of the desktop app's system sound.

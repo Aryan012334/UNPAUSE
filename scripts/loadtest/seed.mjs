@@ -1,5 +1,5 @@
 // db-dialect-scan: sqlite-only file – seeds the SQLite file of a test instance.
-// Seeds a Flowplan instance for the load test (scripts/loadtest/README.md).
+// Seeds a Unpause instance for the load test (scripts/loadtest/README.md).
 //
 // Content goes through the HTTP API as the first account (it becomes the
 // admin): spaces, documents with text, a task database with a few thousand
@@ -42,7 +42,7 @@ const { values: opt } = parseArgs({
   },
 });
 if (!opt.data && !opt.database) {
-  console.error("--data <FLOWPLAN_DATA_DIR of the instance> (or --database postgres://… --schema …) is required (accounts and sessions are written straight into the database).");
+  console.error("--data <UNPAUSE_DATA_DIR of the instance> (or --database postgres://… --schema …) is required (accounts and sessions are written straight into the database).");
   process.exit(2);
 }
 const origin = new URL(opt.url).origin;
@@ -64,7 +64,7 @@ async function call(path, { method = "GET", body, cookie = adminCookie } = {}) {
     body: body ? JSON.stringify(body) : undefined,
   });
   const set = response.headers.getSetCookie?.() || [];
-  for (const c of set) if (c.startsWith("flowplan_session=")) adminCookie = c.split(";")[0];
+  for (const c of set) if (c.startsWith("unpause_session=")) adminCookie = c.split(";")[0];
   const text = await response.text();
   if (!response.ok) throw new Error(`${method} ${path} ${body?.action || ""}: ${response.status} ${text.slice(0, 300)}`);
   return text ? JSON.parse(text) : null;
@@ -239,7 +239,7 @@ const store = await (async () => {
     };
     return { exec: (sql) => client.query(sql === "BEGIN IMMEDIATE" ? "BEGIN" : sql), run: (sql, ...p) => client.query(numbered(sql), p), close: () => client.end() };
   }
-  const sqlite = new DatabaseSync(resolve(opt.data, "flowplan.sqlite"));
+  const sqlite = new DatabaseSync(resolve(opt.data, "unpause.sqlite"));
   sqlite.exec("PRAGMA busy_timeout=10000");
   return { exec: async (sql) => sqlite.exec(sql), run: async (sql, ...p) => sqlite.prepare(sql).run(...p), close: async () => sqlite.close() };
 })();
@@ -253,7 +253,7 @@ try {
     await store.run("INSERT INTO members(workspace_id,user_id,role) VALUES(?,?,'editor')", workspaceId, uid);
     const session = randomBytes(32).toString("base64url");
     await store.run(
-      "INSERT INTO sessions(token,user_id,groups_json,expires,created_at,remember,sso,app,last_seen,agent) VALUES(?,?,'[]',?,?,0,0,0,?,'flowplan-loadtest')",
+      "INSERT INTO sessions(token,user_id,groups_json,expires,created_at,remember,sso,app,last_seen,agent) VALUES(?,?,'[]',?,?,0,0,0,?,'unpause-loadtest')",
       sha256(session),
       uid,
       now + 7 * 86400_000,
@@ -262,7 +262,7 @@ try {
     );
     const token = `fp_${randomBytes(30).toString("base64url")}`;
     await store.run("INSERT INTO api_tokens(id,user_id,name,scope,token_hash,prefix,created_at) VALUES(?,?,'loadtest','read',?,?,?)", randomUUID(), uid, sha256(token), token.slice(0, 10), now);
-    users.push({ id: uid, cookie: `flowplan_session=${session}`, token });
+    users.push({ id: uid, cookie: `unpause_session=${session}`, token });
   }
   await store.exec("COMMIT");
 } catch (e) {

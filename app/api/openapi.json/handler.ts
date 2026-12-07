@@ -11,7 +11,7 @@ export const dynamic = "force-dynamic";
 
 // The OpenAPI description of the API (lib/openapi.ts): for signed-in people
 // and API tokens, so tools and the SDK generators fetch it with a token.
-// Instances that want it public set FLOWPLAN_PUBLIC_API_DOCS=true; visitors
+// Instances that want it public set UNPAUSE_PUBLIC_API_DOCS=true; visitors
 // then see the major version only (lib/instance-disclosure.ts).
 export async function GET(request: Request) {
   const identity = await identityFromRequest(request);

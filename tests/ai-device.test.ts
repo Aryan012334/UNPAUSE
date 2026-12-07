@@ -97,12 +97,12 @@ test("the bridge is the iOS app's or the Mac app's, version 1 with all four func
   const { bridge } = fakeBridge();
   assert.equal(deviceBridge({}), null);
   assert.equal(deviceBridge(undefined), null);
-  assert.equal(deviceBridge({ FlowplanApp: { ai: bridge } }), bridge);
-  assert.equal(deviceBridge({ FlowplanDesktop: { ai: bridge } }), bridge);
-  assert.equal(deviceBridge({ FlowplanApp: {}, FlowplanDesktop: { ai: bridge } }), bridge);
-  assert.equal(deviceBridge({ FlowplanApp: { ai: { ...bridge, version: 2 } } }), null);
-  assert.equal(deviceBridge({ FlowplanApp: { ai: { ...bridge, stream: undefined } } }), null);
-  assert.equal(deviceBridge({ FlowplanApp: null }), null);
+  assert.equal(deviceBridge({ UnpauseApp: { ai: bridge } }), bridge);
+  assert.equal(deviceBridge({ UnpauseDesktop: { ai: bridge } }), bridge);
+  assert.equal(deviceBridge({ UnpauseApp: {}, UnpauseDesktop: { ai: bridge } }), bridge);
+  assert.equal(deviceBridge({ UnpauseApp: { ai: { ...bridge, version: 2 } } }), null);
+  assert.equal(deviceBridge({ UnpauseApp: { ai: { ...bridge, stream: undefined } } }), null);
+  assert.equal(deviceBridge({ UnpauseApp: null }), null);
   // Outside the apps (and in Node) there is none.
   assert.equal(deviceBridge(), null);
 });
@@ -111,7 +111,7 @@ test("availability is asked once, kept, asked again on request, and checked", as
   let asked = 0;
   const answers: unknown[] = [{ available: false, reason: "apple-intelligence-off" }, { available: true, languages: ["de", 5, "en"] }, null];
   const bridge = { ...fakeBridge().bridge, availability: async () => (asked++, answers.shift()) as DeviceAvailability };
-  const host = { FlowplanApp: { ai: bridge } };
+  const host = { UnpauseApp: { ai: bridge } };
   let changes = 0;
   const stop = subscribeDeviceAi(() => changes++);
   assert.deepEqual(deviceAiState(), { bridge: false, checked: false, availability: null });
@@ -134,7 +134,7 @@ test("availability is asked once, kept, asked again on request, and checked", as
   assert.equal(deviceReason(deviceAiState(), "de"), "no-app");
   // A rejecting availability is an error too.
   resetDeviceAi();
-  assert.deepEqual(await checkDeviceAi(false, { FlowplanApp: { ai: { ...bridge, availability: () => Promise.reject(new Error("x")) } } }), { available: false, reason: "error" });
+  assert.deepEqual(await checkDeviceAi(false, { UnpauseApp: { ai: { ...bridge, availability: () => Promise.reject(new Error("x")) } } }), { available: false, reason: "error" });
   // Every state has a line for the settings.
   for (const reason of ["unsupported-os", "device-not-eligible", "apple-intelligence-off", "model-not-ready", "unsupported-language", "error", "available", "checking", "no-app"] as const)
     assert.equal(DEVICE_REASON_TEXT[reason].length, 2);
@@ -331,7 +331,7 @@ test("summaries on the device: one guided step, long text in parts, the rest cut
 
 test("prompts for the small model: short, in the interface's language, within the context", () => {
   const de = deviceWritePrompt({ action: "improve", text: "Das ist ein Text mit Fehlern und er ist nicht gut.", locale: "de" });
-  assert.match(de.instructions, /^Du bist der Schreibassistent von Flowplan\. Korrigiere/);
+  assert.match(de.instructions, /^Du bist der Schreibassistent von Unpause\. Korrigiere/);
   assert.match(de.instructions, /Antworte auf Deutsch\.$/);
   assert.match(de.prompt, /^Text:\nDas ist ein Text/);
   assert.equal(de.temperature, 0.1);

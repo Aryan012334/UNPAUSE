@@ -7,8 +7,8 @@ import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { Identity } from "../lib/types";
-process.env.FLOWPLAN_DATA_DIR = mkdtempSync(join(tmpdir(), "flowplan-sso-groups-"));
-process.env.APP_URL = "https://flowplan.example.test";
+process.env.UNPAUSE_DATA_DIR = mkdtempSync(join(tmpdir(), "unpause-sso-groups-"));
+process.env.APP_URL = "https://unpause.example.test";
 delete process.env.OIDC_GROUPS_CLAIM;
 delete process.env.OIDC_ADMIN_GROUP;
 const { id, one, run } = await import("../lib/db");
@@ -41,9 +41,9 @@ test("the claim: present, empty, missing, and as a dot path", () => {
 
 test("a sign-in is stored with time, claim and the admin group; the next replaces it", async () => {
   const uid = await user("kc");
-  await r.recordSsoGroups(uid, ["staff", "flowplan-admins"], { claim: "groups", missing: false }, 1_000);
+  await r.recordSsoGroups(uid, ["staff", "unpause-admins"], { claim: "groups", missing: false }, 1_000);
   let got = await reportOf(uid);
-  assert.deepEqual(got, { userId: uid, at: 1_000, claim: "groups", claimMissing: false, groups: ["staff", "flowplan-admins"], groupCount: 2, adminGroup: "flowplan-admins", hasAdminGroup: true });
+  assert.deepEqual(got, { userId: uid, at: 1_000, claim: "groups", claimMissing: false, groups: ["staff", "unpause-admins"], groupCount: 2, adminGroup: "unpause-admins", hasAdminGroup: true });
   // Keycloak with "Full group path": a leading slash – compared exactly, not an admin.
   process.env.OIDC_ADMIN_GROUP = "AdminGroup";
   try {
@@ -81,7 +81,7 @@ test("the claim missing from token and userinfo is noted; unknown without the pr
 test("bounded: at most 100 groups of at most 200 characters; the admin group counts from all", async () => {
   const uid = await user("many");
   const groups = Array.from({ length: 150 }, (_, i) => `g${i}-${"x".repeat(300)}`);
-  groups.push("flowplan-admins");
+  groups.push("unpause-admins");
   await r.recordSsoGroups(uid, groups, { claim: "groups", missing: false });
   const got = (await reportOf(uid))!;
   assert.equal(got.groups.length, r.MAX_REPORTED_GROUPS);

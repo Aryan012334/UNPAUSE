@@ -4,7 +4,7 @@ import { test, after } from "node:test";
 import assert from "node:assert/strict";
 import { Window } from "happy-dom";
 
-const win = new Window({ url: "https://flowplan.test/" });
+const win = new Window({ url: "https://unpause.test/" });
 after(async () => {
   await win.happyDOM.close();
 });

@@ -45,7 +45,7 @@ type Element = {
   appendChild(child: Element): Element;
   addEventListener(type: string, listener: () => void): void;
 };
-const ORIGIN = "https://flowplan.example.test";
+const ORIGIN = "https://unpause.example.test";
 function element(localName: string, attrs: Record<string, string> = {}): Element {
   const el: Element = {
     localName,
@@ -104,7 +104,7 @@ function page({
     addEventListener: (type: string, listener: (event: unknown) => void) => listeners.set(type, [...(listeners.get(type) || []), listener]),
     setTimeout: (callback: () => void, ms = 0) => (ms < 5000 ? timers.push(callback) : 0),
     clearTimeout() {},
-    getComputedStyle: () => ({ getPropertyValue: (name: string) => (styled && name === "--flowplan-styles" ? " 1" : "") }),
+    getComputedStyle: () => ({ getPropertyValue: (name: string) => (styled && name === "--unpause-styles" ? " 1" : "") }),
     location: {
       get href() {
         return state.url;
@@ -146,12 +146,12 @@ function page({
     String,
     Date: { now: () => clock.now },
     JSON,
-    ...(app ? { FlowplanApp: app } : {}),
-    ...(desktop ? { FlowplanDesktop: { clearCache: async () => (desktopCleared.push(clock.now), true) } } : {}),
+    ...(app ? { UnpauseApp: app } : {}),
+    ...(desktop ? { UnpauseDesktop: { clearCache: async () => (desktopCleared.push(clock.now), true) } } : {}),
     document: {
       visibilityState: "visible",
       documentElement: root,
-      querySelector: (selector: string) => (selector.includes("flowplan-offline-copy") ? (copy ? element("meta") : null) : null),
+      querySelector: (selector: string) => (selector.includes("unpause-offline-copy") ? (copy ? element("meta") : null) : null),
       querySelectorAll: (selector: string) => (selector.includes("stylesheet") ? [sheet] : []),
       getElementById: (id: string) => root.children.find((child) => child.id === id) || null,
       createElement: (name: string) => element(name),
@@ -182,7 +182,7 @@ function page({
     fire("load");
     await flush();
   };
-  const message = () => root.children.find((child) => child.id === "flowplan-stale");
+  const message = () => root.children.find((child) => child.id === "unpause-stale");
   const visibility = async (to: "hidden" | "visible") => {
     (window.document as { visibilityState: string }).visibilityState = to;
     fire("visibilitychange");
@@ -193,8 +193,8 @@ function page({
 
 test("a page without its styles loads the live page once, past the stored copy", async () => {
   const caches = new Map([
-    ["flowplan-data-v1", new Set(["/", "/api/bootstrap"])],
-    ["flowplan-static-A", new Set(["/_next/static/chunks/app.css"])],
+    ["unpause-data-v1", new Set(["/", "/api/bootstrap"])],
+    ["unpause-static-A", new Set(["/_next/static/chunks/app.css"])],
   ]);
   const p = page({ styled: false, sheetLoaded: false, caches });
   await p.load();
@@ -203,10 +203,10 @@ test("a page without its styles loads the live page once, past the stored copy",
   assert.equal(target.pathname, "/");
   assert.ok(target.searchParams.has(FRESH_PARAM));
   // The stored page of the older build goes, its data stays.
-  assert.deepEqual([...caches.get("flowplan-data-v1")!], ["/api/bootstrap"]);
-  assert.ok(caches.has("flowplan-static-A"));
+  assert.deepEqual([...caches.get("unpause-data-v1")!], ["/api/bootstrap"]);
+  assert.ok(caches.has("unpause-static-A"));
   assert.ok(Number(p.stored.get(HEAL_KEY)) > 0);
-  // The app (flowplan-app) hears it.
+  // The app (unpause-app) hears it.
   assert.deepEqual(p.posted, [{ type: "staleCopy", build: "A", clear: false }]);
   assert.equal(p.message(), undefined);
 });
@@ -449,7 +449,7 @@ test("#539: inside the app the message offers the app's server switcher", async 
   const browser = page({ styled: false, server: null });
   await browser.load();
   assert.deepEqual(labels(browser), ["Neu laden", "Zwischenspeicher leeren"]);
-  const desktop = page({ styled: false, server: null, desktop: true, agent: "Mozilla/5.0 FlowplanDesktop/1.4.0 Electron/38" });
+  const desktop = page({ styled: false, server: null, desktop: true, agent: "Mozilla/5.0 UnpauseDesktop/1.4.0 Electron/38" });
   await desktop.load();
   assert.deepEqual(labels(desktop), ["Neu laden", "Zwischenspeicher leeren"]);
 
@@ -478,10 +478,10 @@ test("#539: inside the app the message offers the app's server switcher", async 
 
   // Apps without either: the link every version opens; the user agent alone
   // tells the app (the bridge comes only with the instance's own pages).
-  const oldest = page({ styled: false, server: null, agent: "Mozilla/5.0 (iPhone) FlowplanMobile/1.0.3" });
+  const oldest = page({ styled: false, server: null, agent: "Mozilla/5.0 (iPhone) UnpauseMobile/1.0.3" });
   await oldest.load();
   switcher(oldest)!.listeners.get("click")![0]();
-  assert.deepEqual(oldest.assigned, ["flowplan://change-server"]);
+  assert.deepEqual(oldest.assigned, ["unpause://change-server"]);
   assert.equal(oldest.replaced.length, 0);
 });
 
@@ -538,20 +538,20 @@ function worker({ network, stored }: { network: (path: string) => Response | Err
     return answers[0];
   };
 }
-const MARKER = { "/__flowplan-offline": new Response(JSON.stringify({ user: "u", app: { build: "A" } })) };
+const MARKER = { "/__unpause-offline": new Response(JSON.stringify({ user: "u", app: { build: "A" } })) };
 const pageA = `<html><head><link rel="stylesheet" href="/_next/static/chunks/a.css"/><script src="/_next/static/chunks/a.js" async=""></script></head><body></body></html>`;
 const html = (body: string) => new Response(body, { headers: { "content-type": "text/html" } });
 
 test("the service worker fills files of an older build from the copy instead of a 404", async () => {
   const handle = worker({
     network: (path) => (path === "/_next/static/chunks/a.css" ? new Response("gone", { status: 404 }) : new Response("new")),
-    stored: { "flowplan-settings": MARKER, "flowplan-static-A": { "/_next/static/chunks/a.css": new Response(":root{--flowplan-styles:1}") } },
+    stored: { "unpause-settings": MARKER, "unpause-static-A": { "/_next/static/chunks/a.css": new Response(":root{--unpause-styles:1}") } },
   });
   const css = await handle("/_next/static/chunks/a.css");
   assert.equal(css.status, 200);
-  assert.equal(await css.text(), ":root{--flowplan-styles:1}");
+  assert.equal(await css.text(), ":root{--unpause-styles:1}");
   // Not in the copy: the server's answer as it is.
-  const missing = worker({ network: () => new Response("gone", { status: 404 }), stored: { "flowplan-settings": MARKER } });
+  const missing = worker({ network: () => new Response("gone", { status: 404 }), stored: { "unpause-settings": MARKER } });
   assert.equal((await missing("/_next/static/chunks/b.js")).status, 404);
 });
 
@@ -560,9 +560,9 @@ test("offline the service worker shows the stored page only with all its files",
   const complete = worker({
     network: offline,
     stored: {
-      "flowplan-settings": MARKER,
-      "flowplan-data-v1": { "/": html(pageA) },
-      "flowplan-static-A": { "/_next/static/chunks/a.css": new Response("css"), "/_next/static/chunks/a.js": new Response("js") },
+      "unpause-settings": MARKER,
+      "unpause-data-v1": { "/": html(pageA) },
+      "unpause-static-A": { "/_next/static/chunks/a.css": new Response("css"), "/_next/static/chunks/a.js": new Response("js") },
     },
   });
   assert.equal(await (await complete("/", "navigate")).text(), pageA);
@@ -571,14 +571,14 @@ test("offline the service worker shows the stored page only with all its files",
   const incomplete = worker({
     network: offline,
     stored: {
-      "flowplan-settings": MARKER,
-      "flowplan-data-v1": { "/": html(pageA) },
-      "flowplan-static-A": { "/_next/static/chunks/a.js": new Response("js") },
+      "unpause-settings": MARKER,
+      "unpause-data-v1": { "/": html(pageA) },
+      "unpause-static-A": { "/_next/static/chunks/a.js": new Response("js") },
     },
   });
   await assert.rejects(incomplete("/", "navigate"), /Failed to fetch/);
   // Online the live page, always.
-  const online = worker({ network: () => html("live"), stored: { "flowplan-settings": MARKER, "flowplan-data-v1": { "/": html(pageA) } } });
+  const online = worker({ network: () => html("live"), stored: { "unpause-settings": MARKER, "unpause-data-v1": { "/": html(pageA) } } });
   assert.equal(await (await online("/", "navigate")).text(), "live");
 });
 
@@ -587,7 +587,7 @@ test("every page and answer names the running build", () => {
   assert.match(layout, /<meta name=\{BUILD_META\} content=\{build\} \/>/);
   assert.match(layout, /<script nonce=\{nonce\} dangerouslySetInnerHTML=\{\{ __html: selfHealScript\(build\) \}\} \/>/);
   assert.match(readFileSync("proxy.ts", "utf8"), /response\.headers\.set\(BUILD_HEADER, build\)/);
-  assert.match(readFileSync("app/globals.css", "utf8"), /--flowplan-styles: 1;/);
+  assert.match(readFileSync("app/globals.css", "utf8"), /--unpause-styles: 1;/);
   // The script survives a build id with quotes or a closing tag.
   assert.ok(!selfHealScript('x"</script>').includes("</script>"));
 });

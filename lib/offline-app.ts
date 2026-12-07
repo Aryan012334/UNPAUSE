@@ -9,7 +9,7 @@
 // - Pictures of the copy (<img src="/api/files/…">) that fail to load are
 //   shown from it.
 // The app's own files of a stored page load through the app's bridge
-// (src/offline/loader.ts in flowplan-app), before any of this runs.
+// (src/offline/loader.ts in unpause-app), before any of this runs.
 import { offlineKind } from "./offline-kind";
 import {
   DATA_CACHE,
@@ -22,7 +22,7 @@ import {
   type OfflineStore,
 } from "./offline-store";
 
-const OFFLINE_HEADER = "x-flowplan-offline";
+const OFFLINE_HEADER = "x-unpause-offline";
 
 export type AppOfflineFetch = {
   fetch: typeof fetch;

@@ -8,7 +8,7 @@ import { NODE_CATEGORIES, isTrigger } from "@/lib/workflows/catalog";
 import { CATEGORY_TEXT, PALETTE, useStableT } from "./model";
 import { NodeIcon } from "./node-icon";
 
-export const DRAG_TYPE = "application/x-flowplan-node";
+export const DRAG_TYPE = "application/x-unpause-node";
 
 export function Palette({ onPick, autoFocus = false, triggers = true, compact = false }: { onPick: (type: string) => void; autoFocus?: boolean; triggers?: boolean; compact?: boolean }) {
   const t = useStableT();

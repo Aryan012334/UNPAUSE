@@ -5,7 +5,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { Identity } from "../lib/types";
 
-process.env.FLOWPLAN_DATA_DIR = mkdtempSync(join(tmpdir(), "flowplan-survey-"));
+process.env.UNPAUSE_DATA_DIR = mkdtempSync(join(tmpdir(), "unpause-survey-"));
 const { id, run, one, all: rowsOf } = await import("../lib/db");
 const { command, database, bootstrap, rows } = await import("../lib/api");
 const { createWorkspace } = await import("../lib/seed");
@@ -190,8 +190,8 @@ test("form follow-ups: confirmation e-mail, team notification, hidden answers dr
     await saveFormSubmission(page, owner, { title: "Ohne", kind: "Lob" });
     assert.equal((await mails()).length, count);
     // With the customer portal the link goes into the confirmation.
-    assert.equal(await confirmFormAnswer(page, null, { title: "Lee", mail: "lee@example.com" }, { ticketUrl: "https://flowplan.test/ticket/abc" }), true);
-    assert.match((await mails()).at(-1)!.text, /https:\/\/flowplan\.test\/ticket\/abc/);
+    assert.equal(await confirmFormAnswer(page, null, { title: "Lee", mail: "lee@example.com" }, { ticketUrl: "https://unpause.test/ticket/abc" }), true);
+    assert.match((await mails()).at(-1)!.text, /https:\/\/unpause\.test\/ticket\/abc/);
     // Per recipient: at most five an hour.
     for (let i = 0; i < 6; i++) await confirmFormAnswer(page, null, { mail: "flood@example.com" });
     assert.equal((await mails()).filter((m) => m.recipient === "flood@example.com").length, 5);

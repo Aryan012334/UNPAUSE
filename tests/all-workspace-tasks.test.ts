@@ -10,9 +10,9 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { Identity } from "../lib/types";
 import { sqliteOnly } from "./helpers/backend";
-process.env.FLOWPLAN_DATA_DIR = mkdtempSync(join(tmpdir(), "flowplan-all-tasks-"));
+process.env.UNPAUSE_DATA_DIR = mkdtempSync(join(tmpdir(), "unpause-all-tasks-"));
 // Counts the SQL statements (lib/runtime-metrics.ts).
-process.env.FLOWPLAN_METRICS_LOOP = "1";
+process.env.UNPAUSE_METRICS_LOOP = "1";
 const { run, id } = await import("../lib/db");
 const { startRuntimeMetrics } = await import("../lib/runtime-metrics");
 const { createWorkspace } = await import("../lib/seed");
@@ -144,7 +144,7 @@ test("caps: records per call, workspaces per request", async () => {
   assert.equal(result.workspacesLimited, true);
 });
 
-const statements = () => (globalThis as { flowplanRuntimeMetrics?: { sqlCount: number } }).flowplanRuntimeMetrics!.sqlCount;
+const statements = () => (globalThis as { unpauseRuntimeMetrics?: { sqlCount: number } }).unpauseRuntimeMetrics!.sqlCount;
 test("20 workspaces: the same few statements per workspace, none per task", { skip: sqliteOnly }, async () => {
   const dora = await person("Dora");
   const seed = async (n: number) => {

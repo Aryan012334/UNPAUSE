@@ -55,7 +55,7 @@ const ANSWER = [
 ];
 
 function db() {
-  const d = new DatabaseSync(join(process.env.FLOWPLAN_DATA_DIR!, "flowplan.sqlite"));
+  const d = new DatabaseSync(join(process.env.UNPAUSE_DATA_DIR!, "unpause.sqlite"));
   d.exec("PRAGMA busy_timeout=5000;");
   return d;
 }
@@ -106,7 +106,7 @@ async function shoot(page: Page, panel: Locator, name: string) {
 }
 
 test("Ask AI: greeting, suggestions that fit, the composer's pills and sending a suggestion", async ({ page }, info) => {
-  test.skip(!process.env.FLOWPLAN_DATA_DIR, "Needs the isolated test data directory");
+  test.skip(!process.env.UNPAUSE_DATA_DIR, "Needs the isolated test data directory");
   const phone = info.project.name === "mobile";
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
@@ -233,7 +233,7 @@ test("Ask AI: greeting, suggestions that fit, the composer's pills and sending a
 });
 
 test("Ask AI: an error shows in the conversation with a retry", async ({ page }, info) => {
-  test.skip(!process.env.FLOWPLAN_DATA_DIR, "Needs the isolated test data directory");
+  test.skip(!process.env.UNPAUSE_DATA_DIR, "Needs the isolated test data directory");
   test.skip(info.project.name === "mobile", "The same on phones");
   const tag = `${Date.now()}`;
   const { mock, plan } = await setup(page, tag);

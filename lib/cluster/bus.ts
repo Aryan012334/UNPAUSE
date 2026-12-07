@@ -8,7 +8,7 @@
 // stays the source of truth, and a missed message is caught up by the
 // clients' "check" (they fetch the current state).
 //
-// Several processes on one host (FLOWPLAN_PROCESSES, scripts/processes.mjs,
+// Several processes on one host (UNPAUSE_PROCESSES, scripts/processes.mjs,
 // lib/cluster/processes.ts): the same messages go over the IPC channel to
 // the supervisor, which hands them to the other processes – the same
 // semantics (best effort, `origin` passed to the handlers, the sender
@@ -33,9 +33,9 @@ type State = {
   failed: number;
   ipc: boolean;
 };
-const holder = globalThis as unknown as { flowplanBus?: State };
+const holder = globalThis as unknown as { unpauseBus?: State };
 const state = (): State =>
-  (holder.flowplanBus ??= { commands: null, subscriber: null, handlers: new Map(), subscribed: null, published: 0, received: 0, failed: 0, ipc: false });
+  (holder.unpauseBus ??= { commands: null, subscriber: null, handlers: new Map(), subscribed: null, published: 0, received: 0, failed: 0, ipc: false });
 
 const busChannel = () => `${redisPrefix()}bus`;
 
@@ -44,11 +44,11 @@ export function redis(): RedisClient {
   const s = state();
   const url = process.env.REDIS_URL?.trim();
   if (!url) throw new Error("REDIS_URL is not set");
-  return (s.commands ??= new RedisClient(url, { name: `flowplan:${instanceId()}` }));
+  return (s.commands ??= new RedisClient(url, { name: `unpause:${instanceId()}` }));
 }
 function subscriber(): RedisClient {
   const s = state();
-  return (s.subscriber ??= new RedisClient(process.env.REDIS_URL!.trim(), { subscriber: true, name: `flowplan-sub:${instanceId()}` }));
+  return (s.subscriber ??= new RedisClient(process.env.REDIS_URL!.trim(), { subscriber: true, name: `unpause-sub:${instanceId()}` }));
 }
 
 // Starts listening to the other instances (cluster mode; idempotent).

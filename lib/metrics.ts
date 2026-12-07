@@ -16,7 +16,7 @@
 // AI details name a workspace and a person by id – counts only, never a
 // prompt or an answer – and are shown to administrators only.
 //
-// Switched off with FLOWPLAN_METRICS=off (nothing is collected, the switch in
+// Switched off with UNPAUSE_METRICS=off (nothing is collected, the switch in
 // the administration is locked) or by an administrator (Administration →
 // Überwachung → Statistik).
 import { statfsSync } from "node:fs";
@@ -79,15 +79,15 @@ type State = {
 };
 export type AiPing = { ok: boolean; ms: number | null; error: string | null; at: number };
 
-const envOff = () => /^(off|false|0|no)$/i.test(process.env.FLOWPLAN_METRICS?.trim() || "");
+const envOff = () => /^(off|false|0|no)$/i.test(process.env.UNPAUSE_METRICS?.trim() || "");
 const floorTo = (ms: number, step: number) => Math.floor(ms / step) * step;
 const emptyHist = () => new Array<number>(LATENCY_BUCKETS.length).fill(0);
 const SETTING_KEY = "metrics";
 
 // Shared by every module instance (route handlers, instrumentation).
-const holder = globalThis as unknown as { flowplanMetrics?: State };
+const holder = globalThis as unknown as { unpauseMetrics?: State };
 function state(): State {
-  return (holder.flowplanMetrics ??= {
+  return (holder.unpauseMetrics ??= {
     enabled: !envOff(),
     current: null,
     done: [],
@@ -532,7 +532,7 @@ export async function forgetAiPerson(userId: string) {
 }
 
 export function dataDir() {
-  return resolve(/* turbopackIgnore: true */ process.env.FLOWPLAN_DATA_DIR || "./data");
+  return resolve(/* turbopackIgnore: true */ process.env.UNPAUSE_DATA_DIR || "./data");
 }
 // Size and free space of the volume that holds the data (null: unknown).
 export function diskUsage(): { total: number; free: number } | null {

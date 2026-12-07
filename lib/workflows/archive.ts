@@ -31,7 +31,7 @@ export async function workflowArchive(pageId: string): Promise<WorkflowArchive> 
   return { graph, status: wf?.status ?? "draft", versions: versions.map((v) => ({ number: v.number, graph: JSON.parse(v.graph), note: v.note, activatedAt: v.activated_at })) };
 }
 
-// The draft for exports (Markdown ZIP: .flowplan-workflow.json).
+// The draft for exports (Markdown ZIP: .unpause-workflow.json).
 export async function workflowExportGraph(page: { id: string }) {
   return (await workflowArchive(page.id)).graph as ReturnType<typeof draftGraph>;
 }

@@ -123,7 +123,7 @@ const midnight = (now: number) => {
   d.setHours(0, 0, 0, 0);
   return d.getTime();
 };
-// Different people who used Flowplan since `since`: the app's pings
+// Different people who used Unpause since `since`: the app's pings
 // (lib/user-activity.ts), else a request of one of their sessions.
 export const activeSince = async (since: number) =>
   Number(
@@ -204,7 +204,7 @@ const MEDIA: [string, string][] = [
     "(mime='application/pdf' OR mime LIKE 'text/%' OR mime LIKE '%officedocument%' OR mime LIKE '%msword%' OR mime LIKE '%ms-excel%' OR mime LIKE '%ms-powerpoint%' OR mime LIKE '%opendocument%' OR mime LIKE '%rtf%')",
   ],
 ];
-const cache = globalThis as unknown as { flowplanMonitoringStorage?: { at: number; value: Awaited<ReturnType<typeof storageBlockUncached>> } };
+const cache = globalThis as unknown as { unpauseMonitoringStorage?: { at: number; value: Awaited<ReturnType<typeof storageBlockUncached>> } };
 async function storageBlockUncached(now: number) {
   const metrics = await instanceMetrics();
   const byType: { key: string; bytes: number; files?: number }[] = [{ key: "database", bytes: metrics.databaseBytes }];
@@ -232,10 +232,10 @@ async function storageBlockUncached(now: number) {
   };
 }
 export async function monitoringStorage(now = Date.now()) {
-  const c = cache.flowplanMonitoringStorage;
+  const c = cache.unpauseMonitoringStorage;
   if (c && now - c.at < MINUTE && now >= c.at) return c.value;
   const value = await storageBlockUncached(now);
-  cache.flowplanMonitoringStorage = { at: now, value };
+  cache.unpauseMonitoringStorage = { at: now, value };
   return value;
 }
 
@@ -468,16 +468,16 @@ async function glanceUncached(now: number, statistics: boolean) {
     },
   };
 }
-const glanceCache = globalThis as unknown as { flowplanMonitoringGlance?: { at: number; statistics: boolean; value: Awaited<ReturnType<typeof glanceUncached>> } };
+const glanceCache = globalThis as unknown as { unpauseMonitoringGlance?: { at: number; statistics: boolean; value: Awaited<ReturnType<typeof glanceUncached>> } };
 export async function monitoringGlance(now = Date.now(), statistics = true) {
-  const c = glanceCache.flowplanMonitoringGlance;
+  const c = glanceCache.unpauseMonitoringGlance;
   if (c && c.statistics === statistics && now - c.at < MINUTE && now >= c.at) return c.value;
   const value = await glanceUncached(now, statistics);
-  glanceCache.flowplanMonitoringGlance = { at: now, statistics, value };
+  glanceCache.unpauseMonitoringGlance = { at: now, statistics, value };
   return value;
 }
 export function forgetMonitoringGlance() {
-  delete glanceCache.flowplanMonitoringGlance;
+  delete glanceCache.unpauseMonitoringGlance;
 }
 
 // The start page's live panels (?view=live): the live answer and the

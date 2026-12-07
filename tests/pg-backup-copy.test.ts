@@ -6,7 +6,7 @@ import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
-process.env.FLOWPLAN_DATA_DIR = mkdtempSync(join(tmpdir(), "flowplan-pg-copy-"));
+process.env.UNPAUSE_DATA_DIR = mkdtempSync(join(tmpdir(), "unpause-pg-copy-"));
 const { copyLine, ForeignObjectsError } = await import("../lib/pg-backup");
 
 const all = { keep: null, fields: 3, skip: false };

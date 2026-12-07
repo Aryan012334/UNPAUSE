@@ -1,10 +1,10 @@
 // One server of the browser specs' build (scripts/build-e2e.mjs) on an
 // empty data directory: playwright.config.ts starts one per worker with
-// TEST_SERVERS=n (PORT, FLOWPLAN_DATA_DIR and APP_URL from there). Its log
+// TEST_SERVERS=n (PORT, UNPAUSE_DATA_DIR and APP_URL from there). Its log
 // goes to a file next to the data directory (<data dir>.log), for CI to show
 // when a spec failed.
-// Usage: PORT=3800 FLOWPLAN_DATA_DIR=/tmp/flowplan-inline-e2e.x node scripts/e2e-server.mjs
-// FLOWPLAN_PROCESSES=3 runs it as three processes behind the port
+// Usage: PORT=3800 UNPAUSE_DATA_DIR=/tmp/unpause-inline-e2e.x node scripts/e2e-server.mjs
+// UNPAUSE_PROCESSES=3 runs it as three processes behind the port
 // (scripts/processes.mjs), as the image does with that setting.
 import { spawn } from "node:child_process";
 import { appendFileSync, existsSync, mkdirSync, openSync, readFileSync, rmSync } from "node:fs";
@@ -13,10 +13,10 @@ import { join } from "node:path";
 
 const root = process.cwd();
 const app = join(root, ".next-e2e/standalone");
-const data = process.env.FLOWPLAN_DATA_DIR;
+const data = process.env.UNPAUSE_DATA_DIR;
 const port = process.env.PORT;
 if (!data || !port) {
-  console.error("PORT and FLOWPLAN_DATA_DIR are required.");
+  console.error("PORT and UNPAUSE_DATA_DIR are required.");
   process.exit(2);
 }
 if (!existsSync(join(app, "server.js"))) {
@@ -41,9 +41,9 @@ const releases = createServer((req, res) => {
   res.end(body || '{"message":"Not Found"}');
 });
 await new Promise((resolve) => releases.listen(0, "127.0.0.1", resolve));
-const releasesUrl = `http://127.0.0.1:${releases.address().port}/repos/yannicschuller/flowplan/releases/latest`;
+const releasesUrl = `http://127.0.0.1:${releases.address().port}/repos/Aryan012334/UNPAUSE/releases/latest`;
 const origin = `http://127.0.0.1:${port}`;
-const several = !["", "1"].includes(String(process.env.FLOWPLAN_PROCESSES ?? "").trim());
+const several = !["", "1"].includes(String(process.env.UNPAUSE_PROCESSES ?? "").trim());
 const child = spawn(process.execPath, several ? [join(root, "scripts/processes.mjs"), "server.js"] : ["server.js"], {
   cwd: app,
   env: {
@@ -52,16 +52,16 @@ const child = spawn(process.execPath, several ? [join(root, "scripts/processes.m
     HOSTNAME: "127.0.0.1",
     PORT: port,
     APP_URL: process.env.APP_URL || origin,
-    FLOWPLAN_DATA_DIR: data,
+    UNPAUSE_DATA_DIR: data,
     NEXT_TELEMETRY_DISABLED: "1",
     // The runtime half of the demo sign-in's switch (lib/e2e-build.ts).
-    FLOWPLAN_E2E_DEMO: "1",
+    UNPAUSE_E2E_DEMO: "1",
     // The update check asks the stand-in above, never GitHub.
-    FLOWPLAN_UPDATE_URL: process.env.FLOWPLAN_UPDATE_URL || releasesUrl,
+    UNPAUSE_UPDATE_URL: process.env.UNPAUSE_UPDATE_URL || releasesUrl,
     // The BookStack import's spec asks a mock on 127.0.0.1 (#329).
-    FLOWPLAN_IMPORT_ALLOW_PRIVATE: "true",
+    UNPAUSE_IMPORT_ALLOW_PRIVATE: "true",
     // The CalDAV calendar sync's spec connects to a mock on 127.0.0.1 (#460).
-    FLOWPLAN_CALDAV_ALLOW_PRIVATE: "true",
+    UNPAUSE_CALDAV_ALLOW_PRIVATE: "true",
     // Idle connections stay open for 65 s instead of Node's 5 s. The specs'
     // API requests (page.request) reuse connections; one sent just as the
     // server closed its connection after 5 s idle failed with "read

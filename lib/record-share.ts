@@ -112,13 +112,13 @@ async function chosenFields(rowId: string) {
   }
 }
 // In the record page's order (#305): a shared record lists its properties
-// as the record does inside Flowplan.
+// as the record does inside Unpause.
 const databaseFields = async (pageId: string): Promise<Field[]> => {
   const db = await one<{ fields: string; record_layout: string | null }>("SELECT fields,record_layout FROM databases WHERE page_id=?", pageId);
   const fields = JSON.parse(String(db?.fields || "[]")) as Field[];
   return orderRecordFields(fields, parseRecordLayout(db?.record_layout).order);
 };
-// Where the shared record shows its sub-pages (#449), as inside Flowplan.
+// Where the shared record shows its sub-pages (#449), as inside Unpause.
 export async function recordSubPagesPlace(pageId: string) {
   const db = await one<{ record_layout: string | null }>("SELECT record_layout FROM databases WHERE page_id=?", pageId);
   return parseRecordLayout(db?.record_layout).subpages;

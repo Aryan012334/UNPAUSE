@@ -18,12 +18,12 @@ import { poolStats } from "./db-driver";
 import { workerPoolState } from "./worker-pool";
 import { mapAsync } from "./each-async";
 
-// Storage quota in MB: per-workspace override or FLOWPLAN_WORKSPACE_QUOTA_MB;
+// Storage quota in MB: per-workspace override or UNPAUSE_WORKSPACE_QUOTA_MB;
 // 0 or unset means unlimited.
 export async function defaultQuotaMb() {
   const stored = (await instanceSettings()).defaultQuotaMb;
   if (stored !== null) return stored;
-  const value = Number(process.env.FLOWPLAN_WORKSPACE_QUOTA_MB || 0);
+  const value = Number(process.env.UNPAUSE_WORKSPACE_QUOTA_MB || 0);
   return Number.isFinite(value) && value > 0 ? Math.floor(value) : 0;
 }
 export async function workspaceBytes(workspaceId: string) {
@@ -101,7 +101,7 @@ function fileSize(path: string) {
 // shared=false (the metrics of a cluster pod that does not lead): only what
 // belongs to this process, no counts from the database.
 export async function instanceMetrics(options: { shared?: boolean } = {}) {
-  const dir = resolve(/*turbopackIgnore: true*/ process.env.FLOWPLAN_DATA_DIR || "./data");
+  const dir = resolve(/*turbopackIgnore: true*/ process.env.UNPAUSE_DATA_DIR || "./data");
   const shared = options.shared ?? true;
   const count = async (sql: string, ...args: (string | number)[]) =>
     shared ? Number((await one<{ n: number }>(sql, ...args))?.n || 0) : 0;
@@ -165,13 +165,13 @@ export async function setWorkspaceQuota(workspaceId: string, quotaMb: number | n
 // memory – each pod reports with its instance_id. The installation's
 // figures read from the database (pages, files, queues, workspaces …) only
 // the leader reports, so that a sum over the pods counts them once
-// (flowplan_metrics_shared says which pod it is).
+// (unpause_metrics_shared says which pod it is).
 export async function prometheusMetrics() {
   const cluster = clusterMode();
   const shared = !cluster || isLeader();
-  // Several processes on one host (FLOWPLAN_PROCESSES): a scrape reaches one
+  // Several processes on one host (UNPAUSE_PROCESSES): a scrape reaches one
   // of them; what is its own carries its number, the installation's figures
-  // are the same from each, and the supervisor's table (flowplan_host_*)
+  // are the same from each, and the supervisor's table (unpause_host_*)
   // covers all processes in every scrape.
   const own: Record<string, string> = { ...(cluster ? { instance_id: instanceId() } : {}), ...(multiProcess() ? { process: String(processIndex()) } : {}) };
   const m = await instanceMetrics({ shared }),
@@ -184,14 +184,14 @@ export async function prometheusMetrics() {
     perProcess = false,
   ) => {
     lines.push(
-      `# HELP flowplan_${name} ${help}`,
-      `# TYPE flowplan_${name} ${type}`,
+      `# HELP unpause_${name} ${help}`,
+      `# TYPE unpause_${name} ${type}`,
     );
     for (const [labels, value] of values) {
       const text = Object.entries(perProcess ? { ...own, ...labels } : labels)
         .map(([k, v]) => `${k}="${v.replace(/["\\\n]/g, "")}"`)
         .join(",");
-      lines.push(`flowplan_${name}${text ? `{${text}}` : ""} ${value}`);
+      lines.push(`unpause_${name}${text ? `{${text}}` : ""} ${value}`);
     }
   };
   const gauge = (name: string, help: string, value: number) =>
@@ -279,7 +279,7 @@ export async function prometheusMetrics() {
     );
   }
   if (cluster) {
-    // The process, always in cluster mode (FLOWPLAN_METRICS_LOOP adds the
+    // The process, always in cluster mode (UNPAUSE_METRICS_LOOP adds the
     // event loop and the same figures below for a single container).
     if (!runtimeMetricsOn) {
       const mem = process.memoryUsage(),
@@ -308,35 +308,35 @@ export async function prometheusMetrics() {
   const table = await processTable();
   if (table) {
     const rows = table.filter((p) => p.role !== "supervisor");
-    gauge("host_processes", "Flowplan processes the supervisor runs on this host (FLOWPLAN_PROCESSES).", rows.length);
+    gauge("host_processes", "Unpause processes the supervisor runs on this host (UNPAUSE_PROCESSES).", rows.length);
     gauge("host_processes_running", "Of them running now.", rows.filter((p) => p.running).length);
     const of = (p: (typeof table)[number]) => ({ process: String(p.index), role: p.role });
     metric("host_process_resident_memory_bytes", "Resident memory of each process of the host (0: the supervisor).", "gauge", table.filter((p) => p.rss !== null).map((p) => [of(p), p.rss!]));
     metric("host_process_cpu_seconds_total", "CPU time of each process of the host since it started.", "counter", table.filter((p) => p.cpuSeconds !== null).map((p) => [of(p), p.cpuSeconds!]));
     metric("host_process_restarts_total", "How often the supervisor started each process again.", "counter", rows.map((p) => [of(p), p.restarts]));
   }
-  // Worker threads of this process (lib/worker-pool.ts, FLOWPLAN_WORKERS).
+  // Worker threads of this process (lib/worker-pool.ts, UNPAUSE_WORKERS).
   const workers = workerPoolState();
   processGauge("worker_threads", "Worker threads running now (exports, reading imports).", workers.threads);
-  processGauge("worker_threads_max", "Worker threads this process may start (FLOWPLAN_WORKERS).", workers.size);
+  processGauge("worker_threads_max", "Worker threads this process may start (UNPAUSE_WORKERS).", workers.size);
   processGauge("worker_jobs_running", "Jobs running in worker threads now.", workers.busy);
   processGauge("worker_jobs_queued", "Jobs waiting for a worker thread.", workers.queued);
   metric("worker_jobs_total", "Jobs worker threads have finished.", "counter", [[{}, workers.completed]], true);
-  // Event loop, SQLite time and process (FLOWPLAN_METRICS_LOOP=1, lib/runtime-metrics.ts).
+  // Event loop, SQLite time and process (UNPAUSE_METRICS_LOOP=1, lib/runtime-metrics.ts).
   lines.push(...runtimeMetricLines(walBytes(), own));
   return lines.join("\n") + "\n";
 }
 function walBytes() {
   try {
-    return statSync(resolve(/* turbopackIgnore: true */ process.env.FLOWPLAN_DATA_DIR || "./data", "flowplan.sqlite-wal")).size;
+    return statSync(resolve(/* turbopackIgnore: true */ process.env.UNPAUSE_DATA_DIR || "./data", "unpause.sqlite-wal")).size;
   } catch {
     return 0;
   }
 }
-// The metrics endpoint is off unless FLOWPLAN_METRICS_TOKEN is set; scrapers
+// The metrics endpoint is off unless UNPAUSE_METRICS_TOKEN is set; scrapers
 // send it as a bearer token.
 export function metricsAuthorized(header: string | null) {
-  const token = process.env.FLOWPLAN_METRICS_TOKEN || "";
+  const token = process.env.UNPAUSE_METRICS_TOKEN || "";
   if (token.length < 16) return null;
   const given = Buffer.from(/^Bearer (.+)$/.exec(header || "")?.[1] || ""),
     expected = Buffer.from(token);

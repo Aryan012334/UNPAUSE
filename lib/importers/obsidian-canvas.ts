@@ -1,5 +1,5 @@
 // Obsidian canvases (.canvas, JSON Canvas 1.0, https://jsoncanvas.org) as
-// Flowplan whiteboards (#667). The file is untrusted: every node and edge is
+// Unpause whiteboards (#667). The file is untrusted: every node and edge is
 // checked on its own, unknown fields are ignored, and what cannot be shown
 // is left out and named in `problems` – a bad element never fails the
 // canvas. Mapping:

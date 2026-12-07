@@ -12,8 +12,8 @@ import { join } from "node:path";
 import type { Identity } from "../lib/types";
 import type { IssueHttpRequest, IssueHttpResponse } from "../lib/issue-sync";
 
-process.env.FLOWPLAN_DATA_DIR = mkdtempSync(join(tmpdir(), "flowplan-issue-preview-"));
-process.env.APP_URL = "https://flowplan.example.test";
+process.env.UNPAUSE_DATA_DIR = mkdtempSync(join(tmpdir(), "unpause-issue-preview-"));
+process.env.APP_URL = "https://unpause.example.test";
 delete process.env.ISSUE_SYNC_ALLOWED_HOSTS;
 delete process.env.ISSUE_SYNC_ALLOW_PRIVATE;
 const { id, run } = await import("../lib/db");
@@ -32,7 +32,7 @@ async function account(name: string) {
   await run("INSERT INTO users(id,subject,name,email) VALUES(?,?,?,?)", uid, uid, name, `${name}@example.test`);
   await run("INSERT INTO sessions(token,user_id,groups_json,expires) VALUES(?,?,?,?)", sha(cookie), uid, "[]", Date.now() + 3600_000);
   const user = { id: uid, name, email: `${name}@example.test`, groups: [], isAdmin: false, disabled: 0, created_at: "" } as unknown as Identity;
-  return { user, cookie: `flowplan_session=${cookie}` };
+  return { user, cookie: `unpause_session=${cookie}` };
 }
 
 /* ---------- The address parser ---------- */
@@ -238,7 +238,7 @@ test("a public issue is read without a token for someone without connections, an
   assert.equal(sent.url, "https://api.github.com/repos/outline/outline/issues/6821");
   assert.equal(sent.method, "GET");
   assert.equal(sent.headers.authorization, undefined, "no token");
-  assert.equal(sent.headers["user-agent"], "Flowplan-IssuePreview");
+  assert.equal(sent.headers["user-agent"], "Unpause-IssuePreview");
   assert.ok(!JSON.stringify(sent).includes(stranger.user.email) && !JSON.stringify(sent).includes(stranger.user.name), "nothing of the person");
   assert.ok((sent.timeout ?? 99_999) <= 5000, "a short timeout");
   // Again: from the cache.
@@ -367,9 +367,9 @@ test("each person may cause at most 60 lookups a minute", async () => {
 /* ---------- The route ---------- */
 
 const post = (headers: Record<string, string>, body: unknown) =>
-  new Request("https://flowplan.example.test/api/issue-sync/preview", {
+  new Request("https://unpause.example.test/api/issue-sync/preview", {
     method: "POST",
-    headers: { "content-type": "application/json", origin: "https://flowplan.example.test", ...headers },
+    headers: { "content-type": "application/json", origin: "https://unpause.example.test", ...headers },
     body: JSON.stringify(body),
   });
 

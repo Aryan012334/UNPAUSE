@@ -8,19 +8,19 @@ import { test, expect, type Page } from "@playwright/test";
 
 const origin = process.env.TEST_BASE_URL || "http://127.0.0.1:3000";
 const IPAD_APP_UA =
-  "Mozilla/5.0 (iPad; CPU OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 FlowplanMobile/1.4.0";
+  "Mozilla/5.0 (iPad; CPU OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 UnpauseMobile/1.4.0";
 
 async function setUp(page: Page, inApp = false) {
   await page.request.post("/api/auth/demo", { headers: { origin } });
   await page.request.post("/api/command", { headers: { origin }, data: { action: "profile.onboarded" } });
   await page.addInitScript((inApp) => {
     try {
-      localStorage.setItem("flowplan-app-promo", "1");
+      localStorage.setItem("unpause-app-promo", "1");
     } catch {}
     const w = window as unknown as Record<string, unknown>;
     if (inApp) {
       w.ReactNativeWebView = { postMessage: () => {} };
-      w.FlowplanApp = { platform: "ios", version: "1.1.0", refresh: () => {}, haptic: () => {}, backState: () => {}, edgeSwipe: () => {} };
+      w.UnpauseApp = { platform: "ios", version: "1.1.0", refresh: () => {}, haptic: () => {}, backState: () => {}, edgeSwipe: () => {} };
     }
     // The app shell's classes as the browser parses it, before any script
     // of the app ran.
@@ -34,7 +34,7 @@ async function setUp(page: Page, inApp = false) {
   }, inApp);
 }
 
-const layoutCookie = async (page: Page) => (await page.context().cookies()).find((c) => c.name === "flowplan-layout")?.value;
+const layoutCookie = async (page: Page) => (await page.context().cookies()).find((c) => c.name === "unpause-layout")?.value;
 const firstShell = (page: Page) => page.evaluate(() => (window as unknown as { __firstShell?: string }).__firstShell ?? "");
 const shell = (page: Page) => page.locator(".app-shell");
 const sidebar = (page: Page) => page.locator(".app-shell > .sidebar");

@@ -12,10 +12,10 @@ import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
-process.env.FLOWPLAN_DATA_DIR ??= mkdtempSync(join(tmpdir(), "flowplan-processes-"));
+process.env.UNPAUSE_DATA_DIR ??= mkdtempSync(join(tmpdir(), "unpause-processes-"));
 process.env.NEXT_RUNTIME = "nodejs";
 process.env.NEXT_MANUAL_SIG_HANDLE = "1";
-const index = Number(process.env.FLOWPLAN_PROCESS_INDEX);
+const index = Number(process.env.UNPAUSE_PROCESS_INDEX);
 const say = (event: Record<string, unknown>) => process.stdout.write(`${JSON.stringify({ index, ...event })}\n`);
 
 if (process.env.FAIL_PRIMARY === "1" && index === 1) {
@@ -50,7 +50,7 @@ const server = createServer(async (req, res) => {
   };
   switch (url.pathname) {
     case "/whoami":
-      return reply({ instance: instanceId(), primary: processes.primaryProcess(), multi: processes.multiProcess(), respawned: processes.respawnedProcess(), workers: process.env.FLOWPLAN_WORKERS });
+      return reply({ instance: instanceId(), primary: processes.primaryProcess(), multi: processes.multiProcess(), respawned: processes.respawnedProcess(), workers: process.env.UNPAUSE_WORKERS });
     case "/publish":
       publish("test", url.searchParams.get("v"));
       return reply(true);
@@ -70,7 +70,7 @@ const server = createServer(async (req, res) => {
       await notePresence("page-1", String(url.searchParams.get("user")));
       return reply(true);
     case "/seen": {
-      const seen = (globalThis as { flowplanPagePresence?: Map<string, Map<string, number>> }).flowplanPagePresence?.get("page-1");
+      const seen = (globalThis as { unpausePagePresence?: Map<string, Map<string, number>> }).unpausePagePresence?.get("page-1");
       return reply([...(seen?.keys() ?? [])].sort());
     }
     case "/ask":

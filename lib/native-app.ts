@@ -1,12 +1,12 @@
 import { useSyncExternalStore } from "react";
 import type { DeviceOS } from "./device-os";
 
-// The apps for iPhone, iPad and Android (flowplan-app) put `window.FlowplanApp`
+// The apps for iPhone, iPad and Android (unpause-app) put `window.UnpauseApp`
 // into their web view. The page tells the app when something changed, so its
 // widgets, badge and Live Activity follow at once, and hands files to it,
 // because the web views cannot download them. Everything is optional: in a
 // browser, or with an older app, nothing happens.
-type FlowplanApp = {
+type UnpauseApp = {
   platform: "ios" | "android";
   version: string;
   // Re-reads the summary (unread notifications, tasks, running timer).
@@ -25,7 +25,7 @@ type FlowplanApp = {
   // a long press on the own account row. Takes nothing and answers nothing –
   // the page never learns the person's other instances.
   openProfileSwitcher?: () => void;
-  // Whether "back" (window.FlowplanNavigation, lib/app-back.ts) would do
+  // Whether "back" (window.UnpauseNavigation, lib/app-back.ts) would do
   // something: the app offers its back gesture only then.
   backState?: (canGoBack: boolean) => void;
   // iPhone and iPad (apps newer than 1.0.12, #285): what the swipe from the
@@ -56,15 +56,15 @@ type FlowplanApp = {
   // the app can open windows).
   openWindow?: (url: string) => void;
   // iPhone and iPad: handwriting recognition on the device; answers with
-  // the event "flowplan:ink-recognized" (contract: lib/ink/recognition.ts).
+  // the event "unpause:ink-recognized" (contract: lib/ink/recognition.ts).
   recognizeInk?: (request: import("./ink/recognition").InkRecognitionRequest) => void;
   // Sign-in with passkeys ("passkey" is null) or SSO through the system's
-  // sheet, answered with the event "flowplan:sign-in" (lib/app-sign-in.ts;
+  // sheet, answered with the event "unpause:sign-in" (lib/app-sign-in.ts;
   // apps newer than 1.0.5, #109).
   signIn?: (via: "sso" | null) => void;
   // Adding a passkey in the system's sign-in sheet (apps newer than 1.0.17):
   // the one-time link of /api/auth/passkey-app-link, answered with the
-  // event "flowplan:passkey" ({ status: "added" | "cancelled" | "failed" };
+  // event "unpause:passkey" ({ status: "added" | "cancelled" | "failed" };
   // lib/app-passkey.ts).
   addPasskey?: (url: string) => void;
   // This device's key for this instance (apps newer than 1.0.5): the
@@ -73,7 +73,7 @@ type FlowplanApp = {
   deviceKey?: AppDeviceKey;
   // Where offline use stands on this device (apps newer than 1.0.11): the
   // app offers to switch it on once and shows it in its settings; it asks
-  // with the events "flowplan:offline-enable" / "flowplan:offline-status"
+  // with the events "unpause:offline-enable" / "unpause:offline-status"
   // (lib/app-offline-offer.ts).
   offlineStatus?: (status: import("./app-offline-offer").AppOfflineStatus) => void;
   // Printing (#424; apps newer than 1.1.2): their web views ignore
@@ -86,9 +86,9 @@ type FlowplanApp = {
 // store: a public id and its secret.
 export type AppDeviceKey = { id: string; secret: string };
 
-export function nativeApp(): FlowplanApp | undefined {
+export function nativeApp(): UnpauseApp | undefined {
   if (typeof window === "undefined") return undefined;
-  return (window as unknown as { FlowplanApp?: FlowplanApp }).FlowplanApp;
+  return (window as unknown as { UnpauseApp?: UnpauseApp }).UnpauseApp;
 }
 
 // A short tick through the app's haptics (#777: "moderate" – a sheet swiped
@@ -100,12 +100,12 @@ export function nativeHaptic(kind: "light" | "success" | "warning" | "error" = "
   } catch {}
 }
 
-// The desktop app (flowplan-desktop) puts `window.FlowplanDesktop` into the
+// The desktop app (unpause-desktop) puts `window.UnpauseDesktop` into the
 // pages of its own instance. Electron has no Web Push, so the desktop app
 // fetches new notifications itself (GET /api/notifications) and shows them as
 // system notifications with the badge on its icon. Older versions of the app
 // have no bridge; they still name themselves in the user agent.
-type FlowplanDesktop = {
+type UnpauseDesktop = {
   platform: "desktop";
   version: string;
   notifications?: {
@@ -129,7 +129,7 @@ type FlowplanDesktop = {
   // the menu items, the trackpad's swipe, the mouse's side buttons.
   history?: import("./history-nav").DesktopHistory;
   // This computer's key for this instance (desktop newer than 1.3.0),
-  // like FlowplanApp.deviceKey.
+  // like UnpauseApp.deviceKey.
   deviceKey?: AppDeviceKey;
   // Where passkeys sign in (#165, desktop newer than 1.3.1): "window" – the
   // page's own WebAuthn, Windows Hello over the app (Windows) – or
@@ -151,9 +151,9 @@ type FlowplanDesktop = {
   // window learns the result from passkey-app-status (lib/app-passkey.ts).
   addPasskeyInBrowser?: (url: string) => Promise<boolean>;
 };
-export function desktopApp(): FlowplanDesktop | undefined {
+export function desktopApp(): UnpauseDesktop | undefined {
   if (typeof window === "undefined") return undefined;
-  return (window as unknown as { FlowplanDesktop?: FlowplanDesktop }).FlowplanDesktop;
+  return (window as unknown as { UnpauseDesktop?: UnpauseDesktop }).UnpauseDesktop;
 }
 // Passkeys right here in the desktop app's window (#165): only where the app
 // says so – on Windows, where Chromium hands WebAuthn to Windows Hello.
@@ -163,7 +163,7 @@ export function desktopPasskeysInWindow(
   app: { passkeys?: unknown } | undefined = desktopApp(),
   agent: string = typeof navigator === "undefined" ? "" : navigator.userAgent,
 ): boolean {
-  return /FlowplanDesktop\//.test(agent) && app?.passkeys === "window";
+  return /UnpauseDesktop\//.test(agent) && app?.passkeys === "window";
 }
 // The desktop app on a Mac: the bridge says so (os, desktop newer than
 // 1.3.12), older apps by their user agent (Electron's "Macintosh").
@@ -171,7 +171,7 @@ export function desktopOnMac(
   app: { os?: unknown } | undefined = desktopApp(),
   agent: string = typeof navigator === "undefined" ? "" : navigator.userAgent,
 ): boolean {
-  if (!/FlowplanDesktop\//.test(agent)) return false;
+  if (!/UnpauseDesktop\//.test(agent)) return false;
   if (typeof app?.os === "string" && app.os) return app.os === "darwin";
   return /\bMacintosh\b|\bMac OS X\b/.test(agent);
 }
@@ -187,7 +187,7 @@ export function desktopPasskeySignIn(
   app: { passkeys?: unknown; os?: unknown } | undefined = desktopApp(),
   agent: string = typeof navigator === "undefined" ? "" : navigator.userAgent,
 ): DesktopPasskeySignIn | null {
-  if (!/FlowplanDesktop\//.test(agent)) return null;
+  if (!/UnpauseDesktop\//.test(agent)) return null;
   if (!desktopPasskeysInWindow(app, agent)) return "browser";
   return desktopOnMac(app, agent) ? "keychain" : "window";
 }
@@ -198,7 +198,7 @@ export function desktopPasskeysInBrowser(
   app: { passkeys?: unknown } | undefined = desktopApp(),
   agent: string = typeof navigator === "undefined" ? "" : navigator.userAgent,
 ): boolean {
-  return /FlowplanDesktop\//.test(agent) && !desktopPasskeysInWindow(app, agent);
+  return /UnpauseDesktop\//.test(agent) && !desktopPasskeysInWindow(app, agent);
 }
 // The desktop app can open "Passkey hinzufügen" in the default browser
 // (addPasskeyInBrowser): on a Mac the passkey then lands in the iCloud
@@ -207,7 +207,7 @@ export function desktopPasskeyLink(
   app: { addPasskeyInBrowser?: unknown } | undefined = desktopApp(),
   agent: string = typeof navigator === "undefined" ? "" : navigator.userAgent,
 ): boolean {
-  return /FlowplanDesktop\//.test(agent) && typeof app?.addPasskeyInBrowser === "function";
+  return /UnpauseDesktop\//.test(agent) && typeof app?.addPasskeyInBrowser === "function";
 }
 // The iPhone, iPad and Android app: its web view offers passkeys only for
 // domains built into the app, never for a self-hosted instance, so adding
@@ -220,7 +220,7 @@ export function appPasskeysInBrowser(
   app: { platform?: string; openInBrowser?: unknown } | undefined = nativeApp(),
   agent: string = typeof navigator === "undefined" ? "" : navigator.userAgent,
 ): "open" | "note" | null {
-  const inApp = !!app || /\bFlowplanMobile\//.test(agent);
+  const inApp = !!app || /\bUnpauseMobile\//.test(agent);
   if (!inApp) return null;
   return typeof app?.openInBrowser === "function" ? "open" : "note";
 }
@@ -237,23 +237,23 @@ export function appDeviceKey(
     ? { id, secret }
     : null;
 }
-export const inDesktopApp = () => typeof navigator !== "undefined" && /FlowplanDesktop\//.test(navigator.userAgent);
+export const inDesktopApp = () => typeof navigator !== "undefined" && /UnpauseDesktop\//.test(navigator.userAgent);
 
-// Inside one of the Flowplan apps – iPhone, iPad, Android (FlowplanApp) or
-// the desktop app (FlowplanDesktop) – rather than a browser: by the bridge
+// Inside one of the Unpause apps – iPhone, iPad, Android (UnpauseApp) or
+// the desktop app (UnpauseDesktop) – rather than a browser: by the bridge
 // or, for older apps without one, the user agent. Texts that speak of "the
 // browser" say "the device" there. Pure, for the tests.
-export function flowplanAppHost(
-  host: { FlowplanApp?: unknown; FlowplanDesktop?: unknown } | undefined = typeof window === "undefined" ? undefined : (window as never),
+export function unpauseAppHost(
+  host: { UnpauseApp?: unknown; UnpauseDesktop?: unknown } | undefined = typeof window === "undefined" ? undefined : (window as never),
   agent: string = typeof navigator === "undefined" ? "" : navigator.userAgent,
 ): boolean {
-  return !!host?.FlowplanApp || !!host?.FlowplanDesktop || /\bFlowplan(Mobile|Desktop)\//.test(agent);
+  return !!host?.UnpauseApp || !!host?.UnpauseDesktop || /\bUnpause(Mobile|Desktop)\//.test(agent);
 }
 // The same for rendering: false on the server and in the first render,
 // so hydration matches; the app's answer right after.
 const noChange = () => () => {};
-export function useInFlowplanApp(): boolean {
-  return useSyncExternalStore(noChange, () => flowplanAppHost(), () => false);
+export function useInUnpauseApp(): boolean {
+  return useSyncExternalStore(noChange, () => unpauseAppHost(), () => false);
 }
 
 // How "Im Marketplace veröffentlichen …" reaches the marketplace's submit
@@ -270,14 +270,14 @@ export function marketplacePublishWay(
   app: { platform?: string } | undefined = nativeApp(),
   agent: string = typeof navigator === "undefined" ? "" : navigator.userAgent,
 ): MarketplacePublishWay {
-  if (app?.platform === "ios" || app?.platform === "android" || /\bFlowplanMobile\//.test(agent)) return "app-file";
-  if (desktop || /FlowplanDesktop\//.test(agent))
+  if (app?.platform === "ios" || app?.platform === "android" || /\bUnpauseMobile\//.test(agent)) return "app-file";
+  if (desktop || /UnpauseDesktop\//.test(agent))
     return desktop?.marketplaceWindow === true && typeof desktop.armMarketplaceWindow === "function" ? "handover" : "desktop-file";
   return "handover";
 }
 // Arms the desktop app's marketplace window right before window.open (a
 // no-op elsewhere); false when the app did not arm it.
-export function armDesktopMarketplace(origin: string, desktop: Pick<FlowplanDesktop, "marketplaceWindow" | "armMarketplaceWindow"> | undefined = desktopApp()) {
+export function armDesktopMarketplace(origin: string, desktop: Pick<UnpauseDesktop, "marketplaceWindow" | "armMarketplaceWindow"> | undefined = desktopApp()) {
   try {
     return desktop?.marketplaceWindow === true && desktop.armMarketplaceWindow?.(origin) === true;
   } catch {
@@ -293,7 +293,7 @@ export function openInWindow(): ((url: string) => void) | undefined {
   return desktop ? (url) => desktop(url) : undefined;
 }
 
-// "Open in desktop app": the page as a flowplan://open link, which the
+// "Open in desktop app": the page as a unpause://open link, which the
 // desktop app (installed on macOS, Windows or Linux) opens in the profile of
 // this instance – or asks before adding the instance. Offered in a browser
 // on a computer only: not inside the desktop app itself, not in the mobile
@@ -301,7 +301,7 @@ export function openInWindow(): ((url: string) => void) | undefined {
 export function desktopPageLink(origin: string, pageId: string, rowId?: string | null) {
   const params = new URLSearchParams({ instance: origin, page: pageId });
   if (rowId) params.set("row", rowId);
-  return `flowplan://open?${params}`;
+  return `unpause://open?${params}`;
 }
 export function offerDesktopApp(os: DeviceOS, inDesktop: boolean, app: { platform?: string } | undefined) {
   return !inDesktop && !app && (os === "macos" || os === "windows" || os === "linux");
@@ -317,7 +317,7 @@ export function offlineUnsupportedReason(
   agent: string = typeof navigator === "undefined" ? "" : navigator.userAgent,
 ): "ios-app" | "browser" {
   if (app?.platform === "ios") return "ios-app";
-  if (!app && /FlowplanMobile\//.test(agent) && /iPhone|iPad|iPod|Macintosh/.test(agent)) return "ios-app";
+  if (!app && /UnpauseMobile\//.test(agent) && /iPhone|iPad|iPod|Macintosh/.test(agent)) return "ios-app";
   return "browser";
 }
 
@@ -326,16 +326,16 @@ export function offlineUnsupportedReason(
 // instance, or another address for this one before signing in. "bridge":
 // the app's openProfiles (app 1.1+, which brings the person back to this
 // page on Cancel); "link": older apps, whose web view hands the link
-// flowplan://change-server to the app (every version since 1.0.1 opens its
+// unpause://change-server to the app (every version since 1.0.1 opens its
 // profiles with it, the same as the icon's quick action). Nothing in a
 // browser or the desktop app, which keeps its instances itself.
-export const APP_PROFILES_LINK = "flowplan://change-server";
+export const APP_PROFILES_LINK = "unpause://change-server";
 export function appProfilesAction(
   app: { platform?: string; openProfiles?: unknown } | undefined = nativeApp(),
   agent: string = typeof navigator === "undefined" ? "" : navigator.userAgent,
 ): "bridge" | "link" | null {
   if (app && typeof app.openProfiles === "function") return "bridge";
-  if (app?.platform === "ios" || app?.platform === "android" || /\bFlowplanMobile\//.test(agent)) return "link";
+  if (app?.platform === "ios" || app?.platform === "android" || /\bUnpauseMobile\//.test(agent)) return "link";
   return null;
 }
 export function openAppProfiles() {
@@ -362,7 +362,7 @@ export function profileSwitcherWay(
 export function useProfileSwitcherWay(): ProfileSwitcherWay | null {
   return useSyncExternalStore(noChange, () => profileSwitcherWay(), () => null);
 }
-export function openProfileSwitcher(app: Pick<FlowplanApp, "openProfileSwitcher" | "openProfiles"> | undefined = nativeApp()) {
+export function openProfileSwitcher(app: Pick<UnpauseApp, "openProfileSwitcher" | "openProfiles"> | undefined = nativeApp()) {
   const way = profileSwitcherWay(app);
   try {
     if (way === "switcher") app?.openProfileSwitcher?.();

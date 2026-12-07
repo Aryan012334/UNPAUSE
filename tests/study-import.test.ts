@@ -47,7 +47,7 @@ test("CSV with quotes, semicolons (German Excel) and a header", () => {
   // No header: the first column is the front, the second the back.
   assert.equal(looksLikeHeader(["hola", "hallo"], settings, fields), false);
   assert.deepEqual(suggestMapping(3, null, settings, fields), ["title", "back", ""]);
-  // Formula protection of Flowplan's own CSV export is undone.
+  // Formula protection of Unpause's own CSV export is undone.
   assert.deepEqual(splitRows("'=1+1,x\n", { column: ",", row: "\n" }), [["=1+1", "x"]]);
 });
 

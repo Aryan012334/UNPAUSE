@@ -6,10 +6,10 @@ import { join, posix } from "node:path";
 import { marked } from "marked";
 import { Window } from "happy-dom";
 import type { Identity } from "../lib/types";
-process.env.FLOWPLAN_DATA_DIR = mkdtempSync(
-  join(tmpdir(), "flowplan-markdown-"),
+process.env.UNPAUSE_DATA_DIR = mkdtempSync(
+  join(tmpdir(), "unpause-markdown-"),
 );
-process.env.APP_URL = "https://flowplan.example.test";
+process.env.APP_URL = "https://unpause.example.test";
 const { one, all, run, id } = await import("../lib/db");
 const { createWorkspace } = await import("../lib/seed");
 const { command, database } = await import("../lib/api");
@@ -82,10 +82,10 @@ async function file(
   bytes = Buffer.from("Binary attachment \0 ü"),
 ) {
   const fid = id();
-  mkdirSync(join(process.env.FLOWPLAN_DATA_DIR!, "uploads"), {
+  mkdirSync(join(process.env.UNPAUSE_DATA_DIR!, "uploads"), {
     recursive: true,
   });
-  writeFileSync(join(process.env.FLOWPLAN_DATA_DIR!, "uploads", fid), bytes);
+  writeFileSync(join(process.env.UNPAUSE_DATA_DIR!, "uploads", fid), bytes);
   await run(
     "INSERT INTO files(id,page_id,name,mime,size,created_by) VALUES(?,?,?,?,?,?)",
     fid,
@@ -344,8 +344,8 @@ test("single Markdown keeps live links, inline record bodies and rejects invalid
     md = result.bytes.toString();
   assert.equal(result.name, "Single.md");
   assert.equal(result.mime, "text/markdown; charset=utf-8");
-  assert.ok(md.includes(`https://flowplan.example.test${asset.url}`));
-  assert.ok(md.includes(`https://flowplan.example.test/#page=${child}`));
+  assert.ok(md.includes(`https://unpause.example.test${asset.url}`));
+  assert.ok(md.includes(`https://unpause.example.test/#page=${child}`));
   await assert.rejects(exportPage(root, "markdown", true), { status: 400 });
   const table = await page("Inline records", "database"),
     row = (await command(owner, {
@@ -365,11 +365,11 @@ test("missing referenced files abort the ZIP without silently dropping attachmen
   const root = await page("Missing attachment"),
     asset = await file(root, "missing.txt");
   await document(root, `<p><a href="${asset.url}">Attachment</a></p>`);
-  unlinkSync(join(process.env.FLOWPLAN_DATA_DIR!, "uploads", asset.id));
+  unlinkSync(join(process.env.UNPAUSE_DATA_DIR!, "uploads", asset.id));
   await assert.rejects(exportPage(root, "zip"), { status: 409 });
   assert.match(
     (await exportPage(root)).bytes.toString(),
-    /https:\/\/flowplan.example.test\/api\/files/,
+    /https:\/\/unpause.example.test\/api\/files/,
   );
 });
 

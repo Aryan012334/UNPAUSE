@@ -112,7 +112,7 @@ test("one function for the day: relative and absolute conditions agree, and the 
   assert.equal(conditionTimeZone({ op: "empty", timeZone: LA }, created, LA), undefined);
 });
 
-process.env.FLOWPLAN_DATA_DIR = mkdtempSync(join(tmpdir(), "flowplan-date-zones-"));
+process.env.UNPAUSE_DATA_DIR = mkdtempSync(join(tmpdir(), "unpause-date-zones-"));
 const { id, run } = await import("../lib/db");
 const { command, database, rows, bootstrap } = await import("../lib/api");
 const { createWorkspace } = await import("../lib/seed");

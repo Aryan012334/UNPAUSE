@@ -13,7 +13,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { Identity } from "../lib/types";
 
-process.env.FLOWPLAN_DATA_DIR = mkdtempSync(join(tmpdir(), "flowplan-concurrent-limits-"));
+process.env.UNPAUSE_DATA_DIR = mkdtempSync(join(tmpdir(), "unpause-concurrent-limits-"));
 const { run, id, all, one } = await import("../lib/db");
 const { createWorkspace } = await import("../lib/seed");
 const { command, bootstrap } = await import("../lib/api");
@@ -135,7 +135,7 @@ test("parallel uploads stay within the person's storage", async () => {
   assert.equal(results.filter((r) => r === 413).length, 5);
   // Refused uploads leave no file behind.
   const stored = new Set((await all<{ id: string }>("SELECT id FROM files WHERE created_by=?", user.id)).map((f) => f.id));
-  const onDisk = readdirSync(join(process.env.FLOWPLAN_DATA_DIR!, "uploads"));
+  const onDisk = readdirSync(join(process.env.UNPAUSE_DATA_DIR!, "uploads"));
   assert.deepEqual(onDisk.filter((f) => !stored.has(f)), []);
 });
 

@@ -4,7 +4,7 @@
 //   GET    the page (413 above 5 MB, 415 for a file that is no HTML)
 //   HEAD   the same without the body (the viewer asks first), and whether
 //          the person lets this file's scripts run whenever they open it
-//          (#425, X-Flowplan-Preview-Remembered, lib/html-scripts-trust.ts)
+//          (#425, X-Unpause-Preview-Remembered, lib/html-scripts-trust.ts)
 import { serverError } from "@/lib/request-context";
 import { NextResponse } from "next/server";
 import { z } from "zod";

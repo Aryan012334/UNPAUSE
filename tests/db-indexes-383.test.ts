@@ -4,7 +4,7 @@ import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { sqliteOnly } from "./helpers/backend";
-process.env.FLOWPLAN_DATA_DIR = mkdtempSync(join(tmpdir(), "flowplan-indexes-383-"));
+process.env.UNPAUSE_DATA_DIR = mkdtempSync(join(tmpdir(), "unpause-indexes-383-"));
 const { db, SCHEMA_VERSION } = await import("../lib/db");
 
 // Schema 106 (#383): indexes for the permission checks and the page tree.

@@ -1,7 +1,7 @@
 import { test, expect } from "@playwright/test";
 
 // A language fixed in the profile wins over a stale or doubled cookie
-// (flowplan.org shares one with the website): the page shows the profile's
+// (github.com/Aryan012334/UNPAUSE shares one with the website): the page shows the profile's
 // language right away and does not reload in a loop.
 test("the profile language wins over an old cookie without reloading", async ({ page, context }, testInfo) => {
   test.skip(testInfo.project.name !== "desktop", "One run covers it.");
@@ -13,7 +13,7 @@ test("the profile language wins over an old cookie without reloading", async ({ 
     page.request.post("/api/command", { headers: { origin }, data: { workspaceId: boot.workspace.id, ...data } });
   expect((await command({ action: "profile.language", language: "de" })).ok()).toBe(true);
   try {
-    await context.addCookies([{ name: "flowplan-lang", value: "en", url: origin }]);
+    await context.addCookies([{ name: "unpause-lang", value: "en", url: origin }]);
     let loads = 0;
     page.on("load", () => loads++);
     await page.goto("/");
@@ -22,7 +22,7 @@ test("the profile language wins over an old cookie without reloading", async ({ 
     await page.waitForTimeout(3000);
     expect(loads).toBe(1);
     // The cookie follows the profile.
-    expect((await context.cookies()).find((c) => c.name === "flowplan-lang")?.value).toBe("de");
+    expect((await context.cookies()).find((c) => c.name === "unpause-lang")?.value).toBe("de");
   } finally {
     await command({ action: "profile.language", language: null });
   }

@@ -1,6 +1,6 @@
 // Builds the platform-independent notice (lib/notification-templates.ts)
 // for a webhook event from the database: record and page titles, property
-// names and readable values of what changed, the address in Flowplan, and
+// names and readable values of what changed, the address in Unpause, and
 // the due records of a workspace for the daily digest.
 import { all, one } from "./db";
 import { cellText } from "./cell-text";

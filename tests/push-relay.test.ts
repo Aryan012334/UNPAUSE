@@ -1,5 +1,5 @@
 // The push relay, instance side (lib/push-relay.ts, lib/push-identity.ts,
-// lib/live-activity-push.ts; PROTOCOL.md of flowplan-push): end-to-end
+// lib/live-activity-push.ts; PROTOCOL.md of unpause-push): end-to-end
 // encryption, request signatures, the key document, device registration,
 // sending through a mocked relay and what its answers do.
 import { test } from "node:test";
@@ -24,7 +24,7 @@ import {
 } from "node:crypto";
 import type { Identity } from "../lib/types";
 
-process.env.FLOWPLAN_DATA_DIR = mkdtempSync(join(tmpdir(), "flowplan-push-relay-"));
+process.env.UNPAUSE_DATA_DIR = mkdtempSync(join(tmpdir(), "unpause-push-relay-"));
 process.env.APP_URL = "https://app.example.test";
 const INSTANCE = "https://app.example.test";
 
@@ -37,15 +37,15 @@ const identity = await import("../lib/push-identity");
 const devices = await import("../lib/mobile-devices");
 const { flushLiveActivities, focusProps, timerProps, contentState, liveActivityMessage } = await import("../lib/live-activity-push");
 const { widgetAction } = await import("../lib/mobile-widget-actions");
-const wellKnown = await import("../app/.well-known/flowplan-push/route");
+const wellKnown = await import("../app/.well-known/unpause-push/route");
 
 const { encryptForDevice, plaintextJson, relayConfig, sendBatched, strictOrigin, validDeviceKey, MAX_PAYLOAD_BYTES } = relayLib;
 const { registerMobileDevice, unregisterMobileDevice, identityFromDeviceToken, setLiveActivityToken } = devices;
 
 // ---- An independent decryptor (§4), written from the protocol text ----
 
-// v1.1 (§6.9): HKDF info and AES-GCM aad are "flowplan-push-v1\n" + instance.
-const contextFor = (instance: string) => Buffer.from(`flowplan-push-v1\n${instance}`, "utf8");
+// v1.1 (§6.9): HKDF info and AES-GCM aad are "unpause-push-v1\n" + instance.
+const contextFor = (instance: string) => Buffer.from(`unpause-push-v1\n${instance}`, "utf8");
 const rawX = (key: KeyObject) => Buffer.from(key.export({ format: "jwk" }).x as string, "base64url");
 function decrypt(devicePrivate: KeyObject, payload: string, instance = INSTANCE, info = contextFor(instance), aad = info) {
   const bytes = Buffer.from(payload, "base64url");
@@ -140,12 +140,12 @@ test("encryption: the exact byte layout, a fixed vector (RFC 7748 keys) and the 
     diffieHellman({ privateKey: alice, publicKey: createPublicKey(bob) }).toString("hex"),
     "4a5d9d5ba4ce2de1728e3bf480350f25e07e21c947d19e3376f09b3c1e161742",
   );
-  const plaintext = JSON.stringify({ title: "Flowplan", body: "Anna commented: Hello", url: "https://app.example.test/#page=1", id: "n1", category: "flowplan.comment", data: null, sentAt: 1767225600 });
+  const plaintext = JSON.stringify({ title: "Unpause", body: "Anna commented: Hello", url: "https://app.example.test/#page=1", id: "n1", category: "unpause.comment", data: null, sentAt: 1767225600 });
   const payload = encryptForDevice(bobPublic, INSTANCE, plaintext, { privateKey: alice, publicKey: createPublicKey(alice) }, Buffer.from("000102030405060708090a0b", "hex"));
   // Golden value (computed once from the spec, v1.1 context; guards against regressions).
   assert.equal(
     payload,
-    "AYUg8AmJMKdUdIt93LQ-91oNvzoNJjga9OukqY6qm05qAAECAwQFBgcICQoLpsBuOc9IKWQyN982gXgnEuhyuKdXVm8KYRILZXpFSEQDrgE3QrZAQcbLoIY-vOHfAwQOqK8GyFuLx0I92Z6o-_VGpX3J-ZT_ENhebh0Y_AusUSxS-DiwwiZ3aeGmNRW5kgtdqukAZrggdv_ylOKwbWIVolHKFT6d_oOMf0gKN0DUAx5bWqh2j6XfDUI99gGBUw4Pd0UYhdBEZ9U7EXjHl-VqLsOSofXOVEOUN1FPUz9xgbN8",
+    "AYUg8AmJMKdUdIt93LQ-91oNvzoNJjga9OukqY6qm05qAAECAwQFBgcICQoLoXYU3GHxVRdGAGfGWMunWM-Mtj9F5BpU__t-oDUAD3iBeRXB4-6HOxe4HFrsCKuHec31j6VHXdW7xd_cRkA8jPpHoRlXyAj3Gd_HHEBx695pB7jjZuJP31NwxvMS6EjtUx55zQ2ADzrbiB10AbpOoznwo0pHt8kc9lVofb917LIuoG6eS5-vJZC6e78WfoPBhfMi9CSSgsjiW0lY2C_41dw_Y0WMZBl6WBoFZasHzSqk5g",
   );
   const bytes = Buffer.from(payload, "base64url");
   assert.equal(bytes.length, 1 + 32 + 12 + Buffer.byteLength(plaintext) + 16);
@@ -159,7 +159,7 @@ test("encryption: the exact byte layout, a fixed vector (RFC 7748 keys) and the 
   assert.throws(() => decrypt(deviceKeysPrivate(), payload));
   // Bound to the instance (v1.1): it does not open as another instance's, nor with the v1.0 context.
   assert.throws(() => decrypt(bob, payload, "https://other.example.test"));
-  assert.throws(() => decrypt(bob, payload, INSTANCE, Buffer.from("flowplan-push-v1")));
+  assert.throws(() => decrypt(bob, payload, INSTANCE, Buffer.from("unpause-push-v1")));
   assert.throws(() => encryptForDevice(bobPublic, `${INSTANCE}/`, plaintext));
 });
 const deviceKeysPrivate = () => generateKeyPairSync("x25519").privateKey;
@@ -183,7 +183,7 @@ test("encryption: random round trip, fresh ephemeral key and nonce every time, b
 });
 
 test("plaintext: shortened to fit the relay's 2800 bytes (v1.1), the fields the app needs stay", () => {
-  const text = plaintextJson({ title: "Flowplan", body: "ü😀".repeat(3000), url: `${INSTANCE}/#page=1`, id: "n", category: null, data: null, sentAt: 1 });
+  const text = plaintextJson({ title: "Unpause", body: "ü😀".repeat(3000), url: `${INSTANCE}/#page=1`, id: "n", category: null, data: null, sentAt: 1 });
   const parsed = JSON.parse(text);
   assert.equal(MAX_PAYLOAD_BYTES, 2800);
   assert.ok(Buffer.byteLength(text) + 61 <= MAX_PAYLOAD_BYTES);
@@ -199,10 +199,10 @@ test("plaintext: shortened to fit the relay's 2800 bytes (v1.1), the fields the 
 test("signature: the base string, a fixed RFC 8032 vector and the header format", async () => {
   const body = Buffer.from('{"messages":[]}');
   const base = identity.signatureBase(INSTANCE, 1767225600, body);
-  assert.equal(base.toString("utf8"), `flowplan-push-v1\n${INSTANCE}\n1767225600\n${createHash("sha256").update(body).digest("hex")}`);
+  assert.equal(base.toString("utf8"), `unpause-push-v1\n${INSTANCE}\n1767225600\n${createHash("sha256").update(body).digest("hex")}`);
   const key = ed25519FromRaw("9d61b19deffd5a60ba844af492ec2cc44449c5697b326919703bac031cae7f60");
   assert.equal(createPublicKey(key).export({ format: "jwk" }).x, "11qYAYKxCrfVS_7TyWQHOg7hcvPapiMlrwIaaPcHURo");
-  assert.equal(sign(null, base, key).toString("base64url"), "v5neH5h4qvqFSqvOvOzkWTTp6eFHf758Gv829JwCpgPgyTp7idfiabX-kbgZFjAwROusHtD9d68JiimcW3USCQ");
+  assert.equal(sign(null, base, key).toString("base64url"), "gIOKYKbUSBZmjE4q5lhzoXzUsL5P1Ny699CtOB9tW20f4EsyqoVPFmwqF3x-5gEH6C2lBH2I3pE33is99CXhCg");
 
   const now = Date.now();
   const signed = await identity.signRelayRequest(INSTANCE, body, now);
@@ -217,7 +217,7 @@ test("signature: the base string, a fixed RFC 8032 vector and the header format"
   assert.equal(verify(null, identity.signatureBase("https://evil.test", Number(match[2]), body), publicKey, Buffer.from(match[3], "base64url")), false);
 });
 
-test("/.well-known/flowplan-push: public keys only, cacheable for an hour; the private key only sealed", async () => {
+test("/.well-known/unpause-push: public keys only, cacheable for an hour; the private key only sealed", async () => {
   const response = await wellKnown.GET();
   assert.equal(response.status, 200);
   assert.equal(response.headers.get("cache-control"), "public, max-age=3600");
@@ -270,15 +270,18 @@ test("key rotation: the new key is listed first and signs after the publish dela
 // ---- Configuration ----
 
 test("relay URL: https origins only (http for localhost), nothing else; PUSH_RELAY=off", () => {
-  assert.equal(strictOrigin("https://push.flowplan.org"), "https://push.flowplan.org");
-  assert.equal(strictOrigin("https://push.flowplan.org/"), "https://push.flowplan.org");
+  assert.equal(strictOrigin("https://push.unpause.example"), "https://push.unpause.example");
+  assert.equal(strictOrigin("https://push.unpause.example:8443"), "https://push.unpause.example:8443");
   assert.equal(strictOrigin("http://localhost:8080"), "http://localhost:8080");
-  for (const bad of ["http://push.flowplan.org", "https://user:pw@push.flowplan.org", "https://push.flowplan.org/v1", "https://push.flowplan.org?x=1", "ftp://x", "file:///etc/passwd", "javascript:alert(1)", "not a url", "http://10.0.0.1"])
+  for (const bad of ["https://push.unpause.example/path", "https://user:pw@push.unpause.example", "https://push.unpause.example?x=1", "ftp://x", "file:///etc/passwd", "javascript:alert(1)", "not a url", "http://10.0.0.1"])
     assert.equal(strictOrigin(bad), null, bad);
   const saved = process.env.PUSH_RELAY_URL;
   try {
     delete process.env.PUSH_RELAY_URL;
-    assert.deepEqual(relayConfig(), { enabled: true, relay: "https://push.flowplan.org", instance: INSTANCE });
+    // No default relay: the feature stays off until one is named.
+    assert.deepEqual(relayConfig(), { enabled: false, reason: "off" });
+    process.env.PUSH_RELAY_URL = "https://push.unpause.example";
+    assert.deepEqual(relayConfig(), { enabled: true, relay: "https://push.unpause.example", instance: INSTANCE });
     process.env.PUSH_RELAY_URL = "http://relay.example.test";
     assert.equal(relayConfig().enabled, false);
     process.env.PUSH_RELAY_URL = saved;
@@ -391,12 +394,12 @@ test("a notification goes to the relay signed and end-to-end encrypted: no plain
   assert.equal(request.method, "POST");
   assert.equal(request.path, "/v1/send");
   assert.equal(request.headers["content-type"], "application/json");
-  assert.equal(request.headers["flowplan-instance"], INSTANCE);
+  assert.equal(request.headers["unpause-instance"], INSTANCE);
   // The signature covers exactly the bytes that arrived.
-  const match = String(request.headers["flowplan-signature"]).match(/^kid=([^,]+), ts=(\d+), sig=([A-Za-z0-9_-]+)$/)!;
+  const match = String(request.headers["unpause-signature"]).match(/^kid=([^,]+), ts=(\d+), sig=([A-Za-z0-9_-]+)$/)!;
   const doc = (await (await wellKnown.GET()).json()) as { keys: { id: string; publicKey: string }[] };
   const key = identity.publicKeyObject(doc.keys.find((k) => k.id === match[1])!.publicKey);
-  const base = Buffer.from(`flowplan-push-v1\n${INSTANCE}\n${match[2]}\n${createHash("sha256").update(request.body).digest("hex")}`);
+  const base = Buffer.from(`unpause-push-v1\n${INSTANCE}\n${match[2]}\n${createHash("sha256").update(request.body).digest("hex")}`);
   assert.equal(verify(null, base, key, Buffer.from(match[3], "base64url")), true);
   assert.ok(Math.abs(Number(match[2]) - Date.now() / 1000) < 10);
 
@@ -406,7 +409,7 @@ test("a notification goes to the relay signed and end-to-end encrypted: no plain
   assert.deepEqual(Object.keys(sent).sort(), ["messages", "requestId"]);
   assert.match(sent.requestId, /^[A-Za-z0-9_-]{22}$/);
   assert.equal(Buffer.from(sent.requestId, "base64url").length, 16);
-  for (const secret of ["Quarterly", "confidential", "Flowplan", "relay-sender", notificationId, keys.publicKey, "/#"]) assert.ok(!text.includes(secret), secret);
+  for (const secret of ["Quarterly", "confidential", "Unpause", "relay-sender", notificationId, keys.publicKey, "/#"]) assert.ok(!text.includes(secret), secret);
   const [message] = messagesOf(request);
   assert.deepEqual(Object.keys(message).sort(), ["badge", "category", "collapseId", "liveActivity", "payload", "priority", "to", "ttl", "type"]);
   assert.equal(message.to, relay);
@@ -419,10 +422,10 @@ test("a notification goes to the relay signed and end-to-end encrypted: no plain
   assert.deepEqual(Object.keys(plain).sort(), ["body", "category", "data", "id", "sentAt", "title", "url"]);
   // MOBILE_PUSH_CONTENT unset: the text comes along, only the app reads it.
   assert.match(plain.body, /Quarterly numbers are confidential/);
-  assert.equal(plain.title, "Flowplan");
+  assert.equal(plain.title, "Unpause");
   assert.equal(plain.id, notificationId);
   assert.equal(new URL(plain.url).origin, INSTANCE);
-  assert.equal(plain.category, "flowplan.read");
+  assert.equal(plain.category, "unpause.read");
   assert.ok(Math.abs(plain.sentAt - Date.now() / 1000) < 10);
   assert.ok(await one("SELECT 1 FROM push_deliveries WHERE notification_id=? AND delivered_at IS NOT NULL", notificationId));
   // Nothing of it in the logs.
@@ -601,7 +604,7 @@ test("PUSH_RELAY=off: a device with an Expo token gets Expo, a relay-only device
 
 // ---- Live Activities ----
 
-// The app's texts for its views (flowplan-app src/activities.ts →
+// The app's texts for its views (unpause-app src/activities.ts →
 // liveActivityLabels), as it sends them.
 const LABELS = {
   locale: "en",
@@ -662,12 +665,12 @@ test("Live Activities: timer changes are pushed as liveactivity messages without
   assert.equal(update.type, "liveactivity");
   assert.ok(!("payload" in update));
   assert.equal(update.liveActivity.event, "update");
-  // Every prop the app's FlowplanTimer view reads, the title only as the label.
+  // Every prop the app's UnpauseTimer view reads, the title only as the label.
   const shown = viewProps(update.liveActivity.contentState);
-  assert.equal(shown.name, "FlowplanTimer");
+  assert.equal(shown.name, "UnpauseTimer");
   assert.deepEqual(Object.keys(shown.props).sort(), TIMER_KEYS);
   assert.ok(Math.abs(shown.props.start - Date.now()) < 10_000);
-  assert.deepEqual({ ...shown.props, start: 0 }, { title: "Time tracking", database: "", start: 0, label: "Time tracking", url: "flowplan://open?path=%2F" });
+  assert.deepEqual({ ...shown.props, start: 0 }, { title: "Time tracking", database: "", start: 0, label: "Time tracking", url: "unpause://open?path=%2F" });
   assert.doesNotMatch(requests[0].body.toString(), /Secret client project|Billable work/);
 
   await command(user, { action: "time.stop", pageId: dbId, rowId, fieldId: "spent" });
@@ -675,7 +678,7 @@ test("Live Activities: timer changes are pushed as liveactivity messages without
   await flushPushQueue(noWebPush, noExpo);
   const [end] = messagesOf(requests[0]);
   assert.equal(end.liveActivity.event, "end");
-  assert.equal(viewProps(end.liveActivity.contentState).name, "FlowplanTimer");
+  assert.equal(viewProps(end.liveActivity.contentState).name, "UnpauseTimer");
   assert.deepEqual(Object.keys(viewProps(end.liveActivity.contentState).props).sort(), TIMER_KEYS);
   assert.ok(end.liveActivity.dismissalDate);
   // An ended activity takes no more pushes.
@@ -691,7 +694,7 @@ test("Live Activities: timer changes are pushed as liveactivity messages without
     const withContent = viewProps(messagesOf(requests[0])[0].liveActivity.contentState).props;
     assert.equal(withContent.title, "Secret client project");
     assert.equal(withContent.database, "Billable work");
-    assert.match(withContent.url, /^flowplan:\/\/open\?path=%2F%23/);
+    assert.match(withContent.url, /^unpause:\/\/open\?path=%2F%23/);
     await command(user, { action: "time.stop", pageId: dbId, rowId, fieldId: "spent" });
     await flushPushQueue(noWebPush, noExpo);
   } finally {
@@ -715,7 +718,7 @@ test("Live Activities: a focus session pushes its start, the break and its end; 
   await flushLiveActivities(sender, Date.now());
   assert.equal(sent.length, 1);
   const focus = viewProps(sent[0].liveActivity.contentState);
-  assert.equal(focus.name, "FlowplanFocus");
+  assert.equal(focus.name, "UnpauseFocus");
   assert.deepEqual(Object.keys(focus.props).sort(), FOCUS_KEYS);
   assert.equal(focus.props.phase, "focus");
   assert.equal(focus.props.label, "Focus");
@@ -738,7 +741,7 @@ test("Live Activities: a focus session pushes its start, the break and its end; 
   assert.equal(await one("SELECT 1 FROM mobile_live_activities l JOIN mobile_devices d ON d.id=l.device_id WHERE d.user_id=?", user.id), undefined);
 });
 
-// The relay's test vectors (flowplan-push docs/test-vectors.json). The
+// The relay's test vectors (unpause-push docs/test-vectors.json). The
 // relay repository's current file when it is checked out next to this one,
 // else the copy in tests/fixtures/push-relay-vectors.json. Vectors that
 // name their instance (protocol v1.1, §6.9) are reproduced byte for byte;
@@ -746,7 +749,7 @@ test("Live Activities: a focus session pushes its start, the break and its end; 
 function siblingVectors() {
   let dir = process.cwd();
   for (let i = 0; i < 6; i++) {
-    const file = join(dir, "flowplan-push", "docs", "test-vectors.json");
+    const file = join(dir, "unpause-push", "docs", "test-vectors.json");
     if (existsSync(file)) return file;
     dir = join(dir, "..");
   }
@@ -772,7 +775,7 @@ test("relay test vectors: encryption gives exactly the relay's payloads, the dec
     assert.equal(decrypt(device, v.payload, v.instance ?? INSTANCE, info, aad), v.plaintext, v.name);
     if (v.instance) {
       assert.throws(() => decrypt(device, v.payload, "https://other.example.test"), Error, v.name);
-      assert.equal(v.hkdfInfo, `flowplan-push-v1\n${v.instance}`);
+      assert.equal(v.hkdfInfo, `unpause-push-v1\n${v.instance}`);
       assert.equal(v.aad, v.hkdfInfo);
       const payload = encryptForDevice(v.devicePublicKey, v.instance, v.plaintext, { privateKey: ephemeral, publicKey: createPublicKey(ephemeral) }, Buffer.from(v.nonceHex, "hex"));
       assert.equal(payload, v.payload, v.name);
@@ -797,8 +800,8 @@ test("relay test vectors: signing string, signature, header and key document", a
     assert.equal(createPublicKey(key).export({ format: "jwk" }).x, v.publicKey);
     const sig = sign(null, identity.signatureBase(v.instance, v.ts, body), key).toString("base64url");
     assert.equal(sig, v.signature);
-    assert.equal(`kid=${v.kid}, ts=${v.ts}, sig=${sig}`, v.headers["flowplan-signature"]);
-    assert.equal(v.instance, v.headers["flowplan-instance"]);
+    assert.equal(`kid=${v.kid}, ts=${v.ts}, sig=${sig}`, v.headers["unpause-signature"]);
+    assert.equal(v.instance, v.headers["unpause-instance"]);
     assert.equal(v.instance, new URL(v.instance).origin);
     assert.equal(verify(null, identity.signatureBase(v.instance, v.ts, body), identity.publicKeyObject(v.publicKey), Buffer.from(v.signature, "base64url")), true);
   }
@@ -809,14 +812,14 @@ test("relay test vectors: signing string, signature, header and key document", a
   assert.deepEqual(Object.keys(ours.keys[0]).sort(), Object.keys(theirs.keys[0]).sort());
 });
 
-// ---- The contract with the app (flowplan-app test/fixtures/push-contract.json) ----
+// ---- The contract with the app (unpause-app test/fixtures/push-contract.json) ----
 //
 // What this instance really sends – an alert through the whole queue, and
 // the Live Activity states of both views – kept in
 // tests/fixtures/push-contract.json. The app's tests decrypt that payload
 // with its own code and read the states with its views' props; this test
 // checks that the fixture is still what the code produces.
-// FLOWPLAN_WRITE_CONTRACT=1 writes it anew (then copy it to the app).
+// UNPAUSE_WRITE_CONTRACT=1 writes it anew (then copy it to the app).
 const CONTRACT = join(import.meta.dirname, "fixtures", "push-contract.json");
 // A fixed device key (only for the fixture).
 const CONTRACT_DEVICE = "a8abababababababababababababababababababababababababababababab6b";
@@ -838,7 +841,7 @@ test("contract with the app: an alert and both Live Activity views, as sent", as
   const comment = encryptForDevice(
     devicePublic,
     INSTANCE,
-    plaintextJson({ title: "Flowplan", body: "Ben: Looks good", url: `${INSTANCE}/#page=00000000-0000-4000-8000-000000000001`, id: "contract-comment", category: "flowplan.comment", data: { kind: "comment" }, sentAt: plaintext.sentAt }),
+    plaintextJson({ title: "Unpause", body: "Ben: Looks good", url: `${INSTANCE}/#page=00000000-0000-4000-8000-000000000001`, id: "contract-comment", category: "unpause.comment", data: { kind: "comment" }, sentAt: plaintext.sentAt }),
   );
   const at = Date.UTC(2026, 9, 24, 12, 0, 0);
   // German: "14:25" is formatted the same by every ICU version.
@@ -859,7 +862,7 @@ test("contract with the app: an alert and both Live Activity views, as sent", as
     comment: { payload: comment, sentAt: plaintext.sentAt },
     liveActivity: live,
   };
-  if (process.env.FLOWPLAN_WRITE_CONTRACT === "1") writeFileSync(CONTRACT, `${JSON.stringify(fresh, null, 2)}\n`);
+  if (process.env.UNPAUSE_WRITE_CONTRACT === "1") writeFileSync(CONTRACT, `${JSON.stringify(fresh, null, 2)}\n`);
   const kept = JSON.parse(readFileSync(CONTRACT, "utf8")) as typeof fresh & { alert: { message: Record<string, any> } };
   assert.equal(kept.instance, INSTANCE);
   assert.equal(kept.devicePublicKey, devicePublic);
@@ -873,7 +876,7 @@ test("contract with the app: an alert and both Live Activity views, as sent", as
   assert.equal(keptPlain.category, plaintext.category);
   assert.equal(new URL(keptPlain.url).origin, INSTANCE);
   assert.equal(Number.isInteger(keptPlain.sentAt) && keptPlain.sentAt < 1e11, true, "sentAt in seconds");
-  assert.equal(JSON.parse(decrypt(devicePrivate, kept.comment.payload)).category, "flowplan.comment");
+  assert.equal(JSON.parse(decrypt(devicePrivate, kept.comment.payload)).category, "unpause.comment");
   // The Live Activity states are made the same way still.
   assert.deepEqual(kept.liveActivity, JSON.parse(JSON.stringify(live)));
   // No title or link of the person's data without MOBILE_PUSH_CONTENT=on.
@@ -886,7 +889,7 @@ test("Live Activities without the app's labels (older apps): only the end is pus
   const ended = (await liveActivityMessage("timer", user, null))!;
   assert.equal(ended.end, true);
   assert.equal(ended.message.liveActivity!.event, "end");
-  assert.equal((ended.message.liveActivity!.contentState as { name: string }).name, "FlowplanTimer");
+  assert.equal((ended.message.liveActivity!.contentState as { name: string }).name, "UnpauseTimer");
   await run("INSERT INTO widget_focus(user_id,started_at,focus_ms,break_ms) VALUES(?,?,?,?)", user.id, Date.now(), 25 * 60_000, 5 * 60_000);
   assert.equal(await liveActivityMessage("focus", user, null), null);
   assert.equal((await liveActivityMessage("focus", user, LABELS))!.message.liveActivity!.event, "update");

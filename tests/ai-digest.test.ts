@@ -5,10 +5,10 @@ import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
-process.env.FLOWPLAN_DATA_DIR = mkdtempSync(join(tmpdir(), "flowplan-ai-digest-"));
-process.env.APP_URL = "https://flowplan.example.test";
-process.env.FLOWPLAN_AI_REQUESTS_PER_HOUR = "100000";
-delete process.env.FLOWPLAN_AI;
+process.env.UNPAUSE_DATA_DIR = mkdtempSync(join(tmpdir(), "unpause-ai-digest-"));
+process.env.APP_URL = "https://unpause.example.test";
+process.env.UNPAUSE_AI_REQUESTS_PER_HOUR = "100000";
+delete process.env.UNPAUSE_AI;
 const { run, one, all, id } = await import("../lib/db");
 const { createWorkspace, createPage } = await import("../lib/seed");
 const { identityFromToken } = await import("../lib/auth");
@@ -132,7 +132,7 @@ test("weekly digest: followed pages, overdue tasks, AI summary only when opted i
   assert.ok(!chat.prompt.includes("SPERRINHALT"), "pages closed to the AI are not summarised");
   const mail = (await one<{ recipient: string; subject: string; text: string; html: string }>("SELECT recipient,subject,text,html FROM mail_queue ORDER BY next_at DESC LIMIT 1"))!;
   assert.equal(mail.recipient, "ben@example.test");
-  assert.equal(mail.subject, "Deine Woche in Flowplan");
+  assert.equal(mail.subject, "Deine Woche in Unpause");
   assert.match(mail.text, /Zusammenfassung \(KI\)\n- Der Bericht zeigt ein Plus\./);
   assert.match(mail.text, /Quartalsbericht Team/);
   assert.match(mail.text, /Überfällige Aufgaben\n• Zahlen prüfen/);
@@ -152,6 +152,6 @@ test("weekly digest: followed pages, overdue tasks, AI summary only when opted i
 
 test("the digest mail in English", async () => {
   const mail = await weeklyDigestMail("Ben", { changed: [], open: [{ text: "Call", due: null, pageId: p1, title: "T" }], overdue: [] }, null, "en");
-  assert.equal(mail.subject, "Your week in Flowplan");
+  assert.equal(mail.subject, "Your week in Unpause");
   assert.match(mail.text, /Open tasks\n• Call/);
 });

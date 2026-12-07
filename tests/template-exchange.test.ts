@@ -4,7 +4,7 @@ import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { Identity } from "../lib/types";
-process.env.FLOWPLAN_DATA_DIR = mkdtempSync(join(tmpdir(), "flowplan-tplx-"));
+process.env.UNPAUSE_DATA_DIR = mkdtempSync(join(tmpdir(), "unpause-tplx-"));
 const { one, all, run, id } = await import("../lib/db");
 const { createWorkspace } = await import("../lib/seed");
 const { command, bootstrap, rows } = await import("../lib/api");
@@ -47,7 +47,7 @@ test("templates round-trip between instances with attachments and stay validated
     title: "Protokoll",
   })).id;
   const fid = id(),
-    dir = join(process.env.FLOWPLAN_DATA_DIR!, "uploads");
+    dir = join(process.env.UNPAUSE_DATA_DIR!, "uploads");
   mkdirSync(dir, { recursive: true });
   writeFileSync(join(dir, fid), "PDF");
   await run(

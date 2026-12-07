@@ -1,4 +1,4 @@
-// The administrators' widgets of the apps (flowplan-app): the state of the
+// The administrators' widgets of the apps (unpause-app): the state of the
 // instance, live numbers and storage, read in the background with the
 // app's device token (GET /api/mobile/admin-summary, lib/mobile-devices.ts).
 // The administration itself (lib/admin-summary.ts, lib/admin-monitoring.ts)
@@ -9,7 +9,7 @@
 //   leaving the admin group, signing out or removing the device ends it;
 // - numbers, states and codes only (the app words them): no names, e-mail
 //   addresses or workspace names;
-// - with the statistics switched off (FLOWPLAN_METRICS=off or in the
+// - with the statistics switched off (UNPAUSE_METRICS=off or in the
 //   administration) the live numbers and the chart are left out.
 import { adminGroup } from "./auth";
 import { adminSummary } from "./admin-summary";

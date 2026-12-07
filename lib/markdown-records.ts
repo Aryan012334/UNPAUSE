@@ -53,7 +53,7 @@ export async function markdownEntries(name: string, bytes: Buffer) {
 
 const ALIASES_KEY = "aliases",
   ALIAS_KEYS = ["aliases", "alias"];
-type Parsed = { path: string; title: string; values: Map<string, FrontmatterValue>; body: string; flowplanId?: string };
+type Parsed = { path: string; title: string; values: Map<string, FrontmatterValue>; body: string; unpauseId?: string };
 const lower = (text: string) => text.trim().toLocaleLowerCase("de");
 const isList = (value: FrontmatterValue): value is FrontmatterValue[] => Array.isArray(value);
 const asText = (value: FrontmatterValue): string =>
@@ -69,9 +69,9 @@ function parse(path: string, text: string, titleNames: string[]): Parsed {
   const { data, body } = splitFrontmatter(text);
   const values = new Map<string, FrontmatterValue>();
   let title = "";
-  // The id of a record exported from Flowplan (below "flowplan:").
-  const meta = Object.entries(data).find(([key]) => lower(key) === "flowplan")?.[1];
-  const flowplanId =
+  // The id of a record exported from Unpause (below "unpause:").
+  const meta = Object.entries(data).find(([key]) => lower(key) === "unpause")?.[1];
+  const unpauseId =
     meta && typeof meta === "object" && !Array.isArray(meta) && typeof meta.id === "string" && /^[0-9a-f-]{36}$/i.test(meta.id)
       ? meta.id
       : undefined;
@@ -79,7 +79,7 @@ function parse(path: string, text: string, titleNames: string[]): Parsed {
   const aliases = frontmatterAliases(data);
   if (aliases.length) values.set(ALIASES_KEY, aliases);
   for (const [key, value] of Object.entries(data)) {
-    if (lower(key) === "flowplan" || value === null || ALIAS_KEYS.includes(lower(key))) continue;
+    if (lower(key) === "unpause" || value === null || ALIAS_KEYS.includes(lower(key))) continue;
     if (!title && titleNames.includes(lower(key)) && !isList(value) && typeof value !== "object") title = asText(value);
     else values.set(key, value);
   }
@@ -90,7 +90,7 @@ function parse(path: string, text: string, titleNames: string[]): Parsed {
     rest = rest.slice(heading[0].length);
   }
   title ||= exportTitle(posix.basename(path));
-  return { path, title: title.slice(0, 1000), values, body: rest.trim(), flowplanId };
+  return { path, title: title.slice(0, 1000), values, body: rest.trim(), unpauseId };
 }
 
 // The type a new property gets from the values of all files.
@@ -132,7 +132,7 @@ export async function importMarkdownRecords(
   if (page.kind !== "database") throw new HttpError(400, "Nur in eine Datenbank.");
   if (page.locked) throw new HttpError(409, "Diese Seite ist gesperrt.");
   let paths = [...entries.keys()].filter((p) => /\.(md|markdown)$/i.test(p) && !p.split("/").some((part) => part.startsWith(".")));
-  // A Flowplan export: the records are in records/, index.md is the table.
+  // A Unpause export: the records are in records/, index.md is the table.
   if (paths.some((p) => p.startsWith("records/"))) paths = paths.filter((p) => p.startsWith("records/"));
   if (!paths.length) throw new HttpError(400, "Keine Markdown-Dateien gefunden.");
   if (paths.length > MAX_MARKDOWN_RECORDS) throw new HttpError(413, `Maximal ${MAX_MARKDOWN_RECORDS} Einträge je Import.`);
@@ -159,10 +159,10 @@ export async function importMarkdownRecords(
   // the person may change them.
   const existing = new Map<string, { id: string; access: string; created_by: string }>();
   for (const file of parsed) {
-    if (!file.flowplanId) continue;
+    if (!file.unpauseId) continue;
     const row = await one<{ id: string; access: string; created_by: string }>(
       "SELECT id,access,created_by FROM rows WHERE id=? AND page_id=?",
-      file.flowplanId,
+      file.unpauseId,
       page.id,
     );
     if (!row) continue;
@@ -280,7 +280,7 @@ export async function importMarkdownRecords(
     // Record ids first, so links between the imported files point to records.
     const update = (file: Parsed) => (options.updateExisting ? existing.get(file.path) : undefined);
     const rowIds = new Map(parsed.map((file) => [file.path, update(file)?.id || id()]));
-    const dir = resolve(process.env.FLOWPLAN_DATA_DIR || "./data", "uploads");
+    const dir = resolve(process.env.UNPAUSE_DATA_DIR || "./data", "uploads");
     const uploaded = new Map<string, string>();
     let bytesAdded = 0;
     const resolver = (from: string) => async (href: string, kind: "link" | "image") => {

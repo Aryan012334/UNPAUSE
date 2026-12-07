@@ -1,8 +1,8 @@
 // Load test runner (scripts/loadtest/README.md): ramps virtual users in
 // steps against a seeded instance (seed.mjs), runs heavy background jobs
 // alongside if asked, and reports per step: requests per second, latency
-// percentiles per scenario, errors, and – with FLOWPLAN_METRICS_TOKEN and
-// FLOWPLAN_METRICS_LOOP=1 on the server – event-loop delay and utilisation,
+// percentiles per scenario, errors, and – with UNPAUSE_METRICS_TOKEN and
+// UNPAUSE_METRICS_LOOP=1 on the server – event-loop delay and utilisation,
 // time spent in SQLite, CPU and memory of the server process.
 import { Worker } from "node:worker_threads";
 import { readFileSync, readdirSync, writeFileSync, statSync, existsSync } from "node:fs";
@@ -36,7 +36,7 @@ const { values: opt } = parseArgs({
     "import-rows": { type: "string", default: "2000" },
     workers: { type: "string", default: "2" },
     timeout: { type: "string", default: "10000" },
-    "metrics-token": { type: "string", default: process.env.FLOWPLAN_METRICS_TOKEN || "" },
+    "metrics-token": { type: "string", default: process.env.UNPAUSE_METRICS_TOKEN || "" },
     data: { type: "string" },
     pid: { type: "string" },
     label: { type: "string", default: "" },
@@ -91,7 +91,7 @@ async function scrape() {
     for (const line of (await r.text()).split("\n")) {
       if (!line || line.startsWith("#")) continue;
       const i = line.lastIndexOf(" ");
-      // Several processes (FLOWPLAN_PROCESSES): a scrape reaches one of
+      // Several processes (UNPAUSE_PROCESSES): a scrape reaches one of
       // them, its own figures carry process="n" – read like one process's.
       const key = line.slice(0, i).replace(/,?process="\d+"/, "").replace("{,", "{").replace("{}", "");
       m[key] = Number(line.slice(i + 1));
@@ -130,7 +130,7 @@ function procStat() {
 function fileSizes() {
   if (!opt.data) return {};
   const size = (n) => (existsSync(resolve(opt.data, n)) ? statSync(resolve(opt.data, n)).size : 0);
-  return { db: size("flowplan.sqlite"), wal: size("flowplan.sqlite-wal") };
+  return { db: size("unpause.sqlite"), wal: size("unpause.sqlite-wal") };
 }
 
 // --- Workers -----------------------------------------------------------------
@@ -302,14 +302,14 @@ for (const vus of steps) {
     if (p) rssMax = Math.max(rssMax, p.rss);
     if (m) {
       windows.push({
-        loopP99: m['flowplan_event_loop_delay_seconds{quantile="0.99"}'],
-        loopMax: m['flowplan_event_loop_delay_seconds{quantile="1"}'],
-        elu: m.flowplan_event_loop_utilization,
-        txMax: m.flowplan_sqlite_transaction_max_seconds,
-        stmtMax: m.flowplan_sqlite_statement_max_seconds,
-        rss: m.flowplan_process_resident_memory_bytes,
+        loopP99: m['unpause_event_loop_delay_seconds{quantile="0.99"}'],
+        loopMax: m['unpause_event_loop_delay_seconds{quantile="1"}'],
+        elu: m.unpause_event_loop_utilization,
+        txMax: m.unpause_sqlite_transaction_max_seconds,
+        stmtMax: m.unpause_sqlite_statement_max_seconds,
+        rss: m.unpause_process_resident_memory_bytes,
       });
-      rssMax = Math.max(rssMax, m.flowplan_process_resident_memory_bytes || 0);
+      rssMax = Math.max(rssMax, m.unpause_process_resident_memory_bytes || 0);
     }
   }
   const elapsed = (Date.now() - t0) / 1000;
@@ -338,7 +338,7 @@ for (const vus of steps) {
     if (WRITES.has(name)) writeLat.push(...b.lat);
   }
   const d = (k) => (m0 && m1 && m1[k] != null && m0[k] != null ? m1[k] - m0[k] : null);
-  const cpuSeconds = p0 && p1 ? p1.cpu - p0.cpu : d("flowplan_process_cpu_seconds_total");
+  const cpuSeconds = p0 && p1 ? p1.cpu - p0.cpu : d("unpause_process_cpu_seconds_total");
   const files = fileSizes();
   const step = {
     vus,
@@ -356,17 +356,17 @@ for (const vus of steps) {
       eluMean: windows.length ? windows.reduce((s, w) => s + (w.elu || 0), 0) / windows.length : null,
       loopP99MaxMs: windows.length ? Math.max(...windows.map((w) => (w.loopP99 || 0) * 1000)) : null,
       loopMaxMs: windows.length ? Math.max(...windows.map((w) => (w.loopMax || 0) * 1000)) : null,
-      txPerSecond: d("flowplan_sqlite_transactions_total") != null ? d("flowplan_sqlite_transactions_total") / elapsed : null,
-      txShare: d("flowplan_sqlite_transaction_seconds_total") != null ? d("flowplan_sqlite_transaction_seconds_total") / elapsed : null,
+      txPerSecond: d("unpause_sqlite_transactions_total") != null ? d("unpause_sqlite_transactions_total") / elapsed : null,
+      txShare: d("unpause_sqlite_transaction_seconds_total") != null ? d("unpause_sqlite_transaction_seconds_total") / elapsed : null,
       txMaxMs: windows.length ? Math.max(...windows.map((w) => (w.txMax || 0) * 1000)) : null,
-      stmtPerSecond: d("flowplan_sqlite_statements_total") != null ? d("flowplan_sqlite_statements_total") / elapsed : null,
-      stmtShare: d("flowplan_sqlite_statement_seconds_total") != null ? d("flowplan_sqlite_statement_seconds_total") / elapsed : null,
+      stmtPerSecond: d("unpause_sqlite_statements_total") != null ? d("unpause_sqlite_statements_total") / elapsed : null,
+      stmtShare: d("unpause_sqlite_statement_seconds_total") != null ? d("unpause_sqlite_statement_seconds_total") / elapsed : null,
       stmtMaxMs: windows.length ? Math.max(...windows.map((w) => (w.stmtMax || 0) * 1000)) : null,
       rssMaxMB: rssMax ? rssMax / 2 ** 20 : null,
-      heapMB: m1?.flowplan_process_heap_used_bytes ? m1.flowplan_process_heap_used_bytes / 2 ** 20 : null,
-      dbMB: files.db != null ? files.db / 2 ** 20 : m1?.flowplan_database_bytes / 2 ** 20,
-      walMB: files.wal != null ? files.wal / 2 ** 20 : m1?.flowplan_sqlite_wal_bytes / 2 ** 20,
-      searchBacklog: m1?.flowplan_search_backlog ?? null,
+      heapMB: m1?.unpause_process_heap_used_bytes ? m1.unpause_process_heap_used_bytes / 2 ** 20 : null,
+      dbMB: files.db != null ? files.db / 2 ** 20 : m1?.unpause_database_bytes / 2 ** 20,
+      walMB: files.wal != null ? files.wal / 2 ** 20 : m1?.unpause_sqlite_wal_bytes / 2 ** 20,
+      searchBacklog: m1?.unpause_search_backlog ?? null,
     },
     generator: { loopP99Ms: Math.max(...results.map((r) => r.lag.p99)), loopMaxMs: Math.max(...results.map((r) => r.lag.max)) },
     loadavg: { mean: loads.reduce((s, v) => s + v, 0) / (loads.length || 1), max: Math.max(...loads) },

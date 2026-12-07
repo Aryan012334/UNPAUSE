@@ -8,7 +8,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import * as Y from "yjs";
 import type { Identity } from "../lib/types";
-process.env.FLOWPLAN_DATA_DIR = mkdtempSync(join(tmpdir(), "flowplan-affine-"));
+process.env.UNPAUSE_DATA_DIR = mkdtempSync(join(tmpdir(), "unpause-affine-"));
 const { all, one, run, id } = await import("../lib/db");
 const { createWorkspace, createPage } = await import("../lib/seed");
 const { bootstrap } = await import("../lib/api");
@@ -213,7 +213,7 @@ test("workspace file: folders, links, tags, collections, database, files, whiteb
   assert.deepEqual((JSON.parse(views) as { type: string }[]).map((v) => v.type), ["table", "board"]);
   // The columns in AFFiNE's order, not the order of creation (#82): the
   // view's, then the others in the database's order; hidden ones and
-  // widths kept (within Flowplan's 80–800 px).
+  // widths kept (within Unpause's 80–800 px).
   const viewList = JSON.parse(views) as { fieldOrder?: string[]; hiddenFields?: string[]; columnWidths?: Record<string, number> }[];
   const named = (ids: string[] = []) => ids.map((fid) => (JSON.parse(fields) as { id: string; name: string }[]).find((f) => f.id === fid)!.name);
   assert.deepEqual(named(viewList[0].fieldOrder), ["Status", "Aufgabe", "Stunden", "Notiz", "Labels", "Fällig", "Fertig", "Link", "Fortschritt"]);
@@ -452,7 +452,7 @@ test("the workspace page only when it carries structure (#77)", async () => {
   assert.equal(asDb.rows, 1);
 });
 
-test("the import limit follows the upload limit, at least 100 MB; FLOWPLAN_IMPORT_MAX_MB replaces it (#76)", async () => {
+test("the import limit follows the upload limit, at least 100 MB; UNPAUSE_IMPORT_MAX_MB replaces it (#76)", async () => {
   assert.equal(upload.importLimitMb(10, null), 100);
   assert.equal(upload.importLimitMb(100, null), 100);
   assert.equal(upload.importLimitMb(512, null), 512);
@@ -468,8 +468,8 @@ test("the import limit follows the upload limit, at least 100 MB; FLOWPLAN_IMPOR
 
   const person = await account("affine-limits");
   const admin = { ...(await account("affine-admin")), isAdmin: true };
-  const env = process.env.FLOWPLAN_IMPORT_MAX_MB;
-  delete process.env.FLOWPLAN_IMPORT_MAX_MB;
+  const env = process.env.UNPAUSE_IMPORT_MAX_MB;
+  delete process.env.UNPAUSE_IMPORT_MAX_MB;
   try {
     await saveInstanceSettings({ maxUploadMb: 10 });
     assert.equal(await upload.importLimitFor(person), 100);
@@ -478,11 +478,11 @@ test("the import limit follows the upload limit, at least 100 MB; FLOWPLAN_IMPOR
     assert.equal(await upload.importLimitFor(admin), 400);
     await setUserLimits(person.id, { uploadMb: 600 });
     assert.equal(await upload.importLimitFor(person), 600, "a person's own upload limit counts");
-    process.env.FLOWPLAN_IMPORT_MAX_MB = "250";
+    process.env.UNPAUSE_IMPORT_MAX_MB = "250";
     assert.equal(await upload.importLimitFor(person), 250);
   } finally {
-    if (env === undefined) delete process.env.FLOWPLAN_IMPORT_MAX_MB;
-    else process.env.FLOWPLAN_IMPORT_MAX_MB = env;
+    if (env === undefined) delete process.env.UNPAUSE_IMPORT_MAX_MB;
+    else process.env.UNPAUSE_IMPORT_MAX_MB = env;
     await saveInstanceSettings({ maxUploadMb: 10 });
   }
   // The refusal names the limit and where to change it, in every language.
@@ -490,7 +490,7 @@ test("the import limit follows the upload limit, at least 100 MB; FLOWPLAN_IMPOR
   assert.equal(refusal.status, 413);
   assert.match(refusal.message, /512 MB.*Einstellungen → Instanz → Grenzen & Aufbewahrung/);
   assert.match(englishMessage(refusal.message), /512 MB.*Largest upload.*Settings → Instance → Limits & retention/);
-  assert.match(englishMessage(upload.importTooLarge(300, 300).message), /300 MB \(FLOWPLAN_IMPORT_MAX_MB\)/);
+  assert.match(englishMessage(upload.importTooLarge(300, 300).message), /300 MB \(UNPAUSE_IMPORT_MAX_MB\)/);
 
   // Internal limits grow with the file, never below their base values.
   assert.deepEqual(affineLimitsFor(1000), { totalDocBytes: AFFINE_LIMITS.totalDocBytes, blobBytes: AFFINE_LIMITS.blobBytes });
@@ -518,7 +518,7 @@ test("large uploads: streamed to disk, the workspace file read in place, files r
   // Refused beyond the limit; nothing stays behind.
   const tooLarge = () => upload.importTooLarge(1, null);
   await assert.rejects(upload.saveImportUpload(owner.id, stream(bytes, Buffer.alloc(1024 * 1024)), bytes.length, tooLarge), /höchstens 1 MB/);
-  const dir = join(process.env.FLOWPLAN_DATA_DIR!, "tmp", "imports");
+  const dir = join(process.env.UNPAUSE_DATA_DIR!, "tmp", "imports");
   assert.deepEqual(existsSync(dir) ? readdirSync(dir) : [], []);
 
   const saved = await upload.saveImportUpload(owner.id, stream(bytes.subarray(0, 1000), bytes.subarray(1000)), bytes.length, tooLarge);
@@ -544,7 +544,7 @@ test("large uploads: streamed to disk, the workspace file read in place, files r
   const stored = await one<{ id: string; size: number }>("SELECT f.id,f.size FROM files f JOIN pages p ON p.id=f.page_id WHERE p.workspace_id=? AND f.size=?", wid, big.length);
   assert.ok(stored, "the large file was written");
   const { readFileSync } = await import("node:fs");
-  assert.ok(readFileSync(join(process.env.FLOWPLAN_DATA_DIR!, "uploads", stored!.id)).equals(big));
+  assert.ok(readFileSync(join(process.env.UNPAUSE_DATA_DIR!, "uploads", stored!.id)).equals(big));
   // The workspace file was closed after the import; the upload goes.
   upload.discardImportUpload(owner.id, saved.id);
   assert.ok(!existsSync(saved.path));
@@ -552,7 +552,7 @@ test("large uploads: streamed to disk, the workspace file read in place, files r
   // Other exports from disk stay within the ZIP limit: a ZIP of two PDFs
   // of 55 MB (zeros, a sparse file) is a GoodNotes export, read into
   // memory; only Obsidian and Confluence ZIPs are read from disk (#673).
-  const zipDir = mkdtempSync(join(tmpdir(), "flowplan-bigzip-"));
+  const zipDir = mkdtempSync(join(tmpdir(), "unpause-bigzip-"));
   try {
     const zipPath = join(zipDir, "big.zip");
     const { closeSync, openSync, writeSync } = await import("node:fs");
@@ -694,7 +694,7 @@ test("more than 500 documents; the limit is the instance's and named (#82)", asy
 
   // A lower limit: the preview counts and names the setting, the import is
   // refused; nothing was converted.
-  process.env.FLOWPLAN_IMPORT_MAX_DOCS = "100";
+  process.env.UNPAUSE_IMPORT_MAX_DOCS = "100";
   try {
     const tree = await parseImport("Viele.affine", bytes);
     assert.equal(tree.tooMany, true);
@@ -703,32 +703,32 @@ test("more than 500 documents; the limit is the instance's and named (#82)", asy
     assert.equal(limited.pages, 520, "the preview shows how many there are");
     assert.equal(limited.tooMany, true);
     const message = limited.warnings[0];
-    assert.match(message, /520 Seiten; erlaubt sind höchstens 100 je Import \(FLOWPLAN_IMPORT_MAX_DOCS\)/);
-    assert.equal(englishMessage(message), "The file makes 520 pages; at most 100 are allowed per import (FLOWPLAN_IMPORT_MAX_DOCS).");
+    assert.match(message, /520 Seiten; erlaubt sind höchstens 100 je Import \(UNPAUSE_IMPORT_MAX_DOCS\)/);
+    assert.equal(englishMessage(message), "The file makes 520 pages; at most 100 are allowed per import (UNPAUSE_IMPORT_MAX_DOCS).");
     const before = Number((await one<{ n: number }>("SELECT COUNT(*) n FROM pages"))!.n);
-    await assert.rejects(importFromSource(owner, wid, space, { name: "Viele.affine", bytes }), (e: { status?: number; message: string }) => e.status === 413 && /FLOWPLAN_IMPORT_MAX_DOCS/.test(e.message));
+    await assert.rejects(importFromSource(owner, wid, space, { name: "Viele.affine", bytes }), (e: { status?: number; message: string }) => e.status === 413 && /UNPAUSE_IMPORT_MAX_DOCS/.test(e.message));
     await assert.rejects(importFromSource(owner, wid, space, { name: "Viele.affine", bytes }, { mode: "database" }), /520 Einträge; erlaubt sind höchstens 100/);
     assert.equal(Number((await one<{ n: number }>("SELECT COUNT(*) n FROM pages"))!.n), before);
     // Folders, databases and whiteboards count as pages too.
-    process.env.FLOWPLAN_IMPORT_MAX_DOCS = "12";
+    process.env.UNPAUSE_IMPORT_MAX_DOCS = "12";
     const sample = await importFromSource(owner, wid, space, { name: "Probe.affine", bytes: affineFileV2(sampleWorkspace()) }, { dryRun: true });
     assert.equal(sample.tooMany, true);
     assert.ok(sample.pages < 12, "fewer documents than the limit, but more pages");
     // The Markdown/Notion import shares the limit.
     const md = await writeZip(new Map(Array.from({ length: 13 }, (_, i) => [`Seite ${i}.md`, Buffer.from(`# Seite ${i}`)] as [string, Buffer])));
-    await assert.rejects(importZip(owner, wid, space, md), /13 Seiten; erlaubt sind höchstens 12 je Import \(FLOWPLAN_IMPORT_MAX_DOCS\)/);
+    await assert.rejects(importZip(owner, wid, space, md), /13 Seiten; erlaubt sind höchstens 12 je Import \(UNPAUSE_IMPORT_MAX_DOCS\)/);
   } finally {
-    delete process.env.FLOWPLAN_IMPORT_MAX_DOCS;
+    delete process.env.UNPAUSE_IMPORT_MAX_DOCS;
   }
   // Files above their limit stay behind, and the preview names it.
-  process.env.FLOWPLAN_IMPORT_MAX_FILES = "2";
+  process.env.UNPAUSE_IMPORT_MAX_FILES = "2";
   try {
     const files = await importFromSource(owner, wid, space, { name: "Probe.affine", bytes: affineFileV2(sampleWorkspace()) }, { dryRun: true });
-    const note = files.warnings.find((w) => /FLOWPLAN_IMPORT_MAX_FILES/.test(w))!;
+    const note = files.warnings.find((w) => /UNPAUSE_IMPORT_MAX_FILES/.test(w))!;
     assert.match(note, /^3 Dateien über der Grenze von 2 je Import werden nicht übernommen/);
-    assert.match(englishMessage(note), /^3 files above the limit of 2 per import are not imported \(FLOWPLAN_IMPORT_MAX_FILES\)\.$/);
+    assert.match(englishMessage(note), /^3 files above the limit of 2 per import are not imported \(UNPAUSE_IMPORT_MAX_FILES\)\.$/);
   } finally {
-    delete process.env.FLOWPLAN_IMPORT_MAX_FILES;
+    delete process.env.UNPAUSE_IMPORT_MAX_FILES;
   }
   // Invalid values fall back to the defaults.
   const { maxImportPages, maxImportFiles } = await import("../lib/importers/types");
@@ -740,7 +740,7 @@ test("more than 500 documents; the limit is the instance's and named (#82)", asy
 });
 
 test("a workspace on disk: documents are read one at a time, when converted (#82)", async () => {
-  const dir = mkdtempSync(join(tmpdir(), "flowplan-affine-lazy-"));
+  const dir = mkdtempSync(join(tmpdir(), "unpause-affine-lazy-"));
   try {
     const path = join(dir, "ws.affine");
     writeFileSync(path, affineFileV2(sampleWorkspace()));

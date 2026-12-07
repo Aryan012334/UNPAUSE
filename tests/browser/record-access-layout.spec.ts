@@ -48,7 +48,7 @@ test("record pages get their own permissions and layout options", async ({
   // Another member to grant the record to, of the spec's own: the demo
   // workspace has none unless an earlier spec on the same server left one
   // behind (with TEST_SERVERS every worker has a server of its own).
-  const store = new DatabaseSync(join(process.env.FLOWPLAN_DATA_DIR || join(process.cwd(), "data"), "flowplan.sqlite"));
+  const store = new DatabaseSync(join(process.env.UNPAUSE_DATA_DIR || join(process.cwd(), "data"), "unpause.sqlite"));
   store.exec("PRAGMA foreign_keys=ON; PRAGMA busy_timeout=5000;");
   const other = { id: randomUUID(), name: `Kollegin ${tag}` };
   store.prepare("INSERT INTO users(id,subject,name,email,onboarded_at) VALUES(?,?,?,?,?)").run(other.id, `record-access-test:${other.id}`, other.name, `${other.id}@example.test`, Date.now());

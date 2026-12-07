@@ -1,5 +1,5 @@
 // Long-running work a person started – imports (Notion/Confluence/Evernote/
-// Obsidian/Google Docs, ZIP, Jira/Trello, Markdown records, Flowplan
+// Obsidian/Google Docs, ZIP, Jira/Trello, Markdown records, Unpause
 // archives), exports (Markdown, archive) and the Git export of a space –
 // as small entries with a progress, so the mobile app can show them as a
 // Live Activity (lib/mobile-widgets.ts, kind "jobs"). The work itself runs
@@ -16,7 +16,7 @@
 // any instance answers: the job runs on one instance, which marks its row
 // alive every 15 s; a job of another process not marked for a minute
 // counts as interrupted (its instance stopped or crashed). The same with
-// several processes on one host (FLOWPLAN_PROCESSES). Otherwise there is no
+// several processes on one host (UNPAUSE_PROCESSES). Otherwise there is no
 // other process: a job of an earlier one is interrupted.
 import { AsyncLocalStorage } from "node:async_hooks";
 import { randomUUID } from "node:crypto";
@@ -35,15 +35,15 @@ export type JobKind = (typeof jobKinds)[number];
 
 const KEEP_MS = 24 * 3_600_000;
 // A process id: jobs of an earlier run of the server cannot finish any more.
-// (Not the instance id: FLOWPLAN_INSTANCE_ID may stay the same across a
+// (Not the instance id: UNPAUSE_INSTANCE_ID may stay the same across a
 // restart of the container.)
 const BOOT = randomUUID();
 // The instance running a job marks it alive this often; a job of another
 // process not marked for JOB_ALIVE_LIMIT counts as interrupted.
 export const JOB_ALIVE_EVERY = 15_000;
 export const JOB_ALIVE_LIMIT = 60_000;
-const alive = globalThis as unknown as { flowplanJobsAlive?: Map<string, ReturnType<typeof setInterval>> };
-const aliveTimers = () => (alive.flowplanJobsAlive ??= new Map());
+const alive = globalThis as unknown as { unpauseJobsAlive?: Map<string, ReturnType<typeof setInterval>> };
+const aliveTimers = () => (alive.unpauseJobsAlive ??= new Map());
 
 // Whether a row in state "running" no longer runs anywhere.
 const isInterrupted = (job: { status: string; boot: string; updated_at: number | string }, now: number) =>

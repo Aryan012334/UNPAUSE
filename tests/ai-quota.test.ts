@@ -11,10 +11,10 @@ import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
-process.env.FLOWPLAN_DATA_DIR = mkdtempSync(join(tmpdir(), "flowplan-ai-quota-"));
-process.env.APP_URL = "https://flowplan.example.test";
-process.env.FLOWPLAN_AI_REQUESTS_PER_HOUR = "100000";
-delete process.env.FLOWPLAN_AI;
+process.env.UNPAUSE_DATA_DIR = mkdtempSync(join(tmpdir(), "unpause-ai-quota-"));
+process.env.APP_URL = "https://unpause.example.test";
+process.env.UNPAUSE_AI_REQUESTS_PER_HOUR = "100000";
+delete process.env.UNPAUSE_AI;
 const { run, one, all, id } = await import("../lib/db");
 const { createWorkspace, createPage } = await import("../lib/seed");
 const { identityFromToken } = await import("../lib/auth");
@@ -41,7 +41,7 @@ async function person(name: string, groups: string[] = []): Promise<Identity> {
   await run("INSERT INTO sessions(token,user_id,groups_json,expires) VALUES(?,?,?,?)", createHash("sha256").update(token).digest("hex"), uid, JSON.stringify(groups), Date.now() + 3600_000);
   return (await identityFromToken(token))!;
 }
-const admin = await person("Ada", ["flowplan-admins"]);
+const admin = await person("Ada", ["unpause-admins"]);
 assert.equal(admin.isAdmin, true);
 const ben = await person("Ben"),
   cleo = await person("Cleo"),

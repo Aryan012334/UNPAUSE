@@ -29,9 +29,9 @@ const depth = Number(option("depth", "5000"));
 const only = option("only", "");
 const roles = option("roles", "editor,viewer,guest,outsider").split(",") as ("editor" | "viewer" | "guest" | "outsider")[];
 
-const dir = mkdtempSync(join(tmpdir(), "flowplan-fuzz-"));
-process.env.FLOWPLAN_DATA_DIR = dir;
-process.env.APP_URL = "https://flowplan.example.test";
+const dir = mkdtempSync(join(tmpdir(), "unpause-fuzz-"));
+process.env.UNPAUSE_DATA_DIR = dir;
+process.env.APP_URL = "https://unpause.example.test";
 
 const fuzz = await import("../tests/helpers/fuzz");
 const log = (line: string) => console.log(line);

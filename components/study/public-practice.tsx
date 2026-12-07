@@ -1,8 +1,8 @@
-"use client";
-// "Üben" on a public link (docs/specs/flashcards.md §7.3): the focus mode
+﻿"use client";
+// "Ãœben" on a public link (docs/specs/flashcards.md Â§7.3): the focus mode
 // (./focus-core.tsx) without an account. The cards come from the share
 // (GET /api/share/<token>?study=1, lib/shared-study.ts, in parts of 2000),
-// the learning state stays in this browser (lib/public-study-progress.ts) –
+// the learning state stays in this browser (lib/public-study-progress.ts) â€“
 // nothing about the practice goes to the server. Loaded only when a visitor
 // starts it (components/public-study.tsx).
 import { useMemo, useRef, useState } from "react";
@@ -111,13 +111,13 @@ export default function PublicPractice({
       <Info aria-hidden size={18} />
       <p>
         {persistent
-          ? t("Dein Fortschritt bleibt nur in diesem Browser. Flowplan speichert nichts davon.", "Your progress stays in this browser only. Flowplan stores none of it.")
-          : t("Dieser Browser speichert keinen Fortschritt – die Übung gilt nur für diese Sitzung. Flowplan speichert nichts davon.", "This browser keeps no progress – the practice lasts for this session only. Flowplan stores none of it.")}
+          ? t("Dein Fortschritt bleibt nur in diesem Browser. UNPAUSE speichert nichts davon.", "Your progress stays in this browser only. UNPAUSE stores none of it.")
+          : t("Dieser Browser speichert keinen Fortschritt â€“ die Ãœbung gilt nur fÃ¼r diese Sitzung. UNPAUSE speichert nichts davon.", "This browser keeps no progress â€“ the practice lasts for this session only. Unpause stores none of it.")}
       </p>
       <span className="public-study-note-actions">
         {persistent && (
           <button type="button" className="button compact" onClick={clear}>
-            {t("Fortschritt löschen", "Delete progress")}
+            {t("Fortschritt lÃ¶schen", "Delete progress")}
           </button>
         )}
         <button

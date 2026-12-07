@@ -3,7 +3,7 @@
 // JSON file – to move it to another instance, keep it in version control or
 // restore it after a mistake.
 //
-//   { "format": "flowplan-settings", "version": 1,
+//   { "format": "unpause-settings", "version": 1,
 //     "instance": { …Administration's instance settings (lib/instance-settings.ts:
 //                   name, notice, sign-up, retention, sessions, features, editor
 //                   toolbar, backups, …), "workflowLimits": {…} (lib/workflows/
@@ -71,7 +71,7 @@ import { MODEL_DEFAULTS, QUOTA_ROLES, type ModelDefault, type QuotaLimits, type 
 import { directoryKey, directoryName, isDirectoryKey, MAX_DIRECTORY_NAME } from "./group-keys";
 import { exportLimitsFile, importLimitsFile, type FileIssue, type LimitsChange } from "./limits-file";
 
-export const SETTINGS_FILE_FORMAT = "flowplan-settings";
+export const SETTINGS_FILE_FORMAT = "unpause-settings";
 export const SETTINGS_FILE_VERSION = 1;
 export const MAX_SETTINGS_FILE_CHARS = 1024 * 1024;
 const MAX_ERRORS = 200;
@@ -334,7 +334,7 @@ function parseFile(file: unknown, errors: SettingsIssue[]): Parsed | null {
     return null;
   }
   // A limits file on its own: it belongs to Grenzen & Aufbewahrung.
-  if (!has(raw, "format") && (has(raw, "plans") || has(raw, "flowplan"))) {
+  if (!has(raw, "format") && (has(raw, "plans") || has(raw, "unpause"))) {
     errors.push({ path: "format", code: "limits_file" });
     return null;
   }

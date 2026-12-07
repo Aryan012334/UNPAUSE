@@ -214,12 +214,12 @@ test("text and list functions remain bounded, use literal replacements and prese
   assert.equal(formula('length("😀")', {}), 2);
   assert.equal(formula('replace("aaa", "a", "$&")', {}), "$&aa");
   assert.equal(formula('replaceAll("a.a", "a", "$&")', {}), "$&.$&");
-  assert.equal(formula('slice("Flowplan", 4)', {}), "plan");
+  assert.equal(formula('slice("Unpause", 4)', {}), "plan");
   assert.equal(formula('trim(upper("  plan  "))', {}), "PLAN");
   assert.equal(formula('lower("PLAN")', {}), "plan");
   assert.equal(
     formula(
-      'contains("Flowplan", "plan") && startsWith("Flowplan", "Flow") && endsWith("Flowplan", "plan")',
+      'contains("Unpause", "plan") && startsWith("Unpause", "Flow") && endsWith("Unpause", "plan")',
       {},
     ),
     true,
@@ -629,8 +629,8 @@ test("computed formula results participate in filters and sorting with a shared 
   assert.equal(result[0].cells.today, "2026-09-24");
 });
 
-process.env.FLOWPLAN_DATA_DIR = mkdtempSync(
-  join(tmpdir(), "flowplan-formula-"),
+process.env.UNPAUSE_DATA_DIR = mkdtempSync(
+  join(tmpdir(), "unpause-formula-"),
 );
 const { id, run, one } = await import("../lib/db");
 const { command, database, rows, bootstrap } = await import("../lib/api");

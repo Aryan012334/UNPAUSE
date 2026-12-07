@@ -1,30 +1,30 @@
-// The browser hand-overs with the Flowplan Marketplace (docs: Marketplace),
+// The browser hand-overs with the Unpause Marketplace (docs: Marketplace),
 // as pure functions the components and the tests share. Client-safe.
 //
 //   Publishing (instance → marketplace): the instance opens
 //   <marketplace>/submit?handover=1; that page posts
-//   {type: "flowplan-marketplace-ready"} to its opener; the instance answers
-//   {type: "flowplan-marketplace-package", name, bytes} – only to the
+//   {type: "unpause-marketplace-ready"} to its opener; the instance answers
+//   {type: "unpause-marketplace-package", name, bytes} – only to the
 //   configured marketplace origin and only to the window it opened.
 //
 //   Importing (marketplace → instance): the marketplace opens
 //   <instance>/#marketplace-import; this page posts
-//   {type: "flowplan-instance-ready", version} to its opener with the
+//   {type: "unpause-instance-ready", version} to its opener with the
 //   marketplace origin as target; the marketplace answers
-//   {type: "flowplan-marketplace-template", id, version, bytes, sha256, …},
+//   {type: "unpause-marketplace-template", id, version, bytes, sha256, …},
 //   accepted only from that origin and from the opener, and only when the
 //   bytes match the checksum.
 export const MAX_PACKAGE_BYTES = 25 * 1024 * 1024;
-export const PACKAGE_EXTENSION = ".flowplan-template";
+export const PACKAGE_EXTENSION = ".unpause-template";
 export const IMPORT_HASH = "#marketplace-import";
 
-export const SUBMIT_READY = "flowplan-marketplace-ready";
-export const SUBMIT_PACKAGE = "flowplan-marketplace-package";
-export const INSTANCE_READY = "flowplan-instance-ready";
-export const TEMPLATE_MESSAGE = "flowplan-marketplace-template";
+export const SUBMIT_READY = "unpause-marketplace-ready";
+export const SUBMIT_PACKAGE = "unpause-marketplace-package";
+export const INSTANCE_READY = "unpause-instance-ready";
+export const TEMPLATE_MESSAGE = "unpause-marketplace-template";
 
 // Links that open the marketplace carry #from=<this instance's origin>: the
-// marketplace keeps it as the visitor's instance for "In Flowplan öffnen" –
+// marketplace keeps it as the visitor's instance for "In Unpause öffnen" –
 // in the browser only; a fragment never reaches its server.
 export function withFrom(url: string, instanceOrigin?: string | null) {
   if (!instanceOrigin) return url;
@@ -39,7 +39,7 @@ export const uploadAddress = (origin: string, instanceOrigin?: string | null) =>
 // as a file instead (it says so as soon as it has loaded).
 export const READY_MS = 8_000;
 // The marketplace for browsing (a path on it, default the start page); null
-// when the marketplace is off here (FLOWPLAN_MARKETPLACE_URL=off or the
+// when the marketplace is off here (UNPAUSE_MARKETPLACE_URL=off or the
 // admin switch: no config).
 export function browseAddress(config: { origin: string } | null | undefined, instanceOrigin?: string | null, path = "/") {
   if (!config) return null;
@@ -64,7 +64,7 @@ export function trustedSource(event: MessageLike, origin: string | null, expecte
 
 export const instanceReady = (version: string) => ({ type: INSTANCE_READY, version: version.slice(0, 40) });
 
-// {type: "flowplan-marketplace-ready"} from the submit page.
+// {type: "unpause-marketplace-ready"} from the submit page.
 export const isSubmitReady = (data: unknown) => !!data && typeof data === "object" && (data as { type?: unknown }).type === SUBMIT_READY;
 
 export const packageMessage = (name: string, bytes: ArrayBuffer) => ({ type: SUBMIT_PACKAGE, name: name.slice(0, 120), bytes });

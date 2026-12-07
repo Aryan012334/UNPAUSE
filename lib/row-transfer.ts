@@ -42,7 +42,7 @@ const input = z.object({
 const NOT_COPIED = new Set<Field["type"]>(["formula", "rollup", "created_at", "updated_at", "created_by", "updated_by", "id", "progress", "sprint"]);
 const TEXTLIKE = new Set<Field["type"]>(["text", "url", "email", "phone"]);
 const fieldsOf = async (pageId: string) => JSON.parse((await one<{ fields: string }>("SELECT fields FROM databases WHERE page_id=?", pageId))!.fields) as Field[];
-const dataDir = () => resolve(process.env.FLOWPLAN_DATA_DIR || "./data", "uploads");
+const dataDir = () => resolve(process.env.UNPAUSE_DATA_DIR || "./data", "uploads");
 const FILE_URL = /\/api\/files\/([0-9a-f-]{36})/gi;
 
 // Where a source property goes in the target (or null).

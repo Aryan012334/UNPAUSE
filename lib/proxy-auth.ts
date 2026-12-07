@@ -3,7 +3,7 @@
 // peer address and the header checks are in lib/proxy-auth-config.ts.
 //
 // proxy.ts asks proxySignInStep() for every page and every API request
-// without a body. A request without a Flowplan session whose trusted proxy
+// without a body. A request without a Unpause session whose trusted proxy
 // names a person signs that person in: a normal session (cookie) with
 // sessions.proxy_user set, and the request goes on signed in – the first
 // page load and /api/bootstrap alike. A proxy session whose proxy names
@@ -73,7 +73,7 @@ export async function proxyAccount(person: ProxyIdentity, config: ProxyAuthConfi
         userId = await directoryAccountByEmail(person.email);
       }
       if (!userId) {
-        if (!config.autoCreate) throw new HttpError(403, "There is no Flowplan account for this user yet (AUTH_PROXY_AUTO_CREATE=false).");
+        if (!config.autoCreate) throw new HttpError(403, "There is no Unpause account for this user yet (AUTH_PROXY_AUTO_CREATE=false).");
         userId = id();
         const subject = (await one("SELECT 1 FROM users WHERE subject=?", `proxy:${person.username}`)) ? `user:${userId}` : `proxy:${person.username}`;
         await run("INSERT INTO users(id,subject,name,email) VALUES(?,?,?,?)", userId, subject, person.name, person.email);

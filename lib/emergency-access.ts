@@ -20,7 +20,7 @@
 // (lib/security-events.ts EMERGENCY_KINDS), several requests in a short time
 // open an incident (lib/security-detect.ts). The administration can switch
 // the feature off (Administration → Anmeldung & SSO, or
-// FLOWPLAN_EMERGENCY_ACCESS=off): granted access is suspended meanwhile.
+// UNPAUSE_EMERGENCY_ACCESS=off): granted access is suspended meanwhile.
 //
 // Timers: the end of the waiting period is stored (grant_at) and applied
 // when anything reads the link (settle) as well as by the worker every few
@@ -84,7 +84,7 @@ const when = (ms: number) => `${new Date(ms).toISOString().slice(0, 16).replace(
 
 // ---- The switch ----
 
-export const emergencyForcedOff = () => /^(off|false|0|no)$/i.test(process.env.FLOWPLAN_EMERGENCY_ACCESS?.trim() || "");
+export const emergencyForcedOff = () => /^(off|false|0|no)$/i.test(process.env.UNPAUSE_EMERGENCY_ACCESS?.trim() || "");
 export async function emergencyEnabled() {
   if (emergencyForcedOff()) return false;
   return (await instanceSettings()).emergencyAccess !== false;
@@ -733,8 +733,8 @@ async function mailHolder(link: EmergencyLink, holder: Person, contact: Person, 
       `${contact.name}, your trusted contact, asked for emergency access. Unless you deny it, ${contact.name} can read and export your private spaces from ${date} (not change or delete anything).`,
     ),
     t(
-      "Warst du das nicht oder brauchst du keine Hilfe? Lehne mit dem Knopf ab – ohne Anmeldung. In Flowplan geht es unter Einstellungen → Konto & Sicherheit → Notfallzugriff.",
-      "Didn't expect this or don't need help? Deny with the button – no sign-in needed. In Flowplan: Settings → Account & security → Emergency access.",
+      "Warst du das nicht oder brauchst du keine Hilfe? Lehne mit dem Knopf ab – ohne Anmeldung. In Unpause geht es unter Einstellungen → Konto & Sicherheit → Notfallzugriff.",
+      "Didn't expect this or don't need help? Deny with the button – no sign-in needed. In Unpause: Settings → Account & security → Emergency access.",
     ),
   ];
   const label = t("Anfrage ablehnen", "Deny the request");
@@ -790,9 +790,9 @@ export async function processEmergency(now = Date.now()) {
   return changed;
 }
 
-const runtime = globalThis as unknown as { flowplanEmergencyTimer?: ReturnType<typeof setInterval> };
+const runtime = globalThis as unknown as { unpauseEmergencyTimer?: ReturnType<typeof setInterval> };
 export function startEmergencyWorker(onChanged: () => void = () => {}) {
-  if (runtime.flowplanEmergencyTimer) return;
+  if (runtime.unpauseEmergencyTimer) return;
   const tick = () => leaderDuty("emergency-access", async () => {
     // Cluster mode: the leader only (lib/cluster/leader.ts).
     if (await workersPaused()) return;
@@ -802,7 +802,7 @@ export function startEmergencyWorker(onChanged: () => void = () => {}) {
       console.error("Notfallzugriff: Prüfung fehlgeschlagen", error);
     }
   });
-  runtime.flowplanEmergencyTimer = setInterval(tick, 5 * 60_000);
-  runtime.flowplanEmergencyTimer.unref();
+  runtime.unpauseEmergencyTimer = setInterval(tick, 5 * 60_000);
+  runtime.unpauseEmergencyTimer.unref();
   setTimeout(tick, 20_000).unref();
 }

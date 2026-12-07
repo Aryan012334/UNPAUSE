@@ -37,7 +37,7 @@ const KEY = "recommendations";
 
 const idSchema = z.enum(RECOMMENDATION_IDS);
 type Stored = { thresholds: Thresholds; off: RecommendationId[]; hidden: Partial<Record<RecommendationId, number>>; snoozed: Partial<Record<RecommendationId, number>> };
-const holder = globalThis as unknown as { flowplanRecommendations?: { at: number; items: Recommendation[]; input?: RecommendationInput } };
+const holder = globalThis as unknown as { unpauseRecommendations?: { at: number; items: Recommendation[]; input?: RecommendationInput } };
 
 export async function recommendationState(): Promise<Stored> {
   let raw: Record<string, unknown> = {};
@@ -70,7 +70,7 @@ export async function applyRecommendationAction(input: z.infer<typeof recommenda
     if (input.thresholds) state.thresholds = cleanThresholds({ ...state.thresholds, ...input.thresholds });
     if (input.off) state.off = [...new Set(input.off)];
     // New thresholds: evaluate again on the next read.
-    delete holder.flowplanRecommendations;
+    delete holder.unpauseRecommendations;
   }
   await saveState(state);
 }
@@ -91,7 +91,7 @@ export async function recommendationInput(now = Date.now()): Promise<Recommendat
     perDay.set(day, d);
   }
   const current = await serverNow(now);
-  // Growth per day of Flowplan's own data (database and uploads) over the
+  // Growth per day of Unpause's own data (database and uploads) over the
   // storage rows of up to 30 days – not the disk's free space, which also
   // falls with Docker images, build caches and other apps on the same disk
   // (a day with several deployments looked like 15 GB a day).
@@ -152,12 +152,12 @@ export async function recommendationInput(now = Date.now()): Promise<Recommendat
     database: { backend: database().backend === "postgres" ? "postgres" : "sqlite", commandP95: commands.length ? Math.max(...commands.map((c) => c.p95!)) : null, transactionMaxSeconds: tx?.maxSeconds ?? null },
     setup: {
       backup: { enabled: !!backup?.enabled, lastAt: backup?.last?.at ?? null, error: backup?.last?.error ?? null },
-      litestream: process.env.FLOWPLAN_LITESTREAM_ACTIVE === "1",
+      litestream: process.env.UNPAUSE_LITESTREAM_ACTIVE === "1",
       mail: !!mail?.configured,
       version: buildInfo().version || null,
       latest: (await knownUpdate().catch(() => null))?.latest ?? null,
       plainHttp: plainHttpInstance(),
-      metricsToken: process.env.FLOWPLAN_METRICS_TOKEN?.trim() || null,
+      metricsToken: process.env.UNPAUSE_METRICS_TOKEN?.trim() || null,
     },
     routes,
     searchBacklog,
@@ -181,11 +181,11 @@ export async function recommendationInput(now = Date.now()): Promise<Recommendat
 // What applies now (cached up to 15 minutes), and the choices.
 export async function recommendations(now = Date.now(), force = false) {
   const state = await recommendationState();
-  let cached = holder.flowplanRecommendations;
+  let cached = holder.unpauseRecommendations;
   if (force || !cached || now - cached.at >= EVALUATE_EVERY_MS || now < cached.at) {
     const input = await recommendationInput(now);
     cached = { at: now, items: evaluate(input, state.thresholds, state.off), input };
-    holder.flowplanRecommendations = cached;
+    holder.unpauseRecommendations = cached;
     // "Ausblenden" lasts while the situation does.
     const applying = new Set(cached.items.map((r) => r.id));
     const gone = (Object.keys(state.hidden) as RecommendationId[]).filter((id) => !applying.has(id));

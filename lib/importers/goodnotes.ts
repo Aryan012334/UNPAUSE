@@ -1,6 +1,6 @@
-// GoodNotes (and other handwriting apps) via PDF: every PDF becomes a
+﻿// GoodNotes (and other handwriting apps) via PDF: every PDF becomes a
 // notebook (lib/notebook.ts) whose sheets have the PDF's pages as their
-// background – size and orientation as shown (crop box and rotation
+// background â€“ size and orientation as shown (crop box and rotation
 // applied), the notebook titled by the file name. A ZIP of PDFs (several
 // exported notebooks, or GoodNotes' auto-backup folder in PDF format) gives
 // one notebook per PDF, its folders become parent pages. The PDF file stays
@@ -9,8 +9,8 @@
 // for every PDF (lib/file-text.ts).
 //
 // GoodNotes' own format (.goodnotes, also inside its backups) is a ZIP of
-// undocumented protobuf records (index.notes.pb, notes/, attachments/ …)
-// whose layout changes between versions. Flowplan does not decode it: such
+// undocumented protobuf records (index.notes.pb, notes/, attachments/ â€¦)
+// whose layout changes between versions. UNPAUSE does not decode it: such
 // a file is refused (inside a ZIP: skipped) with how to export as PDF
 // instead, which keeps the handwriting as vectors.
 //
@@ -25,14 +25,14 @@ import { MAX_IMPORT_PAGES as MAX_PDF_SHEETS } from "../notebook";
 import { warningList, type ImportFile, type ImportPage, type ImportSheet, type ImportTree } from "./types";
 
 export const GOODNOTES_REFUSAL =
-  "GoodNotes-Dateien (.goodnotes) haben ein eigenes, nicht offengelegtes Format, das Flowplan nicht liest. Exportiere das Notizbuch in GoodNotes als PDF (Teilen bzw. Exportieren → PDF) und importiere das PDF – Handschrift, Seitenvorlagen und eingefügte PDFs bleiben so erhalten.";
+  "GoodNotes-Dateien (.goodnotes) haben ein eigenes, nicht offengelegtes Format, das UNPAUSE nicht liest. Exportiere das Notizbuch in GoodNotes als PDF (Teilen bzw. Exportieren â†’ PDF) und importiere das PDF â€“ Handschrift, Seitenvorlagen und eingefÃ¼gte PDFs bleiben so erhalten.";
 export const NO_PDF = "Keine PDF-Dateien gefunden.";
 export const PDF_EXPECTED = "Bitte ein PDF (etwa aus GoodNotes exportiert) oder ein ZIP mit PDFs hochladen.";
-export const goodnotesSkipped = (name: string) => `${name}: GoodNotes-Datei übersprungen – bitte in GoodNotes als PDF exportieren.`;
-export const pdfUnreadable = (name: string) => `${name}: Das PDF kann nicht gelesen werden (beschädigt oder mit Passwort geschützt) und wird übersprungen.`;
-export const pdfTruncated = (name: string, kept: number, total: number) => `${name}: Nur die ersten ${kept} von ${total} Seiten werden übernommen.`;
-export const pdfOddPages = (name: string) => `${name}: Seiten mit ungültiger Größe werden übersprungen.`;
-export const NOT_PDF_SKIPPED = "Dateien, die keine PDFs sind, werden übersprungen.";
+export const goodnotesSkipped = (name: string) => `${name}: GoodNotes-Datei Ã¼bersprungen â€“ bitte in GoodNotes als PDF exportieren.`;
+export const pdfUnreadable = (name: string) => `${name}: Das PDF kann nicht gelesen werden (beschÃ¤digt oder mit Passwort geschÃ¼tzt) und wird Ã¼bersprungen.`;
+export const pdfTruncated = (name: string, kept: number, total: number) => `${name}: Nur die ersten ${kept} von ${total} Seiten werden Ã¼bernommen.`;
+export const pdfOddPages = (name: string) => `${name}: Seiten mit ungÃ¼ltiger GrÃ¶ÃŸe werden Ã¼bersprungen.`;
+export const NOT_PDF_SKIPPED = "Dateien, die keine PDFs sind, werden Ã¼bersprungen.";
 
 // Time one PDF may take to be measured.
 const PDF_TIMEOUT = 30_000;

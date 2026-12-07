@@ -2,7 +2,7 @@
 // Packs the browser extension for the Chrome Web Store, Edge Add-ons and
 // addons.mozilla.org:
 //
-//   npm run extension:zip   writes extensions/browser/dist/flowplan-<version>.zip
+//   npm run extension:zip   writes extensions/browser/dist/unpause-<version>.zip
 //
 // No build step: the files are zipped as they are (manifest.json at the
 // root of the archive), with fixed timestamps so the archive is
@@ -14,7 +14,7 @@ import yazl from "yazl";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..", "extensions", "browser");
 const manifest = JSON.parse(readFileSync(join(root, "manifest.json"), "utf8"));
-const out = join(root, "dist", `flowplan-${manifest.version}.zip`);
+const out = join(root, "dist", `unpause-${manifest.version}.zip`);
 const skip = /(^|\/)(dist|node_modules)(\/|$)|(^|\/)\.|\.md$/;
 
 const walk = (dir) =>

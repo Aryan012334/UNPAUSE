@@ -5,8 +5,8 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { randomBytes } from "node:crypto";
 import type { Identity } from "../lib/types";
-process.env.FLOWPLAN_DATA_DIR = mkdtempSync(
-  join(tmpdir(), "flowplan-zipimport-"),
+process.env.UNPAUSE_DATA_DIR = mkdtempSync(
+  join(tmpdir(), "unpause-zipimport-"),
 );
 const { all, one, run, id } = await import("../lib/db");
 const { createWorkspace } = await import("../lib/seed");
@@ -127,7 +127,7 @@ test("Notion exports become nested pages, databases with record pages and attach
   assert.match(html, new RegExp(`/api/files/${files[0].id}`));
   assert.ok(
     readFileSync(
-      join(process.env.FLOWPLAN_DATA_DIR!, "uploads", files[0].id),
+      join(process.env.UNPAUSE_DATA_DIR!, "uploads", files[0].id),
     ).equals(png),
   );
   assert.doesNotMatch(html, /<h1>Wiki<\/h1>/);
@@ -182,7 +182,7 @@ test("files above 10 MB: nested ZIPs always, attachments up to the upload limit"
   }
 });
 
-test("Flowplan's own Markdown export comes back with its tree, titles and databases", async () => {
+test("Unpause's own Markdown export comes back with its tree, titles and databases", async () => {
   const { command } = await import("../lib/api");
   const { exportMarkdown } = await import("../lib/markdown-export");
   const { htmlState } = await import("../lib/document-server");
@@ -204,7 +204,7 @@ test("Flowplan's own Markdown export comes back with its tree, titles and databa
       spaceId,
     );
     return list
-      .filter((p) => p.title !== "Willkommen bei Flowplan")
+      .filter((p) => p.title !== "Willkommen bei Unpause")
       .map((p) => `${p.kind}:${p.title} <- ${list.find((x) => x.id === p.parent_id)?.title ?? "-"}`)
       .sort();
   };
@@ -222,7 +222,7 @@ test("Flowplan's own Markdown export comes back with its tree, titles and databa
     const records = await rows(await page("Aufgaben"));
     assert.deepEqual(records.map((r) => r.cells.title), ["Eins"]);
     assert.match(String(records[0].content), /Notiz zum Eintrag/);
-    assert.doesNotMatch(String(records[0].content), /flowplan|title:/);
+    assert.doesNotMatch(String(records[0].content), /unpause|title:/);
   }
 });
 
@@ -244,13 +244,13 @@ test("imports need write access, content and stay within limits", async () => {
   const bomb = await zip({ "Notiz.md": "Hallo", "leer.bin": Buffer.alloc(8 * 1024 * 1024) });
   await assert.rejects(importZip(owner, wid, space, bomb), /Größenlimit/);
   const before = (await one<{ n: number }>("SELECT COUNT(*) n FROM pages"))!.n;
-  process.env.FLOWPLAN_WORKSPACE_QUOTA_MB = "1";
+  process.env.UNPAUSE_WORKSPACE_QUOTA_MB = "1";
   const big = await zip({
     "Groß.md": "![x](gross.bin)",
     "gross.bin": randomBytes(2 * 1024 * 1024),
   });
   await assert.rejects(importZip(owner, wid, space, big), /Speicherkontingent/);
-  delete process.env.FLOWPLAN_WORKSPACE_QUOTA_MB;
+  delete process.env.UNPAUSE_WORKSPACE_QUOTA_MB;
   // Failed imports leave nothing behind.
   assert.equal((await one<{ n: number }>("SELECT COUNT(*) n FROM pages"))!.n, before);
   const ok = await importZip(owner, wid, space, simple);

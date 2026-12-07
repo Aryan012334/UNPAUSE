@@ -9,7 +9,7 @@ import { test, expect, type Page } from "@playwright/test";
 //   the fade at once.
 
 const IPHONE_APP_UA =
-  "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 FlowplanMobile/1.4.0";
+  "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 UnpauseMobile/1.4.0";
 
 test.use({
   launchOptions: {
@@ -25,14 +25,14 @@ async function setUp(page: Page, inApp: boolean) {
   await page.request.post("/api/command", { headers: { origin: origin() }, data: { action: "profile.onboarded" } });
   await page.addInitScript((inApp) => {
     try {
-      localStorage.setItem("flowplan-app-promo", "1");
+      localStorage.setItem("unpause-app-promo", "1");
     } catch {}
     const w = window as unknown as Record<string, unknown>;
     const edge: string[] = [];
     w.__edge = edge;
     if (inApp) {
       w.ReactNativeWebView = { postMessage: () => {} };
-      w.FlowplanApp = {
+      w.UnpauseApp = {
         platform: "ios",
         version: "1.4.0",
         refresh: () => {},

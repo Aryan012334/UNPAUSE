@@ -1,13 +1,13 @@
 // Workspace looks of the marketplace (see ./types.ts): an accent, one of
-// the curated background tints and typefaces Flowplan bundles – never
+// the curated background tints and typefaces Unpause bundles – never
 // uploaded fonts. Every accent is readable as picked in light mode; dark
 // mode derives its lighter variant (lib/workspace-theme.ts, checked in
 // tests/marketplace-official-extra.test.ts).
 import type { ExtraAppearance } from "./types";
 
 const note = {
-  de: "Hell oder dunkel bleibt die Wahl jeder Person; die Akzentfarbe wird für beide Modi lesbar abgeleitet. Nur Schriften, die Flowplan mitbringt – nichts wird hochgeladen. Beim Import ersetzt das Erscheinungsbild das bisherige des Arbeitsbereichs (nur Besitzer).",
-  en: "Light or dark stays each person's choice; the accent is derived readable for both modes. Only typefaces Flowplan bundles – nothing is uploaded. On import the look replaces the workspace's current one (owners only).",
+  de: "Hell oder dunkel bleibt die Wahl jeder Person; die Akzentfarbe wird für beide Modi lesbar abgeleitet. Nur Schriften, die Unpause mitbringt – nichts wird hochgeladen. Beim Import ersetzt das Erscheinungsbild das bisherige des Arbeitsbereichs (nur Besitzer).",
+  en: "Light or dark stays each person's choice; the accent is derived readable for both modes. Only typefaces Unpause bundles – nothing is uploaded. On import the look replaces the workspace's current one (owners only).",
 };
 const describe = (de: string, en: string) => ({ de: `${de}\n\n${note.de}`, en: `${en}\n\n${note.en}` });
 

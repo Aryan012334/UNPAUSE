@@ -10,10 +10,11 @@ import { validateCheckpointInput, MAX_CONTEXT_BYTES } from "../lib/recovery/sche
 import type { RecoveryCheckpointInput } from "../lib/recovery/schema";
 import { guessDeviceClass } from "../lib/recovery/device-session";
 
-process.env.FLOWPLAN_DATA_DIR = mkdtempSync(join(tmpdir(), "unpause-recovery-"));
-const { id, run } = await import("../lib/db");
+process.env.UNPAUSE_DATA_DIR = mkdtempSync(join(tmpdir(), "unpause-recovery-"));
+const { id, one, run } = await import("../lib/db");
 const { createWorkspace } = await import("../lib/seed");
 const { upsertCheckpoint, getCheckpoint, resolveCheckpoint } = await import("../lib/recovery/checkpoint-service");
+const { checkPageAccess, validateForRestore } = await import("../lib/recovery/permissions");
 
 const validCheckpoint: RecoveryCheckpointInput = {
   schemaVersion: 1,
@@ -77,6 +78,47 @@ test("stale device contexts become a retained conflict branch that can be resolv
   assert.deepEqual({ status: next.status, revision: next.revision }, { status: "synced", revision: 3 });
   const retry = await upsertCheckpoint(userId, checkpoint("device-b", bId, 2, "/?tab=projects&panel=open"));
   assert.deepEqual({ status: retry.status, revision: retry.revision }, { status: "synced", revision: 3 });
+});
+
+test("restore permission checks reject pages in private spaces without a page grant", async () => {
+  const userId = id();
+  const otherId = id();
+  const memberId = id();
+  await run("INSERT INTO users(id,subject,name,email) VALUES(?,?,?,?)", userId, userId, "Member", "member@example.test");
+  await run("INSERT INTO users(id,subject,name,email) VALUES(?,?,?,?)", otherId, otherId, "Private owner", "private-owner@example.test");
+  await run("INSERT INTO users(id,subject,name,email) VALUES(?,?,?,?)", memberId, memberId, "Workspace member", "workspace-member@example.test");
+  const workspaceId = await createWorkspace(userId, "Private recovery workspace");
+  await run("INSERT INTO members(workspace_id,user_id,role) VALUES(?,?,'viewer')", workspaceId, memberId);
+  const spaceId = id();
+  const pageId = id();
+  await run("INSERT INTO spaces(id,workspace_id,name,icon,visibility,owner_id) VALUES(?,?,?,'folder','private',?)", spaceId, workspaceId, "Private", otherId);
+  await run("INSERT INTO pages(id,workspace_id,space_id,title,kind,created_by) VALUES(?,?,?,?,'document',?)", pageId, workspaceId, spaceId, "Private page", otherId);
+  const identity = { id: memberId, name: "Workspace member", email: "workspace-member@example.test", groups: [], isAdmin: false, disabled: 0, created_at: "" } as never;
+  assert.equal(await checkPageAccess(identity, pageId, workspaceId), false);
+
+  const teamSpace = await one<{ id: string }>("SELECT id FROM spaces WHERE workspace_id=? AND visibility='team' LIMIT 1", workspaceId);
+  assert.ok(teamSpace);
+  const databaseId = id();
+  const rowId = id();
+  await run("INSERT INTO pages(id,workspace_id,space_id,title,kind,created_by) VALUES(?,?,?,?,'database',?)", databaseId, workspaceId, teamSpace.id, "Shared database", userId);
+  await run("INSERT INTO rows(id,page_id,cells,created_by,access) VALUES(?,?, '{}',?,'private')", rowId, databaseId, otherId);
+  const checkpoint = {
+    ...validCheckpoint,
+    workspaceId,
+    context: {
+      route: `/workspace/${workspaceId}#${rowId}`,
+      workspaceId,
+      pageId: databaseId,
+      databaseId,
+      selectedRecordId: rowId,
+      panels: { detail: "open" },
+    },
+  } as never;
+  const candidate = await validateForRestore(identity, checkpoint);
+  assert.equal(candidate.pageAccessible, true);
+  assert.equal(candidate.checkpoint.context.selectedRecordId, undefined);
+  assert.equal(candidate.checkpoint.context.panels, undefined);
+  assert.equal(candidate.checkpoint.context.route, `/workspace/${workspaceId}`);
 });
 
 test("missing required field fails validation", () => {

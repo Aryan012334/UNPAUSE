@@ -8,13 +8,13 @@ import { DatabaseSync } from "node:sqlite";
 // ports): a workspace with a page and an upload moves from the source to
 // the target. Two phases around a restart of the target, which applies
 // the move:
-//   TEST_BASE_URL / FLOWPLAN_DATA_DIR             source
-//   TEST_TARGET_URL / TEST_TARGET_DATA_DIR         target (FLOWPLAN_MOVE_ALLOW_PRIVATE=true)
+//   TEST_BASE_URL / UNPAUSE_DATA_DIR             source
+//   TEST_TARGET_URL / TEST_TARGET_DATA_DIR         target (UNPAUSE_MOVE_ALLOW_PRIVATE=true)
 //   TEST_MOVE_STATE                               file shared by both phases
 //   TEST_MOVE_PHASE=move | verify
 const source = process.env.TEST_BASE_URL || "http://127.0.0.1:3000";
 const target = process.env.TEST_TARGET_URL || "";
-const sourceDir = process.env.FLOWPLAN_DATA_DIR || "";
+const sourceDir = process.env.UNPAUSE_DATA_DIR || "";
 const targetDir = process.env.TEST_TARGET_DATA_DIR || "";
 const stateFile = process.env.TEST_MOVE_STATE || "";
 const phase = process.env.TEST_MOVE_PHASE || "move";
@@ -23,14 +23,14 @@ test.describe.configure({ mode: "serial" });
 
 // An administrator session written straight into an instance's database.
 function adminSession(dir: string, name: string) {
-  const db = new DatabaseSync(join(dir, "flowplan.sqlite"));
+  const db = new DatabaseSync(join(dir, "unpause.sqlite"));
   db.exec("PRAGMA busy_timeout=5000;");
   const uid = randomUUID(),
     token = randomBytes(32).toString("hex");
   db.prepare("INSERT INTO users(id,subject,name,email,onboarded_at) VALUES(?,?,?,?,?)").run(uid, `move-e2e:${uid}`, name, `${uid}@example.test`, Date.now());
-  db.prepare("INSERT INTO sessions(token,user_id,groups_json,expires,created_at) VALUES(?,?,?,?,?)").run(createHash("sha256").update(token).digest("hex"), uid, JSON.stringify(["flowplan-admins"]), Date.now() + 3_600_000, Date.now());
+  db.prepare("INSERT INTO sessions(token,user_id,groups_json,expires,created_at) VALUES(?,?,?,?,?)").run(createHash("sha256").update(token).digest("hex"), uid, JSON.stringify(["unpause-admins"]), Date.now() + 3_600_000, Date.now());
   db.close();
-  return `flowplan_session=${token}`;
+  return `unpause_session=${token}`;
 }
 const call = async (origin: string, cookie: string, path: string, body?: unknown) => {
   const response = await fetch(`${origin}${path}`, {

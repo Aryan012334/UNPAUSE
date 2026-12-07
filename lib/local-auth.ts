@@ -1,6 +1,6 @@
 // Sign-in without an identity provider: accounts with e-mail and password,
 // and passkeys (WebAuthn) for those accounts. OpenID Connect stays
-// available next to it; FLOWPLAN_LOCAL_LOGIN=false leaves only OIDC.
+// available next to it; UNPAUSE_LOCAL_LOGIN=false leaves only OIDC.
 //
 // - The first account of an instance becomes its administrator.
 // - Further accounts: when the administrators allow sign-ups, or for an
@@ -44,7 +44,7 @@ const SCRYPT = { N: 1 << 15, r: 8, p: 1, maxmem: 64 * 1024 * 1024 };
 export const MIN_PASSWORD = 10;
 
 export function localLoginEnabled() {
-  return process.env.FLOWPLAN_LOCAL_LOGIN !== "false";
+  return process.env.UNPAUSE_LOCAL_LOGIN !== "false";
 }
 
 // ---- Passwords ----
@@ -103,19 +103,19 @@ export async function firstAccount() {
 async function invited(email: string) {
   return !!(await db.one("SELECT 1 FROM invites WHERE lower(email)=lower(?)", email));
 }
-// FLOWPLAN_SETUP_TOKEN: on an instance reachable from the internet the
+// UNPAUSE_SETUP_TOKEN: on an instance reachable from the internet the
 // first account is created only with /register?setup=<token>, so no stranger
 // can sign up first and administer it. Unset, the first sign-up sets the
 // instance up as before. Administrators who come through SSO or LDAP (their
 // admin group) are not affected; later sign-ups follow the instance settings.
 export function setupToken() {
-  return process.env.FLOWPLAN_SETUP_TOKEN?.trim() || "";
+  return process.env.UNPAUSE_SETUP_TOKEN?.trim() || "";
 }
 // No setup token while the instance's address (APP_URL) is not this machine:
 // until the first account exists, whoever reaches the address first can
 // create the administrator or restore a backup of their own. A warning at
 // start (instrumentation.ts) and a note on the setup screen recommend
-// FLOWPLAN_SETUP_TOKEN.
+// UNPAUSE_SETUP_TOKEN.
 export function unprotectedSetup() {
   if (setupToken() || !localLoginEnabled()) return false;
   try {
@@ -126,19 +126,19 @@ export function unprotectedSetup() {
 }
 // The setup link as the server log shows it: never with the token itself –
 // logs end up in log collectors and support requests (#194).
-export const SETUP_TOKEN_PLACEHOLDER = "<your FLOWPLAN_SETUP_TOKEN>";
+export const SETUP_TOKEN_PLACEHOLDER = "<your UNPAUSE_SETUP_TOKEN>";
 const setupLink = () => `${appUrl().replace(/\/$/, "")}/register?setup=${SETUP_TOKEN_PLACEHOLDER}`;
 export async function setupWarning() {
   if (!unprotectedSetup() || !(await firstAccount())) return "";
-  return `Flowplan: no FLOWPLAN_SETUP_TOKEN is set and ${appUrl()} is not a local address. Until the first account exists, anyone who reaches this address can create the administrator or restore a backup. Set FLOWPLAN_SETUP_TOKEN and create the first account via ${setupLink()} (https://docs.flowplan.org/en/configuration).`;
+  return `Unpause: no UNPAUSE_SETUP_TOKEN is set and ${appUrl()} is not a local address. Until the first account exists, anyone who reaches this address can create the administrator or restore a backup. Set UNPAUSE_SETUP_TOKEN and create the first account via ${setupLink()} (https://github.com/Aryan012334/UNPAUSE).`;
 }
 // The note at start while the instance is not set up yet and
-// FLOWPLAN_SETUP_TOKEN is set: where the first account (the administrator)
+// UNPAUSE_SETUP_TOKEN is set: where the first account (the administrator)
 // is created. "" once an account exists, without the token (setupWarning
 // covers that) or without password sign-in (the admin group of SSO/LDAP).
 export async function setupHint() {
   if (!setupToken() || !localLoginEnabled() || !(await firstAccount())) return "";
-  return `Flowplan is not set up yet. Create the first account (the administrator) at ${setupLink()} – put the value of FLOWPLAN_SETUP_TOKEN in place of the placeholder (it is not written to the log).`;
+  return `Unpause is not set up yet. Create the first account (the administrator) at ${setupLink()} – put the value of UNPAUSE_SETUP_TOKEN in place of the placeholder (it is not written to the log).`;
 }
 export function setupAllowed(given: unknown) {
   const token = setupToken();
@@ -187,7 +187,7 @@ const registerSchema = z.object({
   invite: z.string().max(80).optional(),
   // An invitation link for several people (?join=…, lib/invite-links.ts).
   join: z.string().max(80).optional(),
-  // The setup link of the first account (?setup=…, FLOWPLAN_SETUP_TOKEN).
+  // The setup link of the first account (?setup=…, UNPAUSE_SETUP_TOKEN).
   setup: z.string().max(200).optional(),
 });
 export async function register(input: unknown, locale: Locale, address = "") {
@@ -252,7 +252,7 @@ export async function register(input: unknown, locale: Locale, address = "") {
         Date.now(),
       );
     },
-    { lock: "flowplan:first-account" },
+    { lock: "unpause:first-account" },
   );
   const user = (await db.one<User>("SELECT * FROM users WHERE id=?", uid))!;
   // Joined through the link right away: the link is the proof, as with an
@@ -283,7 +283,7 @@ async function noteExistingAccount(email: string, locale: Locale) {
     subject: t("Du hast schon ein Konto", "You already have an account"),
     title: t("Du hast schon ein Konto", "You already have an account"),
     lines: [
-      t("Jemand wollte mit dieser E-Mail-Adresse ein neues Flowplan-Konto anlegen. Es gibt schon eines – melde dich einfach an.", "Someone tried to create a new Flowplan account with this e-mail address. There already is one – just sign in."),
+      t("Jemand wollte mit dieser E-Mail-Adresse ein neues Unpause-Konto anlegen. Es gibt schon eines – melde dich einfach an.", "Someone tried to create a new Unpause account with this e-mail address. There already is one – just sign in."),
       t("Passwort vergessen? Auf der Anmeldeseite kannst du es zurücksetzen. Warst du das nicht, kannst du diese E-Mail ignorieren.", "Forgot your password? You can reset it on the sign-in page. If this wasn't you, you can ignore this e-mail."),
     ],
     label: t("Anmelden", "Sign in"),
@@ -585,7 +585,7 @@ async function sendVerification(user: User, locale: Locale) {
     subject: t("E-Mail-Adresse bestätigen", "Confirm your e-mail address"),
     title: t("Bitte bestätige deine E-Mail-Adresse", "Please confirm your e-mail address"),
     lines: [
-      t(`Hallo ${user.name}, mit diesem Link bestätigst du deine Adresse für Flowplan.`, `Hello ${user.name}, this link confirms your address for Flowplan.`),
+      t(`Hallo ${user.name}, mit diesem Link bestätigst du deine Adresse für Unpause.`, `Hello ${user.name}, this link confirms your address for Unpause.`),
       t("Danach erscheinen auch Arbeitsbereiche, zu denen du eingeladen wurdest.", "Afterwards, workspaces you were invited to appear as well."),
     ],
     label: t("Adresse bestätigen", "Confirm address"),
@@ -612,7 +612,7 @@ export async function confirmAddress(userId: string) {
 }
 // The link from the e-mail: confirms the address; returns who it was.
 // `registrant` is the account the opening browser signed up (the
-// flowplan_verify cookie). Opened anywhere else, the link proves only that
+// unpause_verify cookie). Opened anywhere else, the link proves only that
 // its reader owns the address – not that they chose the password: someone
 // may have signed up for another person's (invited) address. Then nothing
 // set before the confirmation survives, and the owner sets the password
@@ -673,7 +673,7 @@ export async function requestPasswordReset(input: unknown, locale: Locale, addre
       subject: t("Passwort zurücksetzen", "Reset your password"),
       title: t("Neues Passwort festlegen", "Set a new password"),
       lines: [
-        t("Mit diesem Link legst du ein neues Passwort für Flowplan fest. Er gilt zwei Stunden.", "This link lets you set a new password for Flowplan. It is valid for two hours."),
+        t("Mit diesem Link legst du ein neues Passwort für Unpause fest. Er gilt zwei Stunden.", "This link lets you set a new password for Unpause. It is valid for two hours."),
         t("Hast du das nicht angefordert, kannst du diese E-Mail ignorieren.", "If you did not ask for this, you can ignore this e-mail."),
       ],
       label: t("Passwort festlegen", "Set password"),
@@ -709,7 +709,7 @@ export async function resetPassword(input: unknown, locale: Locale) {
 
 // Changes to who administers the instance take turns (PostgreSQL, several
 // instances): the check that one admin remains, then the write.
-export const ADMINS_LOCK = "flowplan:local-admins";
+export const ADMINS_LOCK = "unpause:local-admins";
 
 export async function setLocalAdmin(userId: string, admin: boolean) {
   if (!(await accountOf(userId))) throw new HttpError(400, "Dieses Konto meldet sich über SSO an; Admin ist, wer in der Admin-Gruppe ist.");
@@ -765,7 +765,7 @@ export async function passkeyRegistrationOptions(user: User, locale: Locale) {
   const t = tr(locale);
   if (!(await accountOf(user.id))) throw new HttpError(400, t("Passkeys gibt es für Konten mit E-Mail und Passwort; SSO-Konten melden sich beim Anbieter an.", "Passkeys are for accounts with e-mail and password; SSO accounts sign in with their provider."));
   const options = await generateRegistrationOptions({
-    rpName: (await instanceSettings()).name || "Flowplan",
+    rpName: (await instanceSettings()).name || "Unpause",
     rpID: rp().id,
     userName: user.email,
     userDisplayName: user.name,
@@ -967,7 +967,7 @@ export async function loginOptions(setup?: string, invite?: string, join?: strin
     invitedEmail: await invitedEmail(invite) || "",
     firstAccount: local && first && setupAllowed(setup),
     // The first account can be created without a setup link although the
-    // address is not this machine: a note recommends FLOWPLAN_SETUP_TOKEN.
+    // address is not this machine: a note recommends UNPAUSE_SETUP_TOKEN.
     unprotectedSetup: local && first && unprotectedSetup(),
     proxyName: proxy?.loginUrl ? proxy.name : "",
     proxyOnly: !!proxy?.only,

@@ -46,7 +46,7 @@ type T = (de: string, en: string) => string;
 export type StripItem = { id: string; title: string; badge?: string; href?: string };
 type Panel = { id: string; section: string; anchor?: string; Icon: Icon; title: string; value?: string; unit?: string; line?: string; alert?: boolean; wide?: boolean; body: ReactNode };
 
-const EXPANDED_KEY = "flowplan-admin-live-expanded";
+const EXPANDED_KEY = "unpause-admin-live-expanded";
 // Phones: how many panels show before "Alle Diagramme".
 export const PHONE_PANELS = 4;
 const CHART = 96;
@@ -133,7 +133,7 @@ export function livePanels(d: MonitoringStart, t: T): Panel[] {
     wide: true,
     line: [
       on ? t(`${num(k.activeToday)} heute · ${num(k.active24h)} in 24 Std.`, `${num(k.activeToday)} today · ${num(k.active24h)} in 24 h`) : "",
-      rss !== null ? t(`Flowplan belegt ${bytes(rss)} Arbeitsspeicher${memoryScope}`, `Flowplan uses ${bytes(rss)} of memory${memoryScope}`) : "",
+      rss !== null ? t(`Unpause belegt ${bytes(rss)} Arbeitsspeicher${memoryScope}`, `Unpause uses ${bytes(rss)} of memory${memoryScope}`) : "",
     ]
       .filter(Boolean)
       .join(" · "),

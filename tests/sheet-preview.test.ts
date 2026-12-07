@@ -14,8 +14,8 @@ import * as Y from "yjs";
 import { ZipFile } from "yazl";
 import type { Identity } from "../lib/types";
 
-const dir = mkdtempSync(join(tmpdir(), "flowplan-sheet-preview-"));
-process.env.FLOWPLAN_DATA_DIR = dir;
+const dir = mkdtempSync(join(tmpdir(), "unpause-sheet-preview-"));
+process.env.UNPAUSE_DATA_DIR = dir;
 const { run, id } = await import("../lib/db");
 const { command, bootstrap } = await import("../lib/api");
 const { createWorkspace } = await import("../lib/seed");
@@ -320,13 +320,13 @@ test("the route: the download's permissions, .xls and other files refused, the s
   await refused(preview(owner, await file("alt.xls", Buffer.from("d0cf11e0a1b11ae1", "hex"), "application/vnd.ms-excel")), 415);
   await assert.rejects(readSheet(Buffer.alloc(0), "alt.xls"), /97–2003/);
   await refused(preview(owner, await file("notiz.txt", "a,b")), 415);
-  const previous = process.env.FLOWPLAN_SHEET_PREVIEW_MB;
-  process.env.FLOWPLAN_SHEET_PREVIEW_MB = "0.0001";
+  const previous = process.env.UNPAUSE_SHEET_PREVIEW_MB;
+  process.env.UNPAUSE_SHEET_PREVIEW_MB = "0.0001";
   try {
     await assert.rejects(preview(owner, await file("gross.csv", "x,".repeat(200))), (e: unknown) => e instanceof HttpError && e.status === 413 && /0 MB|0\.\d MB/.test(e.message));
   } finally {
-    if (previous === undefined) delete process.env.FLOWPLAN_SHEET_PREVIEW_MB;
-    else process.env.FLOWPLAN_SHEET_PREVIEW_MB = previous;
+    if (previous === undefined) delete process.env.UNPAUSE_SHEET_PREVIEW_MB;
+    else process.env.UNPAUSE_SHEET_PREVIEW_MB = previous;
   }
 });
 
@@ -346,7 +346,7 @@ test("published pages: the preview has the checks of the published file", async 
   assert.equal((await call(unused)).status, 404);
 });
 
-test("the document block survives cleaning and saving; only Flowplan files", async () => {
+test("the document block survives cleaning and saving; only Unpause files", async () => {
   const { cleanHtml, htmlState, stateHtml } = await import("../lib/document-server");
   const fid = "0f5c6a1e-2b3c-4d5e-8f90-123456789abc";
   const block = `<div data-sheet-file="true" data-title="umsatz.xlsx" class="sheet-block"><a href="/api/files/${fid}">umsatz.xlsx</a></div>`;

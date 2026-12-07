@@ -89,9 +89,9 @@ export const fsrsCardId = (rowId: string, sub: string) => `${rowId}/${sub}#`;
 // The model's interval capped at the maximum interval, before the fuzz
 // wraps it (registered before ts-fsrs's fuzzing middleware): ts-fsrs 5
 // fuzzed the capped interval, ts-fsrs 6 caps after the fuzz.
-const capped = Symbol("flowplan.capped");
+const capped = Symbol("unpause.capped");
 const capBeforeFuzz = defineMiddleware({
-  name: Symbol("flowplan.cap-before-fuzz"),
+  name: Symbol("unpause.cap-before-fuzz"),
   schema: { config: fuzzingConfigSchema },
   handlers: {
     review(ctx, next) {
@@ -115,7 +115,7 @@ const capBeforeFuzz = defineMiddleware({
 //   one), Hard ≤ Good < Easy by at least a day each.
 const MINUTES_PER_DAY = 1440;
 const stepsAsBefore = defineMiddleware({
-  name: Symbol("flowplan.steps-as-before"),
+  name: Symbol("unpause.steps-as-before"),
   schema: { config: learningStepsConfigSchema, card: learningStepFieldsSchema, revlog: learningStepFieldsSchema },
   defaultValue: {
     card() {

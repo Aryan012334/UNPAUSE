@@ -71,41 +71,41 @@ const msFrom = (env: Record<string, string | undefined>, name: string, fallback:
 };
 export function postgresTimeouts(env: Record<string, string | undefined> = process.env) {
   return {
-    statementTimeout: msFrom(env, "FLOWPLAN_PG_STATEMENT_TIMEOUT", 120_000),
-    lockTimeout: msFrom(env, "FLOWPLAN_PG_LOCK_TIMEOUT", 10_000),
-    idleInTransactionTimeout: msFrom(env, "FLOWPLAN_PG_IDLE_TX_TIMEOUT", 60_000),
-    connectTimeout: msFrom(env, "FLOWPLAN_PG_CONNECT_TIMEOUT", 30_000),
+    statementTimeout: msFrom(env, "UNPAUSE_PG_STATEMENT_TIMEOUT", 120_000),
+    lockTimeout: msFrom(env, "UNPAUSE_PG_LOCK_TIMEOUT", 10_000),
+    idleInTransactionTimeout: msFrom(env, "UNPAUSE_PG_IDLE_TX_TIMEOUT", 60_000),
+    connectTimeout: msFrom(env, "UNPAUSE_PG_CONNECT_TIMEOUT", 30_000),
   };
 }
 // How pooled connections notice a server that went away (env, ms):
-//   FLOWPLAN_PG_KEEPALIVE      TCP keepalive: idle time before the first
+//   UNPAUSE_PG_KEEPALIVE      TCP keepalive: idle time before the first
 //                              probe (default 10000; 0 or "off": none).
-//   FLOWPLAN_PG_QUERY_TIMEOUT  client-side limit per query (default
+//   UNPAUSE_PG_QUERY_TIMEOUT  client-side limit per query (default
 //                              statement_timeout + 5000, i.e. 125000; 0 =
 //                              none, also the default when statement_timeout
 //                              is 0). The server ends a slow query first
 //                              (57014); this catches a connection that no
 //                              longer answers at all. Lifted with the
 //                              server's limit by untimed() (lib/db.ts).
-//   FLOWPLAN_PG_IDLE_TIMEOUT   an idle pooled connection is closed after
+//   UNPAUSE_PG_IDLE_TIMEOUT   an idle pooled connection is closed after
 //                              this (default 30000; 0 = kept).
 export function postgresConnectionOptions(env: Record<string, string | undefined> = process.env, statementTimeout = postgresTimeouts(env).statementTimeout) {
-  const keep = env.FLOWPLAN_PG_KEEPALIVE?.trim().toLowerCase();
+  const keep = env.UNPAUSE_PG_KEEPALIVE?.trim().toLowerCase();
   return {
-    keepAlive: keep === "off" || keep === "false" || keep === "no" ? 0 : keep === "on" || keep === "true" || keep === "yes" ? 10_000 : msFrom(env, "FLOWPLAN_PG_KEEPALIVE", 10_000),
-    queryTimeout: msFrom(env, "FLOWPLAN_PG_QUERY_TIMEOUT", statementTimeout > 0 ? statementTimeout + 5_000 : 0),
-    idleTimeout: msFrom(env, "FLOWPLAN_PG_IDLE_TIMEOUT", 30_000),
+    keepAlive: keep === "off" || keep === "false" || keep === "no" ? 0 : keep === "on" || keep === "true" || keep === "yes" ? 10_000 : msFrom(env, "UNPAUSE_PG_KEEPALIVE", 10_000),
+    queryTimeout: msFrom(env, "UNPAUSE_PG_QUERY_TIMEOUT", statementTimeout > 0 ? statementTimeout + 5_000 : 0),
+    idleTimeout: msFrom(env, "UNPAUSE_PG_IDLE_TIMEOUT", 30_000),
   };
 }
-// Named prepared statements (default on): FLOWPLAN_PG_PREPARE=off sends
+// Named prepared statements (default on): UNPAUSE_PG_PREPARE=off sends
 // every statement unnamed – for PgBouncer in transaction mode before 1.21,
 // or without max_prepared_statements, where a name prepared on one server
 // connection is unknown on the next.
 export function postgresPrepare(env: Record<string, string | undefined> = process.env): boolean {
-  const raw = env.FLOWPLAN_PG_PREPARE?.trim().toLowerCase();
+  const raw = env.UNPAUSE_PG_PREPARE?.trim().toLowerCase();
   if (!raw || ["on", "1", "true", "yes"].includes(raw)) return true;
   if (["off", "0", "false", "no"].includes(raw)) return false;
-  throw new Error(`FLOWPLAN_PG_PREPARE must be on or off: ${raw}`);
+  throw new Error(`UNPAUSE_PG_PREPARE must be on or off: ${raw}`);
 }
 
 // A failure of the connection rather than of the statement: the connection
@@ -160,7 +160,7 @@ export function createPostgresDb(url: string, options: PostgresOptions = {}): Db
     max: options.max ?? 10,
     options: settings.join(" "),
     connectionTimeoutMillis: options.connectTimeout ?? 0,
-    application_name: (options.applicationName || "flowplan").slice(0, 63),
+    application_name: (options.applicationName || "unpause").slice(0, 63),
     // Idle connections do not keep scripts and tests alive.
     allowExitOnIdle: true,
     ...(keepAlive > 0 ? { keepAlive: true, keepAliveInitialDelayMillis: keepAlive } : {}),

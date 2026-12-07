@@ -7,9 +7,9 @@
 // their own.
 //
 // Server i listens on the port of TEST_BASE_URL plus i, with the data
-// directory FLOWPLAN_DATA_DIR followed by "w<i>" (letters and digits only:
+// directory UNPAUSE_DATA_DIR followed by "w<i>" (letters and digits only:
 // e2ee.spec.ts and inline-comments.spec.ts check the directory's name).
-// playwright.config.ts sets TEST_BASE_URL and FLOWPLAN_DATA_DIR of each
+// playwright.config.ts sets TEST_BASE_URL and UNPAUSE_DATA_DIR of each
 // worker process to its server's before any spec is loaded (Playwright sets
 // TEST_PARALLEL_INDEX in a worker before it reads the config); the specs
 // read them as before.
@@ -23,12 +23,12 @@ export function testServers(): TestServer[] {
   if (!count) return [];
   if (!Number.isInteger(count) || count < 1) throw new Error(`TEST_SERVERS=${process.env.TEST_SERVERS}: a number of servers, 1 or more.`);
   // The values as given, kept before playwright.config.ts points a worker's
-  // TEST_BASE_URL and FLOWPLAN_DATA_DIR at its own server.
+  // TEST_BASE_URL and UNPAUSE_DATA_DIR at its own server.
   process.env.TEST_SERVERS_BASE_URL ??= process.env.TEST_BASE_URL || "http://127.0.0.1:3000";
-  if (process.env.FLOWPLAN_DATA_DIR) process.env.TEST_SERVERS_DATA_DIR ??= process.env.FLOWPLAN_DATA_DIR;
+  if (process.env.UNPAUSE_DATA_DIR) process.env.TEST_SERVERS_DATA_DIR ??= process.env.UNPAUSE_DATA_DIR;
   const first = new URL(process.env.TEST_SERVERS_BASE_URL);
   const dataDir = process.env.TEST_SERVERS_DATA_DIR;
-  if (!dataDir) throw new Error("TEST_SERVERS needs FLOWPLAN_DATA_DIR, the base name of the servers' data directories.");
+  if (!dataDir) throw new Error("TEST_SERVERS needs UNPAUSE_DATA_DIR, the base name of the servers' data directories.");
   return Array.from({ length: count }, (_, index) => ({
     index,
     origin: `${first.protocol}//${first.hostname}:${Number(first.port || 80) + index}`,

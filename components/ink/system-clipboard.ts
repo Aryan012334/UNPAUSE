@@ -1,7 +1,7 @@
 "use client";
 // Copied ink on the system clipboard as well (best effort): a PNG of the
 // selection, an SVG where the browser takes one, and the typed text as
-// plain text – so it can be pasted into other apps. Flowplan itself pastes
+// plain text – so it can be pasted into other apps. Unpause itself pastes
 // from its own clipboard (lib/ink/clipboard.ts), which keeps the strokes.
 // The write has to start inside the click or key press (Safari): the
 // picture is handed over as a promise.

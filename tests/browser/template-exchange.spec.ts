@@ -49,7 +49,7 @@ test("templates can be searched, exported as a file and imported again", async (
   await row.getByRole("link", { name: `Protokoll ${tag} exportieren` }).click();
   const download = await downloadPromise;
   expect(download.suggestedFilename()).toBe(
-    `Protokoll ${tag}.flowplan-template.zip`,
+    `Protokoll ${tag}.unpause-template.zip`,
   );
   const file = readFileSync(await download.path());
   await dialog.getByLabel("Vorlagendatei importieren").setInputFiles({

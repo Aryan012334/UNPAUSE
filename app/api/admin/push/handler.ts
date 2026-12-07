@@ -1,7 +1,7 @@
 // Administration → Push-Benachrichtigungen (lib/push-status.ts): the push
 // relay in use, its live checks (cached a minute), the Expo fallback, Web
 // Push and the deliveries of 24 hours. POST { action: "check" } checks the
-// relay and /.well-known/flowplan-push again at once. Administrators in the
+// relay and /.well-known/unpause-push again at once. Administrators in the
 // browser only; API tokens never. Rate limited per person; the answer
 // carries addresses, codes and key ids – never a token, key or secret.
 import { serverError } from "@/lib/request-context";

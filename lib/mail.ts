@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+﻿import { readFileSync } from "node:fs";
 import { rootCertificates } from "node:tls";
 import { certificateProblem, hostnameProblem, tlsIdentity, tlsServername, tlsVerifyOff } from "./tls-trust";
 // E-mail over SMTP: invitations and a summary of unread notifications.
@@ -47,14 +47,14 @@ export function mailConfig(): MailConfig | null {
     secure: process.env.SMTP_SECURE ? process.env.SMTP_SECURE === "true" : port === 465,
     user: process.env.SMTP_USER || "",
     password: process.env.SMTP_PASSWORD || "",
-    from: process.env.SMTP_FROM || `Flowplan <${process.env.SMTP_USER || "flowplan@localhost"}>`,
+    from: process.env.SMTP_FROM || `UNPAUSE <${process.env.SMTP_USER || "unpause@localhost"}>`,
     tlsCa: tlsCaOf(process.env.SMTP_TLS_CA),
     tlsServername: tlsServername("SMTP"),
     tlsRejectUnauthorized: !tlsVerifyOff("SMTP"),
   };
 }
 // An own certificate authority, as file path or PEM text (also with "\n"
-// for line breaks, as in a one-line environment variable) – the same form
+// for line breaks, as in a one-line environment variable) â€“ the same form
 // as LDAP_TLS_CA. An internal server with a self-signed or private-CA
 // certificate needs its CA here (#286); SMTP_TLS_REJECT_UNAUTHORIZED=false
 // is the explicit, warned-about last resort (lib/tls-trust.ts).
@@ -68,13 +68,13 @@ export function tlsCaOf(value: string | undefined) {
 type Message = { to: string; subject: string; text: string; html: string; from?: string | { name: string; address: string } };
 type Sender = (message: Message) => Promise<unknown>;
 const runtime = globalThis as unknown as {
-  flowplanMailTransport?: Transporter;
-  flowplanMailRun?: Promise<void>;
-  flowplanMailTimer?: ReturnType<typeof setInterval>;
-  flowplanMailSender?: Sender;
+  unpauseMailTransport?: Transporter;
+  unpauseMailRun?: Promise<void>;
+  unpauseMailTimer?: ReturnType<typeof setInterval>;
+  unpauseMailSender?: Sender;
 };
 
-// The connection to the SMTP server – also used by the move check
+// The connection to the SMTP server â€“ also used by the move check
 // (lib/instance-move.ts). An own CA (SMTP_TLS_CA) is trusted in addition to
 // the system's; SMTP_TLS_SERVERNAME is the name the certificate is checked
 // against; verification is off only with SMTP_TLS_REJECT_UNAUTHORIZED=false
@@ -96,23 +96,23 @@ export function smtpOptions(config: MailConfig, timeouts = { connection: 10_000,
   };
 }
 function transport(config: MailConfig) {
-  runtime.flowplanMailTransport ??= nodemailer.createTransport(smtpOptions(config));
-  return runtime.flowplanMailTransport;
+  runtime.unpauseMailTransport ??= nodemailer.createTransport(smtpOptions(config));
+  return runtime.unpauseMailTransport;
 }
 
 // Tests replace the SMTP connection with their own function.
 export function setMailSender(sender: Sender | undefined) {
-  runtime.flowplanMailSender = sender;
+  runtime.unpauseMailSender = sender;
 }
 function send(config: MailConfig, message: Message) {
-  if (runtime.flowplanMailSender) return runtime.flowplanMailSender(message);
+  if (runtime.unpauseMailSender) return runtime.unpauseMailSender(message);
   return transport(config).sendMail({ from: config.from, ...message });
 }
 
 const escape = (s: string) =>
   s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 const appUrl = () => (process.env.APP_URL || "http://localhost:3000").replace(/\/$/, "");
-const instanceName = async () => (await instanceSettings()).name || "Flowplan";
+const instanceName = async () => (await instanceSettings()).name || "UNPAUSE";
 
 // Plain, readable HTML: one column, the brand colour for the button.
 async function layout(
@@ -128,12 +128,12 @@ async function layout(
   const footer = (
     customer
       ? tr(
-          "Diese E-Mail kommt von {url}, weil du dort über ein Formular eine Anfrage gestellt hast.",
+          "Diese E-Mail kommt von {url}, weil du dort Ã¼ber ein Formular eine Anfrage gestellt hast.",
           "This e-mail comes from {url} because you sent a request there through a form.",
         )
       : tr(
-          "Diese E-Mail kommt von {url}. Benachrichtigungen per E-Mail stellst du in Flowplan unter Einstellungen → Benachrichtigungen ein.",
-          "This e-mail comes from {url}. You can change e-mail notifications in Flowplan under Settings → Notifications.",
+          "Diese E-Mail kommt von {url}. Benachrichtigungen per E-Mail stellst du in UNPAUSE unter Einstellungen â†’ Benachrichtigungen ein.",
+          "This e-mail comes from {url}. You can change e-mail notifications in UNPAUSE under Settings â†’ Notifications.",
         )
   ).replace("{url}", escape(appUrl()));
   const body = paragraphs.map((p) => `<p style="margin:0 0 14px">${p}</p>`).join("");
@@ -149,7 +149,7 @@ export const mailEscape = escape;
 export const mailAppUrl = appUrl;
 
 // `fromName` replaces the display name of the sender (the address stays the
-// instance's): "<Name> via Flowplan (<instance>)" for the inactivity
+// instance's): "<Name> via Unpause (<instance>)" for the inactivity
 // message (#282, lib/dead-man-switch.ts).
 export async function queueMail(to: string, subject: string, text: string, html: string, options: { fromName?: string } = {}) {
   if (!mailConfig() || !/^[^\s@]+@[^\s@]+$/.test(to)) return false;
@@ -168,7 +168,7 @@ export async function queueMail(to: string, subject: string, text: string, html:
 // A display name without line breaks, quotes or angle brackets.
 export const senderName = (name: string) =>
   name.replace(/[\r\n\t"<>\\]/g, " ").replace(/\s+/g, " ").trim().slice(0, 120);
-// The address of SMTP_FROM ("Flowplan <x@y>" or "x@y").
+// The address of SMTP_FROM ("Unpause <x@y>" or "x@y").
 export function senderAddress(config: MailConfig) {
   return (/<([^<>\s]+@[^<>\s]+)>\s*$/.exec(config.from)?.[1] || config.from).trim();
 }
@@ -249,14 +249,14 @@ export async function queueInviteMail(input: {
   const t = translate(locale);
   const role = input.guest ? t("als Gast ", "as a guest ") : "";
   const subject = input.page
-    ? t(`${input.inviter} hat „${input.page}“ mit dir geteilt`, `${input.inviter} shared “${input.page}” with you`)
+    ? t(`${input.inviter} hat â€ž${input.page}â€œ mit dir geteilt`, `${input.inviter} shared â€œ${input.page}â€ with you`)
     : t(
-        `${input.inviter} hat dich ${role}zu „${input.workspace}“ eingeladen`,
-        `${input.inviter} invited you ${role}to “${input.workspace}”`,
+        `${input.inviter} hat dich ${role}zu â€ž${input.workspace}â€œ eingeladen`,
+        `${input.inviter} invited you ${role}to â€œ${input.workspace}â€`,
       );
   // A shared page: only that page (and what is below it) becomes visible.
   const what = input.page
-    ? t(`die Seite „${input.page}“ im Arbeitsbereich „${input.workspace}“`, `the page “${input.page}” in the workspace “${input.workspace}”`)
+    ? t(`die Seite â€ž${input.page}â€œ im Arbeitsbereich â€ž${input.workspace}â€œ`, `the page â€œ${input.page}â€ in the workspace â€œ${input.workspace}â€`)
     : null;
   const text = what
     ? t(
@@ -264,11 +264,11 @@ export async function queueInviteMail(input: {
         `${input.inviter} shared ${what} in ${await instanceName()} with you.\n\nSign in with this e-mail address (or create an account) and the page is there right away:\n${url}\n`,
       )
     : t(
-        `${input.inviter} hat dich ${role}zum Arbeitsbereich „${input.workspace}“ in ${await instanceName()} eingeladen.\n\nMelde dich mit dieser E-Mail-Adresse an, dann ist der Arbeitsbereich sofort da:\n${url}\n`,
-        `${input.inviter} invited you ${role}to the workspace “${input.workspace}” in ${await instanceName()}.\n\nSign in with this e-mail address and the workspace is there right away:\n${url}\n`,
+        `${input.inviter} hat dich ${role}zum Arbeitsbereich â€ž${input.workspace}â€œ in ${await instanceName()} eingeladen.\n\nMelde dich mit dieser E-Mail-Adresse an, dann ist der Arbeitsbereich sofort da:\n${url}\n`,
+        `${input.inviter} invited you ${role}to the workspace â€œ${input.workspace}â€ in ${await instanceName()}.\n\nSign in with this e-mail address and the workspace is there right away:\n${url}\n`,
       );
   const html = await layout(
-    input.page ? t(`„${input.page}“ wurde mit dir geteilt`, `“${input.page}” was shared with you`) : t(`Einladung zu „${input.workspace}“`, `Invitation to “${input.workspace}”`),
+    input.page ? t(`â€ž${input.page}â€œ wurde mit dir geteilt`, `â€œ${input.page}â€ was shared with you`) : t(`Einladung zu â€ž${input.workspace}â€œ`, `Invitation to â€œ${input.workspace}â€`),
     input.page
       ? [
           t(
@@ -290,7 +290,7 @@ export async function queueInviteMail(input: {
         "Sign in with this e-mail address and the workspace is there right away.",
       ),
         ],
-    { label: t("Flowplan öffnen", "Open Flowplan"), url },
+    { label: t("Unpause Ã¶ffnen", "Open UNPAUSE"), url },
     locale,
   );
   return await queueMail(input.email, subject, text, html);
@@ -305,10 +305,10 @@ export async function queueShareMail(input: { userId: string; inviter: string; p
   if (!(await one(`SELECT 1 WHERE ${notificationOn("email", "?", "'share'")}`, input.userId))) return false;
   const t = translate(await userLocale(input.userId));
   const url = `${appUrl()}/#page=${input.pageId}`;
-  const subject = t(`${input.inviter} hat „${input.page}“ mit dir geteilt`, `${input.inviter} shared “${input.page}” with you`);
+  const subject = t(`${input.inviter} hat â€ž${input.page}â€œ mit dir geteilt`, `${input.inviter} shared â€œ${input.page}â€ with you`);
   const text = t(
-    `${input.inviter} hat die Seite „${input.page}“ im Arbeitsbereich „${input.workspace}“ in ${await instanceName()} mit dir geteilt.\n\nÖffnen:\n${url}\n`,
-    `${input.inviter} shared the page “${input.page}” in the workspace “${input.workspace}” in ${await instanceName()} with you.\n\nOpen it:\n${url}\n`,
+    `${input.inviter} hat die Seite â€ž${input.page}â€œ im Arbeitsbereich â€ž${input.workspace}â€œ in ${await instanceName()} mit dir geteilt.\n\nÃ–ffnen:\n${url}\n`,
+    `${input.inviter} shared the page â€œ${input.page}â€ in the workspace â€œ${input.workspace}â€ in ${await instanceName()} with you.\n\nOpen it:\n${url}\n`,
   );
   const html = await layout(
     subject,
@@ -318,7 +318,7 @@ export async function queueShareMail(input: { userId: string; inviter: string; p
         `${escape(input.inviter)} shared the page <strong>${escape(input.page)}</strong> in the workspace ${escape(input.workspace)} with you.`,
       ),
     ],
-    { label: t("Seite öffnen", "Open page"), url },
+    { label: t("Seite Ã¶ffnen", "Open page"), url },
     await userLocale(input.userId),
   );
   return await queueMail(user.email, subject, text, html);
@@ -369,28 +369,28 @@ export async function queueNotificationDigests(now = Date.now()) {
           : `${url}${notificationUrl(n)}`;
       const shown = items.slice(0, 20);
       const more = items.length - shown.length;
-      const andMore = t(`… und ${more} weitere`, `… and ${more} more`);
+      const andMore = t(`â€¦ und ${more} weitere`, `â€¦ and ${more} more`);
       const subject =
         items.length === 1
           ? (await body(first))
           : t(`${items.length} neue Benachrichtigungen in ${await instanceName()}`, `${items.length} new notifications in ${await instanceName()}`);
-      const text = `${t("Hallo", "Hello")} ${first.name},\n\n${(await mapAsync(shown, async (n) => `• ${await body(n)}\n  ${link(n)}`)).join("\n")}${more > 0 ? `\n${andMore}` : ""}\n\n${t("Posteingang", "Inbox")}: ${url}/#inbox\n`;
+      const text = `${t("Hallo", "Hello")} ${first.name},\n\n${(await mapAsync(shown, async (n) => `â€¢ ${await body(n)}\n  ${link(n)}`)).join("\n")}${more > 0 ? `\n${andMore}` : ""}\n\n${t("Posteingang", "Inbox")}: ${url}/#inbox\n`;
       const html = await layout(
         items.length === 1
           ? t("Neue Benachrichtigung", "New notification")
           : t(`${items.length} neue Benachrichtigungen`, `${items.length} new notifications`),
         [
-          t(`Hallo ${escape(first.name)}, das ist in Flowplan passiert:`, `Hello ${escape(first.name)}, this happened in Flowplan:`),
+          t(`Hallo ${escape(first.name)}, das ist in UNPAUSE passiert:`, `Hello ${escape(first.name)}, this happened in UNPAUSE:`),
           `<ul style="padding-left:18px;margin:0">${(await mapAsync(shown, async (n) =>
             // A formatted message (#330) keeps its formatting and its own
             // links; the notification's link follows it (no link in a link).
             n.markup && !(await locked(n))
-              ? `<li style="margin:0 0 8px">${notifyHtml(n.markup, "color:#3b3fd8")} · <a href="${escape(link(n))}" style="color:#3b3fd8">${escape(t("Öffnen", "Open"))}</a></li>`
+              ? `<li style="margin:0 0 8px">${notifyHtml(n.markup, "color:#3b3fd8")} Â· <a href="${escape(link(n))}" style="color:#3b3fd8">${escape(t("Ã–ffnen", "Open"))}</a></li>`
               : `<li style="margin:0 0 8px"><a href="${escape(link(n))}" style="color:#3b3fd8">${escape(await body(n))}</a></li>`,
           ))
             .join("")}${more > 0 ? `<li>${andMore}</li>` : ""}</ul>`,
         ],
-        { label: t("Posteingang öffnen", "Open inbox"), url: `${url}/#inbox` },
+        { label: t("Posteingang Ã¶ffnen", "Open inbox"), url: `${url}/#inbox` },
         locale,
       );
       if (await queueMail(first.email, subject, text, html)) queued++;
@@ -440,17 +440,17 @@ export async function flushMailQueue(now = Date.now()) {
 }
 
 export function dispatchMail() {
-  runtime.flowplanMailRun ??= flushMailQueue()
+  runtime.unpauseMailRun ??= flushMailQueue()
     .catch((error) => console.error("E-Mail-Versand fehlgeschlagen", error))
     .finally(() => {
-      runtime.flowplanMailRun = undefined;
+      runtime.unpauseMailRun = undefined;
     });
-  return runtime.flowplanMailRun;
+  return runtime.unpauseMailRun;
 }
 
 export function startMailWorker() {
-  if (runtime.flowplanMailTimer || !mailConfig()) return;
-  runtime.flowplanMailTimer = setInterval(async () => {
+  if (runtime.unpauseMailTimer || !mailConfig()) return;
+  runtime.unpauseMailTimer = setInterval(async () => {
     if (await workersPaused()) return;
     // Digests are put together by the leader (cluster mode); every instance
     // sends from the queue (each message is claimed before it goes).
@@ -464,11 +464,11 @@ export function startMailWorker() {
       // the same queue; loaded lazily, it imports this module.
       await import("./weekly-digest")
         .then((digest) => digest.queueWeeklyDigests())
-        .catch((error) => console.error("Wöchentliche Zusammenfassung fehlgeschlagen", error));
+        .catch((error) => console.error("WÃ¶chentliche Zusammenfassung fehlgeschlagen", error));
     });
     void dispatchMail();
   }, 60_000);
-  runtime.flowplanMailTimer.unref?.();
+  runtime.unpauseMailTimer.unref?.();
 }
 
 // For the administration: configuration (without secrets) and queue state.
@@ -497,27 +497,27 @@ export async function mailStatus() {
 export function smtpTlsHint(message: string) {
   if (hostnameProblem(message))
     return ct(
-      " – das Zertifikat gilt für einen anderen Namen als SMTP_HOST: gib den Namen aus dem Zertifikat in SMTP_TLS_SERVERNAME an (bei eigener CA zusätzlich SMTP_TLS_CA).",
-      " – the certificate is for another name than SMTP_HOST: give the name in the certificate in SMTP_TLS_SERVERNAME (with a private CA also SMTP_TLS_CA).",
+      " â€“ das Zertifikat gilt fÃ¼r einen anderen Namen als SMTP_HOST: gib den Namen aus dem Zertifikat in SMTP_TLS_SERVERNAME an (bei eigener CA zusÃ¤tzlich SMTP_TLS_CA).",
+      " â€“ the certificate is for another name than SMTP_HOST: give the name in the certificate in SMTP_TLS_SERVERNAME (with a private CA also SMTP_TLS_CA).",
     );
   if (certificateProblem(message))
-    return ct(" – trägt der SMTP-Server ein eigenes oder selbst signiertes Zertifikat, gib dessen CA in SMTP_TLS_CA an.", " – if the SMTP server uses a private or self-signed certificate, give its CA in SMTP_TLS_CA.");
+    return ct(" â€“ trÃ¤gt der SMTP-Server ein eigenes oder selbst signiertes Zertifikat, gib dessen CA in SMTP_TLS_CA an.", " â€“ if the SMTP server uses a private or self-signed certificate, give its CA in SMTP_TLS_CA.");
   return "";
 }
 // What to do when the server refuses the login (#793). "504 5.7.4
-// Unrecognized authentication type" and Microsoft 365's "5.7.139 …
+// Unrecognized authentication type" and Microsoft 365's "5.7.139 â€¦
 // SmtpClientAuthentication is disabled" refuse the login method; "535" (e.g.
 // "5.7.3 Authentication unsuccessful", "5.7.8") the user name or password.
 export function smtpAuthHint(message: string) {
   if (/\b5\.7\.4\b|\b5\.7\.139\b|Unrecognized authentication type|SmtpClientAuthentication/i.test(message))
     return ct(
-      " – der Server lehnt die Anmeldeart ab: nutze Port 587 mit STARTTLS (SMTP_PORT=587, SMTP_SECURE leer oder false), schalte bei Microsoft 365 SMTP AUTH für das Postfach frei oder lass SMTP_USER für ein Relay ohne Anmeldung leer.",
-      " – the server rejects the login method: use port 587 with STARTTLS (SMTP_PORT=587, SMTP_SECURE empty or false), enable SMTP AUTH for the mailbox (Microsoft 365) or leave SMTP_USER empty for a relay without login.",
+      " â€“ der Server lehnt die Anmeldeart ab: nutze Port 587 mit STARTTLS (SMTP_PORT=587, SMTP_SECURE leer oder false), schalte bei Microsoft 365 SMTP AUTH fÃ¼r das Postfach frei oder lass SMTP_USER fÃ¼r ein Relay ohne Anmeldung leer.",
+      " â€“ the server rejects the login method: use port 587 with STARTTLS (SMTP_PORT=587, SMTP_SECURE empty or false), enable SMTP AUTH for the mailbox (Microsoft 365) or leave SMTP_USER empty for a relay without login.",
     );
   if (/\b535\b|\b5\.7\.3\b|\b5\.7\.8\b|Invalid login|\bEAUTH\b/.test(message))
     return ct(
-      " – der Server lehnt Benutzername oder Passwort ab: prüfe SMTP_USER und SMTP_PASSWORD (bei Microsoft 365 muss SMTP AUTH für das Postfach freigeschaltet sein; mit Zwei-Faktor-Anmeldung braucht es ein App-Passwort).",
-      " – the server rejects the user name or password: check SMTP_USER and SMTP_PASSWORD (with Microsoft 365, SMTP AUTH has to be enabled for the mailbox; with two-factor sign-in an app password is needed).",
+      " â€“ der Server lehnt Benutzername oder Passwort ab: prÃ¼fe SMTP_USER und SMTP_PASSWORD (bei Microsoft 365 muss SMTP AUTH fÃ¼r das Postfach freigeschaltet sein; mit Zwei-Faktor-Anmeldung braucht es ein App-Passwort).",
+      " â€“ the server rejects the user name or password: check SMTP_USER and SMTP_PASSWORD (with Microsoft 365, SMTP AUTH has to be enabled for the mailbox; with two-factor sign-in an app password is needed).",
     );
   return "";
 }

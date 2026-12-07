@@ -1,7 +1,7 @@
 // The CAD reader of the 3D viewer (#384, components/viewer3d/parse-worker.ts):
 // OpenCascade compiled to WebAssembly (occt-import-js, LGPL-2.1 – loaded as
 // its own file from the package, so it can be replaced), served from
-// Flowplan's own origin, never from a CDN, and fetched only when a STEP or
+// Unpause's own origin, never from a CDN, and fetched only when a STEP or
 // IGES file is opened. Not part of the offline copy
 // (lib/offline-assets-server.ts lists the build's files only): about 7 MB
 // that most people never need.

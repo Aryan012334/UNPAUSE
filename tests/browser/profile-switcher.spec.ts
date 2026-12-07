@@ -5,10 +5,10 @@ import { test, expect, type Page } from "@playwright/test";
 // own account row open the app's own profile sheet (openProfileSwitcher),
 // older apps' profile screen (openProfiles) where the sheet is missing, and
 // nothing in a browser. The app's bridge is a stand-in that counts its calls
-// (flowplan-app, src/bridge-script.ts).
+// (unpause-app, src/bridge-script.ts).
 
 const IOS_APP_UA =
-  "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 FlowplanMobile/1.4.0";
+  "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 UnpauseMobile/1.4.0";
 const shots = process.env.PROFILE_SWITCHER_SCREENSHOTS || "";
 
 type Bridge = "switcher" | "profiles" | "none";
@@ -20,13 +20,13 @@ async function setUp(page: Page, bridge: Bridge) {
   await page.request.post("/api/command", { headers: { origin }, data: { action: "profile.onboarded" } });
   await page.addInitScript((bridge: Bridge) => {
     try {
-      localStorage.setItem("flowplan-app-promo", "1");
+      localStorage.setItem("unpause-app-promo", "1");
     } catch {}
     const calls: Calls = { switcher: [], profiles: [] };
     (window as unknown as { __calls: Calls }).__calls = calls;
     if (bridge === "none") return;
     (window as unknown as { ReactNativeWebView: unknown }).ReactNativeWebView = { postMessage: () => {} };
-    (window as unknown as { FlowplanApp: unknown }).FlowplanApp = {
+    (window as unknown as { UnpauseApp: unknown }).UnpauseApp = {
       platform: "ios",
       version: "1.4.0",
       refresh: () => {},

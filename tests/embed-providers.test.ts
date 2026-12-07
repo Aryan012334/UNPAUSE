@@ -28,7 +28,7 @@ test("pasted links become the providers' player URLs", () => {
     ],
     [
       "https://www.figma.com/design/AbCdEfGhIjKlMnOp/Entwurf?node-id=1",
-      "https://www.figma.com/embed?embed_host=flowplan&url=https%3A%2F%2Fwww.figma.com%2Fdesign%2FAbCdEfGhIjKlMnOp",
+      "https://www.figma.com/embed?embed_host=unpause&url=https%3A%2F%2Fwww.figma.com%2Fdesign%2FAbCdEfGhIjKlMnOp",
     ],
     [
       "https://codepen.io/team/pen/abcDEF1",

@@ -229,16 +229,16 @@ const safeTransport: IssueHttp = async (request) => {
   return { status: response.status, headers: response.headers, body: response.body };
 };
 const runtime = globalThis as typeof globalThis & {
-  flowplanIssueHttp?: IssueHttp;
-  flowplanIssueRunning?: Set<string>;
-  flowplanIssueTimer?: ReturnType<typeof setInterval>;
-  flowplanIssuePushTimers?: Map<string, ReturnType<typeof setTimeout>>;
+  unpauseIssueHttp?: IssueHttp;
+  unpauseIssueRunning?: Set<string>;
+  unpauseIssueTimer?: ReturnType<typeof setInterval>;
+  unpauseIssuePushTimers?: Map<string, ReturnType<typeof setTimeout>>;
 };
 // Tests replace the transport; undefined restores the real one.
 export function setIssueSyncTransport(http?: IssueHttp) {
-  runtime.flowplanIssueHttp = http;
+  runtime.unpauseIssueHttp = http;
 }
-const transport = () => runtime.flowplanIssueHttp || safeTransport;
+const transport = () => runtime.unpauseIssueHttp || safeTransport;
 // The same transport for the link previews (lib/issue-preview.ts).
 export const issueTransport = () => transport();
 
@@ -282,9 +282,9 @@ type Client = { provider: IssueProvider; endpoint: Endpoint; token: string; repo
 /* eslint-disable @typescript-eslint/no-explicit-any */
 function authHeaders(client: Client): Record<string, string> {
   if (client.provider === "github")
-    return { authorization: `Bearer ${client.token}`, accept: "application/vnd.github+json", "x-github-api-version": "2022-11-28", "user-agent": "Flowplan-IssueSync" };
-  if (client.provider === "gitlab") return { "private-token": client.token, accept: "application/json", "user-agent": "Flowplan-IssueSync" };
-  return { authorization: `token ${client.token}`, accept: "application/json", "user-agent": "Flowplan-IssueSync" };
+    return { authorization: `Bearer ${client.token}`, accept: "application/vnd.github+json", "x-github-api-version": "2022-11-28", "user-agent": "Unpause-IssueSync" };
+  if (client.provider === "gitlab") return { "private-token": client.token, accept: "application/json", "user-agent": "Unpause-IssueSync" };
+  return { authorization: `token ${client.token}`, accept: "application/json", "user-agent": "Unpause-IssueSync" };
 }
 async function call(client: Client, method: string, path: string, body?: unknown): Promise<any> {
   return (await request(client, method, path, body)).data;
@@ -1095,7 +1095,7 @@ type Context = {
   who: Identity;
   api: IssueApi;
   fields: Field[];
-  // Flowplan user ID → login, login (lower case) → user ID.
+  // Unpause user ID → login, login (lower case) → user ID.
   logins: Map<string, string>;
   users: Map<string, string>;
   hidden: Set<string>;
@@ -1232,7 +1232,7 @@ async function pushComments(ctx: Context, rowId: string, number: number) {
     MAX_COMMENTS,
   );
   for (const c of comments) {
-    const posted = await ctx.api.comment(number, `**${c.name || "Flowplan"}** (Flowplan):\n\n${c.body}`);
+    const posted = await ctx.api.comment(number, `**${c.name || "Unpause"}** (Unpause):\n\n${c.body}`);
     await transaction(async () =>
       await run("INSERT INTO issue_comment_links(comment_id,page_id,provider,repo,remote_id) VALUES(?,?,?,?,?) ON CONFLICT DO NOTHING", c.id, ctx.page.id, ctx.connection.provider, ctx.map.repo, posted.id),
     );
@@ -1374,7 +1374,7 @@ async function push(ctx: Context, scan: boolean) {
 // not overwritten). `scan` (the poll) also looks for changed records.
 export type IssueSyncResult = MapState & { ok: boolean; running?: boolean; backoffUntil?: number };
 export async function syncIssues(pageId: string, options: { scan?: boolean; pushOnly?: boolean } = {}): Promise<IssueSyncResult> {
-  const running = (runtime.flowplanIssueRunning ??= new Set());
+  const running = (runtime.unpauseIssueRunning ??= new Set());
   if (running.has(pageId)) return { ok: false, running: true };
   running.add(pageId);
   try {
@@ -1518,7 +1518,7 @@ async function pollAll() {
 }
 // Every 10 minutes; a queued record is pushed a few seconds after the change.
 export function startIssueSyncWorker() {
-  if (runtime.flowplanIssueTimer) return;
+  if (runtime.unpauseIssueTimer) return;
   // Cluster mode: the poll on the leader only (lib/cluster/leader.ts); the
   // quick pushes below on the instance where the change was made.
   const poll = () =>
@@ -1527,10 +1527,10 @@ export function startIssueSyncWorker() {
         if (!paused) await pollAll();
       }),
     );
-  runtime.flowplanIssueTimer = setInterval(poll, POLL_EVERY);
-  runtime.flowplanIssueTimer.unref();
+  runtime.unpauseIssueTimer = setInterval(poll, POLL_EVERY);
+  runtime.unpauseIssueTimer.unref();
   setTimeout(poll, 90_000).unref();
-  const timers = (runtime.flowplanIssuePushTimers ??= new Map());
+  const timers = (runtime.unpauseIssuePushTimers ??= new Map());
   onIssueQueued((pageId) => {
     clearTimeout(timers.get(pageId));
     const timer = setTimeout(() => {

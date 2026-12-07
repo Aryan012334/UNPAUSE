@@ -1,6 +1,6 @@
 import { test, expect, type Page } from "@playwright/test";
 
-// The page in the iPad app (flowplan-app): the app's window.FlowplanApp takes
+// The page in the iPad app (unpause-app): the app's window.UnpauseApp takes
 // the shortcuts for its key commands (holding ⌘ lists them) and opens pages
 // in new windows (lib/app-shortcuts.ts, lib/native-app.ts). A stand-in
 // records what the page hands it.
@@ -10,7 +10,7 @@ async function asIPadApp(page: Page) {
   await page.addInitScript(() => {
     const calls: Calls = { shortcuts: [], windows: [] };
     (window as unknown as { __app: Calls }).__app = calls;
-    (window as unknown as { FlowplanApp: unknown }).FlowplanApp = {
+    (window as unknown as { UnpauseApp: unknown }).UnpauseApp = {
       platform: "ios",
       version: "1.0.0",
       refresh: () => {},
@@ -38,19 +38,19 @@ test("the shortcuts become the app's key commands and run when the app reports t
   expect(list.some((c) => c.input === "?")).toBe(false);
 
   // The app reports a pressed key command: the page runs it.
-  await page.evaluate(() => (window as unknown as { FlowplanShortcuts: { run: (a: string) => boolean } }).FlowplanShortcuts.run("search"));
+  await page.evaluate(() => (window as unknown as { UnpauseShortcuts: { run: (a: string) => boolean } }).UnpauseShortcuts.run("search"));
   await expect(page.getByRole("dialog", { name: "Schnellsuche" })).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(page.getByRole("dialog", { name: "Schnellsuche" })).toHaveCount(0);
   // Unknown actions do nothing.
-  expect(await page.evaluate(() => (window as unknown as { FlowplanShortcuts: { run: (a: string) => boolean } }).FlowplanShortcuts.run("deleteEverything"))).toBe(false);
+  expect(await page.evaluate(() => (window as unknown as { UnpauseShortcuts: { run: (a: string) => boolean } }).UnpauseShortcuts.run("deleteEverything"))).toBe(false);
 
   // When the key reaches the page as well, the action runs once: the
   // sidebar folds away and stays away.
   const shell = page.locator(".app-shell");
   await expect(shell).not.toHaveClass(/desktop-collapsed/);
   await page.evaluate(() => {
-    (window as unknown as { FlowplanShortcuts: { run: (a: string) => boolean } }).FlowplanShortcuts.run("sidebar");
+    (window as unknown as { UnpauseShortcuts: { run: (a: string) => boolean } }).UnpauseShortcuts.run("sidebar");
     window.dispatchEvent(new KeyboardEvent("keydown", { key: "b", code: "KeyB", ctrlKey: true, altKey: true, bubbles: true, cancelable: true }));
   });
   await expect(shell).toHaveClass(/desktop-collapsed/);

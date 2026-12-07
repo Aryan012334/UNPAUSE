@@ -1,7 +1,7 @@
 // Inbound workflow webhooks (docs/specs/workflows.md §9.6): one address per
 // webhook trigger, POST /api/workflow-hooks/<token>. The token (32 bytes,
 // base64url) is found by its hash and kept sealed with the signing secret.
-// Signed (the default): X-Flowplan-Timestamp and X-Flowplan-Signature =
+// Signed (the default): X-Unpause-Timestamp and X-Unpause-Signature =
 // sha256=HMAC(secret, timestamp + "." + body), at most 5 minutes off, each
 // signature once (lib/replay-guard.ts: the sender's own retry gets the
 // first run's id, another body 409). "Token only" is a deliberate choice
@@ -125,8 +125,8 @@ export async function receiveWorkflowHook(req: HookRequest): Promise<{ status: n
   const digest = createHash("sha256").update(req.body).digest("hex");
   let signature = "";
   if (signed) {
-    const timestamp = (req.headers.get("x-flowplan-timestamp") || "").trim();
-    signature = (req.headers.get("x-flowplan-signature") || "").trim().replace(/^sha256=/i, "").toLowerCase();
+    const timestamp = (req.headers.get("x-unpause-timestamp") || "").trim();
+    signature = (req.headers.get("x-unpause-signature") || "").trim().replace(/^sha256=/i, "").toLowerCase();
     if (!/^\d{1,12}$/.test(timestamp) || !/^[0-9a-f]{64}$/.test(signature)) refuse(hook, "signature missing");
     if (Math.abs(now / 1000 - Number(timestamp)) > SKEW_S) refuse(hook, "timestamp out of range");
     if (!sameHex(hookSignature(open.secret, timestamp, req.body), signature)) refuse(hook, "signature mismatch");
@@ -151,7 +151,7 @@ export async function receiveWorkflowHook(req: HookRequest): Promise<{ status: n
   const body = parseHookBody(req.headers.get("content-type") || "", req.body);
   const payload = { workflow: page.id, node: hook.node_id, body, query, headers, receivedAt: new Date(now).toISOString() };
   // A workflow of this instance calling the hook (nodes/http.ts) says how deep its cascade is.
-  const depthHeader = Number(req.headers.get("x-flowplan-depth") || 0);
+  const depthHeader = Number(req.headers.get("x-unpause-depth") || 0);
   const depth = Number.isInteger(depthHeader) && depthHeader > 0 ? Math.min(depthHeader, 100) : 0;
   return await transaction(async () => {
     if (dedupe) {

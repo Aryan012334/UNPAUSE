@@ -1,9 +1,9 @@
 // db-dialect-scan: sqlite-only file – metrics of the SQLite connection.
 // Opt-in runtime measurements for load tests (scripts/loadtest):
-// FLOWPLAN_METRICS_LOOP=1 measures the Node event-loop delay and utilisation
+// UNPAUSE_METRICS_LOOP=1 measures the Node event-loop delay and utilisation
 // and the time spent in SQLite (lib/db.ts: transactions and the one/all/run
 // helpers), and adds them to the Prometheus endpoint (/api/metrics, needs
-// FLOWPLAN_METRICS_TOKEN). Off by default: then nothing is measured and the
+// UNPAUSE_METRICS_TOKEN). Off by default: then nothing is measured and the
 // helpers below cost one boolean check.
 //
 // The delay, utilisation and maximum values cover the time since the
@@ -23,16 +23,16 @@ type State = {
   sqlSeconds: number;
   sqlMax: number;
 };
-const holder = globalThis as unknown as { flowplanRuntimeMetrics?: State };
+const holder = globalThis as unknown as { unpauseRuntimeMetrics?: State };
 
-export const runtimeMetricsOn = process.env.FLOWPLAN_METRICS_LOOP === "1";
+export const runtimeMetricsOn = process.env.UNPAUSE_METRICS_LOOP === "1";
 const RESOLUTION_MS = 10;
 
 export function startRuntimeMetrics() {
-  if (!runtimeMetricsOn || holder.flowplanRuntimeMetrics) return;
+  if (!runtimeMetricsOn || holder.unpauseRuntimeMetrics) return;
   const histogram = monitorEventLoopDelay({ resolution: RESOLUTION_MS });
   histogram.enable();
-  holder.flowplanRuntimeMetrics = {
+  holder.unpauseRuntimeMetrics = {
     histogram,
     elu: performance.eventLoopUtilization(),
     txCount: 0,
@@ -47,7 +47,7 @@ export function startRuntimeMetrics() {
 // Time from a performance.now() start until now, as a finished transaction
 // or a single statement.
 export function noteTransaction(start: number) {
-  const s = holder.flowplanRuntimeMetrics;
+  const s = holder.unpauseRuntimeMetrics;
   if (!s) return;
   const seconds = (performance.now() - start) / 1000;
   s.txCount++;
@@ -57,12 +57,12 @@ export function noteTransaction(start: number) {
 // The longest write transaction since the last scrape and the mean one
 // (the recommendations, lib/recommendations-data.ts); null while off.
 export function transactionTimes(): { maxSeconds: number; meanSeconds: number } | null {
-  const s = holder.flowplanRuntimeMetrics;
+  const s = holder.unpauseRuntimeMetrics;
   if (!s || !s.txCount) return null;
   return { maxSeconds: s.txMax, meanSeconds: s.txSeconds / s.txCount };
 }
 export function noteStatement(start: number) {
-  const s = holder.flowplanRuntimeMetrics;
+  const s = holder.unpauseRuntimeMetrics;
   if (!s) return;
   const seconds = (performance.now() - start) / 1000;
   s.sqlCount++;
@@ -73,14 +73,14 @@ export function noteStatement(start: number) {
 // Prometheus lines; empty while the measurement is off.
 // `own`: labels every line gets (the pod in cluster mode).
 export function runtimeMetricLines(walBytes: number, own: Record<string, string> = {}) {
-  const s = holder.flowplanRuntimeMetrics;
+  const s = holder.unpauseRuntimeMetrics;
   if (!s) return [];
   const lines: string[] = [];
   const mine = Object.entries(own).map(([k, v]) => `${k}="${v.replace(/["\\\n]/g, "")}"`).join(",");
   const withOwn = (labels: string) => (!mine ? labels : labels ? `{${mine},${labels.slice(1)}` : `{${mine}}`);
   const add = (name: string, help: string, type: "gauge" | "counter", values: [string, number][]) => {
-    lines.push(`# HELP flowplan_${name} ${help}`, `# TYPE flowplan_${name} ${type}`);
-    for (const [labels, value] of values) lines.push(`flowplan_${name}${withOwn(labels)} ${Number.isFinite(value) ? value : 0}`);
+    lines.push(`# HELP unpause_${name} ${help}`, `# TYPE unpause_${name} ${type}`);
+    for (const [labels, value] of values) lines.push(`unpause_${name}${withOwn(labels)} ${Number.isFinite(value) ? value : 0}`);
   };
   const h = s.histogram;
   // The histogram's values include its 10 ms sampling interval.

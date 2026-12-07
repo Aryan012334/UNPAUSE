@@ -8,7 +8,7 @@
 // open drawer and the places that use the right edge themselves are left
 // alone (FORWARD_IGNORE, a table that can still scroll to the right, a text
 // selection). The app learns whether the edge goes forward now
-// (FlowplanApp.forwardState): on Android it then keeps a strip of the right
+// (UnpauseApp.forwardState): on Android it then keeps a strip of the right
 // edge from the system's back gesture.
 import { useEffect, useRef } from "react";
 import { atRightEdge, CHEVRON, FORWARD_EDGE, forwardCommits, forwardSwipeOn, forwardTravel } from "@/lib/forward-swipe";

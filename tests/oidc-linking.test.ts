@@ -7,8 +7,8 @@ import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { randomBytes } from "node:crypto";
 import type { Identity } from "../lib/types";
-process.env.FLOWPLAN_DATA_DIR = mkdtempSync(join(tmpdir(), "flowplan-oidc-linking-"));
-process.env.APP_URL = "https://flowplan.example.test";
+process.env.UNPAUSE_DATA_DIR = mkdtempSync(join(tmpdir(), "unpause-oidc-linking-"));
+process.env.APP_URL = "https://unpause.example.test";
 delete process.env.SMTP_HOST;
 delete process.env.OIDC_LINKED_SSO_ONLY;
 delete process.env.OIDC_NEW_ACCOUNTS;
@@ -30,7 +30,7 @@ const { command } = await import("../lib/api");
 const { createApiToken } = await import("../lib/api-tokens");
 
 await saveInstanceSettings({ allowSignup: true });
-const ISSUER = "https://idp.example.test/realms/flowplan";
+const ISSUER = "https://idp.example.test/realms/unpause";
 const tick = () => new Promise((resolve) => setTimeout(resolve, 5));
 let n = 0;
 async function localAccount(name = `person${++n}`) {
@@ -187,7 +187,7 @@ test("interstitial: a proof for another account is refused; a separate account o
   assert.equal(await ids.identityOwner(ISSUER, "dana-sub"), null);
   process.env.OIDC_NEW_ACCOUNTS = "false";
   assert.equal((await link.pendingLinkInfo(token))?.separate, false);
-  await assert.rejects(async () => await link.separateFromPending(await link.requirePending(token, "de"), "de"), /kein Flowplan-Konto/);
+  await assert.rejects(async () => await link.separateFromPending(await link.requirePending(token, "de"), "de"), /kein Unpause-Konto/);
   delete process.env.OIDC_NEW_ACCOUNTS;
   const separate = await link.separateFromPending(await link.requirePending(token, "de"), "de");
   assert.notEqual(separate.userId, dana.id);

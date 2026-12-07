@@ -8,7 +8,7 @@ import { randomUUID } from "node:crypto";
 import type { Field, Identity, View } from "../lib/types";
 import { mapAsync } from "../lib/each-async";
 
-process.env.FLOWPLAN_DATA_DIR = mkdtempSync(join(tmpdir(), "flowplan-widgets-"));
+process.env.UNPAUSE_DATA_DIR = mkdtempSync(join(tmpdir(), "unpause-widgets-"));
 delete process.env.WHISPER_URL;
 const { id, one, all, run } = await import("../lib/db");
 const { command, bootstrap, database } = await import("../lib/api");
@@ -854,7 +854,7 @@ test("long-running jobs: progress for the Live Activity, only the person's own",
 });
 
 test("admin incident: administrators only, checked again on every request", async () => {
-  const admin = await account("widget-admin", ["flowplan-admins"]);
+  const admin = await account("widget-admin", ["unpause-admins"]);
   const { deviceToken } = await phone(admin);
   const device = async () => (await W.widgetUser(`Bearer ${deviceToken}`))!;
   const incident = (await widgets(await device(), [{ kind: "incident" }]))[0];

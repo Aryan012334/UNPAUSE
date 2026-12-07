@@ -341,7 +341,7 @@ export default function ModelViewerDialog({ src, title, format, onClose }: { src
         {!info && !problem && (
           <p className="viewer3d-message" role="status">
             {cad
-              ? t("CAD-Datei wird gelesen … Beim ersten Mal lädt Flowplan dafür den CAD-Leser (etwa 7 MB).", "Reading the CAD file … The first time, Flowplan loads the CAD reader for it (about 7 MB).")
+              ? t("CAD-Datei wird gelesen … Beim ersten Mal lädt Unpause dafür den CAD-Leser (etwa 7 MB).", "Reading the CAD file … The first time, Unpause loads the CAD reader for it (about 7 MB).")
               : t("3D-Modell wird geladen …", "Loading 3D model …")}
           </p>
         )}

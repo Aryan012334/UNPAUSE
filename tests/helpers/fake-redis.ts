@@ -1,10 +1,10 @@
 // A minimal in-process Redis double for tests/cluster.test.ts when no real
-// Redis is given (FLOWPLAN_TEST_REDIS_URL): the RESP protocol over TCP with
+// Redis is given (UNPAUSE_TEST_REDIS_URL): the RESP protocol over TCP with
 // the commands lib/cluster uses – PING, AUTH, SELECT, CLIENT, QUIT, INFO,
 // PUBLISH/SUBSCRIBE/UNSUBSCRIBE, HSET/HGETALL/HDEL, ZREM/ZCARD, and EVAL of
 // the rate limit's sliding window and the AI slots' scripts (recognised by
 // their text, run in JavaScript). Not a
-// Redis: the real one is tested with FLOWPLAN_TEST_REDIS_URL (CI's postgres job).
+// Redis: the real one is tested with UNPAUSE_TEST_REDIS_URL (CI's postgres job).
 import net from "node:net";
 import { encodeCommand, parseReply } from "../../lib/cluster/redis";
 

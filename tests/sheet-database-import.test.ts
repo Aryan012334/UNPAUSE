@@ -15,8 +15,8 @@ import { join } from "node:path";
 import { ZipFile } from "yazl";
 import type { Field, Identity } from "../lib/types";
 
-const dir = mkdtempSync(join(tmpdir(), "flowplan-sheet-database-import-"));
-process.env.FLOWPLAN_DATA_DIR = dir;
+const dir = mkdtempSync(join(tmpdir(), "unpause-sheet-database-import-"));
+process.env.UNPAUSE_DATA_DIR = dir;
 const { all, one, run, id } = await import("../lib/db");
 const { command, bootstrap } = await import("../lib/api");
 const { createWorkspace } = await import("../lib/seed");
@@ -160,7 +160,7 @@ test("the mapping: by name (letter case and spaces aside), else a new property t
   assert.deepEqual(twice.newFields.map((f) => f.name), ["betrag 2", "Bezahlt am", "Erledigt", "Link"]);
 });
 
-test("the mapping is left out when every column has its property (a CSV exported from Flowplan); a title column that matches stays", () => {
+test("the mapping is left out when every column has its property (a CSV exported from Unpause); a title column that matches stays", () => {
   const exported = parseCsvFile("Name,Betrag,Notiz,Erstellt\nA,1,x,2026-01-01T00:00:00Z\n");
   assert.equal(mappingNeeded(exported.columns, target), false);
   const proposed = proposeMapping(exported, target, true);
@@ -283,13 +283,13 @@ test("a spreadsheet from Neue Seite: a new database in the chosen place, typed l
   await refused(uploadedSheetToDatabase(owner, upload("alt.xls", csv), { spaceId: team, parentId: null, sheet: null }), 415);
   await refused(uploadedSheetToDatabase(owner, upload("kaputt.xlsx", csv), { spaceId: team, parentId: null, sheet: null }), 422);
   await refused(uploadedSheetToDatabase(owner, upload("leer.csv", Buffer.from("\n\n")), { spaceId: team, parentId: null, sheet: null }), 400);
-  const previous = process.env.FLOWPLAN_SHEET_PREVIEW_MB;
-  process.env.FLOWPLAN_SHEET_PREVIEW_MB = "0.00001";
+  const previous = process.env.UNPAUSE_SHEET_PREVIEW_MB;
+  process.env.UNPAUSE_SHEET_PREVIEW_MB = "0.00001";
   try {
     await refused(uploadedSheetToDatabase(owner, upload("Haushalt.xlsx", BOOK), { spaceId: team, parentId: null, sheet: "0" }), 413);
   } finally {
-    if (previous === undefined) delete process.env.FLOWPLAN_SHEET_PREVIEW_MB;
-    else process.env.FLOWPLAN_SHEET_PREVIEW_MB = previous;
+    if (previous === undefined) delete process.env.UNPAUSE_SHEET_PREVIEW_MB;
+    else process.env.UNPAUSE_SHEET_PREVIEW_MB = previous;
   }
   // Nothing of the files was stored.
   assert.equal(Number((await one<{ n: number }>("SELECT COUNT(*) n FROM files"))!.n), filesBefore);

@@ -22,7 +22,7 @@ export type MessengerMessage = {
   text: string;
   // Absolute link to the item (or the inbox).
   url: string;
-  // The label of the link ("In Flowplan öffnen").
+  // The label of the link ("In Unpause öffnen").
   open: string;
   // Security notices and operations alerts ring louder where a service can.
   urgent?: boolean;
@@ -45,7 +45,7 @@ export const defaultHttp: MessengerHttp = (request, { allowPrivate, timeout = 10
 
 const trimBase = (url: string) => url.replace(/\/+$/, "");
 const escapeHtml = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
-const json = { "Content-Type": "application/json; charset=utf-8", "User-Agent": "Flowplan-Notifications" };
+const json = { "Content-Type": "application/json; charset=utf-8", "User-Agent": "Unpause-Notifications" };
 
 export function telegramMethodUrl(apiUrl: string, token: string, method: string) {
   return `${trimBase(apiUrl)}/bot${token}/${method}`;

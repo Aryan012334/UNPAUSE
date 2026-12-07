@@ -1,7 +1,7 @@
 "use client";
 // Aliases of a page: other names by which @ mentions, the search and
 // unlinked mentions find it ("PAC" for "Chauffage"). The page menu opens
-// the dialog with the event "flowplan:page-aliases".
+// the dialog with the event "unpause:page-aliases".
 import { useEffect, useState } from "react";
 import { Tag, X } from "@phosphor-icons/react";
 import { useT } from "./i18n";
@@ -11,14 +11,14 @@ import type { Page } from "@/lib/types";
 
 type Act = (b: Record<string, unknown>) => Promise<unknown>;
 export const AliasIcon = Tag;
-export const openPageAliases = (pageId: string) => window.dispatchEvent(new CustomEvent("flowplan:page-aliases", { detail: pageId }));
+export const openPageAliases = (pageId: string) => window.dispatchEvent(new CustomEvent("unpause:page-aliases", { detail: pageId }));
 
 export function PageAliases({ page, editable, act }: { page: Page; editable: boolean; act: Act }) {
   const [open, setOpen] = useState(false);
   useEffect(() => {
     const listen = (e: Event) => (e as CustomEvent<string>).detail === page.id && setOpen(true);
-    window.addEventListener("flowplan:page-aliases", listen);
-    return () => window.removeEventListener("flowplan:page-aliases", listen);
+    window.addEventListener("unpause:page-aliases", listen);
+    return () => window.removeEventListener("unpause:page-aliases", listen);
   }, [page.id]);
   return open ? <PageAliasesDialog page={page} editable={editable} act={act} onClose={() => setOpen(false)} /> : null;
 }

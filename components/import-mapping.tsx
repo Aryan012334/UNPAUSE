@@ -6,7 +6,7 @@
 // have, or nowhere – the person can point it at any property instead. New
 // properties only for whoever may change the properties (the server checks
 // it again, rows.import). When every column is named like a property (a
-// CSV exported from Flowplan) nothing is asked: the import goes ahead.
+// CSV exported from Unpause) nothing is asked: the import goes ahead.
 import { useEffect, useMemo, useRef, useState } from "react";
 import { applyMapping, chooseTarget, importTargets, mappingNeeded, NEW_FIELD_TYPES, proposeMapping, type ColumnTarget, type ImportRows, type NewFieldType } from "@/lib/import-mapping";
 import type { Field } from "@/lib/types";

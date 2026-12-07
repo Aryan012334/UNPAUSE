@@ -42,7 +42,7 @@ export function attachment(bytes: Buffer, name: string, mime: string, extension:
     headers: {
       ...headers,
       "Content-Type": mime,
-      "Content-Disposition": `attachment; filename="flowplan.${extension}"; filename*=UTF-8''${encoded}`,
+      "Content-Disposition": `attachment; filename="unpause.${extension}"; filename*=UTF-8''${encoded}`,
     },
   });
 }

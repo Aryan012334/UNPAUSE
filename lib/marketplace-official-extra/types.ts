@@ -1,4 +1,4 @@
-// The official templates that exist only in the Flowplan Marketplace
+// The official templates that exist only in the Unpause Marketplace
 // (lib/marketplace-official.ts, scripts/marketplace-official.mjs): plain
 // data, one file per kind. Never imported by client code – the built-in
 // catalog (lib/template-catalog*.ts) is what the app ships; these would
@@ -6,7 +6,7 @@
 //
 // Texts: German content, title and summary in German and English, a short
 // Markdown description in both. `id` is the slug after the kind
-// (`<kind>-<id>.flowplan-template`): kebab case, stable – the marketplace
+// (`<kind>-<id>.unpause-template`): kebab case, stable – the marketplace
 // knows a template by its file name, renaming it makes a new one.
 import type { CatalogRow } from "../template-catalog";
 import type { Field, View } from "../types";

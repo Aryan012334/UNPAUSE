@@ -21,8 +21,8 @@ import { encryptForDevice, plaintextJson, pushContent, relayConfig, relayTokenAa
 import { forEachAsync } from "./each-async";
 import { workersPaused } from "./instance-read-only";
 const runtime = globalThis as unknown as {
-  flowplanPushTimer?: ReturnType<typeof setInterval>;
-  flowplanPushRun?: Promise<void>;
+  unpausePushTimer?: ReturnType<typeof setInterval>;
+  unpausePushRun?: Promise<void>;
 };
 export function pushKeys() {
   if (process.env.WEB_PUSH_PUBLIC_KEY && process.env.WEB_PUSH_PRIVATE_KEY)
@@ -31,7 +31,7 @@ export function pushKeys() {
       privateKey: process.env.WEB_PUSH_PRIVATE_KEY,
     };
   const dir = resolve(
-      /* turbopackIgnore: true */ process.env.FLOWPLAN_DATA_DIR || "./data",
+      /* turbopackIgnore: true */ process.env.UNPAUSE_DATA_DIR || "./data",
     ),
     path = resolve(dir, "web-push-keys.json");
   mkdirSync(dir, { recursive: true });
@@ -254,7 +254,7 @@ function webPushOptions(keys: { publicKey: string; privateKey: string }): webpus
   return {
     vapidDetails: {
       ...keys,
-      subject: process.env.WEB_PUSH_SUBJECT || process.env.APP_URL || "https://flowplan.example.com",
+      subject: process.env.WEB_PUSH_SUBJECT || process.env.APP_URL || "https://unpause.example.com",
     },
     TTL: 86400,
     timeout: 5000,
@@ -410,7 +410,7 @@ export async function flushPushQueue(
             approvalId = await approvalData(categoryId, job.notification_id);
           await sendExpo({
             to: job.endpoint.slice(EXPO_ENDPOINT.length),
-            title: "Flowplan",
+            title: "Unpause",
             body: content && job.body && !(await (await lockedNotification())(job)) ? localizedMessage(job.body, locale).slice(0, 300) : (await inboxNotice(job.user_id, job.kind)),
             data: { url: notificationUrl(job), notificationId: job.notification_id, ...(approvalId ? { approvalId } : {}) },
             categoryId,
@@ -438,10 +438,10 @@ export async function flushPushQueue(
             keys: { p256dh: job.p256dh, auth: job.auth },
           },
           JSON.stringify({
-            title: "Flowplan",
+            title: "Unpause",
             body: await inboxNotice(job.user_id, job.kind),
             url: notificationUrl(job),
-            tag: `flowplan-${job.notification_id}`,
+            tag: `unpause-${job.notification_id}`,
           }),
           webPushOptions(keys),
         );
@@ -505,7 +505,7 @@ async function relayAlert(job: RelayJob, instance: string): Promise<RelayMessage
     approvalId = await approvalData(category, job.notification_id);
   const token = openSecret(job.relay_token!, relayTokenAad(job.device_id!));
   const plaintext = plaintextJson({
-    title: "Flowplan",
+    title: "Unpause",
     // Behind a journal PIN not entered: only the general notice.
     body: content && job.body && !(await (await lockedNotification())(job)) ? localizedMessage(job.body, locale).slice(0, 300) : (await inboxNotice(job.user_id, job.kind)),
     url: new URL(notificationUrl(job), `${instance}/`).toString(),
@@ -602,7 +602,7 @@ async function testViaExpo(job: TestJob, sendExpo: ExpoSender, note: string | nu
   try {
     await sendExpo({
       to: job.endpoint.slice(EXPO_ENDPOINT.length),
-      title: "Flowplan",
+      title: "Unpause",
       body: await pushTestText(job.user_id),
       data: { url: PUSH_TEST_URL },
       sound: "default",
@@ -643,7 +643,7 @@ async function flushPushTests(send: Sender, sendExpo: ExpoSender, sendRelay: Rel
         try {
           const token = openSecret(job.relay_token, relayTokenAad(job.device_id));
           const plaintext = plaintextJson({
-            title: "Flowplan",
+            title: "Unpause",
             body: await pushTestText(job.user_id),
             url: new URL(PUSH_TEST_URL, `${relay.instance}/`).toString(),
             id: `test-${job.id}`,
@@ -685,7 +685,7 @@ async function flushPushTests(send: Sender, sendExpo: ExpoSender, sendRelay: Rel
         keys ??= pushKeys();
         await send(
           { endpoint: job.endpoint, keys: { p256dh: job.p256dh, auth: job.auth } },
-          JSON.stringify({ title: "Flowplan", body: await pushTestText(job.user_id), url: PUSH_TEST_URL, tag: "flowplan-test" }),
+          JSON.stringify({ title: "Unpause", body: await pushTestText(job.user_id), url: PUSH_TEST_URL, tag: "unpause-test" }),
           { ...webPushOptions(keys), TTL: 600 },
         );
         await countPush("web");
@@ -741,19 +741,19 @@ export function dispatchPush() {
   // Chat apps (lib/messengers.ts) are queued by the same notifications:
   // sent right away too, not only by their worker's next round.
   void import("./messengers").then((m) => m.dispatchMessengers()).catch(() => {});
-  if (!runtime.flowplanPushRun)
-    runtime.flowplanPushRun = flushPushQueue()
+  if (!runtime.unpausePushRun)
+    runtime.unpausePushRun = flushPushQueue()
       .catch(() => {})
       .finally(() => {
-        runtime.flowplanPushRun = undefined;
+        runtime.unpausePushRun = undefined;
       });
-  return runtime.flowplanPushRun;
+  return runtime.unpausePushRun;
 }
 export function startPushWorker() {
-  if (runtime.flowplanPushTimer) return;
-  runtime.flowplanPushTimer = setInterval(() => {
+  if (runtime.unpausePushTimer) return;
+  runtime.unpausePushTimer = setInterval(() => {
     void dispatchPush();
   }, 30000);
-  runtime.flowplanPushTimer.unref();
+  runtime.unpausePushTimer.unref();
   void dispatchPush();
 }

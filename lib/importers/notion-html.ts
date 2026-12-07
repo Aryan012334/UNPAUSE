@@ -122,7 +122,7 @@ const headingLevel = (el: Element) => {
 };
 
 // Toggle headings at the top of the page become headings – which fold in
-// Flowplan (#71) – when the heading's section is exactly the toggle's
+// Unpause (#71) – when the heading's section is exactly the toggle's
 // content: the next block is a heading of the same or a higher level (or
 // there is none) and the content has no such heading itself. Any other
 // toggle heading becomes a toggle with the heading's text as its title.

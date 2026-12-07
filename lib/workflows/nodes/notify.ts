@@ -216,7 +216,7 @@ export const notifyEmail: NodeImpl = async (ctx) => {
   const text = renderText(c.message || "", ctx.scope).slice(0, 20_000);
   if (dryRun(ctx)) return { port: "out", output: { wouldSend: list, subject } };
   if (!mailConfig()) throw new StepError("Auf dieser Instanz ist kein E-Mail-Versand eingerichtet.", "permission");
-  // At most FLOWPLAN_WORKFLOW_MAILS_PER_DAY per workflow (counted in this
+  // At most UNPAUSE_WORKFLOW_MAILS_PER_DAY per workflow (counted in this
   // step's transaction, so a retry never counts twice).
   await run("INSERT INTO workflow_mail_usage(page_id,day,mails) VALUES(?,?,0) ON CONFLICT(page_id,day) DO NOTHING", ctx.run.pageId, day());
   const taken = await run("UPDATE workflow_mail_usage SET mails=mails+? WHERE page_id=? AND day=? AND mails+?<=?", list.length, ctx.run.pageId, day(), list.length, limits.mailsPerDay);
@@ -244,7 +244,7 @@ export const notifyChat: NodeImpl = async (ctx) => {
     title,
     text,
     url: recordUrl(page?.id || ctx.run.pageId),
-    actor: ctx.runner?.name || "Flowplan",
+    actor: ctx.runner?.name || "Unpause",
     runId: ctx.run.id,
   });
   if (!id) throw new StepError("Der Chat-Webhook gibt es nicht oder er ist nicht für Workflows freigegeben.", "validation");

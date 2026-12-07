@@ -1,7 +1,7 @@
 // Block extensions ("Block-Erweiterungen"): workspace owners register a
-// plugin by the address of its manifest (flowplan-plugin.json, see
+// plugin by the address of its manifest (unpause-plugin.json, see
 // lib/plugin-protocol.ts). Its blocks render in sandboxed frames
-// (components/plugin-block.ts); the only door back into Flowplan is the
+// (components/plugin-block.ts); the only door back into Unpause is the
 // postMessage protocol, and the only data it can ask the server for is a
 // database query with the reader's own rights, for databases an owner
 // granted. Addresses must be HTTPS and on the instance's allow-list
@@ -53,7 +53,7 @@ export function setPluginFetcher(next: PluginFetcher | null) {
   fetcher = next || defaultFetcher;
 }
 
-// The manifest address: given directly (…/flowplan-plugin.json or any
+// The manifest address: given directly (…/unpause-plugin.json or any
 // .json) or as the plugin's base address.
 export function manifestUrl(raw: string) {
   let url: URL;

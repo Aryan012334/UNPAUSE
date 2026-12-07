@@ -11,8 +11,8 @@ import {
   commentRange,
   commentQuote,
 } from "../lib/comment-positions";
-process.env.FLOWPLAN_DATA_DIR = mkdtempSync(
-  join(tmpdir(), "flowplan-inline-comments-"),
+process.env.UNPAUSE_DATA_DIR = mkdtempSync(
+  join(tmpdir(), "unpause-inline-comments-"),
 );
 const { one, all, run, id } = await import("../lib/db");
 const { runDataSteps, REACTION_EMOJI_STEP } = await import("../lib/data-steps");
@@ -406,7 +406,7 @@ test("ZIP archives preserve threads, quotes, replies and reactions with fresh do
   );
   const bytes = await exportArchive(f.owner, f.wid),
     zip = await readZip(bytes),
-    manifest = JSON.parse(zip.get("flowplan.json")!.toString());
+    manifest = JSON.parse(zip.get("unpause.json")!.toString());
   const original = manifest.pages.find((p: any) => p.id === f.pageId);
   assert.equal(original.inlineThreads[0].messages.length, 2);
   const imported = await importArchive(f.owner, f.wid, bytes),
@@ -423,7 +423,7 @@ test("ZIP archives preserve threads, quotes, replies and reactions with fresh do
   });
   // Corrupt portable ranges remain detached instead of guessing another quote.
   original.inlineThreads[0].range.from = 999999;
-  zip.set("flowplan.json", Buffer.from(JSON.stringify(manifest)));
+  zip.set("unpause.json", Buffer.from(JSON.stringify(manifest)));
   const detached = await importArchive(f.owner, f.wid, await writeZip(zip));
   const dt = (await inlineThreads(f.owner, detached.pageIds[f.pageId]))[0];
   assert.equal(dt.anchor.generation, "detached-import");
@@ -607,12 +607,12 @@ test("archived database versions remap row threads and reject foreign row refere
     assert.ok(commentRange(b, thread.anchor, g)),
   );
   const zip = await readZip(bytes),
-    manifest = JSON.parse(zip.get("flowplan.json")!.toString()),
+    manifest = JSON.parse(zip.get("unpause.json")!.toString()),
     p = manifest.pages.find((p: any) => p.id === database),
     bad = JSON.parse(p.snapshots[0].html);
   bad.inlineThreads[0].row_id = id();
   p.snapshots[0].html = JSON.stringify(bad);
-  zip.set("flowplan.json", Buffer.from(JSON.stringify(manifest)));
+  zip.set("unpause.json", Buffer.from(JSON.stringify(manifest)));
   const count = (await all("SELECT id FROM pages")).length;
   await assert.rejects(
     importArchive(f.owner, f.wid, await writeZip(zip)),
@@ -961,11 +961,11 @@ test("archives retain rich comments while imported mentions become historical an
   );
   assert.equal((await all("SELECT id FROM notifications")).length, before);
   const zip = await readZip(bytes),
-    manifest = JSON.parse(zip.get("flowplan.json")!.toString());
+    manifest = JSON.parse(zip.get("unpause.json")!.toString());
   manifest.pages.find(
     (p: any) => p.id === f.pageId,
   ).inlineThreads[0].messages[0].body = "Mismatched";
-  zip.set("flowplan.json", Buffer.from(JSON.stringify(manifest)));
+  zip.set("unpause.json", Buffer.from(JSON.stringify(manifest)));
   const count = (await all("SELECT id FROM pages")).length;
   await assert.rejects(
     importArchive(f.owner, f.wid, await writeZip(zip)),
@@ -1140,7 +1140,7 @@ test("thread colours (#450): chosen at creation, changed by the author or editor
   assert.equal(summary.color, "orange");
   // Archives: the chosen colour travels along; a yellow thread has none.
   const bytes = await exportArchive(f.owner, f.wid),
-    manifest = JSON.parse((await readZip(bytes)).get("flowplan.json")!.toString());
+    manifest = JSON.parse((await readZip(bytes)).get("unpause.json")!.toString());
   const archived = manifest.pages.find((p: any) => p.id === f.pageId).inlineThreads;
   assert.deepEqual(archived.map((t: any) => t.color ?? null).sort(), [null, "orange"].sort());
   assert.ok(!("color" in archived.find((t: any) => !t.color)));

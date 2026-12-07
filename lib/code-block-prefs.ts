@@ -3,7 +3,7 @@ import { useSyncExternalStore } from "react";
 // "Show line numbers by default" (Settings → Appearance, #93): what a code
 // block without a setting of its own shows, for this person on this device
 // (like light or dark mode). Kept in the browser; other tabs follow.
-const KEY = "flowplan.code-line-numbers";
+const KEY = "unpause.code-line-numbers";
 const listeners = new Set<() => void>();
 let cached: boolean | null = null;
 

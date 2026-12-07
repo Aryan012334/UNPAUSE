@@ -57,7 +57,7 @@ export async function streamAi({ signal, onText, ...body }: StreamAiOptions): Pr
 
 // The same for the other AI endpoints that answer with a text stream
 // (/api/ai/write, /api/ai/summarize). `onResponse` sees the response
-// before the text (headers such as X-Flowplan-AI-Included).
+// before the text (headers such as X-Unpause-AI-Included).
 export async function streamAiFrom(
   url: string,
   body: Record<string, unknown>,
@@ -112,11 +112,11 @@ export async function streamAiFrom(
 
 // ---- Ask the workspace (POST /api/ai/ask, lib/ai/ask.ts) ----
 
-// Sources of kind "help" are sections of the Flowplan help: no pageId, a url.
+// Sources of kind "help" are sections of the Unpause help: no pageId, a url.
 export type AskSource = { n: number; pageId: string; rowId?: string; title: string; pageTitle?: string; kind: string; workspaceId?: string; workspaceName?: string; url?: string };
 export type AskScope = { kind: "workspace" } | { kind: "page"; pageId: string } | { kind: "space"; spaceId: string } | { kind: "all" } | { kind: "help" };
-// Opens a help source on docs.flowplan.org; only that address is trusted.
-export const helpSourceUrl = (s: AskSource) => (s.kind === "help" && s.url?.startsWith("https://docs.flowplan.org/") ? s.url : null);
+// Opens a help source on github.com/Aryan012334/UNPAUSE; only that address is trusted.
+export const helpSourceUrl = (s: AskSource) => (s.kind === "help" && s.url?.startsWith("https://github.com/Aryan012334/UNPAUSE") ? s.url : null);
 export type AskOptions = {
   workspaceId: string;
   question: string;
@@ -148,10 +148,10 @@ export async function askAi({ signal, onText, onSources, ...body }: AskOptions):
     signal,
     onText,
     onResponse: (response) => {
-      sources = decodeSources(response.headers.get("X-Flowplan-Sources"));
-      const included = response.headers.get("X-Flowplan-Page");
+      sources = decodeSources(response.headers.get("X-Unpause-Sources"));
+      const included = response.headers.get("X-Unpause-Page");
       page = included === "full" || included === "truncated" ? included : null;
-      onSources?.(sources, response.headers.get("X-Flowplan-Semantic") === "1");
+      onSources?.(sources, response.headers.get("X-Unpause-Semantic") === "1");
     },
   });
   return { text, sources, page };

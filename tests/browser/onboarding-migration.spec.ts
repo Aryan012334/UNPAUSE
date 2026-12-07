@@ -58,7 +58,7 @@ test("moving from Notion: guide, import, terms, starters, sample space and the c
     }
   }
   await page.goto("/");
-  const dialog = page.getByRole("dialog", { name: "Willkommen bei Flowplan" });
+  const dialog = page.getByRole("dialog", { name: "Willkommen bei Unpause" });
   await expect(dialog.getByRole("heading", { name: "Hallo Nora!" })).toBeVisible({ timeout: 30_000 });
   await expect(dialog.getByRole("heading", { name: "Hallo Nora!" })).toBeFocused();
   await dialog.getByRole("button", { name: "Weiter", exact: true }).click();
@@ -87,7 +87,7 @@ test("moving from Notion: guide, import, terms, starters, sample space and the c
 
   // What it's called here.
   await expect(dialog.getByRole("heading", { name: "So heißt das hier" })).toBeFocused();
-  const table = dialog.getByRole("table", { name: "Begriffe aus Notion und in Flowplan" });
+  const table = dialog.getByRole("table", { name: "Begriffe aus Notion und in Unpause" });
   await expect(table.getByRole("row", { name: /^Teamspace/ })).toContainText("Bereich");
   await expect(table.getByRole("row", { name: /^Synced block/ })).toContainText("Synchronisierter Block");
   await expect(table.getByRole("row", { name: /^Notion Calendar/ })).toContainText("Gibt es nicht");
@@ -106,7 +106,7 @@ test("moving from Notion: guide, import, terms, starters, sample space and the c
   await expect(dialog.getByText("„Beispielbereich“ ist angelegt")).toBeVisible();
   await expect(page.locator(".sidebar").getByText("Beispielbereich").first()).toBeAttached();
   await dialog.getByRole("button", { name: "1 anlegen und weiter" }).click();
-  await expect(dialog.getByRole("heading", { name: "Das kann Flowplan" })).toBeVisible({ timeout: 15_000 });
+  await expect(dialog.getByRole("heading", { name: "Das kann Unpause" })).toBeVisible({ timeout: 15_000 });
   await dialog.getByRole("button", { name: "Weiter", exact: true }).click();
   await expect(dialog.getByRole("heading", { name: "Wie möchtest du benachrichtigt werden?" })).toBeVisible();
   await dialog.getByRole("button", { name: "Weiter", exact: true }).click();
@@ -116,7 +116,7 @@ test("moving from Notion: guide, import, terms, starters, sample space and the c
   await expect(dialog.getByRole("button", { name: "Offline nutzen" })).toBeVisible();
   await shot("onboarding-offline-step");
   await dialog.getByRole("button", { name: "Nicht mehr fragen" }).click();
-  expect(await page.evaluate(() => localStorage.getItem("flowplan-offline-offer"))).toBe("never");
+  expect(await page.evaluate(() => localStorage.getItem("unpause-offline-offer"))).toBe("never");
   await expect(dialog.getByRole("heading", { name: "Alles bereit!" })).toBeVisible();
   await expect(dialog).toContainText("Sprint-Board");
   await expect(dialog).toContainText("Erste Schritte");
@@ -178,7 +178,7 @@ test("moving from Notion: guide, import, terms, starters, sample space and the c
   if (shots) await second.screenshot({ path: join(shots, "offline-offer-card.png") });
   await card.getByRole("button", { name: "Später", exact: true }).click();
   await expect(card).toBeHidden();
-  expect(await second.evaluate(() => localStorage.getItem("flowplan-offline-offer"))).toMatch(/^later:\d+$/);
+  expect(await second.evaluate(() => localStorage.getItem("unpause-offline-offer"))).toMatch(/^later:\d+$/);
   await second.reload();
   await expect(second.locator(".sidebar")).toBeVisible();
   await second.waitForTimeout(3500);

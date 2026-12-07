@@ -1,4 +1,4 @@
-// Flowplan web clipper – shared by the popup and the background script:
+// Unpause web clipper – shared by the popup and the background script:
 // the stored connection (instance address and API token), requests to the
 // two clipper endpoints and reading the active tab.
 (function (root) {
@@ -47,7 +47,7 @@
       await ext.scripting.executeScript({ target: { tabId: tab.id }, files: ["extract.js"] });
       const [result] = await ext.scripting.executeScript({
         target: { tabId: tab.id },
-        func: (m) => globalThis.FlowplanExtract.collect(m),
+        func: (m) => globalThis.UnpauseExtract.collect(m),
         args: [mode],
       });
       if (result && result.result) return result.result;
@@ -103,5 +103,5 @@
     return result;
   }
 
-  root.FlowplanApi = { ext, msg, connection, normalizeInstance, request, collect, save };
+  root.UnpauseApi = { ext, msg, connection, normalizeInstance, request, collect, save };
 })(globalThis);

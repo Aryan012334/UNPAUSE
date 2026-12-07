@@ -42,7 +42,7 @@ async function documentWith(page: Page, title: string, html: (upload: string) =>
 }
 const setTheme = (page: Page, theme: "light" | "dark") =>
   page.evaluate((value) => {
-    localStorage.setItem("flowplan-theme", value);
+    localStorage.setItem("unpause-theme", value);
     document.documentElement.dataset.theme = value;
   }, theme);
 

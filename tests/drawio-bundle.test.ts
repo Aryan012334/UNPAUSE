@@ -1,4 +1,4 @@
-// The draw.io Flowplan ships (#454): the default editor without DRAWIO_URL,
+// The draw.io Unpause ships (#454): the default editor without DRAWIO_URL,
 // DRAWIO_URL still first, the editor's address without external services,
 // the files under /drawio/<version>/ with their own Content Security
 // Policy, and the proxy leaving them alone.
@@ -8,10 +8,10 @@ import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
-const work = mkdtempSync(join(tmpdir(), "flowplan-drawio-bundle-"));
-process.env.FLOWPLAN_DATA_DIR = join(work, "data");
+const work = mkdtempSync(join(tmpdir(), "unpause-drawio-bundle-"));
+process.env.UNPAUSE_DATA_DIR = join(work, "data");
 const bundle = join(work, "drawio");
-process.env.FLOWPLAN_DRAWIO_DIR = bundle;
+process.env.UNPAUSE_DRAWIO_DIR = bundle;
 delete process.env.DRAWIO_URL;
 
 const { drawioConfig, drawioEditorUrl, resolveDrawioConfig, BUNDLED_DRAWIO_PARAMS } = await import("../lib/drawio");
@@ -29,11 +29,11 @@ function makeBundle(version = "32.6.9") {
   writeFileSync(join(bundle, "js", "PreConfig.js"), "window.EXPORT_URL='https://convert.example';");
   writeFileSync(join(bundle, "img", "lib", "sap", "SAP_BTP,_ABAP (x).svg"), "<svg/>");
   writeFileSync(join(bundle, "LICENSE"), "Apache License");
-  writeFileSync(join(bundle, ".flowplan-drawio.json"), JSON.stringify({ version }));
+  writeFileSync(join(bundle, ".unpause-drawio.json"), JSON.stringify({ version }));
   forgetBundledDrawio();
 }
 const get = (path: string, method = "GET") => {
-  const url = new URL(path, "https://flowplan.example.test");
+  const url = new URL(path, "https://unpause.example.test");
   const parts = url.pathname.replace(/^\/drawio\//, "").split("/").map(decodeURIComponent);
   if (parts.at(-1) === "") parts.pop();
   return drawioFileResponse(new Request(url, { method }), parts);
@@ -70,10 +70,10 @@ test("the shipped copy is the default editor; DRAWIO_URL still overrides it", ()
 });
 
 test("the editor's address: the shipped copy on the page's origin, without online services", () => {
-  const config = resolveDrawioConfig(drawioConfig("", "32.6.9"), "https://flowplan.example.test")!;
-  assert.deepEqual(config, { url: "https://flowplan.example.test/drawio/32.6.9/", origin: "https://flowplan.example.test", external: false, bundled: "32.6.9" });
+  const config = resolveDrawioConfig(drawioConfig("", "32.6.9"), "https://unpause.example.test")!;
+  assert.deepEqual(config, { url: "https://unpause.example.test/drawio/32.6.9/", origin: "https://unpause.example.test", external: false, bundled: "32.6.9" });
   const url = new URL(drawioEditorUrl(config, { lang: "de" }));
-  assert.equal(url.origin + url.pathname, "https://flowplan.example.test/drawio/32.6.9/");
+  assert.equal(url.origin + url.pathname, "https://unpause.example.test/drawio/32.6.9/");
   for (const [key, value] of Object.entries({ embed: "1", proto: "json", stealth: "1", lockdown: "1", pwa: "0", lang: "de" }))
     assert.equal(url.searchParams.get(key), value, key);
   // offline=1 would install draw.io's own service worker.
@@ -91,7 +91,7 @@ test("/drawio/<version>/: draw.io's files with their own policy, nothing else", 
   assert.equal(page.status, 200);
   assert.equal(page.headers.get("content-type"), "text/html; charset=utf-8");
   assert.match(await page.text(), /draw\.io/);
-  assert.equal(page.headers.get("x-flowplan-drawio"), "32.6.9");
+  assert.equal(page.headers.get("x-unpause-drawio"), "32.6.9");
   assert.equal(page.headers.get("cache-control"), "public, max-age=3600");
   const policy = page.headers.get("content-security-policy")!;
   assert.equal(policy, drawioContentSecurityPolicy());
@@ -112,14 +112,14 @@ test("/drawio/<version>/: draw.io's files with their own policy, nothing else", 
   assert.equal((await get("/drawio/32.6.9/js/app.min.js", "HEAD")).status, 200);
   // Names as draw.io has them (spaces, commas, brackets).
   assert.equal((await get("/drawio/32.6.9/img/lib/sap/SAP_BTP%2C_ABAP%20(x).svg")).headers.get("content-type"), "image/svg+xml");
-  // Flowplan's settings instead of draw.io's own PreConfig.js.
+  // Unpause's settings instead of draw.io's own PreConfig.js.
   const settings = await (await get("/drawio/32.6.9/js/PreConfig.js")).text();
   assert.equal(settings, DRAWIO_PRECONFIG);
   assert.match(settings, /EXPORT_URL = null/);
   assert.match(settings, /urlParams\["lockdown"\] = "1"/);
   assert.doesNotMatch(settings, /https?:/);
   // The start files for the offline copy.
-  const list = await (await get("/drawio/32.6.9/flowplan-offline.json")).json();
+  const list = await (await get("/drawio/32.6.9/unpause-offline.json")).json();
   assert.deepEqual(list, { version: "32.6.9", files: ["", "js/PreConfig.js", "js/bootstrap.js", "js/app.min.js", "js/shapes-14-6-5.min.js"] });
   // The folder without its slash goes on to it.
   const bare = await get("/drawio/32.6.9");
@@ -129,7 +129,7 @@ test("/drawio/<version>/: draw.io's files with their own policy, nothing else", 
   for (const path of [
     "/drawio/32.6.8/",
     "/drawio/32.6.8/js/app.min.js",
-    "/drawio/32.6.9/.flowplan-drawio.json",
+    "/drawio/32.6.9/.unpause-drawio.json",
     "/drawio/32.6.9/LICENSE",
     "/drawio/32.6.9/js/missing.js",
     "/drawio/32.6.9/js/",

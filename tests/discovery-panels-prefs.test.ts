@@ -12,7 +12,7 @@ const fakeStorage = {
 const fakeWindow = new EventTarget();
 Object.assign(globalThis, { localStorage: fakeStorage, window: fakeWindow });
 const { discoveryPanelsShown, setDiscoveryPanelsShown, onDiscoveryPanelsShown } = await import("../lib/discovery-panels-prefs");
-const KEY = "flowplan.discovery-panels-hidden";
+const KEY = "unpause.discovery-panels-hidden";
 
 test("on by default", () => {
   assert.equal(discoveryPanelsShown(), true);
@@ -46,7 +46,7 @@ test("another tab's change is followed (storage event)", () => {
   assert.equal(calls, 1);
   assert.equal(discoveryPanelsShown(), false);
   // Other keys are ignored.
-  fakeWindow.dispatchEvent(Object.assign(new Event("storage"), { key: "flowplan.other" }));
+  fakeWindow.dispatchEvent(Object.assign(new Event("storage"), { key: "unpause.other" }));
   assert.equal(calls, 1);
   // And on again.
   store.delete(KEY);

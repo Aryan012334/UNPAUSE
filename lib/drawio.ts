@@ -5,8 +5,8 @@
 // (https://www.drawio.com/doc/faq/embed-mode); reading only shows the
 // stored picture, draw.io is never loaded for it.
 //
-// Flowplan ships draw.io (#454): the web app of a pinned jgraph/drawio
-// release, served from Flowplan's own origin under /drawio/<version>/
+// Unpause ships draw.io (#454): the web app of a pinned jgraph/drawio
+// release, served from Unpause's own origin under /drawio/<version>/
 // (app/drawio/[...path]/route.ts, lib/drawio-bundle.ts), works without any
 // external host and offline (public/sw.js). DRAWIO_URL names another
 // draw.io instead, e.g. an own jgraph/drawio container or
@@ -27,7 +27,7 @@ const PUBLIC_HOSTS = /(^|\.)(diagrams\.net|draw\.io|drawio\.com)$/i;
 const LOCAL_HOSTS = new Set(["localhost", "127.0.0.1", "[::1]", "::1"]);
 
 // Each diagram's limits, so that a page stays within the 2 MB of HTML the
-// rest of Flowplan accepts (imports, templates, versions).
+// rest of Unpause accepts (imports, templates, versions).
 export const MAX_DRAWIO_XML = 800_000;
 export const MAX_DRAWIO_SVG = 800_000;
 
@@ -46,7 +46,7 @@ export type DrawioConfig = {
   origin: string;
   // The public diagrams.net service (not an own installation).
   external: boolean;
-  // The version of the copy Flowplan ships, when it is the one in use.
+  // The version of the copy Unpause ships, when it is the one in use.
   bundled?: string;
 };
 
@@ -93,19 +93,19 @@ export function resolveDrawioConfig(config: DrawioConfig | null | undefined, ori
   return { ...config, url: `${origin}${config.url}`, origin };
 }
 
-// The shipped copy talks to nobody but Flowplan (#454): stealth and
+// The shipped copy talks to nobody but Unpause (#454): stealth and
 // lockdown switch off draw.io's logging, version pings and every online
 // service (Google Drive, OneDrive, GitHub, GitLab, Trello, Microsoft 365,
 // export and icon servers, remote images – draw.io's Init.js and
 // EditorUi.isOffline); pwa=0 keeps draw.io's own service worker away
-// (offline=1 would install it – Flowplan's public/sw.js keeps the files
+// (offline=1 would install it – Unpause's public/sw.js keeps the files
 // instead). The Content Security Policy of /drawio (lib/drawio-bundle.ts)
 // enforces the same in the browser.
 export const BUNDLED_DRAWIO_PARAMS = { stealth: "1", lockdown: "1", pwa: "0" } as const;
 
 // The editor's address: embed mode with JSON messages, a spinner while
 // loading, one "Save & exit" button, the chosen interface and theme and
-// Flowplan's language.
+// Unpause's language.
 export function drawioEditorUrl(config: DrawioConfig, options: { ui?: string; dark?: boolean; lang?: string } = {}) {
   const ui = DRAWIO_UIS.includes(options.ui as DrawioUi) ? (options.ui as DrawioUi) : "kennedy";
   const params = new URLSearchParams({
@@ -124,7 +124,7 @@ export function drawioEditorUrl(config: DrawioConfig, options: { ui?: string; da
   return `${config.url}?${params}`;
 }
 
-// The theme draw.io opens with: the person's choice, or Flowplan's.
+// The theme draw.io opens with: the person's choice, or Unpause's.
 export const drawioDark = (theme: DrawioTheme, appDark: boolean) => (theme === "auto" ? appDark : theme === "dark");
 
 // Messages from draw.io (JSON text). Anything else is ignored.

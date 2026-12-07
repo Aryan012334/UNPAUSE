@@ -6,7 +6,7 @@ import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
-process.env.FLOWPLAN_DATA_DIR = mkdtempSync(join(tmpdir(), "flowplan-print-snapshots-"));
+process.env.UNPAUSE_DATA_DIR = mkdtempSync(join(tmpdir(), "unpause-print-snapshots-"));
 const { all, one, run } = await import("../lib/db");
 const { cleanPrintView, printSnapshot, storePrintSnapshot, sweepPrintSnapshots, PRINT_SNAPSHOT_INLINE_BYTES } = await import("../lib/print-snapshots");
 const { staging } = await import("../lib/staging");
@@ -48,7 +48,7 @@ test("a print view expires after 15 minutes; large ones live in the staging area
   assert.equal(await staging("print").get("f".repeat(64)), null);
 });
 
-// The bar with the print button is Flowplan's own: it names who made the
+// The bar with the print button is Unpause's own: it names who made the
 // view, sits right at the start of the real body and cannot be faked or
 // buried in text that only looks like a body tag.
 test("the print bar names its author and cannot be moved or imitated", async () => {
@@ -66,7 +66,7 @@ test("the print bar names its author and cannot be moved or imitated", async () 
 });
 
 // The print view for home screen apps comes from the browser and is served
-// on Flowplan's address: nothing in it may redirect, run or submit.
+// on Unpause's address: nothing in it may redirect, run or submit.
 test("print views keep their layout but lose scripts, redirects and forms", () => {
   const view = cleanPrintView(
     `<!doctype html><html><head><meta charset="utf-8"><META content="0;url=https://evil" HTTP-EQUIV=refresh><base href="https://evil/"><style>.a>b{color:red}</style></head>` +

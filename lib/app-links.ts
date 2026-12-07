@@ -1,8 +1,8 @@
-// Where the apps are: the iPhone and iPad app in the App Store, the Android
-// APK straight from flowplan.org (it updates itself) and the download page.
-export const APP_STORE_URL = "https://apps.apple.com/app/id6825801344";
-export const ANDROID_APK_URL = "https://flowplan.org/download/android.apk";
-export const DOWNLOAD_URL = "https://flowplan.org/download";
+// Where the apps are: releases of this repository serve as the download
+// page (no separate app store presence yet).
+export const APP_STORE_URL = "https://github.com/Aryan012334/UNPAUSE/releases";
+export const ANDROID_APK_URL = "https://github.com/Aryan012334/UNPAUSE/releases";
+export const DOWNLOAD_URL = "https://github.com/Aryan012334/UNPAUSE/releases";
 
 export type PhoneSystem = "ios" | "android";
 

@@ -52,7 +52,7 @@ test("scale-up: CPU near the limit at peak times on 3 of 7 days, not on 2", () =
   assert.equal(hot.id, "scale-up");
   assert.match(hot.reason[0], /CPU über 80 % des Limits an 3 der letzten 7 Tage zu Stoßzeiten/);
   assert.match(hot.reason[1], /^CPU above 80 % of the limit on 3 of the last 7 days/);
-  assert.equal(hot.docs[1], "https://docs.flowplan.org/en/sizing");
+  assert.equal(hot.docs[1], "https://github.com/Aryan012334/UNPAUSE");
   assert.equal(r.scaleUp(input({ days: days((i) => (i >= 5 ? { cpuPeak: 0.92 } : {})) }), T), null);
   // Exactly at the threshold counts.
   assert.ok(r.scaleUp(input({ days: days((i) => (i >= 4 ? { memPeak: 0.8 } : {})) }), T));
@@ -60,7 +60,7 @@ test("scale-up: CPU near the limit at peak times on 3 of 7 days, not on 2", () =
   assert.equal(r.scaleUp(input({ days: days((i) => (i >= 4 ? { cpuPeak: 0.95, minutes: 30 } : {})) }), T), null);
   // Many people: PostgreSQL and replicas (the Kubernetes page).
   const big = r.scaleUp(input({ days: days((i) => (i >= 4 ? { cpuPeak: 0.95, activePeak: 120 } : {})) }), T)!;
-  assert.deepEqual(big.docs, ["https://docs.flowplan.org/kubernetes", "https://docs.flowplan.org/en/kubernetes"]);
+  assert.deepEqual(big.docs, ["https://github.com/Aryan012334/UNPAUSE", "https://github.com/Aryan012334/UNPAUSE"]);
   // A lower threshold of days set by an administrator.
   assert.ok(r.scaleUp(input({ days: days((i) => (i === 6 ? { cpuPeak: 0.95 } : {})) }), { ...T, highDays: 1 }));
 });
@@ -209,7 +209,7 @@ test("evaluate: rules switched off are skipped, warnings first; thresholds are c
   assert.equal("unknown" in clean, false);
 });
 
-test("disk growth counts Flowplan's own data, not the disk's free space", () => {
+test("disk growth counts Unpause's own data, not the disk's free space", () => {
   const day = 86_400_000;
   // Newest first: 82 MB in 7 days.
   const rows = [7, 3, 0].map((d) => ({ at: d * day, bytes: 149e6 - (7 - d) * (82e6 / 7) }));

@@ -45,7 +45,7 @@ export function FixLink({ href, children }: { href: string; children: ReactNode 
   );
 }
 
-// Docs pages (docs.flowplan.org) in the reader's language, with the
+// Docs pages (github.com/Aryan012334/UNPAUSE) in the reader's language, with the
 // heading's anchor: always English in UNPAUSE.
 export function useDocs() {
   const lang = docsLanguage(useLocale());

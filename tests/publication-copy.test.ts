@@ -4,8 +4,8 @@ import { mkdirSync, mkdtempSync, writeFileSync, existsSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { Identity } from "../lib/types";
-process.env.FLOWPLAN_DATA_DIR = mkdtempSync(
-  join(tmpdir(), "flowplan-pubcopy-"),
+process.env.UNPAUSE_DATA_DIR = mkdtempSync(
+  join(tmpdir(), "unpause-pubcopy-"),
 );
 const { all, one, run, id } = await import("../lib/db");
 const { createWorkspace } = await import("../lib/seed");
@@ -49,7 +49,7 @@ const create = async (title: string, kind = "document", parentId?: string) =>
   })).id;
 async function file(pageId: string, name: string) {
   const fid = id(),
-    dir = join(process.env.FLOWPLAN_DATA_DIR!, "uploads");
+    dir = join(process.env.UNPAUSE_DATA_DIR!, "uploads");
   mkdirSync(dir, { recursive: true });
   writeFileSync(join(dir, fid), name);
   await run(
@@ -143,7 +143,7 @@ test("visitors copy only the published pages, public properties and published fi
     ["shown.png"],
   );
   assert.ok(
-    existsSync(join(process.env.FLOWPLAN_DATA_DIR!, "uploads", files[0].id)),
+    existsSync(join(process.env.UNPAUSE_DATA_DIR!, "uploads", files[0].id)),
   );
   assert.match(html, new RegExp(files[0].id));
   const fields = (await database(copiedTable.id)).fields.map((f) => f.id);

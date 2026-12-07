@@ -108,7 +108,7 @@ export function playNotificationSound(sound: NotificationSound, gesture = false)
 // The person's own changes in this browser (every POST of components/ui.tsx
 // api()), shared by its tabs: a rule or workflow they set off themself
 // makes no sound (lib/notification-sound.ts SELF_CAUSED_KINDS).
-const OWN_KEY = "flowplan:own-change";
+const OWN_KEY = "unpause:own-change";
 let ownAt = 0;
 export function noteOwnAction(now = Date.now()) {
   ownAt = now;

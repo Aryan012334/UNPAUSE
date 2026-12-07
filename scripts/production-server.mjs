@@ -29,7 +29,7 @@ export function hasBuild() {
 // removes both the copy of the server and the data.
 export async function startProductionServer({ env = {} } = {}) {
   if (!hasBuild()) throw new Error("No standalone build – run `npm run build` first.");
-  const work = mkdtempSync(join(tmpdir(), "flowplan-prod-"));
+  const work = mkdtempSync(join(tmpdir(), "unpause-prod-"));
   const app = join(work, "app");
   const data = join(work, "data");
   mkdirSync(data);
@@ -47,9 +47,9 @@ export async function startProductionServer({ env = {} } = {}) {
   }
   const port = await freePort();
   const origin = `http://127.0.0.1:${port}`;
-  // FLOWPLAN_PROCESSES > 1 (in `env` or the environment): several
+  // UNPAUSE_PROCESSES > 1 (in `env` or the environment): several
   // processes behind the port, as the image starts them (scripts/processes.mjs).
-  const processes = String(env.FLOWPLAN_PROCESSES ?? process.env.FLOWPLAN_PROCESSES ?? "").trim();
+  const processes = String(env.UNPAUSE_PROCESSES ?? process.env.UNPAUSE_PROCESSES ?? "").trim();
   const several = processes !== "" && processes !== "1";
   const child = spawn(process.execPath, several ? [join(root, "scripts/processes.mjs"), "server.js"] : ["server.js"], {
     cwd: app,
@@ -58,7 +58,7 @@ export async function startProductionServer({ env = {} } = {}) {
       NODE_ENV: "production",
       PORT: String(port),
       HOSTNAME: "127.0.0.1",
-      FLOWPLAN_DATA_DIR: data,
+      UNPAUSE_DATA_DIR: data,
       APP_URL: origin,
       NEXT_TELEMETRY_DISABLED: "1",
       ...env,

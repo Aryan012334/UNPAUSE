@@ -5,7 +5,7 @@ import { test, expect, type Page } from "@playwright/test";
 // arrow keys, dragging on desktop), folds it (remembered in this browser)
 // and deletes it again – its properties come back to the top.
 test("record properties are grouped in sections that fold and go away again", async ({ page }, info) => {
-  test.skip(!process.env.FLOWPLAN_DATA_DIR, "Needs the test server data directory.");
+  test.skip(!process.env.UNPAUSE_DATA_DIR, "Needs the test server data directory.");
   test.setTimeout(120_000);
   const mobile = info.project.name === "mobile";
   const errors: string[] = [];

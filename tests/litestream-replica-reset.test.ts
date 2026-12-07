@@ -21,7 +21,7 @@ const env = (extra: Record<string, string | undefined> = {}) => ({
   S3_REGION: "us-east-1",
   S3_ACCESS_KEY_ID: "test-key-id",
   S3_SECRET_ACCESS_KEY: "test-secret",
-  S3_PREFIX: "flowplan",
+  S3_PREFIX: "unpause",
   ...extra,
 });
 // The command as the entrypoint runs it: exit code and output.
@@ -36,7 +36,7 @@ function runScript(vars: Record<string, string | undefined>) {
 }
 const put = (key: string) => s3.objects.set(`/bucket/${key}`, { body: Buffer.from("x"), at: Date.now() });
 const keys = () => [...s3.objects.keys()].map((k) => k.slice("/bucket/".length)).sort();
-const others = ["flowplan/uploads/abc", "flowplan/backups/flowplan-2026-11-18.sqlite.enc", "flowplan/.deleted/uploads/x", "flowplan/dbx/0000/a.ltx", "flowplan/db", "other/db/0000/a.ltx", "db/0000/top.ltx"];
+const others = ["unpause/uploads/abc", "unpause/backups/unpause-2026-11-18.sqlite.enc", "unpause/.deleted/uploads/x", "unpause/dbx/0000/a.ltx", "unpause/db", "other/db/0000/a.ltx", "db/0000/top.ltx"];
 
 beforeEach(() => {
   s3.objects.clear();
@@ -46,13 +46,13 @@ beforeEach(() => {
 });
 
 test("deletes only <prefix>/db/ – uploads, backups, other prefixes and look-alikes stay", async () => {
-  for (const key of ["flowplan/db/0000/0000000000000001-0000000000000001.ltx", "flowplan/db/0001/0000000000000001-0000000000000002.ltx", "flowplan/db/0009/0000000000000001-0000000000000009.ltx", "flowplan/db/a&b<c>.ltx"]) put(key);
+  for (const key of ["unpause/db/0000/0000000000000001-0000000000000001.ltx", "unpause/db/0001/0000000000000001-0000000000000002.ltx", "unpause/db/0009/0000000000000001-0000000000000009.ltx", "unpause/db/a&b<c>.ltx"]) put(key);
   const lines: string[] = [];
   const result = await resetReplica(env(), (line) => lines.push(line));
   assert.equal(result.deleted, 4);
-  assert.equal(result.prefix, "flowplan/db/");
+  assert.equal(result.prefix, "unpause/db/");
   assert.deepEqual(keys(), [...others].sort());
-  assert.deepEqual(lines, ["Litestream replica reset: deleted 4 objects under flowplan/db/ in the bucket."]);
+  assert.deepEqual(lines, ["Litestream replica reset: deleted 4 objects under unpause/db/ in the bucket."]);
   assert.ok(!lines.join("").includes("test-secret") && !lines.join("").includes("test-key-id"));
   // Batch delete, signed, with Content-MD5 (the stand-in insists).
   assert.ok(s3.requests.some((r) => r === "POST /bucket?delete"));
@@ -61,13 +61,13 @@ test("deletes only <prefix>/db/ – uploads, backups, other prefixes and look-al
 test("nothing to delete: done, no delete request", async () => {
   const lines: string[] = [];
   assert.equal((await resetReplica(env(), (l) => lines.push(l))).deleted, 0);
-  assert.match(lines[0], /nothing under flowplan\/db\//);
+  assert.match(lines[0], /nothing under unpause\/db\//);
   assert.ok(!s3.requests.slice(-1)[0].startsWith("POST"));
   assert.deepEqual(keys(), [...others].sort());
 });
 
 test("paginates: 2500 objects are listed over three pages and deleted in batches of 1000", async () => {
-  for (let i = 0; i < 2500; i++) put(`flowplan/db/0000/${String(i).padStart(16, "0")}-${String(i).padStart(16, "0")}.ltx`);
+  for (let i = 0; i < 2500; i++) put(`unpause/db/0000/${String(i).padStart(16, "0")}-${String(i).padStart(16, "0")}.ltx`);
   const start = s3.requests.length;
   const result = await resetReplica(env(), () => {});
   assert.equal(result.deleted, 2500);
@@ -80,39 +80,39 @@ test("paginates: 2500 objects are listed over three pages and deleted in batches
 
 test("a provider without DeleteObjects: one by one", async () => {
   s3.noBatchDelete.value = true;
-  for (let i = 0; i < 3; i++) put(`flowplan/db/0000/${i}.ltx`);
+  for (let i = 0; i < 3; i++) put(`unpause/db/0000/${i}.ltx`);
   assert.equal((await resetReplica(env(), () => {})).deleted, 3);
-  assert.equal(s3.requests.filter((r) => /^DELETE \/bucket\/flowplan\/db\/0000\/\d\.ltx$/.test(r)).length, 3);
+  assert.equal(s3.requests.filter((r) => /^DELETE \/bucket\/unpause\/db\/0000\/\d\.ltx$/.test(r)).length, 3);
   assert.deepEqual(keys(), [...others].sort());
 });
 
 test("without a prefix: db/ at the top of the bucket", async () => {
   assert.equal((await resetReplica(env({ S3_PREFIX: "" }), () => {})).deleted, 1);
   assert.deepEqual(keys(), others.filter((k) => k !== "db/0000/top.ltx").sort());
-  // Unset means "flowplan", as in the app and the entrypoint.
-  put("flowplan/db/0000/x.ltx");
-  assert.equal((await resetReplica(env({ S3_PREFIX: undefined }), () => {})).prefix, "flowplan/db/");
-  assert.equal(s3.objects.has("/bucket/flowplan/db/0000/x.ltx"), false);
+  // Unset means "unpause", as in the app and the entrypoint.
+  put("unpause/db/0000/x.ltx");
+  assert.equal((await resetReplica(env({ S3_PREFIX: undefined }), () => {})).prefix, "unpause/db/");
+  assert.equal(s3.objects.has("/bucket/unpause/db/0000/x.ltx"), false);
 });
 
 test("odd prefixes are refused, slashes around it are trimmed like the app does", () => {
-  assert.deepEqual(replicaPrefixFrom({ S3_PREFIX: "flowplan" }), { prefix: "flowplan/db/" });
-  assert.deepEqual(replicaPrefixFrom({ S3_PREFIX: "/team/flowplan/" }), { prefix: "team/flowplan/db/" });
+  assert.deepEqual(replicaPrefixFrom({ S3_PREFIX: "unpause" }), { prefix: "unpause/db/" });
+  assert.deepEqual(replicaPrefixFrom({ S3_PREFIX: "/team/unpause/" }), { prefix: "team/unpause/db/" });
   assert.deepEqual(replicaPrefixFrom({ S3_PREFIX: "" }), { prefix: "db/" });
-  for (const bad of ["a//b", "../flowplan", "flowplan/..", "a/./b", "fl\nowplan", "a\\b", "x\u0000"]) assert.ok(replicaPrefixFrom({ S3_PREFIX: bad }).error, bad);
+  for (const bad of ["a//b", "../unpause", "unpause/..", "a/./b", "fl\nowplan", "a\\b", "x\u0000"]) assert.ok(replicaPrefixFrom({ S3_PREFIX: bad }).error, bad);
 });
 
 test("a refused prefix or no bucket deletes nothing (exit code 2 from the command)", async () => {
-  put("flowplan/db/0000/x.ltx");
-  await assert.rejects(resetReplica(env({ S3_PREFIX: "../flowplan" }), () => {}), (e: Error & { code?: number }) => e.code === 2);
+  put("unpause/db/0000/x.ltx");
+  await assert.rejects(resetReplica(env({ S3_PREFIX: "../unpause" }), () => {}), (e: Error & { code?: number }) => e.code === 2);
   await assert.rejects(resetReplica(env({ S3_BUCKET: "" }), () => {}), (e: Error & { code?: number }) => e.code === 2);
-  assert.ok(s3.objects.has("/bucket/flowplan/db/0000/x.ltx"));
+  assert.ok(s3.objects.has("/bucket/unpause/db/0000/x.ltx"));
   assert.equal((await runScript(env({ S3_PREFIX: "a//b" }))).code, 2);
-  assert.ok(s3.objects.has("/bucket/flowplan/db/0000/x.ltx"));
+  assert.ok(s3.objects.has("/bucket/unpause/db/0000/x.ltx"));
 });
 
 test("the bucket fails: exit code 1, nothing claimed", async () => {
-  put("flowplan/db/0000/x.ltx");
+  put("unpause/db/0000/x.ltx");
   s3.failing.add("/bucket");
   await assert.rejects(resetReplica(env(), () => {}), /HTTP 500/);
   const out = await runScript(env());
@@ -120,14 +120,14 @@ test("the bucket fails: exit code 1, nothing claimed", async () => {
   assert.match(out.text, /Litestream replica reset failed: Listing the replica: HTTP 500/);
   assert.ok(!out.text.includes("test-secret"));
   s3.failing.clear();
-  assert.ok(s3.objects.has("/bucket/flowplan/db/0000/x.ltx"));
+  assert.ok(s3.objects.has("/bucket/unpause/db/0000/x.ltx"));
 });
 
 test("the command deletes and says how many", async () => {
-  put("flowplan/db/0000/x.ltx");
-  put("flowplan/db/0009/y.ltx");
+  put("unpause/db/0000/x.ltx");
+  put("unpause/db/0009/y.ltx");
   const out = await runScript(env());
   assert.equal(out.code, 0, out.text);
-  assert.match(out.text, /deleted 2 objects under flowplan\/db\//);
+  assert.match(out.text, /deleted 2 objects under unpause\/db\//);
   assert.deepEqual(keys(), [...others].sort());
 });

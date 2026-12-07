@@ -8,12 +8,12 @@
 //    /api/auth/passkey-app-link): a one-time token for the signed-in account,
 //    valid five minutes, good for one passkey ceremony and nothing else
 //    (lib/local-auth.ts issueAppPasskeyToken).
-// 2. The page hands it to the app (FlowplanApp.addPasskey); the app adds its
-//    callback (return=flowplan://passkey?state=…) and opens the sheet.
+// 2. The page hands it to the app (UnpauseApp.addPasskey); the app adds its
+//    callback (return=unpause://passkey?state=…) and opens the sheet.
 // 3. /passkey-add exchanges the token for the ceremony (passkey-app-options),
 //    the browser creates the passkey, passkey-app-register stores it, and the
 //    page goes back to the callback with status=added (or cancelled, failed).
-// 4. The app tells the page (the event "flowplan:passkey"), which reloads
+// 4. The app tells the page (the event "unpause:passkey"), which reloads
 //    the list.
 //
 // Client-safe: no database here.
@@ -21,7 +21,7 @@
 // The only callback the page goes back to: the app's own scheme, its host
 // "passkey" and the app's random state – nothing a link from elsewhere could
 // turn into a redirect to a site.
-const RETURN = /^flowplan:\/\/passkey\?state=([A-Za-z0-9_-]{16,128})$/;
+const RETURN = /^unpause:\/\/passkey\?state=([A-Za-z0-9_-]{16,128})$/;
 export const isAppPasskeyReturn = (value: unknown): value is string => typeof value === "string" && value.length <= 200 && RETURN.test(value);
 
 export type AppPasskeyStatus = "added" | "cancelled" | "failed";
@@ -47,11 +47,11 @@ export function passkeyName(agent: string, touchPoints = 0) {
 }
 
 // What "Passkey hinzufügen" does in the app: "sheet" – the app opens the
-// sign-in sheet (FlowplanApp.addPasskey, newer apps); otherwise the way of
+// sign-in sheet (UnpauseApp.addPasskey, newer apps); otherwise the way of
 // older apps (lib/native-app.ts appPasskeysInBrowser).
 export const appAddsPasskey = (app: { addPasskey?: unknown } | undefined) => typeof app?.addPasskey === "function";
 
-// The app's answer (the event "flowplan:passkey"), checked.
+// The app's answer (the event "unpause:passkey"), checked.
 export function appPasskeyAnswer(detail: unknown): AppPasskeyStatus | null {
   const status = detail && typeof detail === "object" ? (detail as { status?: unknown }).status : undefined;
   return status === "added" || status === "cancelled" || status === "failed" ? status : null;
@@ -73,7 +73,7 @@ export function waitForAppPasskey(
   return new Promise((resolve, reject) => {
     let timer: unknown = null;
     const finish = (status: AppPasskeyStatus | null) => {
-      target.removeEventListener("flowplan:passkey", answer);
+      target.removeEventListener("unpause:passkey", answer);
       if (timer !== null) timers.clear(timer);
       resolve(status);
     };
@@ -81,19 +81,19 @@ export function waitForAppPasskey(
       const status = appPasskeyAnswer((event as CustomEvent).detail);
       if (status) finish(status);
     };
-    target.addEventListener("flowplan:passkey", answer);
+    target.addEventListener("unpause:passkey", answer);
     timer = timers.set(() => finish(null), ms);
     try {
       start();
     } catch (e) {
-      target.removeEventListener("flowplan:passkey", answer);
+      target.removeEventListener("unpause:passkey", answer);
       timers.clear(timer);
       reject(e);
     }
   });
 }
 
-// The desktop app (FlowplanDesktop.addPasskeyInBrowser) opens the link in
+// The desktop app (UnpauseDesktop.addPasskeyInBrowser) opens the link in
 // the default browser – on a Mac the passkey goes to the iCloud Keychain
 // there, usable in Safari and on the iPhone too – and hears nothing back.
 // Its window asks the instance every few seconds (passkey-app-status: the

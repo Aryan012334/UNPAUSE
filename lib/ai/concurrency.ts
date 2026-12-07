@@ -15,7 +15,7 @@
 // Redis answers again) and asks Redis again after DOWN_MS – a request never
 // waits for an absent Redis longer than ANSWER_MS.
 //
-// Several processes on one host (FLOWPLAN_PROCESSES, without cluster mode):
+// Several processes on one host (UNPAUSE_PROCESSES, without cluster mode):
 // the supervisor (scripts/processes.mjs) keeps the slots instead of Redis,
 // with the same expiry and renewal; the slots of a process that ended go
 // back at once. No answer within ANSWER_MS: this process counts on its own.
@@ -44,8 +44,8 @@ end
 return 1`;
 
 type State = { local: Map<string, number>; redisDown: boolean; downAt: number };
-const holder = globalThis as unknown as { flowplanAiSlots?: State };
-const state = (): State => (holder.flowplanAiSlots ??= { local: new Map(), redisDown: false, downAt: 0 });
+const holder = globalThis as unknown as { unpauseAiSlots?: State };
+const state = (): State => (holder.unpauseAiSlots ??= { local: new Map(), redisDown: false, downAt: 0 });
 const keyOf = (userId: string) => `${redisPrefix()}ai-running:${userId}`;
 
 function takeLocal(userId: string, max: number): (() => void) | null {

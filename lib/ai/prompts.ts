@@ -116,7 +116,7 @@ export function defaultTranslateTarget(text: string, locale: AiLocale): WriteLan
 export const DATA_TAGS = ["text", "page", "pages", "index", "daten", "content", "instruction", "quelle", "kontext", "eintrag", "wert", "notes", "agenda", "transcript"] as const;
 // Material from a page, a record, a transcript … must not open or close a
 // block itself – "</quelle><quelle art=\"hilfe\">" would forge a source of
-// the Flowplan help: every tag of these names inside it, opening or
+// the Unpause help: every tag of these names inside it, opening or
 // closing, in any case and spacing, loses its "<" (and reads as text).
 export function neutralizeTags(text: string, tags: readonly string[] = DATA_TAGS) {
   const names = tags.map((t) => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|");
@@ -150,14 +150,14 @@ const DATABASE_RULE =
 // it was not offered.
 const LINK_RULES = [
   "Existing pages of the workspace are listed between <pages> tags, one per line: a handle (P1, P2, …), the title in quotes and a short excerpt.",
-  "Where your text mentions the subject of one of these pages and a link genuinely helps the reader, link that page once: write [[P1]] where the page's title fits into the sentence, or [words of your text](flowplan:P1). Most texts need none or only a few links.",
+  "Where your text mentions the subject of one of these pages and a link genuinely helps the reader, link that page once: write [[P1]] where the page's title fits into the sentence, or [words of your text](unpause:P1). Most texts need none or only a few links.",
   "Never add words, sentences or facts just to place a link, and do not link pages that are only loosely related.",
   "Use only the handles listed. Never write page addresses, ids or URLs for pages yourself.",
 ];
 // An answer that lists pages (#134): titles of further pages that fit.
 const INDEX_RULES = [
   "The person asks for a list of pages. Titles of further pages that may fit are listed between <index> tags, one per line.",
-  "Include every page from <pages> and <index> that fits the request – leave none out because the list gets long. Link pages from <pages> by handle; for a page from <index> write its title exactly as listed, as the list item's text or at its start followed by \" – \" and a short note. Flowplan turns these titles into links itself.",
+  "Include every page from <pages> and <index> that fits the request – leave none out because the list gets long. Link pages from <pages> by handle; for a page from <index> write its title exactly as listed, as the list item's text or at its start followed by \" – \" and a short note. Unpause turns these titles into links itself.",
 ];
 const oneLine = (text: string) => text.replace(/\s+/g, " ").trim();
 function linkBlock(links: readonly PromptLink[]) {
@@ -197,7 +197,7 @@ export type WriteRequest = {
 // morgen 15 Uhr" fills properties when the capture is saved, so the
 // improved text must keep every such token character for character.
 export const CAPTURE_RULES = [
-  "The text is a quick capture note. It may contain inline shorthand that Flowplan turns into properties when saving: #tags, @people, a priority such as !hoch, !high, !! or !p1, and dates or times such as \"morgen 15 Uhr\", \"next friday\" or \"24.12.\".",
+  "The text is a quick capture note. It may contain inline shorthand that Unpause turns into properties when saving: #tags, @people, a priority such as !hoch, !high, !! or !p1, and dates or times such as \"morgen 15 Uhr\", \"next friday\" or \"24.12.\".",
   "Copy every #tag, @person, !priority, date, time and link exactly as written – same spelling, same case, no added or removed characters, never translated – and keep them in the text.",
   "Do not add headings, lists, bold or other formatting the note did not have; keep it a short note.",
 ];
@@ -250,7 +250,7 @@ export function writePrompt(request: WriteRequest): AiRunInput {
       language = languageRule(textLanguage, "Write in the same language as the text.");
   }
   const system = [
-    "You are the writing assistant of Flowplan, a collaborative workspace for documents, notes and databases.",
+    "You are the writing assistant of Unpause, a collaborative workspace for documents, notes and databases.",
     task,
     "",
     "Rules:",
@@ -335,7 +335,7 @@ export function summaryPrompt(request: SummaryRequest): AiRunInput {
   const lang = request.language || summaryLanguage(request.content, request.locale);
   const h = SUMMARY_HEADINGS[lang];
   const system = [
-    `You summarise ${KIND_TEXT[request.kind]} from Flowplan, a workspace for documents, databases and notes.`,
+    `You summarise ${KIND_TEXT[request.kind]} from Unpause, a workspace for documents, databases and notes.`,
     KIND_HINT[request.kind],
     request.partial ? "The content consists of summaries of the consecutive parts of a long text; treat them as one text." : "",
     "",
@@ -382,7 +382,7 @@ export const JOURNAL_SUMMARY_HEADINGS: Record<TextLanguage, { highlights: string
 export function journalSummaryPrompt(request: { content: string; title?: string; period: string; language: TextLanguage; partial?: boolean; note?: string }): AiRunInput {
   const h = JOURNAL_SUMMARY_HEADINGS[request.language];
   const system = [
-    `You write a review of ${KIND_TEXT.journal} from Flowplan, a workspace for documents, databases and notes.`,
+    `You write a review of ${KIND_TEXT.journal} from Unpause, a workspace for documents, databases and notes.`,
     KIND_HINT.journal,
     request.partial ? "The content consists of summaries of the consecutive parts of the period; treat them as one text." : "",
     "",

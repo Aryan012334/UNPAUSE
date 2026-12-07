@@ -35,7 +35,7 @@ export const statusEntrySchema = z.object({
 export const databaseExtrasShape = {
   // Checked again on import (settingsSchema); Git secrets never leave.
   settings: z.unknown().optional(),
-  // Grow with the records (lib/archive.ts MAX_ARCHIVE_ROWS); flowplan.json's
+  // Grow with the records (lib/archive.ts MAX_ARCHIVE_ROWS); unpause.json's
   // size limit bounds them.
   timeEntries: z.array(timeEntrySchema).max(500_000).optional(),
   statusLog: z.array(statusEntrySchema).max(500_000).optional(),

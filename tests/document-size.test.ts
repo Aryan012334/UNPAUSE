@@ -1,4 +1,4 @@
-// Collaborative documents have a size cap (FLOWPLAN_MAX_DOCUMENT_MB): a
+// Collaborative documents have a size cap (UNPAUSE_MAX_DOCUMENT_MB): a
 // sync that would grow a document past it is refused with 413 and nothing
 // is written.
 import { test } from "node:test";
@@ -9,9 +9,9 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import * as Y from "yjs";
 
-process.env.FLOWPLAN_DATA_DIR = mkdtempSync(join(tmpdir(), "flowplan-document-size-"));
-process.env.APP_URL = "https://flowplan.example.test";
-process.env.FLOWPLAN_MAX_DOCUMENT_MB = "1";
+process.env.UNPAUSE_DATA_DIR = mkdtempSync(join(tmpdir(), "unpause-document-size-"));
+process.env.APP_URL = "https://unpause.example.test";
+process.env.UNPAUSE_MAX_DOCUMENT_MB = "1";
 const { run, one, id } = await import("../lib/db");
 const { createWorkspace, createPage } = await import("../lib/seed");
 const { identityFromToken } = await import("../lib/auth");

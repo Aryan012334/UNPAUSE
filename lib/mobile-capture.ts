@@ -1,4 +1,4 @@
-// Capture from the mobile apps beyond the widgets (flowplan-app), with the
+// Capture from the mobile apps beyond the widgets (unpause-app), with the
 // device token like lib/mobile-widgets.ts:
 //
 //   GET  /api/mobile/capture/targets    where shared things can go: the inbox
@@ -196,7 +196,7 @@ function titleOf(input: z.infer<typeof captureSaveSchema>, text: string, link: s
 // (inside the transaction: a rollback removes them again).
 export async function storeCaptureFiles(user: Identity, prepared: Prepared[], ownerId: string, recognized = "") {
   if (!prepared.length) return;
-  const dir = resolve(process.env.FLOWPLAN_DATA_DIR || "./data", "uploads");
+  const dir = resolve(process.env.UNPAUSE_DATA_DIR || "./data", "uploads");
   mkdirSync(dir, { recursive: true });
   let textStored = false;
   for (const file of prepared) {

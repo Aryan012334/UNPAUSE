@@ -12,12 +12,12 @@ import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
-process.env.FLOWPLAN_DATA_DIR = mkdtempSync(join(tmpdir(), "flowplan-ai-links-"));
-process.env.APP_URL = "https://flowplan.example.test";
-process.env.FLOWPLAN_AI_REQUESTS_PER_HOUR = "100000";
-delete process.env.FLOWPLAN_AI;
-delete process.env.FLOWPLAN_AI_FEATURES;
-delete process.env.FLOWPLAN_ENCRYPTION_KEY;
+process.env.UNPAUSE_DATA_DIR = mkdtempSync(join(tmpdir(), "unpause-ai-links-"));
+process.env.APP_URL = "https://unpause.example.test";
+process.env.UNPAUSE_AI_REQUESTS_PER_HOUR = "100000";
+delete process.env.UNPAUSE_AI;
+delete process.env.UNPAUSE_AI_FEATURES;
+delete process.env.UNPAUSE_ENCRYPTION_KEY;
 const { run, one, id } = await import("../lib/db");
 const { createWorkspace, createPage } = await import("../lib/seed");
 const { identityFromToken } = await import("../lib/auth");
@@ -184,7 +184,7 @@ test("the writing assistant offers pages by handle only when asked, and names th
 });
 
 test("voice-note summaries link pages too", async () => {
-  mock.answer = () => "## Zusammenfassung\nDer [Umzug](flowplan:P1) kommt.\n## Kernpunkte\n- x\n## Offene Aufgaben\n- Keine";
+  mock.answer = () => "## Zusammenfassung\nDer [Umzug](unpause:P1) kommt.\n## Kernpunkte\n- x\n## Offene Aufgaben\n- Keine";
   const before = mock.chats.length;
   const response = await aiSummaryResponse(ben, { pageId: current, text: "Wir haben über den Umzug ins neue Büro und das Umzugsbudget gesprochen.", locale: "de", links: true }, never);
   await response.text();
@@ -203,24 +203,24 @@ const targets = [
 
 test("only offered handles become page links; invented handles and addresses stay text", () => {
   const out = aiMarkdownToHtml(
-    `Siehe [[P1]] und [die Liste](flowplan:P2), [[p1|das Budget]]. Nicht [[P7]], [fremd](flowplan:P9), [direkt](/#page=${secret}), [voll](https://flowplan.example.test/#page=${secret}), [[${secret}]]. Aber [Web](https://example.org).`,
+    `Siehe [[P1]] und [die Liste](unpause:P2), [[p1|das Budget]]. Nicht [[P7]], [fremd](unpause:P9), [direkt](/#page=${secret}), [voll](https://unpause.example.test/#page=${secret}), [[${secret}]]. Aber [Web](https://example.org).`,
     targets,
   );
   assert.ok(out.includes(`<a href="/#page=${budget}">Umzugsbudget</a>`), out);
   assert.ok(out.includes(`<a href="/#page=${checklist}">die Liste</a>`), out);
   assert.ok(out.includes(`<a href="/#page=${budget}">das Budget</a>`), out);
   assert.ok(!out.includes(`#page=${secret}`), "no address the model wrote itself");
-  assert.ok(!out.includes("P7") && !out.includes("flowplan:"), out);
+  assert.ok(!out.includes("P7") && !out.includes("unpause:"), out);
   assert.ok(out.includes("fremd") && out.includes("direkt") && out.includes("voll"), "their words stay");
   assert.ok(out.includes('<a href="https://example.org">Web</a>'));
   // The title's brackets stay text.
   assert.ok(aiMarkdownToHtml("[[P2]]", targets).includes(`<a href="/#page=${checklist}">Umzug [Checkliste]</a>`));
   // Without linking the old rules apply: no handle means anything.
-  assert.ok(!aiMarkdownToHtml("[[P1]] [x](flowplan:P1)").includes("<a"));
-  assert.deepEqual(linkedTargets("[x](flowplan:P2) [[P1]] [[P2]] [[P9]]", targets).map((t) => t.handle), ["P2", "P1"]);
+  assert.ok(!aiMarkdownToHtml("[[P1]] [x](unpause:P1)").includes("<a"));
+  assert.deepEqual(linkedTargets("[x](unpause:P2) [[P1]] [[P2]] [[P9]]", targets).map((t) => t.handle), ["P2", "P1"]);
   assert.equal(expandLinkHandles("[[P9]] und [[P9|Wort]]", targets), " und Wort");
   assert.equal(pageLinkHref("https://example.org", targets), undefined);
-  assert.equal(pageLinkHref("flowplan:P3", targets), null);
+  assert.equal(pageLinkHref("unpause:P3", targets), null);
 });
 
 test("the header is checked: handles, page ids and titles only", () => {
@@ -240,7 +240,7 @@ test("the header is checked: handles, page ids and titles only", () => {
 test("inserted links are page links: in backlinks, renamed with their page, in the Markdown export", async () => {
   const schema = documentSchema();
   const state = EditorState.create({ doc: schema.nodeFromJSON(generateJSON("<p>Wir planen den Umzug.</p><p></p>", documentExtensions)) });
-  const blocks = schema.nodeFromJSON(generateJSON(aiMarkdownToHtml("Das [[P1]] steht, siehe auch [die Liste](flowplan:P2).", targets), documentExtensions)).content;
+  const blocks = schema.nodeFromJSON(generateJSON(aiMarkdownToHtml("Das [[P1]] steht, siehe auch [die Liste](unpause:P2).", targets), documentExtensions)).content;
   const empty = state.doc.firstChild!.nodeSize + 1;
   const next = state.apply(aiInsertTransaction(state, blocks, { from: empty, to: empty }, "replace")!);
   const links: { text: string; href: string }[] = [];
@@ -264,5 +264,5 @@ test("inserted links are page links: in backlinks, renamed with their page, in t
   // … and the Markdown export writes it as a link to the page.
   const { bytes } = await exportMarkdown(ben, { pageId: current, format: "markdown", includeSubpages: false });
   const markdown = Buffer.from(bytes as Uint8Array).toString("utf8");
-  assert.ok(markdown.includes(`[Umzugsbudget 2027](<https://flowplan.example.test/#page=${budget}>)`), markdown);
+  assert.ok(markdown.includes(`[Umzugsbudget 2027](<https://unpause.example.test/#page=${budget}>)`), markdown);
 });

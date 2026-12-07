@@ -1,6 +1,6 @@
 // Inbound workflow webhooks (lib/workflows/inbound.ts, docs/specs/workflows.md
-// §9.6): POST /api/workflow-hooks/<token>, signed (X-Flowplan-Timestamp,
-// X-Flowplan-Signature) or – chosen deliberately – by the token alone.
+// §9.6): POST /api/workflow-hooks/<token>, signed (X-Unpause-Timestamp,
+// X-Unpause-Signature) or – chosen deliberately – by the token alone.
 // Answers 202 with the run's id, 200 for a repeated delivery.
 import { serverError } from "@/lib/request-context";
 import { NextResponse } from "next/server";

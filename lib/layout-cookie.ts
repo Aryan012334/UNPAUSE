@@ -10,11 +10,11 @@
 // Runs in the browser and on the server.
 import { ASK_MIN, readAskPinned, readAskWidth } from "./ask-panel";
 
-export const LAYOUT_COOKIE = "flowplan-layout";
+export const LAYOUT_COOKIE = "unpause-layout";
 
 // The sidebar's width bounds (components/sidebar-resize.tsx); here so the
 // server can use them too.
-export const SIDEBAR_WIDTH_KEY = "flowplan-sidebar-width";
+export const SIDEBAR_WIDTH_KEY = "unpause-sidebar-width";
 export const SIDEBAR_MIN = 200;
 export const SIDEBAR_MAX = 480;
 export const clampSidebar = (value: number) =>
@@ -62,7 +62,7 @@ function layoutValue(layout: StoredLayout): string {
 
 // The hidden sidebar in localStorage too, like the widths: the cookie is
 // filled from it on the first load without one.
-export const SIDEBAR_COLLAPSED_KEY = "flowplan-sidebar-collapsed";
+export const SIDEBAR_COLLAPSED_KEY = "unpause-sidebar-collapsed";
 type Store = Pick<Storage, "getItem" | "setItem" | "removeItem">;
 const storage = (): Store | null => {
   try {
@@ -90,7 +90,7 @@ export function writeSidebarCollapsed(collapsed: boolean, store: Store | null = 
 // mirrors it for the server, and a page can be rendered with an older
 // cookie (the offline copy of "/", below) – or WebKit may not have kept the
 // latest cookie when the app was closed.
-export const LAYOUT_KEY = "flowplan-layout";
+export const LAYOUT_KEY = "unpause-layout";
 export function writeStoredLayout(layout: StoredLayout, store: Store | null = storage()) {
   try {
     store?.setItem(LAYOUT_KEY, layoutValue(layout));

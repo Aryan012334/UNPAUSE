@@ -1,7 +1,7 @@
 // The backend part of the installation details for bug reports (#630; the
 // text and the frontend part: lib/diagnostics-text.ts). Served by
 // GET /api/diagnostics, the MCP tool get_diagnostics and the boot data of
-// Settings → Über Flowplan.
+// Settings → Über Unpause.
 //
 // Everyone signed in: version, channel, build and build date. Instance
 // admins (a browser session of the admin group – API tokens never carry
@@ -10,7 +10,7 @@
 // cluster. Nothing personal and nothing about the network: no host names,
 // addresses, URLs, bucket names or secrets.
 //
-// The install method is FLOWPLAN_INSTALL_METHOD when set (free text,
+// The install method is UNPAUSE_INSTALL_METHOD when set (free text,
 // cleaned), otherwise detected: Kubernetes (KUBERNETES_SERVICE_HOST),
 // Podman (/run/.containerenv), Docker (/.dockerenv or the cgroup of PID 1),
 // else "no container".
@@ -81,7 +81,7 @@ export function detectInstallMethod(env: Env = process.env, probe: Pick<Probe, "
 }
 
 export function installMethod(env: Env = process.env, probe: Pick<Probe, "exists" | "read"> = defaultProbe): { method: string; source: "setting" | "detected" } {
-  const set = cleanInstallMethod(env.FLOWPLAN_INSTALL_METHOD);
+  const set = cleanInstallMethod(env.UNPAUSE_INSTALL_METHOD);
   return set ? { method: set, source: "setting" } : { method: detectInstallMethod(env, probe), source: "detected" };
 }
 
@@ -89,7 +89,7 @@ export async function backendDiagnostics(user: { isAdmin: boolean }, env: Env = 
   const build = buildInfo();
   const base = {
     version: build.version,
-    channel: releaseChannel(env.FLOWPLAN_CHANNEL ?? process.env.FLOWPLAN_CHANNEL),
+    channel: releaseChannel(env.UNPAUSE_CHANNEL ?? process.env.UNPAUSE_CHANNEL),
     commit: build.commit.slice(0, 7),
     builtAt: build.builtAt,
   };

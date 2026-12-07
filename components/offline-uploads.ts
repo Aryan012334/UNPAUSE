@@ -6,7 +6,7 @@
 // the IndexedDB stores the editor and the whiteboard keep their content in.
 import type { InkItem } from "@/lib/ink/model";
 
-const DB = "flowplan-offline-uploads";
+const DB = "unpause-offline-uploads";
 const STORE = "files";
 type Stored = { fileId: string; userId: string; blob: Blob; name: string; type: string; at: number };
 
@@ -64,18 +64,18 @@ export async function keptUploads(userId: string): Promise<Stored[]> {
 // The editor's IndexedDB store of a document (components/editor.tsx; a new
 // document's generation is "1", lib/db.ts) and the whiteboard's of a board
 // made offline.
-export const documentStore = (userId: string, pageId: string) => `flowplan:${userId}:${pageId}:page:1`;
+export const documentStore = (userId: string, pageId: string) => `unpause:${userId}:${pageId}:page:1`;
 // A record made offline: its document is created on the server with the
 // record's id as its generation (row.create documentGeneration), so the
 // editor opened offline goes on with the same store once it is there.
 export const offlineRowGeneration = (rowId: string) => rowId;
 export const rowDocumentStore = (userId: string, pageId: string, rowId: string) =>
-  `flowplan:${userId}:${pageId}:${rowId}:${offlineRowGeneration(rowId)}`;
+  `unpause:${userId}:${pageId}:${rowId}:${offlineRowGeneration(rowId)}`;
 export const OFFLINE_BOARD_GENERATION = "offline";
-export const boardStore = (userId: string, pageId: string) => `flowplan:${userId}:${pageId}:whiteboard:${OFFLINE_BOARD_GENERATION}`;
+export const boardStore = (userId: string, pageId: string) => `unpause:${userId}:${pageId}:whiteboard:${OFFLINE_BOARD_GENERATION}`;
 
 // Handwriting on the sheets of a notebook made offline, per sheet.
-const inkKey = (pageId: string) => `flowplan:offline-ink:${pageId}`;
+const inkKey = (pageId: string) => `unpause:offline-ink:${pageId}`;
 export function keptInk(pageId: string): Record<string, InkItem[]> {
   try {
     const value = JSON.parse(localStorage.getItem(inkKey(pageId)) || "{}");

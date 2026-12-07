@@ -438,7 +438,7 @@ async function renderBlocks(ctx: Context, blocks: Json[], page: string, depth = 
       continue;
     }
     // Toggle headings at the top of the page become headings (which fold in
-    // Flowplan) when their content is exactly the heading's section – as
+    // Unpause) when their content is exactly the heading's section – as
     // with the export (lib/importers/notion-html.ts) –, else toggles.
     const heading = /^heading_([123])$/.exec(type);
     if (heading && block[type]?.is_toggleable) {
@@ -587,7 +587,7 @@ async function renderBlock(ctx: Context, block: Json, page: string, depth: numbe
 function enqueue(ctx: Context, id: string, kind: "page" | "database", parent: string | null) {
   if (!id || ctx.seen.has(id)) return;
   if (ctx.seen.size >= ctx.limit) {
-    ctx.warnings.add(`Mehr als ${ctx.limit} Seiten: weitere Seiten werden nicht übernommen (FLOWPLAN_IMPORT_MAX_DOCS).`);
+    ctx.warnings.add(`Mehr als ${ctx.limit} Seiten: weitere Seiten werden nicht übernommen (UNPAUSE_IMPORT_MAX_DOCS).`);
     ctx.report.add("other", ct(`Mehr als ${ctx.limit} Seiten: weitere Seiten nicht übernommen`, `More than ${ctx.limit} pages: further pages not imported`), parent);
     return;
   }
@@ -595,7 +595,7 @@ function enqueue(ctx: Context, id: string, kind: "page" | "database", parent: st
   ctx.queue.push({ id, kind, parent });
 }
 
-// A record's (or page's) properties: Flowplan's cells, by the database's
+// A record's (or page's) properties: Unpause's cells, by the database's
 // field map.
 type FieldPlan = { field: Field; notionId: string; notionName: string; notionType: string; convert: (value: Json) => unknown; relation?: string; rollup?: Json };
 type DatabasePlan = { key: string; plans: FieldPlan[]; byNotionId: Map<string, FieldPlan> };
@@ -789,7 +789,7 @@ export type NotionImportOptions = NotionClientOptions & {
 // Reads the chosen pages and databases (ids from listNotionRoots) with
 // everything below them into an import tree.
 export async function parseNotionApi(token: string, chosen: { id: string; kind: "page" | "database" }[], options: NotionImportOptions = {}): Promise<ImportTree> {
-  const tmp = options.tmpDir || resolve(process.env.FLOWPLAN_DATA_DIR || "./data", "tmp", "imports", `notion-${randomUUID()}`);
+  const tmp = options.tmpDir || resolve(process.env.UNPAUSE_DATA_DIR || "./data", "tmp", "imports", `notion-${randomUUID()}`);
   const ctx: Context = {
     client: notionClient(token, options),
     report: importReport(),

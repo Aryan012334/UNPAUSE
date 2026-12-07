@@ -1,4 +1,4 @@
-// db-dialect-scan: sqlite-only file – reads Anki's own SQLite collection, never Flowplan's database.
+// db-dialect-scan: sqlite-only file – reads Anki's own SQLite collection, never Unpause's database.
 // Anki packages (docs/specs/flashcards.md §8.1): a deck export (.apkg) or a
 // whole collection (.colpkg) is a ZIP with
 // - the collection: `collection.anki21b` (Anki ≥ 2.1.50 without "support
@@ -245,7 +245,7 @@ const text = (value: unknown) => (typeof value === "string" ? value : value == n
 const num = (value: unknown) => (typeof value === "number" ? value : typeof value === "bigint" ? Number(value) : Number(value) || 0);
 
 function readCollection(data: Buffer, format: AnkiFormat, warnings: string[]) {
-  const dir = mkdtempSync(join(tmpdir(), "flowplan-anki-"));
+  const dir = mkdtempSync(join(tmpdir(), "unpause-anki-"));
   const path = join(dir, "collection.sqlite");
   let db: DatabaseSync | null = null;
   try {

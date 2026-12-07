@@ -1,4 +1,4 @@
-// Several Flowplan processes behind one port (#383 wave 5,
+// Several Unpause processes behind one port (#383 wave 5,
 // scripts/processes.mjs, lib/cluster/processes.ts,
 // docs/architecture/multi-process.md): the settings, the shared windows and
 // slots the supervisor keeps, and a real supervisor with three processes –
@@ -19,14 +19,14 @@ import { join } from "node:path";
 const supervisor = await import("../scripts/processes.mjs");
 const { processIndex, processTotal, multiProcess, primaryProcess, respawnedProcess, restoreAtThisStart } = await import("../lib/cluster/processes");
 
-test("FLOWPLAN_PROCESSES: unset or 1 is one process, a number is capped, auto follows the usable cores", () => {
+test("UNPAUSE_PROCESSES: unset or 1 is one process, a number is capped, auto follows the usable cores", () => {
   assert.equal(supervisor.processCount({}, 4), 1);
-  assert.equal(supervisor.processCount({ FLOWPLAN_PROCESSES: "1" }, 4), 1);
-  assert.equal(supervisor.processCount({ FLOWPLAN_PROCESSES: "3" }, 4), 3);
-  assert.equal(supervisor.processCount({ FLOWPLAN_PROCESSES: "99" }, 4), supervisor.MAX_PROCESSES);
-  assert.equal(supervisor.processCount({ FLOWPLAN_PROCESSES: "auto" }, 4), 4);
-  assert.equal(supervisor.processCount({ FLOWPLAN_PROCESSES: "AUTO" }, 64), supervisor.AUTO_MAX);
-  assert.equal(supervisor.processCount({ FLOWPLAN_PROCESSES: "many" }, 4), 1);
+  assert.equal(supervisor.processCount({ UNPAUSE_PROCESSES: "1" }, 4), 1);
+  assert.equal(supervisor.processCount({ UNPAUSE_PROCESSES: "3" }, 4), 3);
+  assert.equal(supervisor.processCount({ UNPAUSE_PROCESSES: "99" }, 4), supervisor.MAX_PROCESSES);
+  assert.equal(supervisor.processCount({ UNPAUSE_PROCESSES: "auto" }, 4), 4);
+  assert.equal(supervisor.processCount({ UNPAUSE_PROCESSES: "AUTO" }, 64), supervisor.AUTO_MAX);
+  assert.equal(supervisor.processCount({ UNPAUSE_PROCESSES: "many" }, 4), 1);
   // The cgroup's CPU quota, not the host's cores.
   const quota = (text: string | null) => (path: string) => (path.endsWith("cpu.max") ? text : null);
   assert.equal(supervisor.usableCores(quota("200000 100000"), 16), 2);
@@ -36,12 +36,12 @@ test("FLOWPLAN_PROCESSES: unset or 1 is one process, a number is capped, auto fo
   assert.equal(supervisor.usableCores(() => null, 6), 6);
 });
 
-test("FLOWPLAN_WORKERS counts for the host: divided between the processes, 0 stays 0", () => {
+test("UNPAUSE_WORKERS counts for the host: divided between the processes, 0 stays 0", () => {
   assert.equal(supervisor.workersPerProcess({}, 4, 4), 1);
   assert.equal(supervisor.workersPerProcess({}, 8, 2), 3);
-  assert.equal(supervisor.workersPerProcess({ FLOWPLAN_WORKERS: "6" }, 8, 3), 2);
-  assert.equal(supervisor.workersPerProcess({ FLOWPLAN_WORKERS: "2" }, 8, 4), 1);
-  assert.equal(supervisor.workersPerProcess({ FLOWPLAN_WORKERS: "0" }, 8, 4), 0);
+  assert.equal(supervisor.workersPerProcess({ UNPAUSE_WORKERS: "6" }, 8, 3), 2);
+  assert.equal(supervisor.workersPerProcess({ UNPAUSE_WORKERS: "2" }, 8, 4), 1);
+  assert.equal(supervisor.workersPerProcess({ UNPAUSE_WORKERS: "0" }, 8, 4), 0);
 });
 
 test("the shared window answers like the Redis script: 0 while there is room, else the time it is full until", () => {
@@ -77,7 +77,7 @@ test("AI slots: at most max at once, they lapse, and a process that ends gives i
 });
 
 test("the app side: who a process is, from the supervisor's environment", () => {
-  const env = { FLOWPLAN_PROCESS_INDEX: "2", FLOWPLAN_PROCESSES_TOTAL: "3", FLOWPLAN_PROCESS_ROLE: "worker" };
+  const env = { UNPAUSE_PROCESS_INDEX: "2", UNPAUSE_PROCESSES_TOTAL: "3", UNPAUSE_PROCESS_ROLE: "worker" };
   assert.equal(processIndex(env), 2);
   assert.equal(processTotal(env), 3);
   // Without the IPC channel (this test process) it is not one of several.
@@ -104,7 +104,7 @@ const freePort = () =>
 type Event = { index: number; event: string; [key: string]: unknown };
 function startSupervisor(env: Record<string, string>) {
   const child = spawn(process.execPath, ["--import", "tsx", "scripts/processes.mjs", "tests/helpers/process-worker.ts"], {
-    env: { ...process.env, FLOWPLAN_DATA_DIR: mkdtempSync(join(tmpdir(), "flowplan-processes-")), FLOWPLAN_SHUTDOWN_SECONDS: "5", ...env },
+    env: { ...process.env, UNPAUSE_DATA_DIR: mkdtempSync(join(tmpdir(), "unpause-processes-")), UNPAUSE_SHUTDOWN_SECONDS: "5", ...env },
     stdio: ["ignore", "pipe", "pipe"],
   });
   const events: Event[] = [];
@@ -145,7 +145,7 @@ function startSupervisor(env: Record<string, string>) {
 
 test("three processes: process 1 first, the bus, leader duties, shared limits and slots, questions, the table, respawn, shutdown in order", { timeout: 120_000 }, async () => {
   const port = await freePort();
-  const s = startSupervisor({ FLOWPLAN_PROCESSES: "3", PORT: String(port), FLOWPLAN_WORKERS: "4" });
+  const s = startSupervisor({ UNPAUSE_PROCESSES: "3", PORT: String(port), UNPAUSE_WORKERS: "4" });
   try {
     // Process 1 alone until it said ready.
     const first = await s.until((e) => e.event === "up");
@@ -162,7 +162,7 @@ test("three processes: process 1 first, the bus, leader duties, shared limits an
       assert.equal(w.value.multi, true);
       assert.equal(w.value.primary, w.index === 1);
       assert.match(w.value.instance, new RegExp(`-p${w.index}-`));
-      // FLOWPLAN_WORKERS=4 for the host: 1 per process.
+      // UNPAUSE_WORKERS=4 for the host: 1 per process.
       assert.equal(w.value.workers, "1");
     }
 
@@ -229,7 +229,7 @@ test("three processes: process 1 first, the bus, leader duties, shared limits an
 
 test("process 1 failing before it is ready stops the supervisor with its code", { timeout: 60_000 }, async () => {
   const port = await freePort();
-  const s = startSupervisor({ FLOWPLAN_PROCESSES: "2", PORT: String(port), FAIL_PRIMARY: "1" });
+  const s = startSupervisor({ UNPAUSE_PROCESSES: "2", PORT: String(port), FAIL_PRIMARY: "1" });
   const { code } = await s.exited;
   assert.equal(code, 3);
   assert.ok(!s.events.some((e) => e.event === "up"), "no other process started");

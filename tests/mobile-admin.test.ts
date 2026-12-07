@@ -10,7 +10,7 @@ import { join } from "node:path";
 import { randomUUID } from "node:crypto";
 import type { Identity } from "../lib/types";
 
-process.env.FLOWPLAN_DATA_DIR = mkdtempSync(join(tmpdir(), "flowplan-mobile-admin-"));
+process.env.UNPAUSE_DATA_DIR = mkdtempSync(join(tmpdir(), "unpause-mobile-admin-"));
 delete process.env.SMTP_HOST;
 delete process.env.OIDC_ADMIN_GROUP;
 const { id, run } = await import("../lib/db");
@@ -23,13 +23,13 @@ async function account(name: string, groups: string[]) {
     token = id();
   await run("INSERT INTO users(id,subject,name,email) VALUES(?,?,?,?)", uid, uid, name, `${name}@example.test`);
   await run("INSERT INTO sessions(token,user_id,groups_json,expires) VALUES(?,?,?,?)", token, uid, JSON.stringify(groups), Date.now() + 3600000);
-  const user = { id: uid, name, email: `${name}@example.test`, groups, isAdmin: groups.includes("flowplan-admins"), disabled: 0, created_at: "" } as Identity;
+  const user = { id: uid, name, email: `${name}@example.test`, groups, isAdmin: groups.includes("unpause-admins"), disabled: 0, created_at: "" } as Identity;
   const { deviceToken } = await registerMobileDevice(user, token, { installationId: randomUUID(), platform: "ios" });
   return { user, token, header: `Bearer ${deviceToken}` };
 }
 
 test("only devices of instance administrators, checked against the session every time", async () => {
-  const admin = await account("widget-admin", ["flowplan-admins"]);
+  const admin = await account("widget-admin", ["unpause-admins"]);
   const member = await account("widget-member", ["staff"]);
   const adminIdentity = (await identityFromDeviceToken(admin.header))!;
   const memberIdentity = (await identityFromDeviceToken(member.header))!;
@@ -42,7 +42,7 @@ test("only devices of instance administrators, checked against the session every
   // Leaving the admin group (a new sign-in with other groups) ends it.
   await run("UPDATE sessions SET groups_json=? WHERE token=?", JSON.stringify(["staff"]), admin.token);
   assert.equal(isInstanceAdmin((await identityFromDeviceToken(admin.header))!), false);
-  await run("UPDATE sessions SET groups_json=? WHERE token=?", JSON.stringify(["flowplan-admins"]), admin.token);
+  await run("UPDATE sessions SET groups_json=? WHERE token=?", JSON.stringify(["unpause-admins"]), admin.token);
   // A demo is never an administrator.
   assert.equal(isInstanceAdmin({ ...adminIdentity, demo: true }), false);
   // A removed device or an ended session: no identity at all (401).
@@ -56,7 +56,7 @@ test("the route refuses everyone but administrators' devices", () => {
 });
 
 test("state, live numbers and storage as numbers and codes", async () => {
-  await account("widget-admin-2", ["flowplan-admins"]);
+  await account("widget-admin-2", ["unpause-admins"]);
   await saveMetricsSetting(true);
   const s = await mobileAdminSummary(Date.now(), { latest: "99.0.0" } as never);
   assert.ok(["ok", "notice", "problem"].includes(s.health.state));
@@ -79,10 +79,10 @@ test("with the statistics off the live numbers are left out", async () => {
   await saveMetricsSetting(false);
   assert.equal((await mobileAdminSummary()).live, null);
   await saveMetricsSetting(true);
-  process.env.FLOWPLAN_METRICS = "off";
+  process.env.UNPAUSE_METRICS = "off";
   try {
     assert.equal((await mobileAdminSummary()).live, null);
   } finally {
-    delete process.env.FLOWPLAN_METRICS;
+    delete process.env.UNPAUSE_METRICS;
   }
 });

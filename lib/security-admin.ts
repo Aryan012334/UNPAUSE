@@ -700,7 +700,7 @@ export async function securityExport(format: "csv" | "json", now = Date.now()) {
     device: e.device,
     detail: e.detail,
   }));
-  const name = `flowplan-security-${new Date(now).toISOString().slice(0, 10)}`;
+  const name = `unpause-security-${new Date(now).toISOString().slice(0, 10)}`;
   if (format === "json") return { name: `${name}.json`, type: "application/json", body: JSON.stringify(records, null, 1) };
   const cell = (v: string) => {
     const text = CSV_FORMULA.test(v) ? `'${v}` : v;

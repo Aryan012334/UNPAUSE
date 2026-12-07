@@ -4,7 +4,7 @@ import { mkdtempSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, relative } from "node:path";
 import type { Identity } from "../lib/types";
-process.env.FLOWPLAN_DATA_DIR = mkdtempSync(join(tmpdir(), "flowplan-notion-html-"));
+process.env.UNPAUSE_DATA_DIR = mkdtempSync(join(tmpdir(), "unpause-notion-html-"));
 const { all, one, run, id } = await import("../lib/db");
 const { createWorkspace } = await import("../lib/seed");
 const { bootstrap, rows } = await import("../lib/api");
@@ -47,7 +47,7 @@ test("Notion's per-item lists become one nested list, to-dos task lists", () => 
 test("toggles stay toggles; toggle headings become headings where their section matches", () => {
   const html = convert(
     '<ul class="toggle"><li><details open=""><summary>Action Items</summary><p>Innen</p></details></li></ul>' +
-      // H2 followed by another H2: a heading (it folds in Flowplan).
+      // H2 followed by another H2: a heading (it folds in Unpause).
       '<details open=""><summary style="font-weight:600;font-size:1.5em;line-height:1.3;margin:0">08.10.26 Termin</summary><p>Inhalt eins</p></details>' +
       // H2 followed by a paragraph: a toggle with the heading's text.
       '<details open=""><summary style="font-weight:600;font-size:1.5em;line-height:1.3;margin:0"><h2>15.10.26 Termin</h2></summary><p>Inhalt zwei</p></details>' +

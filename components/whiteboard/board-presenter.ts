@@ -90,7 +90,7 @@ export function useBoardPresenter(options: {
   return () => {
     if (!id.current) return;
     const url = `/presenter?deck=${encodeURIComponent(id.current)}`;
-    const view = window.open(url, "flowplan-presenter", "popup,width=1100,height=720");
+    const view = window.open(url, "unpause-presenter", "popup,width=1100,height=720");
     if (!view) window.open(url, "_blank");
   };
 }

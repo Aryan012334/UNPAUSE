@@ -39,14 +39,14 @@ export function useDrawerSwipe(
     const ios =
       /iP(hone|ad|od)/.test(navigator.userAgent) ||
       (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
-    const inApp = "FlowplanApp" in window;
+    const inApp = "UnpauseApp" in window;
     const standalone = window.matchMedia("(display-mode: standalone)").matches;
     // From where a swipe to the right opens (lib/edge-swipe.ts; the app's
     // back swipe is on only while there is a step back, lib/app-back.ts).
     const from = () => {
       const nav = (
-        window as { FlowplanNavigation?: { canGoBack?: () => boolean } }
-      ).FlowplanNavigation;
+        window as { UnpauseNavigation?: { canGoBack?: () => boolean } }
+      ).UnpauseNavigation;
       return openFrom({
         ios,
         inApp,

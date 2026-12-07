@@ -5,7 +5,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { Field, Identity, Page, View } from "../lib/types";
 
-process.env.FLOWPLAN_DATA_DIR = mkdtempSync(join(tmpdir(), "flowplan-dashboard-"));
+process.env.UNPAUSE_DATA_DIR = mkdtempSync(join(tmpdir(), "unpause-dashboard-"));
 const { id, run, one } = await import("../lib/db");
 const { command, database, bootstrap, pageData } = await import("../lib/api");
 const { createWorkspace } = await import("../lib/seed");

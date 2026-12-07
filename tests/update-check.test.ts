@@ -8,7 +8,7 @@ import type { Identity } from "../lib/types";
 
 // The check for a newer release (lib/update-check.ts) against a local mock
 // of GitHub's Releases API – never the network.
-process.env.FLOWPLAN_DATA_DIR = mkdtempSync(join(tmpdir(), "flowplan-update-check-"));
+process.env.UNPAUSE_DATA_DIR = mkdtempSync(join(tmpdir(), "unpause-update-check-"));
 const { run, id } = await import("../lib/db");
 const { compareVersions, knownUpdate, releaseFrom, resetUpdateCheck, securityLines, updateFor, updateHintFor, updateStatus, DAY_MS, RELEASES_URL } = await import("../lib/update-check");
 const { saveInstanceSettings } = await import("../lib/instance-settings");
@@ -24,13 +24,13 @@ const server = createServer((req, res) => {
   res.end(reply.body);
 });
 await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
-const MOCK = `http://127.0.0.1:${(server.address() as { port: number }).port}/repos/yannicschuller/flowplan/releases/latest`;
+const MOCK = `http://127.0.0.1:${(server.address() as { port: number }).port}/repos/Aryan012334/UNPAUSE/releases/latest`;
 after(() => server.close());
 
 const NOTES = [
   "### Security",
   "",
-  "- Shared links no longer reveal the [workspace name](https://github.com/yannicschuller/flowplan/issues/900) ([#900](https://github.com/yannicschuller/flowplan/issues/900)).",
+  "- Shared links no longer reveal the [workspace name](https://github.com/Aryan012334/UNPAUSE/issues/900) ([#900](https://github.com/Aryan012334/UNPAUSE/issues/900)).",
   "- Sign-in throttling also covers **passkeys**.",
   "",
   "### New",
@@ -45,13 +45,13 @@ const NOTES = [
 ].join("\n");
 const release = (tag: string, extra: Record<string, unknown> = {}) => ({
   status: 200,
-  body: JSON.stringify({ tag_name: tag, name: tag, html_url: `https://github.com/yannicschuller/flowplan/releases/tag/${tag}`, published_at: "2026-11-28T10:00:00Z", body: "### New\n\n- A new block.", ...extra }),
+  body: JSON.stringify({ tag_name: tag, name: tag, html_url: `https://github.com/Aryan012334/UNPAUSE/releases/tag/${tag}`, published_at: "2026-11-28T10:00:00Z", body: "### New\n\n- A new block.", ...extra }),
 });
 
 async function account(name: string, isAdmin: boolean) {
   const uid = id();
   await run("INSERT INTO users(id,subject,name,email) VALUES(?,?,?,?)", uid, uid, name, `${name}@example.test`);
-  return { id: uid, name, email: `${name}@example.test`, groups: isAdmin ? ["flowplan-admins"] : [], isAdmin, disabled: 0, created_at: "" } as Identity;
+  return { id: uid, name, email: `${name}@example.test`, groups: isAdmin ? ["unpause-admins"] : [], isAdmin, disabled: 0, created_at: "" } as Identity;
 }
 const admin = await account("update-admin", true);
 const other = await account("update-admin-2", true);
@@ -60,10 +60,10 @@ const person = await account("update-person", false);
 beforeEach(async () => {
   await resetUpdateCheck();
   await saveInstanceSettings({ updateCheck: true });
-  process.env.FLOWPLAN_VERSION = "0.12.3";
-  process.env.FLOWPLAN_UPDATE_URL = MOCK;
-  delete process.env.FLOWPLAN_UPDATE_CHECK;
-  delete process.env.FLOWPLAN_CHANNEL;
+  process.env.UNPAUSE_VERSION = "0.12.3";
+  process.env.UNPAUSE_UPDATE_URL = MOCK;
+  delete process.env.UNPAUSE_UPDATE_CHECK;
+  delete process.env.UNPAUSE_CHANNEL;
   reply = { status: 404, body: "{}" };
   requests.length = 0;
 });
@@ -103,7 +103,7 @@ test("a newer release is announced with its notes, security lines and link", asy
   assert.deepEqual(await updateStatus(), {
     current: "0.12.3",
     latest: "0.12.4",
-    url: "https://github.com/yannicschuller/flowplan/releases/tag/v0.12.4",
+    url: "https://github.com/Aryan012334/UNPAUSE/releases/tag/v0.12.4",
     name: "v0.12.4",
     publishedAt: "2026-11-28T10:00:00.000Z",
     security: ["Shared links no longer reveal the workspace name (#900).", "Sign-in throttling also covers passkeys."],
@@ -112,20 +112,20 @@ test("a newer release is announced with its notes, security lines and link", asy
 });
 
 test("the request carries nothing about the instance", async () => {
-  process.env.APP_URL = "https://flowplan.example.test";
+  process.env.APP_URL = "https://unpause.example.test";
   reply = release("v0.12.4");
   await updateStatus();
   assert.equal(requests.length, 1);
   const [{ url, headers }] = requests;
-  assert.equal(url, "/repos/yannicschuller/flowplan/releases/latest");
-  assert.equal(headers["user-agent"], "Flowplan");
+  assert.equal(url, "/repos/Aryan012334/UNPAUSE/releases/latest");
+  assert.equal(headers["user-agent"], "Unpause");
   assert.equal(headers.cookie, undefined);
   assert.equal(headers.authorization, undefined);
   assert.equal(headers.referer, undefined);
   assert.equal(headers.origin, undefined);
   const all = JSON.stringify(headers) + url;
-  for (const secret of ["0.12.3", "flowplan.example.test", admin.id, "0.12"]) assert.ok(!all.includes(secret), `${secret} in ${all}`);
-  assert.equal(RELEASES_URL, "https://api.github.com/repos/yannicschuller/flowplan/releases/latest");
+  for (const secret of ["0.12.3", "unpause.example.test", admin.id, "0.12"]) assert.ok(!all.includes(secret), `${secret} in ${all}`);
+  assert.equal(RELEASES_URL, "https://api.github.com/repos/Aryan012334/UNPAUSE/releases/latest");
 });
 
 test("GitHub is asked at most once a day, also across restarts", async () => {
@@ -186,16 +186,16 @@ test("unsafe links are dropped; drafts and pre-releases are no release", () => {
   assert.deepEqual(securityLines("## Sicherheit\r\n* <b>Fixed</b> `XSS`\r\n## Neu\r\n- x"), ["Fixed XSS"]);
 });
 
-test("FLOWPLAN_UPDATE_CHECK=off and the setting turn it off – nothing is asked", async () => {
+test("UNPAUSE_UPDATE_CHECK=off and the setting turn it off – nothing is asked", async () => {
   reply = release("v0.12.4");
   for (const value of ["off", "false", "0", "no", "OFF"]) {
-    process.env.FLOWPLAN_UPDATE_CHECK = value;
+    process.env.UNPAUSE_UPDATE_CHECK = value;
     assert.equal(await updateStatus(), null, value);
   }
   // The environment wins over the setting.
   await saveInstanceSettings({ updateCheck: true });
   assert.equal(await updateStatus(), null);
-  delete process.env.FLOWPLAN_UPDATE_CHECK;
+  delete process.env.UNPAUSE_UPDATE_CHECK;
   await saveInstanceSettings({ updateCheck: false });
   assert.equal(await updateStatus(), null);
   assert.equal(requests.length, 0);
@@ -208,14 +208,14 @@ test("FLOWPLAN_UPDATE_CHECK=off and the setting turn it off – nothing is asked
 });
 
 test("builds without a release version do not ask", async () => {
-  process.env.FLOWPLAN_VERSION = "";
+  process.env.UNPAUSE_VERSION = "";
   reply = release("v9.0.0");
   assert.equal(await updateStatus(), null);
   assert.equal(requests.length, 0);
 });
 
 test("a beta hears only of a stable version newer than its base", async () => {
-  process.env.FLOWPLAN_CHANNEL = "beta";
+  process.env.UNPAUSE_CHANNEL = "beta";
   reply = release("v0.12.3");
   assert.equal(await updateStatus(), null);
   await resetUpdateCheck();
@@ -234,7 +234,7 @@ test("only instance administrators get the hint; Später is per administrator an
   assert.equal((await adminSummaryFor(admin, Date.now(), update)).general.updateHint?.latest, "0.12.4");
   await assert.rejects(adminSummaryFor(person, Date.now(), update), { status: 403 });
   await assert.rejects(command(person, { action: "admin.updateLater", version: "0.12.4" }), { status: 403 });
-  // Settings → Über Flowplan: only administrators see the known update.
+  // Settings → Über Unpause: only administrators see the known update.
   const ws = (await import("../lib/seed")).createWorkspace;
   await ws(person.id, "Update-Person");
   await ws(admin.id, "Update-Admin");

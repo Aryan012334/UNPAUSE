@@ -8,7 +8,7 @@ import { translate, type Locale } from "../i18n";
 import { fixedHost, isTrigger, nodeSpec } from "./catalog";
 import { parseTemplate, placeholderRoots } from "./placeholders";
 
-export const GRAPH_FORMAT = "flowplan.workflow";
+export const GRAPH_FORMAT = "unpause.workflow";
 export const GRAPH_VERSION = 1;
 export const GRAPH_LIMITS = { triggers: 10, nodes: 150, edges: 300, bytes: 1_000_000 } as const;
 
@@ -72,7 +72,7 @@ export type GraphIssue = { level: "error" | "warning"; code: string; nodeId?: st
 export function parseGraph(input: unknown): WorkflowGraph {
   const version = (input as { version?: unknown } | null)?.version;
   if (typeof version === "number" && version > GRAPH_VERSION)
-    throw new Error("Dieser Workflow stammt aus einer neueren Flowplan-Version.");
+    throw new Error("Dieser Workflow stammt aus einer neueren Unpause-Version.");
   return workflowGraphSchema.parse(input);
 }
 

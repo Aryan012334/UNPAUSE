@@ -1,6 +1,6 @@
 # Load test
 
-Finds out how many active people one Flowplan instance (one Node process,
+Finds out how many active people one Unpause instance (one Node process,
 SQLite in WAL mode) serves before it slows down, and what runs out
 first. Plain Node: `fetch`, `worker_threads`, and `yjs` from the project's
 own dependencies. Nothing to install.
@@ -15,7 +15,7 @@ own dependencies. Nothing to install.
 
 - `serve.mjs` starts the production build the way the Docker image does
   (`node server.js` from `.next/standalone`) with an empty data directory,
-  `FLOWPLAN_METRICS_TOKEN` and `FLOWPLAN_METRICS_LOOP=1`.
+  `UNPAUSE_METRICS_TOKEN` and `UNPAUSE_METRICS_LOOP=1`.
 - `seed.mjs` fills the instance: the first account (admin) creates spaces,
   documents with a few KB of text, a task database with views that filter
   and sort, and a few thousand records (one `rows.import`, like the CSV
@@ -86,19 +86,19 @@ be switched off – a 429 in the output means a limit did kick in.
 
 ```sh
 npm run build
-node scripts/loadtest/serve.mjs --work /tmp/flowplan-lt --port 3497 &
-node scripts/loadtest/seed.mjs --url http://127.0.0.1:3497 --data /tmp/flowplan-lt/data --out /tmp/lt-seed.json
+node scripts/loadtest/serve.mjs --work /tmp/unpause-lt --port 3497 &
+node scripts/loadtest/seed.mjs --url http://127.0.0.1:3497 --data /tmp/unpause-lt/data --out /tmp/lt-seed.json
 node scripts/loadtest/run.mjs --seed /tmp/lt-seed.json --probe 20 --workers 1 --out /tmp/lt-probe.json
 node scripts/loadtest/run.mjs --seed /tmp/lt-seed.json \
   --metrics-token loadtest-metrics-token-0123456789 \
-  --data /tmp/flowplan-lt/data --pid "$(cat /tmp/flowplan-lt/server.pid)" \
+  --data /tmp/unpause-lt/data --pid "$(cat /tmp/unpause-lt/server.pid)" \
   --steps 5,10,20,30,40,60,100 --duration 60 --out /tmp/lt-result.json
-kill -INT "$(cat /tmp/flowplan-lt/server.pid)"; rm -rf /tmp/flowplan-lt
+kill -INT "$(cat /tmp/unpause-lt/server.pid)"; rm -rf /tmp/unpause-lt
 ```
 
 Against another instance (e.g. a container on your hardware): start it with
-an empty data directory and `FLOWPLAN_METRICS_TOKEN=<16+ chars>` and
-`FLOWPLAN_METRICS_LOOP=1`, run `seed.mjs` where it can open the data
+an empty data directory and `UNPAUSE_METRICS_TOKEN=<16+ chars>` and
+`UNPAUSE_METRICS_LOOP=1`, run `seed.mjs` where it can open the data
 directory (`docker exec`, or the mounted volume on the host), and point
 `run.mjs` at the seed file. `--data` and `--pid` are optional (file sizes
 and CPU from `/proc`; without them CPU and sizes come from the metrics
@@ -117,10 +117,10 @@ Seeder options: `--users` (400), `--docs` (300), `--records` (3000),
 that every task links to – the related data of a database open). The
 larger seed of #383: `--docs 2000 --records 5000 --related`.
 
-## Several processes on one host (FLOWPLAN_PROCESSES)
+## Several processes on one host (UNPAUSE_PROCESSES)
 
 `serve.mjs --processes N` (or `auto`) starts the build behind
-`scripts/processes.mjs` as the image does with `FLOWPLAN_PROCESSES=N`;
+`scripts/processes.mjs` as the image does with `UNPAUSE_PROCESSES=N`;
 `server.pid` is then the supervisor's and `run.mjs --pid` adds up the CPU
 and memory of its child processes. `--balance os` lets the kernel hand out
 the connections. For interleaved comparisons, seed once, stop the server,

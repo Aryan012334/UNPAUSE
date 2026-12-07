@@ -15,7 +15,7 @@ async function person(browser: Browser, info: TestInfo) {
     hasTouch,
     locale: "de-DE",
     extraHTTPHeaders: { "Accept-Language": "de-DE,de;q=0.9" },
-    storageState: { cookies: [], origins: [{ origin: new URL(origin).origin, localStorage: [{ name: "flowplan-offline-offer", value: "never" }] }] },
+    storageState: { cookies: [], origins: [{ origin: new URL(origin).origin, localStorage: [{ name: "unpause-offline-offer", value: "never" }] }] },
   });
   const page = await context.newPage();
   await page.request.post("/api/auth/demo", { headers: { origin } });

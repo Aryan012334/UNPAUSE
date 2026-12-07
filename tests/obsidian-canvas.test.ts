@@ -6,7 +6,7 @@ import assert from "node:assert/strict";
 import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-process.env.FLOWPLAN_DATA_DIR = mkdtempSync(join(tmpdir(), "flowplan-canvas-"));
+process.env.UNPAUSE_DATA_DIR = mkdtempSync(join(tmpdir(), "unpause-canvas-"));
 const { parseObsidian } = await import("../lib/importers/obsidian");
 const { canvasBoard, canvasText, readCanvas } = await import("../lib/importers/obsidian-canvas");
 const { BOARD_IMPORT_LIMITS } = await import("../lib/whiteboard-import");

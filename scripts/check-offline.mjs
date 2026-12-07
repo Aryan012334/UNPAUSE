@@ -16,7 +16,7 @@ if (!existsSync(join(root, ".next/standalone/server.js"))) {
   );
   process.exit(1);
 }
-const work = mkdtempSync(join(tmpdir(), "flowplan-offline-"));
+const work = mkdtempSync(join(tmpdir(), "unpause-offline-"));
 const app = join(work, "app"),
   data = join(work, "data");
 cpSync(join(root, ".next/standalone"), app, { recursive: true });
@@ -38,7 +38,7 @@ const server = spawn(process.execPath, ["server.js"], {
     NODE_ENV: "production",
     PORT: String(port),
     HOSTNAME: "127.0.0.1",
-    FLOWPLAN_DATA_DIR: data,
+    UNPAUSE_DATA_DIR: data,
     APP_URL: origin,
     NEXT_TELEMETRY_DISABLED: "1",
   },
@@ -58,7 +58,7 @@ try {
   }
   if (!up) throw new Error(`Server startete nicht:\n${log}`);
   // Session inserted directly, as OIDC is not configured for this check.
-  const db = new DatabaseSync(join(data, "flowplan.sqlite"));
+  const db = new DatabaseSync(join(data, "unpause.sqlite"));
   const uid = randomUUID(),
     token = randomBytes(32).toString("hex");
   db.prepare("INSERT INTO users(id,subject,name,email) VALUES(?,?,?,?)").run(
@@ -78,7 +78,7 @@ try {
   db.close();
   const headers = {
     origin,
-    cookie: `flowplan_session=${token}`,
+    cookie: `unpause_session=${token}`,
     "content-type": "application/json",
   };
   const post = async (body) =>
@@ -104,7 +104,7 @@ try {
     title: "Reiseplan",
   });
   const html = "<p>Zug um 8 Uhr ab Hauptbahnhof</p>";
-  const syncDb = new DatabaseSync(join(data, "flowplan.sqlite"));
+  const syncDb = new DatabaseSync(join(data, "unpause.sqlite"));
   syncDb
     .prepare("UPDATE documents SET html=?,state=NULL WHERE page_id=?")
     .run(html, doc.id);
@@ -126,7 +126,7 @@ try {
   // The check reads German texts; without a locale the app speaks English.
   const context = await browser.newContext({ locale: "de-DE" });
   await context.addCookies([
-    { name: "flowplan_session", value: token, url: origin, httpOnly: true },
+    { name: "unpause_session", value: token, url: origin, httpOnly: true },
   ]);
   const page = await context.newPage();
   await page.goto(`${origin}/?w=${workspace.id}#settings/devices`);
@@ -189,7 +189,7 @@ try {
   const keys = await page.evaluate(() => caches.keys());
   check(
     "Offline-Kopien entfernt",
-    !keys.includes("flowplan-data-v1"),
+    !keys.includes("unpause-data-v1"),
     keys.join(", "),
   );
   await offline(true);

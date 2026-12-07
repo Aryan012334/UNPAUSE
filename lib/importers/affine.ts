@@ -88,7 +88,7 @@ export function safeHref(url: unknown, docLink?: (docId: string) => string | nul
 
 // AFFiNE colour variables of texts ("var(--affine-text-highlight-
 // foreground-red)") and highlights ("var(--affine-text-highlight-red)") in
-// Flowplan's palettes (lib/text-marks.ts).
+// Unpause's palettes (lib/text-marks.ts).
 const TEXT_COLORS: Record<string, string> = {
   grey: "#8b8a92", gray: "#8b8a92", brown: "#b5703c", orange: "#ec6c0e", yellow: "#d9a400", green: "#2f9e44",
   teal: "#2f9e44", blue: "#1c7ed6", purple: "#8f4ad9", magenta: "#d6336c", pink: "#d6336c", red: "#e03131",
@@ -112,7 +112,7 @@ const dbTitle = () => ct("Datenbank", "Database");
 // cards carry params {mode, blockIds, elementIds}, app links
 // "?blockIds=…". The blocks keep their AFFiNE id as data-block-id; the
 // writer (lib/importers/write.ts, lib/import-anchors.ts) gives them
-// Flowplan ids and turns such links into block links. Element ids name
+// Unpause ids and turns such links into block links. Element ids name
 // shapes of the canvas: those lead to the document.
 const AFFINE_ID = /^[A-Za-z0-9_-]{1,64}$/;
 export function affineParamsAnchor(params: unknown): string | null {
@@ -294,7 +294,7 @@ function renderBlock(block: ABlock, ctx: Ctx, depth: number): string {
       return "<hr>";
     case "affine:callout": {
       const icon = p.icon as { type?: unknown; unicode?: unknown } | undefined;
-      // An emoji Flowplan takes as a symbol becomes the callout's own one.
+      // An emoji Unpause takes as a symbol becomes the callout's own one.
       const symbol = calloutIcon(icon?.unicode);
       const emoji = !symbol && icon && typeof icon.unicode === "string" ? `${esc(icon.unicode.slice(0, 16))} ` : "";
       const own = inline(p.text, ctx);

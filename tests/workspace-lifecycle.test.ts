@@ -11,8 +11,8 @@ import {
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { Identity, Space, Page } from "../lib/types";
-process.env.FLOWPLAN_DATA_DIR = mkdtempSync(
-  join(tmpdir(), "flowplan-lifecycle-"),
+process.env.UNPAUSE_DATA_DIR = mkdtempSync(
+  join(tmpdir(), "unpause-lifecycle-"),
 );
 const { one, all, run, id, transaction } = await import("../lib/db");
 const { command, bootstrap, pageData, database, rows } =
@@ -100,9 +100,9 @@ async function spaceAction(
 }
 async function file(pageId: string, actor: Identity) {
   const fid = id(),
-    path = join(process.env.FLOWPLAN_DATA_DIR!, "uploads", fid),
+    path = join(process.env.UNPAUSE_DATA_DIR!, "uploads", fid),
     bytes = Buffer.from("Unique upload " + fid);
-  mkdirSync(join(process.env.FLOWPLAN_DATA_DIR!, "uploads"), {
+  mkdirSync(join(process.env.UNPAUSE_DATA_DIR!, "uploads"), {
     recursive: true,
   });
   writeFileSync(path, bytes);
@@ -288,7 +288,7 @@ test("trashing a space revokes publications, guest links, forms and pending noti
   );
   assert.ok(existsSync(asset.path));
   const zip = await readZip(await exportArchive(f.owner, f.wid));
-  const manifest = JSON.parse(zip.get("flowplan.json")!.toString());
+  const manifest = JSON.parse(zip.get("unpause.json")!.toString());
   assert.equal(
     manifest.spaces.some((s: { id: string }) => s.id === sid),
     false,
@@ -683,7 +683,7 @@ test("failed physical upload cleanup is durable and retries after commit without
   const pending = Array.from({ length: 1001 }, () => ({ id: id(), path: "" }));
   await transaction(async () => {
     for (const item of pending) {
-      item.path = join(process.env.FLOWPLAN_DATA_DIR!, "uploads", item.id);
+      item.path = join(process.env.UNPAUSE_DATA_DIR!, "uploads", item.id);
       writeFileSync(item.path, "Queued test upload");
       await run("INSERT INTO pending_file_deletions VALUES(?)", item.id);
     }

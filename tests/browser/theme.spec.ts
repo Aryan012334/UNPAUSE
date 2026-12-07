@@ -36,5 +36,5 @@ test("the appearance follows the device unless light or dark is chosen", async (
   // Back to automatic: light again, like the device.
   await page.getByRole("radiogroup", { name: "Erscheinungsbild" }).getByText("Automatisch").click();
   await expect.poll(theme).toBe("light");
-  expect(await page.evaluate(() => localStorage.getItem("flowplan-theme"))).toBeNull();
+  expect(await page.evaluate(() => localStorage.getItem("unpause-theme"))).toBeNull();
 });

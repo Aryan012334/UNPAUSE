@@ -10,8 +10,8 @@ import { leaderDuty } from "./cluster/leader";
 const MAX_PDF_BYTES = 50 * 1024 * 1024,
   TIMEOUT = 30000;
 const runtime = globalThis as typeof globalThis & {
-  flowplanFileTextTimer?: ReturnType<typeof setInterval>;
-  flowplanFileTextBusy?: boolean;
+  unpauseFileTextTimer?: ReturnType<typeof setInterval>;
+  unpauseFileTextBusy?: boolean;
 };
 
 function withTimeout<T>(promise: Promise<T>, ms = TIMEOUT) {
@@ -26,7 +26,7 @@ function withTimeout<T>(promise: Promise<T>, ms = TIMEOUT) {
 
 const OCR_TIMEOUT = 180000,
   MAX_IMAGE_BYTES = 20 * 1024 * 1024;
-const ocrEnabled = () => process.env.FLOWPLAN_OCR !== "0";
+const ocrEnabled = () => process.env.UNPAUSE_OCR !== "0";
 const IMAGE_TYPES = ["image/png", "image/jpeg"];
 // Office and image types are listed for the query; names catch Office
 // files uploaded without a specific type.
@@ -35,7 +35,7 @@ const officeMimes = Object.keys(OFFICE_TYPES);
 async function extract(file: { id: string; name: string; mime: string }) {
   await ensureLocal(file.id);
   const path = resolve(
-    process.env.FLOWPLAN_DATA_DIR || "./data",
+    process.env.UNPAUSE_DATA_DIR || "./data",
     "uploads",
     file.id,
   );
@@ -119,21 +119,21 @@ export async function extractPendingFileTexts(limit = 5) {
 }
 
 export function startFileTextWorker() {
-  if (runtime.flowplanFileTextTimer) return;
+  if (runtime.unpauseFileTextTimer) return;
   const tick = () => leaderDuty("file-text", round);
   const round = async () => {
     // Cluster mode: the leader only (lib/cluster/leader.ts).
-    if (runtime.flowplanFileTextBusy) return;
-    runtime.flowplanFileTextBusy = true;
+    if (runtime.unpauseFileTextBusy) return;
+    runtime.unpauseFileTextBusy = true;
     try {
       while (await extractPendingFileTexts()) {}
     } catch (error) {
       console.error("PDF text extraction failed", error);
     } finally {
-      runtime.flowplanFileTextBusy = false;
+      runtime.unpauseFileTextBusy = false;
     }
   };
-  runtime.flowplanFileTextTimer = setInterval(() => void tick(), 10000);
-  runtime.flowplanFileTextTimer.unref();
+  runtime.unpauseFileTextTimer = setInterval(() => void tick(), 10000);
+  runtime.unpauseFileTextTimer.unref();
   void tick();
 }

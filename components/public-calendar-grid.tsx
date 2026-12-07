@@ -133,7 +133,7 @@ export function PublicCalendarGrid({
               setOver(null);
               const entry = entries.find(
                 (x) =>
-                  x.rowId === e.dataTransfer.getData("text/x-flowplan-row") &&
+                  x.rowId === e.dataTransfer.getData("text/x-unpause-row") &&
                   !x.occurrence,
               );
               if (entry) void move(entry, day);
@@ -152,7 +152,7 @@ export function PublicCalendarGrid({
                     href={e.href}
                     draggable={editable && !e.occurrence && !busy}
                     onDragStart={(event) =>
-                      event.dataTransfer.setData("text/x-flowplan-row", e.rowId)
+                      event.dataTransfer.setData("text/x-unpause-row", e.rowId)
                     }
                   >
                     {e.title}

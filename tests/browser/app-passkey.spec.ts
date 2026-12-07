@@ -4,12 +4,12 @@ import { join } from "node:path";
 
 // "Passkey hinzufügen" in the iPhone/iPad/Android app (lib/app-passkey.ts):
 // the page gets a one-time link and hands it to the app's bridge
-// (FlowplanApp.addPasskey); the app opens it in the system's sign-in sheet –
+// (UnpauseApp.addPasskey); the app opens it in the system's sign-in sheet –
 // here a second browser context without the app's cookies, with Chrome's
 // virtual authenticator. WebAuthn needs a host name: a server on
 // http://localhost (PASSKEY_BASE_URL), like local-auth.spec.ts.
 const setSignup = (on: boolean) => {
-  const db = new DatabaseSync(join(process.env.FLOWPLAN_DATA_DIR!, "flowplan.sqlite"));
+  const db = new DatabaseSync(join(process.env.UNPAUSE_DATA_DIR!, "unpause.sqlite"));
   db.exec("PRAGMA busy_timeout=5000;");
   db.prepare("INSERT INTO instance_settings(key,value) VALUES('allowSignup',?) ON CONFLICT(key) DO UPDATE SET value=excluded.value").run(JSON.stringify(on));
   db.prepare("INSERT OR IGNORE INTO users(id,subject,name,email) VALUES(?,?,?,?)").run("00000000-0000-4000-8000-0000000000aa", "seed:existing", "Bestehend", "existing@example.test");
@@ -22,30 +22,30 @@ const register = async (page: Page, email: string) => {
   await page.locator("input[name=password]").fill("ein-langes-passwort");
   await page.getByRole("button", { name: "Konto erstellen" }).click();
   await expect(page.getByLabel("Dokumentinhalt", { exact: true }).or(page.locator(".sidebar"))).toBeVisible({ timeout: 20_000 });
-  const intro = page.getByRole("dialog", { name: "Willkommen bei Flowplan" });
+  const intro = page.getByRole("dialog", { name: "Willkommen bei Unpause" });
   await intro.getByRole("button", { name: "Überspringen" }).click();
   await expect(intro).toBeHidden();
 };
-const IPHONE = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 FlowplanMobile/1.0.18";
+const IPHONE = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 UnpauseMobile/1.0.18";
 const SAFARI = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1";
 const STATE = "app-state-0123456789abcdef";
-const RETURN = `flowplan://passkey?state=${STATE}`;
+const RETURN = `unpause://passkey?state=${STATE}`;
 
 test("the app adds a passkey in the system's sign-in sheet", async ({ browser }, info) => {
   test.setTimeout(180_000);
   const base = process.env.PASSKEY_BASE_URL;
-  test.skip(!base || !process.env.FLOWPLAN_DATA_DIR, "Needs PASSKEY_BASE_URL (a server on http://localhost).");
+  test.skip(!base || !process.env.UNPAUSE_DATA_DIR, "Needs PASSKEY_BASE_URL (a server on http://localhost).");
   test.skip(info.project.name !== "desktop", "Virtual authenticator on desktop Chromium.");
 
   // The app's web view: the bridge with addPasskey (apps after 1.0.17).
   const app = await browser.newContext({ baseURL: base, userAgent: IPHONE });
   const links: string[] = [];
-  await app.exposeBinding("__flowplanAddPasskey", (_source, url: string) => void links.push(url));
+  await app.exposeBinding("__unpauseAddPasskey", (_source, url: string) => void links.push(url));
   await app.addInitScript(() => {
-    (window as unknown as { FlowplanApp: unknown }).FlowplanApp = Object.freeze({
+    (window as unknown as { UnpauseApp: unknown }).UnpauseApp = Object.freeze({
       platform: "ios",
       version: "1.0.18",
-      addPasskey: (url: string) => (window as unknown as { __flowplanAddPasskey: (url: string) => void }).__flowplanAddPasskey(String(url)),
+      addPasskey: (url: string) => (window as unknown as { __unpauseAddPasskey: (url: string) => void }).__unpauseAddPasskey(String(url)),
       openInBrowser: () => {},
     });
   });
@@ -89,7 +89,7 @@ test("the app adds a passkey in the system's sign-in sheet", async ({ browser },
     await expect(sheet.getByRole("link", { name: "Zurück zur App" })).toHaveAttribute("href", `${RETURN}&status=added`);
 
     // The app reports back; the page reloads its list.
-    await page.evaluate(() => window.dispatchEvent(new CustomEvent("flowplan:passkey", { detail: { status: "added" } })));
+    await page.evaluate(() => window.dispatchEvent(new CustomEvent("unpause:passkey", { detail: { status: "added" } })));
     await expect(page.getByRole("status").filter({ hasText: "Passkey angelegt" })).toBeVisible();
     await expect(page.locator(".passkey-list li")).toHaveCount(1);
     await expect(page.locator(".passkey-list li")).toContainText("Passkey · iPhone");
@@ -104,7 +104,7 @@ test("the app adds a passkey in the system's sign-in sheet", async ({ browser },
     // A cancelled sheet: the page frees the button and shows nothing wrong.
     await page.getByRole("button", { name: "Passkey hinzufügen" }).click();
     await expect.poll(() => links.length).toBe(2);
-    await page.evaluate(() => window.dispatchEvent(new CustomEvent("flowplan:passkey", { detail: { status: "cancelled" } })));
+    await page.evaluate(() => window.dispatchEvent(new CustomEvent("unpause:passkey", { detail: { status: "cancelled" } })));
     await expect(page.getByRole("button", { name: "Passkey hinzufügen" })).toBeEnabled();
     await expect(page.locator(".save-state.error")).toHaveCount(0);
     await expect(page.locator(".passkey-list li")).toHaveCount(1);
@@ -112,7 +112,7 @@ test("the app adds a passkey in the system's sign-in sheet", async ({ browser },
     // An older app (no addPasskey) keeps the way through the browser.
     const older = await browser.newContext({ baseURL: base, userAgent: IPHONE, storageState: await app.storageState() });
     await older.addInitScript(() => {
-      (window as unknown as { FlowplanApp: unknown }).FlowplanApp = Object.freeze({ platform: "ios", version: "1.0.17", openInBrowser: () => {} });
+      (window as unknown as { UnpauseApp: unknown }).UnpauseApp = Object.freeze({ platform: "ios", version: "1.0.17", openInBrowser: () => {} });
     });
     const olderPage = await older.newPage();
     await olderPage.goto("/#settings/account/passkeys");
@@ -126,22 +126,22 @@ test("the app adds a passkey in the system's sign-in sheet", async ({ browser },
   }
 });
 
-// The desktop app on a Mac (FlowplanDesktop.addPasskeyInBrowser): the link
+// The desktop app on a Mac (UnpauseDesktop.addPasskeyInBrowser): the link
 // opens in the default browser without a callback – the passkey goes to the
 // iCloud Keychain – and the window asks the instance until it is there.
 test("the desktop app adds a passkey in the default browser", async ({ browser }, info) => {
   test.setTimeout(180_000);
   const base = process.env.PASSKEY_BASE_URL;
-  test.skip(!base || !process.env.FLOWPLAN_DATA_DIR, "Needs PASSKEY_BASE_URL (a server on http://localhost).");
+  test.skip(!base || !process.env.UNPAUSE_DATA_DIR, "Needs PASSKEY_BASE_URL (a server on http://localhost).");
   test.skip(info.project.name !== "desktop", "Virtual authenticator on desktop Chromium.");
-  const MAC_APP = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0 Electron/45.0.0 Safari/537.36 FlowplanDesktop/1.3.12";
+  const MAC_APP = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0 Electron/45.0.0 Safari/537.36 UnpauseDesktop/1.3.12";
   const MAC_SAFARI = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Safari/605.1.15";
   const desktop = await browser.newContext({ baseURL: base, userAgent: MAC_APP });
   const links: string[] = [];
-  await desktop.exposeBinding("__flowplanPasskeyLink", (_source, url: string) => void links.push(url));
+  await desktop.exposeBinding("__unpausePasskeyLink", (_source, url: string) => void links.push(url));
   await desktop.addInitScript(() => {
-    const open = (url: string) => (window as unknown as { __flowplanPasskeyLink: (url: string) => Promise<void> }).__flowplanPasskeyLink(String(url)).then(() => true);
-    (window as unknown as { FlowplanDesktop: unknown }).FlowplanDesktop = Object.freeze({ platform: "desktop", version: "1.3.12", passkeys: "window", addPasskeyInBrowser: open });
+    const open = (url: string) => (window as unknown as { __unpausePasskeyLink: (url: string) => Promise<void> }).__unpausePasskeyLink(String(url)).then(() => true);
+    (window as unknown as { UnpauseDesktop: unknown }).UnpauseDesktop = Object.freeze({ platform: "desktop", version: "1.3.12", passkeys: "window", addPasskeyInBrowser: open });
   });
   const page = await desktop.newPage();
   const browserContext = await browser.newContext({ baseURL: base, userAgent: MAC_SAFARI });

@@ -36,9 +36,9 @@ export const MAX_AGE = 5 * 60_000;
 const MAX_ENTRIES = 5000;
 
 type Entry = { etag: string; tables: string[]; stamp: number; at: number; until: number; epoch: number; dataVersion: number };
-const holder = globalThis as { flowplanKeptAnswers?: Map<string, Entry>; flowplanKeptStats?: { hits: number; misses: number } };
-const entries = (holder.flowplanKeptAnswers ??= new Map());
-const stats = (holder.flowplanKeptStats ??= { hits: 0, misses: 0 });
+const holder = globalThis as { unpauseKeptAnswers?: Map<string, Entry>; unpauseKeptStats?: { hits: number; misses: number } };
+const entries = (holder.unpauseKeptAnswers ??= new Map());
+const stats = (holder.unpauseKeptStats ??= { hits: 0, misses: 0 });
 
 const sqlite = () => database().backend === "sqlite";
 // A quarter of an hour: the day changes for every time zone on such a

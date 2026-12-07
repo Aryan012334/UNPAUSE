@@ -23,7 +23,7 @@ const MAX_REDIRECTS = 3;
 // Kept from an answer's headers (no cookies, no auth).
 const ANSWER_HEADERS = new Set(["content-type", "content-length", "date", "etag", "last-modified", "location", "retry-after", "x-request-id", "x-ratelimit-limit", "x-ratelimit-remaining", "x-ratelimit-reset"]);
 // Headers a node may not set itself.
-export const RESERVED_HEADERS = new Set(["host", "content-length", "connection", "transfer-encoding", "cookie", "user-agent", "idempotency-key", "expect", "upgrade", "te", "trailer", "proxy-authorization", "keep-alive", "x-flowplan-depth"]);
+export const RESERVED_HEADERS = new Set(["host", "content-length", "connection", "transfer-encoding", "cookie", "user-agent", "idempotency-key", "expect", "upgrade", "te", "trailer", "proxy-authorization", "keep-alive", "x-unpause-depth"]);
 const HEADER_NAME = /^[A-Za-z0-9!#$%&'*+.^_`|~-]{1,100}$/;
 
 type Credential = { kind: string; host: string; secret: Record<string, string> };
@@ -165,11 +165,11 @@ export const httpRequest: NodeImpl = async (ctx) => {
   if (credential && credential.host !== host) throw new StepError(`Diese Zugangsdaten gelten nur für ${credential.host}.`, "permission");
   // Load on others (§9.10): 60 a minute per workflow, 120 per host on the instance.
   if (!allow(`wf-http:${ctx.run.pageId}`, 60, 60_000) || !allow(`wf-http-host:${host}`, 120, 60_000)) throw new StepError("Zu viele HTTP-Anfragen in der letzten Minute.", "transient", 30_000);
-  const base: Record<string, string> = { "user-agent": "Flowplan-Workflow/1.0", "idempotency-key": `${ctx.run.id}:${ctx.node.id}:${ctx.iteration}`, accept: "application/json, text/*;q=0.9, */*;q=0.5" };
+  const base: Record<string, string> = { "user-agent": "Unpause-Workflow/1.0", "idempotency-key": `${ctx.run.id}:${ctx.node.id}:${ctx.iteration}`, accept: "application/json, text/*;q=0.9, */*;q=0.5" };
   // A call to this instance's own webhooks carries the cascade depth, so a
   // workflow calling itself stops at the depth limit (§8.8).
   try {
-    if (url.origin === new URL(appUrl()).origin) base["x-flowplan-depth"] = String(ctx.run.depth + 1);
+    if (url.origin === new URL(appUrl()).origin) base["x-unpause-depth"] = String(ctx.run.depth + 1);
   } catch {}
   const secrets = secretValues(credential);
   let current = url;

@@ -10,7 +10,7 @@ keepInstanceAi();
 // prompt names the Markdown tasks ("- [ ] …") and allows another block type,
 // and the answer's tasks become task items: with the server's AI (a mock
 // OpenAI-compatible provider), with the on-device AI (a stubbed
-// window.FlowplanApp.ai writing checkboxes as "☐ …"), and "Umwandeln in →
+// window.UnpauseApp.ai writing checkboxes as "☐ …"), and "Umwandeln in →
 // Aufgaben" without any AI request.
 
 const origin = process.env.TEST_BASE_URL || "http://127.0.0.1:3000";
@@ -40,7 +40,7 @@ async function startMock(answer: string): Promise<Mock> {
 async function stubDevice(page: Page, answer: string) {
   await page.addInitScript((answer: string) => {
     (window as unknown as Record<string, unknown>).__devicePrompts = [];
-    (window as unknown as Record<string, unknown>).FlowplanApp = {
+    (window as unknown as Record<string, unknown>).UnpauseApp = {
       platform: "ios",
       version: "test",
       ai: {
@@ -107,7 +107,7 @@ async function expectTasks(editor: ReturnType<Page["locator"]>) {
 }
 
 test("server AI: “ändern zu aufgaben zum abhaken” on a list – preview and Ersetzen give task items", async ({ page }, info) => {
-  test.skip(!process.env.FLOWPLAN_DATA_DIR, "Needs the isolated test data directory");
+  test.skip(!process.env.UNPAUSE_DATA_DIR, "Needs the isolated test data directory");
   test.skip(info.project.name === "mobile", "Desktop run (⌘J)");
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));

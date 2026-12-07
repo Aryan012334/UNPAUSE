@@ -27,7 +27,7 @@ async function openDrawer(page: Page) {
 
 test("on phones the less used places open from Mehr as a labelled list", async ({ browser }, info) => {
   test.skip(info.project.name !== "mobile", "The drawer is the phone layout's.");
-  test.skip(!process.env.FLOWPLAN_DATA_DIR, "FLOWPLAN_DATA_DIR of the test server is required.");
+  test.skip(!process.env.UNPAUSE_DATA_DIR, "UNPAUSE_DATA_DIR of the test server is required.");
   // A member: the demo account administers a development instance.
   const { context, page } = await sessionPage(browser, info, []);
   try {
@@ -109,10 +109,10 @@ test("on phones the less used places open from Mehr as a labelled list", async (
   await sidebar(page).locator(".workspace-switch").tap();
   const menu = page.getByRole("menu");
   const account = menu.getByRole("group", { name: "Konto" });
-  await expect(account.getByRole("menuitem")).toHaveText(["Dunkles Design", "Über Flowplan", "Was ist neu"]);
+  await expect(account.getByRole("menuitem")).toHaveText(["Dunkles Design", "Über Unpause", "Was ist neu"]);
   await expect(menu.getByRole("menuitem").last()).toHaveText("Abmelden");
   for (const entry of await account.getByRole("menuitem").all()) await expect(entry).toBeInViewport();
-  await account.getByRole("menuitem", { name: "Über Flowplan" }).tap();
+  await account.getByRole("menuitem", { name: "Über Unpause" }).tap();
   await expect(page).toHaveURL(/#settings\/about$/);
   } finally {
     await context.close();
@@ -149,7 +149,7 @@ test("a narrow window with a mouse keeps Mehr below the list", async ({ page }, 
 
 // A session with these groups, made directly in the test server's database.
 async function sessionPage(browser: Browser, info: TestInfo, groups: string[]) {
-  const db = new DatabaseSync(join(process.env.FLOWPLAN_DATA_DIR!, "flowplan.sqlite"));
+  const db = new DatabaseSync(join(process.env.UNPAUSE_DATA_DIR!, "unpause.sqlite"));
   db.exec("PRAGMA foreign_keys=ON; PRAGMA busy_timeout=5000;");
   const uid = randomUUID(),
     token = randomBytes(32).toString("hex");
@@ -170,7 +170,7 @@ async function sessionPage(browser: Browser, info: TestInfo, groups: string[]) {
   const context = await browser.newContext(
     info.project.name === "mobile" ? { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true } : {},
   );
-  await context.addCookies([{ name: "flowplan_session", value: token, url: origin, httpOnly: true, sameSite: "Lax" }]);
+  await context.addCookies([{ name: "unpause_session", value: token, url: origin, httpOnly: true, sameSite: "Lax" }]);
   return { context, page: await context.newPage() };
 }
 
@@ -178,8 +178,8 @@ async function sessionPage(browser: Browser, info: TestInfo, groups: string[]) {
 // Einstellungen, whose start page shows it to admins.
 test("administrators find the instance in Einstellungen behind Mehr", async ({ browser }, info) => {
   test.skip(info.project.name !== "mobile", "The drawer is the phone layout's.");
-  test.skip(!process.env.FLOWPLAN_DATA_DIR, "FLOWPLAN_DATA_DIR of the test server is required.");
-  const { context, page } = await sessionPage(browser, info, ["flowplan-admins"]);
+  test.skip(!process.env.UNPAUSE_DATA_DIR, "UNPAUSE_DATA_DIR of the test server is required.");
+  const { context, page } = await sessionPage(browser, info, ["unpause-admins"]);
   try {
     await page.goto(`${origin}/#home`);
     await openDrawer(page);

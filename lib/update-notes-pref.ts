@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 // "Neuigkeiten nach Updates" (#223, Settings → Appearance & language): after
-// the server was updated, the "Neu in Flowplan" dialog lists what changed
+// the server was updated, the "Neu in Unpause" dialog lists what changed
 // since the version the person last saw (components/whats-new.tsx).
 //   all      – every version with curated notes (the default)
 //   breaking – only when one of the skipped versions has breaking changes,

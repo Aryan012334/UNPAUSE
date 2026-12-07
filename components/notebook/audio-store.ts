@@ -23,7 +23,7 @@ export type StoredSession = {
   state: "recording" | "stopped";
 };
 
-const DB = "flowplan-notebook-audio";
+const DB = "unpause-notebook-audio";
 const SESSIONS = "sessions";
 const CHUNKS = "chunks";
 

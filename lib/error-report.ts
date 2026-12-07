@@ -6,7 +6,7 @@
 import type { CallerRole } from "./request-context";
 
 export type ErrorKind = "request" | "worker" | "job";
-// One stack frame in Flowplan's code: the source file when the build's
+// One stack frame in Unpause's code: the source file when the build's
 // source map was found (`mapped`), else the compiled file.
 export type StackFrame = { fn: string; file: string; line: number; column: number; mapped: boolean };
 // `stopping`: the instance was shutting down when it happened (a 503 then
@@ -76,7 +76,7 @@ export function issueReport(g: Pick<ErrorGroupView, "kind" | "route" | "action" 
     `Count: ${g.count} (first ${iso(g.firstSeen)}, last ${iso(g.lastSeen)})`,
     ...(versions.length ? [`Version: ${versions.join(", ")}`] : []),
     "",
-    "Stack (Flowplan's code):",
+    "Stack (Unpause's code):",
     ...(g.frames.length ? g.frames.map((f) => `  at ${frameText(f)}${f.mapped ? "" : " [compiled]"}`) : ["  (none)"]),
     "",
     "Recent occurrences:",
@@ -88,7 +88,7 @@ export function issueReport(g: Pick<ErrorGroupView, "kind" | "route" | "action" 
 /* ---------- The build-independent signature and the public report ---------- */
 
 // The repository issues go to (.github/ISSUE_TEMPLATE/bug_report.yml).
-export const ISSUE_REPOSITORY = "yannicschuller/flowplan";
+export const ISSUE_REPOSITORY = "Aryan012334/UNPAUSE";
 export const isErrorSignature = (value: unknown): value is string => typeof value === "string" && /^fp-err-v1-[0-9a-f]{16}$/.test(value);
 
 // Words that are hosts: a known top-level or internal suffix, or a port
@@ -215,7 +215,7 @@ export function publicReport(
 const whereLine = (r: PublicErrorReport) => `${r.route}${r.action ? ` · ${r.action}` : ""}`;
 const kindNote = (r: PublicErrorReport) => (r.kind === "worker" ? " (background worker)" : r.kind === "job" ? " (background job)" : "");
 const versionLine = (r: PublicErrorReport) => `${r.version || "unknown"}${r.commit ? ` (commit ${r.commit})` : ""}`;
-const stackLines = (frames: string[]) => ["Stack (Flowplan's code):", ...(frames.length ? frames.map((f) => `  at ${f}`) : ["  (none)"])];
+const stackLines = (frames: string[]) => ["Stack (Unpause's code):", ...(frames.length ? frames.map((f) => `  at ${f}`) : ["  (none)"])];
 
 // The fields of .github/ISSUE_TEMPLATE/bug_report.yml the issue is filled
 // with (by their ids), and its title.
@@ -225,7 +225,7 @@ function issueFields(r: PublicErrorReport, frames: string[], message: string): G
   const recent = r.inRange !== r.count ? ` (${r.inRange}${r.rangeLabel ? ` in ${r.rangeLabel}` : " recently"})` : "";
   return {
     what: [
-      `The error monitoring of a Flowplan instance recorded this server error (status ${r.status}) ${r.count} ${r.count === 1 ? "time" : "times"} between ${r.firstSeen} and ${r.lastSeen}${recent}.`,
+      `The error monitoring of a Unpause instance recorded this server error (status ${r.status}) ${r.count} ${r.count === 1 ? "time" : "times"} between ${r.firstSeen} and ${r.lastSeen}${recent}.`,
       "",
       `**${r.name}**${message ? `: ${message}` : ""}`,
       "",
@@ -238,7 +238,7 @@ function issueFields(r: PublicErrorReport, frames: string[], message: string): G
     expected: "No server error.",
     // The template's "Installation details" (#630): what the error report
     // knows of the server – the version and commit, no instance details.
-    diagnostics: `Flowplan ${versionLine(r)}`,
+    diagnostics: `Unpause ${versionLine(r)}`,
     logs: stackLines(frames).join("\n"),
   };
 }

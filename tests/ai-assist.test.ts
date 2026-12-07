@@ -10,10 +10,10 @@ import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
-process.env.FLOWPLAN_DATA_DIR = mkdtempSync(join(tmpdir(), "flowplan-ai-assist-"));
-process.env.APP_URL = "https://flowplan.example.test";
-delete process.env.FLOWPLAN_ENCRYPTION_KEY;
-delete process.env.FLOWPLAN_AI;
+process.env.UNPAUSE_DATA_DIR = mkdtempSync(join(tmpdir(), "unpause-ai-assist-"));
+process.env.APP_URL = "https://unpause.example.test";
+delete process.env.UNPAUSE_ENCRYPTION_KEY;
+delete process.env.UNPAUSE_AI;
 const { run, one, id } = await import("../lib/db");
 const { createWorkspace, createPage } = await import("../lib/seed");
 const { identityFromToken } = await import("../lib/auth");
@@ -403,14 +403,14 @@ test("summaries: a page, a record, a database view – only what the AI may read
   // private record of another person stays out even when sent.
   const view = await summarize(ben, { pageId: tasks, rowIds: [rowB, rowPrivate] });
   await view.text();
-  assert.equal(view.headers.get("X-Flowplan-AI-Included"), "1");
-  assert.equal(view.headers.get("X-Flowplan-AI-Total"), "1");
+  assert.equal(view.headers.get("X-Unpause-AI-Included"), "1");
+  assert.equal(view.headers.get("X-Unpause-AI-Total"), "1");
   assert.match(asked[2].user, /### Release vorbereiten/);
   assert.ok(!asked[2].user.includes("Login reparieren") && !asked[2].user.includes("PRIVATER-EINTRAG"));
   // The whole database for its owner: all three, in order.
   const everything = await summarize(admin, { pageId: tasks });
   await everything.text();
-  assert.equal(everything.headers.get("X-Flowplan-AI-Included"), "3");
+  assert.equal(everything.headers.get("X-Unpause-AI-Included"), "3");
   // A transcript.
   await (await summarize(ben, { text: "Ähm, wir müssen morgen die Folien machen und das Budget klären." })).text();
   assert.match(asked.at(-1)!.system, /voice note/);
@@ -428,7 +428,7 @@ test("summaries of long pages go through map-reduce within the size limits", asy
   await document(long, Array.from({ length: 40 }, (_, i) => `<h2>Teil ${i}</h2><p>${"Wir besprechen die Planung für das nächste Quartal. ".repeat(12)}</p>`).join(""));
   const response = await summarize(lia, { pageId: long });
   await response.text();
-  const parts = Number(response.headers.get("X-Flowplan-AI-Parts"));
+  const parts = Number(response.headers.get("X-Unpause-AI-Parts"));
   assert.ok(parts >= 2, String(parts));
   assert.equal(asked.filter((a) => a.system.startsWith("You condense part")).length, parts);
   assert.match(asked.at(-1)!.system, /summaries of the consecutive parts/);

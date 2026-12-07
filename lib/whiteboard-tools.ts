@@ -339,7 +339,7 @@ export function strokeHit(item: Pick<WhiteboardItem, "x" | "y" | "w" | "h" | "po
 // A paste puts the items back only while that copy is still what the system
 // clipboard holds; anything copied elsewhere since (an image, text, Mermaid)
 // is pasted as such.
-export const BOARD_CLIPBOARD_TYPE = "application/x-flowplan-whiteboard";
+export const BOARD_CLIPBOARD_TYPE = "application/x-unpause-whiteboard";
 export type BoardCopy = { token: string; text: string };
 export function boardCopyText(items: Pick<WhiteboardItem, "text">[]) {
   return items

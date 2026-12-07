@@ -8,7 +8,7 @@
 //
 // Reading: the app runs as the same user as Litestream, so
 // /proc/<pid>/status (VmRSS) is readable. The PID comes from the entrypoint
-// (pid= in <data>/.flowplan-replicating on the exec path, where Litestream
+// (pid= in <data>/.unpause-replicating on the exec path, where Litestream
 // keeps the entrypoint's PID) and is checked against /proc/<pid>/comm;
 // otherwise /proc/*/comm is scanned for "litestream" (the supervised path,
 // whose Litestream may have been restarted). Only /proc is read – cheap

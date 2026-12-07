@@ -1,6 +1,6 @@
 // The workflow engine (docs/specs/workflows.md §8): runs, their steps, and
 // how one step runs – the effect and the step's end in one transaction,
-// fenced by the lease token (exactly once for everything inside Flowplan's
+// fenced by the lease token (exactly once for everything inside Unpause's
 // database, §8.5), successors queued in the same transaction (idempotent
 // through UNIQUE(run_id,node_id,iteration,via)), the run finished when no
 // step is open any more. Retries with backoff for transient errors; the
@@ -29,8 +29,8 @@ import { pauseWorkflow } from "./store";
 import { wakeAfterCommit } from "./queue";
 import { checkFailureRate, noteLimit, noteRunFailed } from "./notices";
 
-// The lease of a claimed step (§8.3); FLOWPLAN_WORKFLOW_LEASE_MS shortens it for tests.
-export const LEASE_MS = Number(process.env.FLOWPLAN_WORKFLOW_LEASE_MS) || 2 * 60_000;
+// The lease of a claimed step (§8.3); UNPAUSE_WORKFLOW_LEASE_MS shortens it for tests.
+export const LEASE_MS = Number(process.env.UNPAUSE_WORKFLOW_LEASE_MS) || 2 * 60_000;
 const OUTPUT_LIMIT = 256 * 1024;
 const OPEN = "('queued','running','waiting')";
 

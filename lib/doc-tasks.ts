@@ -616,9 +616,9 @@ export async function backfillDocTasks() {
     await index(doc, doc.row_id, doc.state, doc.html);
   await run("INSERT INTO instance_state(key,value) VALUES('doc_tasks_indexed','1') ON CONFLICT(key) DO UPDATE SET value=excluded.value");
 }
-const runtime = globalThis as typeof globalThis & { flowplanTaskTimer?: ReturnType<typeof setInterval> };
+const runtime = globalThis as typeof globalThis & { unpauseTaskTimer?: ReturnType<typeof setInterval> };
 export async function startTaskWorker(onFired: () => void) {
-  if (runtime.flowplanTaskTimer) return;
+  if (runtime.unpauseTaskTimer) return;
   try {
     await backfillDocTasks();
   } catch (error) {
@@ -634,8 +634,8 @@ export async function startTaskWorker(onFired: () => void) {
       console.error("Aufgaben-Erinnerungen fehlgeschlagen", error);
     }
   });
-  runtime.flowplanTaskTimer = setInterval(tick, 5 * 60_000);
-  runtime.flowplanTaskTimer.unref();
+  runtime.unpauseTaskTimer = setInterval(tick, 5 * 60_000);
+  runtime.unpauseTaskTimer.unref();
   await tick();
 }
 

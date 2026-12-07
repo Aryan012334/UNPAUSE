@@ -14,7 +14,7 @@ import type { AddressInfo } from "node:net";
 import * as Y from "yjs";
 import sharp from "sharp";
 import type { Identity } from "../lib/types";
-process.env.FLOWPLAN_DATA_DIR = mkdtempSync(join(tmpdir(), "flowplan-link-pictures-"));
+process.env.UNPAUSE_DATA_DIR = mkdtempSync(join(tmpdir(), "unpause-link-pictures-"));
 const { one, all, run, id } = await import("../lib/db");
 const { createWorkspace } = await import("../lib/seed");
 const { command } = await import("../lib/api");

@@ -8,8 +8,8 @@ import { createHmac } from "node:crypto";
 import type { AddressInfo } from "node:net";
 import type { Identity } from "../lib/types";
 
-process.env.FLOWPLAN_DATA_DIR = mkdtempSync(join(tmpdir(), "flowplan-admin-ops-"));
-process.env.FLOWPLAN_WEBHOOK_ALLOW_PRIVATE = "true";
+process.env.UNPAUSE_DATA_DIR = mkdtempSync(join(tmpdir(), "unpause-admin-ops-"));
+process.env.UNPAUSE_WEBHOOK_ALLOW_PRIVATE = "true";
 const { run, id, one, audit, transaction } = await import("../lib/db");
 const { HttpError } = await import("../lib/auth");
 const { failed } = await import("../lib/local-auth");
@@ -105,16 +105,16 @@ test("health alerts: signed, only configured events, once per event and day", as
     let body = "";
     req.on("data", (c) => (body += c));
     req.on("end", () => {
-      received.push({ body, signature: String(req.headers["x-flowplan-signature"]), event: String(req.headers["x-flowplan-event"]) });
+      received.push({ body, signature: String(req.headers["x-unpause-signature"]), event: String(req.headers["x-unpause-event"]) });
       res.end("ok");
     });
   });
   await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
   after(() => server.close());
   const url = `http://127.0.0.1:${(server.address() as AddressInfo).port}/alerts`;
-  process.env.FLOWPLAN_WEBHOOK_ALLOW_PRIVATE = "false";
+  process.env.UNPAUSE_WEBHOOK_ALLOW_PRIVATE = "false";
   await assert.rejects(async () => await ops.saveAlertSettings(admin.id, { url, events: ["storage_high"] }), /https/);
-  process.env.FLOWPLAN_WEBHOOK_ALLOW_PRIVATE = "true";
+  process.env.UNPAUSE_WEBHOOK_ALLOW_PRIVATE = "true";
   const saved = await ops.saveAlertSettings(admin.id, { url, events: ["storage_high", "login_failures"] });
   assert.ok(saved.secret.length >= 20);
   // The secret stays when the settings are saved again.

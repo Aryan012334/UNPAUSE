@@ -6,7 +6,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { Identity } from "../lib/types";
 
-process.env.FLOWPLAN_DATA_DIR = mkdtempSync(join(tmpdir(), "flowplan-avatars-"));
+process.env.UNPAUSE_DATA_DIR = mkdtempSync(join(tmpdir(), "unpause-avatars-"));
 // The picture server of this test runs on 127.0.0.1 (see the last test for
 // the protection that normally refuses it).
 process.env.OIDC_ALLOW_LOCAL_HTTP = "true";
@@ -102,7 +102,7 @@ await run("INSERT INTO local_accounts(user_id,email,password_hash,created_at) VA
 await run("INSERT INTO members VALUES(?,?,?)", wid, local.id, "editor");
 const versionOf = async (uid: string) => (await one<{ avatar: string | null }>("SELECT avatar FROM users WHERE id=?", uid))?.avatar ?? null;
 const upload = (data: Uint8Array | string, type = "image/png") =>
-  new Request("https://flowplan.example.test/api/avatars", { method: "POST", body: typeof data === "string" ? data : new Uint8Array(data), headers: { "content-type": type } });
+  new Request("https://unpause.example.test/api/avatars", { method: "POST", body: typeof data === "string" ? data : new Uint8Array(data), headers: { "content-type": type } });
 const status = (code: number) => (e: unknown) => (e as { status?: number }).status === code;
 
 test("a local account uploads its own picture; the type comes from the bytes, the version changes", async () => {
@@ -129,7 +129,7 @@ test("not an image, an SVG or an empty body: 400; above 2 MB: 413; the picture s
   // Also without Content-Length (chunked): stopped while it is read.
   const chunks = [png, Buffer.alloc(AVATAR_MAX_BYTES)];
   const stream = new ReadableStream<Uint8Array>({ pull: (c) => (chunks.length ? c.enqueue(new Uint8Array(chunks.shift()!)) : c.close()) });
-  const chunked = new Request("https://flowplan.example.test/api/avatars", { method: "POST", body: stream, duplex: "half" } as RequestInit);
+  const chunked = new Request("https://unpause.example.test/api/avatars", { method: "POST", body: stream, duplex: "half" } as RequestInit);
   await assert.rejects(uploadAvatar(local, chunked), status(413));
   assert.equal(await versionOf(local.id), before);
 });

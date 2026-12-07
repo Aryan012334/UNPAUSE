@@ -1,10 +1,10 @@
-// What a marketplace needs to show a flashcard deck without Flowplan's own
+// What a marketplace needs to show a flashcard deck without Unpause's own
 // code (docs: Marketplace, docs/specs/flashcards.md §8.4):
 // `payload/study-meta.json` next to payload/template.zip in every package of
 // a database template with a card mapping (`settings.study`), the template
 // itself left unchanged so imports keep working –
 //
-//   { format: "flowplan.study-meta", version: 1,
+//   { format: "unpause.study-meta", version: 1,
 //     records, cards, reverse,
 //     types: { basic?, cloze?, typed?, choice?, occlusion? }   (cards per type)
 //     samples: [ { type,
@@ -30,7 +30,7 @@ import { cardTypes, fittingStudySettings, type CardType } from "./study-schema";
 import { toPlain } from "./inline-markdown";
 import type { Field } from "./types";
 
-export const STUDY_META_FORMAT = "flowplan.study-meta";
+export const STUDY_META_FORMAT = "unpause.study-meta";
 export const STUDY_META_VERSION = 1;
 export const STUDY_META_PATH = "payload/study-meta.json";
 export const STUDY_META_LIMITS = { samples: 5, runs: 40, run: 500, side: 1200, choices: 5, choice: 200, masks: 100, points: 64, label: 200, alt: 200, bytes: 64 * 1024 } as const;
@@ -48,7 +48,7 @@ export type StudyMeta = {
   samples: StudySample[];
 };
 
-// The content of a database template (flowplan-template-1's payload).
+// The content of a database template (unpause-template-1's payload).
 export type DeckContent = {
   database?: { fields?: Field[]; settings?: { study?: unknown } };
   rows?: { cells?: Record<string, unknown>; content?: string }[];
@@ -234,7 +234,7 @@ export function studyMetaBytes(meta: StudyMeta): Buffer {
   return bytes;
 }
 
-// From a flowplan-template-1 manifest (template.json of payload/template.zip).
+// From a unpause-template-1 manifest (template.json of payload/template.zip).
 export function templateStudyMeta(manifest: { kind?: unknown; payload?: unknown; files?: unknown }): StudyMeta | null {
   if (manifest.kind !== "database" || typeof manifest.payload !== "string") return null;
   let content: DeckContent;

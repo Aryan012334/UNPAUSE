@@ -1,5 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
+import "./unpause-brand.css";
+import "./unpause-additions.css";
 import "./mobile-ux.css";
 import "./whiteboard-diagrams.css";
 import "./whiteboard-board.css";

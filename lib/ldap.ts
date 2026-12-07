@@ -669,7 +669,7 @@ export class LdapConnection {
   }
 }
 
-// ---- What Flowplan does with it ----
+// ---- What Unpause does with it ----
 
 export function userAttributes(config: LdapConfig) {
   return [

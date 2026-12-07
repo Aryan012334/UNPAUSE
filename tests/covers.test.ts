@@ -14,7 +14,7 @@ import {
   gallerySchema,
 } from "../lib/database-gallery";
 import type { Identity, Row, Field } from "../lib/types";
-process.env.FLOWPLAN_DATA_DIR = mkdtempSync(join(tmpdir(), "flowplan-covers-"));
+process.env.UNPAUSE_DATA_DIR = mkdtempSync(join(tmpdir(), "unpause-covers-"));
 const { id, run, one, all } = await import("../lib/db");
 const { command, bootstrap, pageData, database } = await import("../lib/api");
 const { createWorkspace } = await import("../lib/seed");
@@ -62,7 +62,7 @@ const png = Buffer.from(
 );
 async function file(pid: string, mime = "image/png") {
   const fid = id(),
-    dir = join(process.env.FLOWPLAN_DATA_DIR!, "uploads");
+    dir = join(process.env.UNPAUSE_DATA_DIR!, "uploads");
   mkdirSync(dir, { recursive: true });
   writeFileSync(join(dir, fid), png);
   await run(
@@ -214,7 +214,7 @@ test("covers, focal positions and gallery preferences survive independent copies
     assert.deepEqual(
       readFileSync(
         join(
-          process.env.FLOWPLAN_DATA_DIR!,
+          process.env.UNPAUSE_DATA_DIR!,
           "uploads",
           current.page.cover.split("/").at(-1)!,
         ),
@@ -269,7 +269,7 @@ test("covers, focal positions and gallery preferences survive independent copies
   );
   await set(p, "#cdded8");
   writeFileSync(
-    join(process.env.FLOWPLAN_DATA_DIR!, "uploads", url.split("/").at(-1)!),
+    join(process.env.UNPAUSE_DATA_DIR!, "uploads", url.split("/").at(-1)!),
     Buffer.from("changed original"),
   );
   await check(await templatePage());
@@ -369,7 +369,7 @@ test("document templates and archived cover snapshots retain images, while forei
   assert.notEqual((await data(copy)).page.cover, url);
   const archive = await exportArchive(owner, wid),
     entries = await readZip(archive),
-    manifest = JSON.parse(entries.get("flowplan.json")!.toString());
+    manifest = JSON.parse(entries.get("unpause.json")!.toString());
   const destination = await createWorkspace(owner.id, "Document cover import");
   const imported = await importArchive(owner, destination, archive);
   const tid = (await one<{ id: string }>(
@@ -388,7 +388,7 @@ test("document templates and archived cover snapshots retain images, while forei
   assert.deepEqual(
     readFileSync(
       join(
-        process.env.FLOWPLAN_DATA_DIR!,
+        process.env.UNPAUSE_DATA_DIR!,
         "uploads",
         (await data(restored)).page.cover.split("/").at(-1)!,
       ),
@@ -401,7 +401,7 @@ test("document templates and archived cover snapshots retain images, while forei
     for (const snapshot of archived.snapshots) delete snapshot.appearance;
   }
   const legacyEntries = new Map(entries);
-  legacyEntries.set("flowplan.json", Buffer.from(JSON.stringify(legacy)));
+  legacyEntries.set("unpause.json", Buffer.from(JSON.stringify(legacy)));
   const older = await importArchive(
     owner,
     destination,
@@ -415,7 +415,7 @@ test("document templates and archived cover snapshots retain images, while forei
     )).every((snapshot) => snapshot.appearance === null),
   );
   manifest.pages.find((page: { id: string }) => page.id === p).cover = foreign;
-  entries.set("flowplan.json", Buffer.from(JSON.stringify(manifest)));
+  entries.set("unpause.json", Buffer.from(JSON.stringify(manifest)));
   const before = (await one<{ n: number }>(
     "SELECT COUNT(*) n FROM pages WHERE workspace_id=?",
     destination,

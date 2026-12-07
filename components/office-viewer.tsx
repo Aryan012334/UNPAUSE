@@ -14,7 +14,7 @@ import { isPreviewableOffice } from "@/lib/office-files";
 import { fileLink } from "./pdf-viewer";
 
 const OfficeViewerDialog = lazy(() => loadView(() => import("./office-viewer-dialog"), { viewer: true }));
-const EVENT = "flowplan:office";
+const EVENT = "unpause:office";
 
 export function openOffice(src: string, title: string) {
   window.dispatchEvent(new CustomEvent(EVENT, { detail: { src, title } }));

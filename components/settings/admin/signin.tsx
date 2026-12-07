@@ -70,7 +70,7 @@ export default function SigninSection() {
               `Anmeldung mit E-Mail und Passwort ist an · ${secured} von ${local.length} lokalen Konten haben einen zweiten Faktor.`,
               `Sign-in with e-mail and password is on · ${secured} of ${local.length} local accounts have a second factor.`,
             )
-          : t("Anmeldung nur über SSO oder Verzeichnis (FLOWPLAN_LOCAL_LOGIN=false).", "Sign-in only through SSO or a directory (FLOWPLAN_LOCAL_LOGIN=false).")}
+          : t("Anmeldung nur über SSO oder Verzeichnis (UNPAUSE_LOCAL_LOGIN=false).", "Sign-in only through SSO or a directory (UNPAUSE_LOCAL_LOGIN=false).")}
       </AdminStatus>
 
       <SettingGroup
@@ -94,7 +94,7 @@ export default function SigninSection() {
         )}
         {/* Invitation links for several people (#320, lib/invite-links.ts). */}
         {data.inviteLinksForcedOff ? (
-          <SettingRow label={t("Einladungslinks erlauben", "Allow invite links")} description={t("Über FLOWPLAN_INVITE_LINKS=off in der Umgebung ausgeschaltet.", "Switched off through FLOWPLAN_INVITE_LINKS=off in the environment.")}>
+          <SettingRow label={t("Einladungslinks erlauben", "Allow invite links")} description={t("Über UNPAUSE_INVITE_LINKS=off in der Umgebung ausgeschaltet.", "Switched off through UNPAUSE_INVITE_LINKS=off in the environment.")}>
             <StatusBadge tone="off">{t("Aus", "Off")}</StatusBadge>
           </SettingRow>
         ) : (
@@ -219,7 +219,7 @@ export default function SigninSection() {
         )}
       >
         {data.emergencyForcedOff ? (
-          <SettingRow label={t("Notfallzugriff erlauben", "Allow emergency access")} description={t("Über FLOWPLAN_EMERGENCY_ACCESS=off in der Umgebung ausgeschaltet.", "Switched off through FLOWPLAN_EMERGENCY_ACCESS=off in the environment.")}>
+          <SettingRow label={t("Notfallzugriff erlauben", "Allow emergency access")} description={t("Über UNPAUSE_EMERGENCY_ACCESS=off in der Umgebung ausgeschaltet.", "Switched off through UNPAUSE_EMERGENCY_ACCESS=off in the environment.")}>
             <StatusBadge tone="off">{t("Aus", "Off")}</StatusBadge>
           </SettingRow>
         ) : (
@@ -243,7 +243,7 @@ export default function SigninSection() {
         )}
       >
         {data.deadManForcedOff ? (
-          <SettingRow label={t("Nachricht bei Inaktivität erlauben", "Allow inactivity messages")} description={t("Über FLOWPLAN_DEAD_MAN_SWITCH=off in der Umgebung ausgeschaltet.", "Switched off through FLOWPLAN_DEAD_MAN_SWITCH=off in the environment.")}>
+          <SettingRow label={t("Nachricht bei Inaktivität erlauben", "Allow inactivity messages")} description={t("Über UNPAUSE_DEAD_MAN_SWITCH=off in der Umgebung ausgeschaltet.", "Switched off through UNPAUSE_DEAD_MAN_SWITCH=off in the environment.")}>
             <StatusBadge tone="off">{t("Aus", "Off")}</StatusBadge>
           </SettingRow>
         ) : (
@@ -251,8 +251,8 @@ export default function SigninSection() {
             field="deadManSwitch"
             label={t("Nachricht bei Inaktivität erlauben", "Allow inactivity messages")}
             description={t(
-              "Aus: Es gehen keine Erinnerungen und keine Nachrichten hinaus, eingeschaltete Nachrichten ruhen. Wieder an, verschickt Flowplan keine Nachricht, bevor die Person einen Tag vorher erinnert wurde.",
-              "Off: no reminders and no messages go out, switched-on messages rest. Back on, Flowplan sends no message before the person was reminded a day before.",
+              "Aus: Es gehen keine Erinnerungen und keine Nachrichten hinaus, eingeschaltete Nachrichten ruhen. Wieder an, verschickt Unpause keine Nachricht, bevor die Person einen Tag vorher erinnert wurde.",
+              "Off: no reminders and no messages go out, switched-on messages rest. Back on, Unpause sends no message before the person was reminded a day before.",
             )}
           />
         )}
@@ -271,8 +271,8 @@ export default function SigninSection() {
             field="sessionHours"
             label={t("Browser ohne „Angemeldet bleiben“", "Browser without “Stay signed in”")}
             description={t(
-              "Die Sitzung endet so viele Stunden nach der Anmeldung – auch wenn Flowplan dabei offen ist.",
-              "The session ends this many hours after signing in – even while Flowplan is open.",
+              "Die Sitzung endet so viele Stunden nach der Anmeldung – auch wenn Unpause dabei offen ist.",
+              "The session ends this many hours after signing in – even while Unpause is open.",
             )}
             standard={t(`Standard (${sessions.env.hours} Std.)`, `Default (${sessions.env.hours} h)`)}
             parse={Number}
@@ -296,8 +296,8 @@ export default function SigninSection() {
             field="rememberDays"
             label={t("Browser mit „Angemeldet bleiben“", "Browser with “Stay signed in”")}
             description={t(
-              "Die Sitzung endet nach so vielen Tagen ohne Nutzung. Wer Flowplan nutzt, bleibt angemeldet.",
-              "The session ends after this many days without use. Whoever uses Flowplan stays signed in.",
+              "Die Sitzung endet nach so vielen Tagen ohne Nutzung. Wer Unpause nutzt, bleibt angemeldet.",
+              "The session ends after this many days without use. Whoever uses Unpause stays signed in.",
             )}
             standard={t(`Standard (${sessions.env.rememberDays} Tage)`, `Default (${sessions.env.rememberDays} days)`)}
             parse={Number}

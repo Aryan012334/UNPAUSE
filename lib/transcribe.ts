@@ -1,5 +1,5 @@
 // Voice notes and meeting recordings: speech to text with Whisper running as
-// a separate service next to Flowplan (e.g. faster-whisper-server, speaches
+// a separate service next to Unpause (e.g. faster-whisper-server, speaches
 // or a whisper.cpp server with an OpenAI-compatible API in the same Docker
 // network). Recordings go only to that address, never to a cloud.
 //
@@ -13,7 +13,7 @@
 // change it): text plus segments with start and end times. Speakers are only
 // shown when the backend itself separates them (diarization) and returns a
 // `speaker` per segment – WHISPER_DIARIZE=on asks for it with `diarize=true`
-// on servers that support it. Flowplan never guesses speakers. Servers that
+// on servers that support it. Unpause never guesses speakers. Servers that
 // do not know the format get a second request with plain "json".
 //
 // Long recordings (up to two hours) arrive in chunks (POST
@@ -163,7 +163,7 @@ type WhisperAnswer = { status: number; body: string };
 // request – fetch (undici) would end any answer whose headers take longer
 // than five minutes (headersTimeout), and Whisper sends them only at the end.
 function post(url: URL, fields: [string, string][], audio: Blob, name: string, timeoutMs: number): Promise<WhisperAnswer> {
-  const boundary = `----flowplan${randomUUID().replace(/-/g, "")}`;
+  const boundary = `----unpause${randomUUID().replace(/-/g, "")}`;
   const quote = (value: string) => value.replace(/["\r\n\\]/g, "_");
   const head = fields.map(([key, value]) => `--${boundary}\r\nContent-Disposition: form-data; name="${quote(key)}"\r\n\r\n${value}\r\n`).join("");
   const body = new Blob([
@@ -282,7 +282,7 @@ type UploadMeta = { userId: string; pageId: string; at: number };
 const parts = () => staging("transcribe");
 const UPLOAD_TTL = 3 * 60 * 60_000;
 const UPLOAD_ID = /^[A-Za-z0-9_-]{1,100}$/;
-const runtime = globalThis as typeof globalThis & { flowplanTranscribeSweep?: number };
+const runtime = globalThis as typeof globalThis & { unpauseTranscribeSweep?: number };
 
 async function readUploadMeta(uploadId: string): Promise<UploadMeta | null> {
   try {
@@ -302,8 +302,8 @@ async function uploadedParts(uploadId: string) {
 // Unfinished uploads are removed after three hours (looked at no more
 // than once a minute).
 async function sweep(now = Date.now()) {
-  if (runtime.flowplanTranscribeSweep && now - runtime.flowplanTranscribeSweep < 60_000) return;
-  runtime.flowplanTranscribeSweep = now;
+  if (runtime.unpauseTranscribeSweep && now - runtime.unpauseTranscribeSweep < 60_000) return;
+  runtime.unpauseTranscribeSweep = now;
   for (const folder of await parts().folders("").catch(() => []))
     if (now - folder.at > UPLOAD_TTL) {
       await parts().remove(folder.name);

@@ -1,6 +1,6 @@
 :root {
   /* The app's styles arrived (the check in lib/stale-copy.ts, #61). */
-  --flowplan-styles: 1;
+  --unpause-styles: 1;
   /* Paper and ink: warm neutrals, one confident ultramarine accent. */
   --bg: #fcfbf8;
   --surface: #f6f4ef;
@@ -1620,7 +1620,7 @@ kbd,
 .page-title {
   /* The size through --page-title-size (set below for narrower windows,
      phones, a journal day and print) and !important: the iPhone/iPad app
-     (flowplan-app's bridge script) adds
+     (unpause-app's bridge script) adds
      `textarea{font-size:max(16px,1em)!important}` against iOS zooming into
      fields, which shrank the title to 16 px wherever no rule of the page's
      had !important – on the iPad with the sidebar hidden (#643). */
@@ -4882,7 +4882,7 @@ tr:hover .row-open,
   color: var(--blue);
   font-weight: 500;
 }
-/* "Flowplan X.Y.Z ist verfügbar" (components/settings/admin/update-hint.tsx):
+/* "Unpause X.Y.Z ist verfügbar" (components/settings/admin/update-hint.tsx):
    on the instance's overview and in Instanz → Name & Version. A security
    update gets the warning colour on its edge. */
 .update-hint {
@@ -6998,7 +6998,7 @@ mark[data-color],
     flex-direction: column;
   }
 }
-/* Settings → Über Flowplan (components/settings/user/about.tsx). */
+/* Settings → Über Unpause (components/settings/user/about.tsx). */
 .about-version {
   display: flex;
   flex-wrap: wrap;
@@ -15827,7 +15827,7 @@ html[data-view-fade="page"] .split-primary > .main-scroll {
 }
 /* ---------- References vs. links ----------
    Links to the web are underlined with an outward arrow; references to
-   Flowplan pages are chips with a page symbol; people keep their @ chip. */
+   Unpause pages are chips with a page symbol; people keep their @ chip. */
 :is(.document-editor, .shared-rich-editor, .inline-comment-panel)
   a[href^="http"] {
   color: var(--blue);
@@ -21509,6 +21509,19 @@ h3 .block-reactions {
   stroke-width: 1.2;
   vector-effect: non-scaling-stroke;
   transition: opacity 0.15s ease;
+}
+.graph-canvas-dense .graph-edge {
+  stroke: color-mix(in srgb, var(--text) 30%, transparent);
+  stroke-opacity: 0.055;
+  stroke-width: 0.8;
+}
+.graph-canvas-dense .graph-edge.active {
+  stroke: var(--blue);
+  stroke-opacity: 0.95;
+  stroke-width: 2;
+}
+.graph-canvas-dense .graph-edge.dim {
+  opacity: 0.3;
 }
 .graph-edge.parent {
   stroke-dasharray: 3 3;
@@ -28118,7 +28131,7 @@ h3 .block-reactions {
   --safe-bottom: env(safe-area-inset-bottom, 0px);
   --safe-left: env(safe-area-inset-left, 0px);
 }
-/* The Android app (flowplan-app) keeps the page clear of the system bars
+/* The Android app (unpause-app) keeps the page clear of the system bars
    itself, with bars of its own around the web view – newer Android System
    WebViews report the system bars as safe areas all the same, which doubled
    the room at the top and bottom (#61). There the page's own insets are
@@ -42328,7 +42341,7 @@ html.native-app body {
 /* ===== Sign-in: split layout (components/auth-layout.tsx) and the fastest
    way first (components/login.tsx). Phones and narrow windows show one
    column: the mark and the greeting above, the ways at the bottom in reach
-   of the thumb. From 960 px a panel in Flowplan's colours takes the left
+   of the thumb. From 960 px a panel in Unpause's colours takes the left
    45 % with the logo and one line; the column sits centred on the right. */
 :root {
   --auth-panel: linear-gradient(160deg, #3b3fd8, #6b4fe0 60%, #8f6cf0);
@@ -42616,11 +42629,35 @@ html.native-app body {
     justify-content: space-between;
     gap: 32px;
     padding: 44px 48px;
-    background: var(--auth-panel);
+    isolation: isolate;
+    background:
+      radial-gradient(ellipse at 50% 48%, #8875ff55 0, transparent 55%),
+      var(--auth-panel);
     color: #fff;
     overflow: hidden;
   }
+  .auth-panel::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    background: linear-gradient(180deg, #24267a12 0%, transparent 33%, #24267a22 100%);
+  }
+  .auth-scene {
+    position: absolute;
+    z-index: 0;
+    inset: 0;
+    pointer-events: none;
+  }
+  .auth-scene canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
   .auth-panel-brand {
+    position: relative;
+    z-index: 2;
     display: flex;
     align-items: center;
     gap: 10px;
@@ -42636,6 +42673,8 @@ html.native-app body {
     opacity: 0.8;
   }
   .auth-panel-line {
+    position: relative;
+    z-index: 2;
     margin: 0;
     font-family: var(--font-display);
     font-size: clamp(40px, 4vw, 56px);

@@ -11,7 +11,7 @@ import { Collapse } from "./motion";
 import type { CollectionInfo } from "@/lib/collections";
 
 // Where this device kept the fold before #97 (taken over once).
-export const LEGACY_COLLECTIONS_FOLD_KEY = "flowplan:collections-folded";
+export const LEGACY_COLLECTIONS_FOLD_KEY = "unpause:collections-folded";
 
 export function CollectionsNav({
   collections,
@@ -60,7 +60,7 @@ export function CollectionsNav({
         className={`collection-nav${current === c.id ? " selected" : ""}${drag === c.id ? " dragging" : ""}`}
         draggable
         onDragStart={(e) => {
-          e.dataTransfer.setData("application/x-flowplan-collection", c.id);
+          e.dataTransfer.setData("application/x-unpause-collection", c.id);
           e.dataTransfer.effectAllowed = "move";
           setDrag(c.id);
         }}
@@ -71,7 +71,7 @@ export function CollectionsNav({
           e.dataTransfer.dropEffect = "move";
         }}
         onDrop={(e) => {
-          const source = e.dataTransfer.getData("application/x-flowplan-collection");
+          const source = e.dataTransfer.getData("application/x-unpause-collection");
           setDrag(null);
           if (!source || source === c.id) return;
           e.preventDefault();

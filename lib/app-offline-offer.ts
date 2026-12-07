@@ -1,4 +1,4 @@
-// Offline use offered by the iPhone, iPad and Android app (flowplan-app
+// Offline use offered by the iPhone, iPad and Android app (unpause-app
 // src/offline-offer.ts, #203): once per profile the app asks natively
 // whether to keep this workspace on the device. For that the page tells the
 // app where offline use stands here, and switches it on when the app asks –
@@ -6,20 +6,20 @@
 // (components/offline-settings.tsx), for the signed-in person and the open
 // workspace.
 //
-//   page → app: window.FlowplanApp.offlineStatus(status) – at the start, when
+//   page → app: window.UnpauseApp.offlineStatus(status) – at the start, when
 //               the copy changes, while it is being stored and when asked.
 //               Only apps that have offlineStatus hear anything; that the page
 //               calls it at all tells the app this instance can do it (older
 //               instances never call it, so the app never asks there).
-//   app → page: the event "flowplan:offline-enable" (switch it on, with
-//               progress), "flowplan:offline-status" (report again).
+//   app → page: the event "unpause:offline-enable" (switch it on, with
+//               progress), "unpause:offline-status" (report again).
 //
 // Whatever the web app refuses, the status says, and the app does not ask:
 // no offline support (iOS app without its store, Android over plain HTTP,
 // browsers without a service worker), guests and the demo, too little room,
 // no connection.
-export const OFFLINE_ENABLE_EVENT = "flowplan:offline-enable";
-export const OFFLINE_STATUS_EVENT = "flowplan:offline-status";
+export const OFFLINE_ENABLE_EVENT = "unpause:offline-enable";
+export const OFFLINE_STATUS_EVENT = "unpause:offline-status";
 export const APP_OFFLINE_VERSION = 1;
 // Less free room than this: not offered (the app alone is 15–20 MB).
 export const LOW_STORAGE = 200 * 1024 * 1024;

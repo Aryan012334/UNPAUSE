@@ -14,7 +14,7 @@ async function signIn(page: Page) {
   await page.request.post("/api/command", { headers: { origin }, data: { action: "profile.onboarded" } });
   await page.addInitScript(() => {
     try {
-      localStorage.setItem("flowplan-app-promo", "1");
+      localStorage.setItem("unpause-app-promo", "1");
     } catch {}
   });
   const boot = await (await page.request.get("/api/bootstrap")).json();
@@ -208,7 +208,7 @@ test("a cover can be drawn, saved and drawn on again", async ({ page }, info) =>
   const cover = String((await (await page.request.get(`/api/pages/${id}`)).json()).page.cover);
   const png = await (await page.request.get(cover)).body();
   expect(png.subarray(1, 4).toString("latin1")).toBe("PNG");
-  expect(png.includes(Buffer.from("iTXtflowplan-ink"))).toBe(true);
+  expect(png.includes(Buffer.from("iTXtunpause-ink"))).toBe(true);
   // Opened again: the strokes are back on the canvas.
   picker = await openCovers();
   await picker.getByRole("button", { name: "Zeichnung bearbeiten" }).click();

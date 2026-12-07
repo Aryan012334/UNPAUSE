@@ -41,14 +41,14 @@ export async function copyExport(content: Promise<ClipboardText>, html = false) 
 }
 
 // Addresses of this instance in HTML ("/api/files/…", "/#page=…") as full
-// addresses: pasted elsewhere they still lead back to Flowplan.
+// addresses: pasted elsewhere they still lead back to Unpause.
 export function absoluteLinks(html: string, origin: string) {
   return html.replace(/(\s(?:src|href)=")(\/(?!\/)[^"]*)"/g, (_, attr: string, path: string) => `${attr}${origin}${path}"`);
 }
 
 // The last choice of file or clipboard, per device.
 export type ExportDestination = "file" | "clipboard";
-export const DESTINATION_KEY = "flowplan:export-destination";
+export const DESTINATION_KEY = "unpause:export-destination";
 export function storedDestination(): ExportDestination {
   try {
     return localStorage.getItem(DESTINATION_KEY) === "clipboard" ? "clipboard" : "file";

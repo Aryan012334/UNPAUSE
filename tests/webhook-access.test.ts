@@ -10,10 +10,10 @@ import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
-process.env.FLOWPLAN_DATA_DIR = mkdtempSync(join(tmpdir(), "flowplan-webhook-access-"));
-process.env.APP_URL = "https://flowplan.example.test";
+process.env.UNPAUSE_DATA_DIR = mkdtempSync(join(tmpdir(), "unpause-webhook-access-"));
+process.env.APP_URL = "https://unpause.example.test";
 // Only so a 127.0.0.1 dummy target is accepted; nothing listens there.
-process.env.FLOWPLAN_WEBHOOK_ALLOW_PRIVATE = "true";
+process.env.UNPAUSE_WEBHOOK_ALLOW_PRIVATE = "true";
 const { run, one, all, id } = await import("../lib/db");
 const { createWorkspace, createPage } = await import("../lib/seed");
 const { identityFromToken } = await import("../lib/auth");

@@ -10,14 +10,14 @@ import { join } from "node:path";
 const origin = process.env.TEST_BASE_URL || "http://127.0.0.1:3000";
 
 async function signIn(page: Page) {
-  const db = new DatabaseSync(join(process.env.FLOWPLAN_DATA_DIR!, "flowplan.sqlite"));
+  const db = new DatabaseSync(join(process.env.UNPAUSE_DATA_DIR!, "unpause.sqlite"));
   db.exec("PRAGMA busy_timeout=5000;");
   const uid = randomUUID(),
     token = randomBytes(32).toString("hex");
   db.prepare("INSERT INTO users(id,subject,name,email,onboarded_at) VALUES(?,?,?,?,?)").run(uid, `home741:${uid}`, `Hanna Home ${uid.slice(0, 6)}`, `${uid}@example.test`, Date.now());
   db.prepare("INSERT INTO sessions(token,user_id,groups_json,expires) VALUES(?,?,?,?)").run(createHash("sha256").update(token).digest("hex"), uid, "[]", Date.now() + 600000);
   db.close();
-  await page.context().addCookies([{ name: "flowplan_session", value: token, url: origin, httpOnly: true, sameSite: "Lax" }]);
+  await page.context().addCookies([{ name: "unpause_session", value: token, url: origin, httpOnly: true, sameSite: "Lax" }]);
   // The first visit makes the person's workspace.
   await page.goto("/#home");
   await expect(page.locator(".workspace-switch").first()).toBeAttached({ timeout: 30_000 });
@@ -31,7 +31,7 @@ async function signIn(page: Page) {
 }
 
 test("the notes widget keeps text typed right before navigating away", async ({ page }) => {
-  test.skip(!process.env.FLOWPLAN_DATA_DIR, "Needs the test server data directory.");
+  test.skip(!process.env.UNPAUSE_DATA_DIR, "Needs the test server data directory.");
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
   const { boot, command } = await signIn(page);
@@ -60,7 +60,7 @@ test("the notes widget keeps text typed right before navigating away", async ({ 
 });
 
 test("a getting-started tick that could not be saved goes back, with an error", async ({ page }, info) => {
-  test.skip(!process.env.FLOWPLAN_DATA_DIR, "Needs the test server data directory.");
+  test.skip(!process.env.UNPAUSE_DATA_DIR, "Needs the test server data directory.");
   test.skip(info.project.name !== "desktop", "The list in the sidebar: once is enough.");
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));

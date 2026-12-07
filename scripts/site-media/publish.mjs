@@ -1,7 +1,7 @@
 // Writes the screenshots (MEDIA_DIR/shots) as WebP and the encoded clips
 // (MEDIA_DIR/demos) into the docs and the website:
 //
-//   DOCS=../flowplan-docs WEBSITE=../flowplan-website node scripts/site-media/publish.mjs
+//   DOCS=../unpause-docs WEBSITE=../unpause-website node scripts/site-media/publish.mjs
 //
 // A WebP that replaces a file starts at quality 82 and steps down until it
 // is no heavier than the old one (pages must not get slower). Then, in the

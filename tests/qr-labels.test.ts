@@ -36,7 +36,7 @@ test("the code holds the address “Copy link” gives: origin, path, the page's
 });
 
 test("a record's address fits a code; one longer than 213 bytes is said so", () => {
-  const url = itemLink("https://flowplan.some-company.example.com/", { pageId: PAGE, rowId: ROW });
+  const url = itemLink("https://unpause.some-company.example.com/", { pageId: PAGE, rowId: ROW });
   assert.ok(qrFits(url));
   assert.equal(qrBytes(url), 125);
   assert.equal(qrModules(url).length, 4 * 8 + 17, "version 8 for 125 bytes");

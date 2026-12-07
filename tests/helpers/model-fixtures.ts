@@ -27,7 +27,7 @@ export function stlCube(size = 20): Buffer {
     triangles.push([face.normal, a, b, c], [face.normal, a, c, d]);
   }
   const buffer = Buffer.alloc(84 + triangles.length * 50);
-  buffer.write("Flowplan test cube", 0, "latin1");
+  buffer.write("Unpause test cube", 0, "latin1");
   buffer.writeUInt32LE(triangles.length, 80);
   triangles.forEach((triangle, t) => {
     let at = 84 + t * 50;
@@ -108,8 +108,8 @@ export function stepBox(x = 30, y = 20, z = 10, name = "Box"): string {
   return [
     "ISO-10303-21;",
     "HEADER;",
-    "FILE_DESCRIPTION(('Flowplan test box'),'2;1');",
-    `FILE_NAME('${name}.step','2026-01-01T00:00:00',(''),(''),'Flowplan tests','Flowplan tests','');`,
+    "FILE_DESCRIPTION(('Unpause test box'),'2;1');",
+    `FILE_NAME('${name}.step','2026-01-01T00:00:00',(''),(''),'Unpause tests','Unpause tests','');`,
     "FILE_SCHEMA(('AUTOMOTIVE_DESIGN { 1 0 10303 214 1 1 1 1 }'));",
     "ENDSEC;",
     "DATA;",

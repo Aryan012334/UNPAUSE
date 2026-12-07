@@ -12,14 +12,14 @@ const origin = process.env.TEST_BASE_URL || "http://127.0.0.1:3000";
 const shots = process.env.TABS_SHOTS;
 
 async function setup(page: Page) {
-  const db = new DatabaseSync(join(process.env.FLOWPLAN_DATA_DIR!, "flowplan.sqlite"));
+  const db = new DatabaseSync(join(process.env.UNPAUSE_DATA_DIR!, "unpause.sqlite"));
   db.exec("PRAGMA busy_timeout=5000;");
   const uid = randomUUID(),
     token = randomBytes(32).toString("hex");
   db.prepare("INSERT INTO users(id,subject,name,email,onboarded_at) VALUES(?,?,?,?,?)").run(uid, `frame-tabs:${uid}`, "Tilda Tab", `${uid}@example.test`, Date.now());
   db.prepare("INSERT INTO sessions(token,user_id,groups_json,expires) VALUES(?,?,?,?)").run(createHash("sha256").update(token).digest("hex"), uid, "[]", Date.now() + 3_600_000);
   db.close();
-  await page.context().addCookies([{ name: "flowplan_session", value: token, url: origin, httpOnly: true, sameSite: "Lax" }]);
+  await page.context().addCookies([{ name: "unpause_session", value: token, url: origin, httpOnly: true, sameSite: "Lax" }]);
   const command = async (data: Record<string, unknown>) => {
     const response = await page.request.post("/api/command", { headers: { origin }, data });
     expect(response.ok(), await response.text()).toBe(true);
@@ -54,7 +54,7 @@ async function drag(page: Page, from: Locator, to: { x: number; y: number }) {
 
 test("tabs: open with ⌘-click, reorder, close, the other frame, reload, history per tab", async ({ page }, info) => {
   test.skip(info.project.name !== "desktop", "Tabs are for tablets and computers; phones are tested below.");
-  test.skip(!process.env.FLOWPLAN_DATA_DIR, "Needs the test server data directory.");
+  test.skip(!process.env.UNPAUSE_DATA_DIR, "Needs the test server data directory.");
   test.setTimeout(180_000);
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
@@ -205,7 +205,7 @@ test("tabs: open with ⌘-click, reorder, close, the other frame, reload, histor
 
 test("a narrow window hides the right frame and, with one tab left, the tab bar (#291)", async ({ page }, info) => {
   test.skip(info.project.name !== "desktop", "Once is enough.");
-  test.skip(!process.env.FLOWPLAN_DATA_DIR, "Needs the test server data directory.");
+  test.skip(!process.env.UNPAUSE_DATA_DIR, "Needs the test server data directory.");
   const { a, d } = await setup(page);
   await page.goto(`/#page=${a}`);
   await expect(mainTitle(page)).toHaveValue("Seite A", { timeout: 30_000 });
@@ -225,7 +225,7 @@ test("a narrow window hides the right frame and, with one tab left, the tab bar 
 
 test("phones: no tab bar, a page at a time as before", async ({ page }, info) => {
   test.skip(info.project.name !== "mobile", "The phone layout.");
-  test.skip(!process.env.FLOWPLAN_DATA_DIR, "Needs the test server data directory.");
+  test.skip(!process.env.UNPAUSE_DATA_DIR, "Needs the test server data directory.");
   const { a, b } = await setup(page);
   await page.goto(`/#page=${a}`);
   await expect(page.locator("textarea.page-title")).toHaveValue("Seite A", { timeout: 30_000 });
@@ -235,6 +235,6 @@ test("phones: no tab bar, a page at a time as before", async ({ page }, info) =>
   await page.goBack();
   await expect(page.locator("textarea.page-title")).toHaveValue("Seite A");
   await expect(page.locator(".frame-tabs")).toHaveCount(0);
-  const stored = await page.evaluate(() => Object.keys(localStorage).filter((k) => k.startsWith("flowplan-tabs:")));
+  const stored = await page.evaluate(() => Object.keys(localStorage).filter((k) => k.startsWith("unpause-tabs:")));
   expect(stored).toEqual([]);
 });

@@ -10,7 +10,7 @@
 //                                                                 the new one signs at once,
 //                                                                 every old one is removed
 //
-// Run it with the instance's environment (FLOWPLAN_DATA_DIR, the encryption
+// Run it with the instance's environment (UNPAUSE_DATA_DIR, the encryption
 // or secrets key), or use the administration API: POST /api/admin/operations
 // { "action": "pushRelay.rotate", "immediate": false, "graceDays": 7 }.
 // Prints key ids and dates only, never key material.

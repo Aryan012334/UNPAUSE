@@ -59,13 +59,13 @@ export type TelegramLink = { url: string; code: string; expires: number; usernam
 // The administration's view (app/api/admin/messengers).
 export type MessengerAdminStatus = {
   services: Record<MessengerService, boolean>;
-  // Set by FLOWPLAN_MESSENGERS (the default until saved here).
+  // Set by UNPAUSE_MESSENGERS (the default until saved here).
   servicesFromEnv: boolean;
   allowedHosts: string[];
   allowPrivate: boolean;
   bot: {
     configured: boolean;
-    // "env": FLOWPLAN_TELEGRAM_BOT_TOKEN; "stored": saved here.
+    // "env": UNPAUSE_TELEGRAM_BOT_TOKEN; "stored": saved here.
     source: "env" | "stored" | null;
     tokenHint: string;
     apiUrl: string;

@@ -12,7 +12,7 @@ const origin = process.env.TEST_BASE_URL || "http://127.0.0.1:3000";
 const LOAD = 30_000;
 
 function database() {
-  const db = new DatabaseSync(join(process.env.FLOWPLAN_DATA_DIR!, "flowplan.sqlite"));
+  const db = new DatabaseSync(join(process.env.UNPAUSE_DATA_DIR!, "unpause.sqlite"));
   db.exec("PRAGMA foreign_keys=ON; PRAGMA busy_timeout=5000;");
   return db;
 }
@@ -30,10 +30,10 @@ async function signedIn(browser: Browser, token: string, mobile: boolean) {
   const context = await browser.newContext({
     locale: "de-DE",
     extraHTTPHeaders: { "Accept-Language": "de-DE,de;q=0.9" },
-    storageState: { cookies: [], origins: [{ origin, localStorage: [{ name: "flowplan-offline-offer", value: "never" }] }] },
+    storageState: { cookies: [], origins: [{ origin, localStorage: [{ name: "unpause-offline-offer", value: "never" }] }] },
     ...(mobile ? { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true } : { viewport: { width: 1440, height: 1000 } }),
   });
-  await context.addCookies([{ name: "flowplan_session", value: token, url: origin, httpOnly: true, sameSite: "Lax" }]);
+  await context.addCookies([{ name: "unpause_session", value: token, url: origin, httpOnly: true, sameSite: "Lax" }]);
   return context;
 }
 async function send(page: Page, data: Record<string, unknown>) {
@@ -65,13 +65,13 @@ async function recordComments(page: Page, dbId: string, rowId: string) {
 }
 
 test("comments off for the instance or hidden by one person: no bar, button or record section; back with every old comment", async ({ browser }, info) => {
-  test.skip(!process.env.FLOWPLAN_DATA_DIR, "Needs the test server data directory.");
+  test.skip(!process.env.UNPAUSE_DATA_DIR, "Needs the test server data directory.");
   test.setTimeout(300_000);
   const mobile = info.project.name === "mobile";
   const owner = account("Kim Kommentar");
   const ownerContext = await signedIn(browser, owner.token, mobile);
   const page = await ownerContext.newPage();
-  const admin = account("Instanz Admin", ["flowplan-admins"]);
+  const admin = account("Instanz Admin", ["unpause-admins"]);
   const adminContext = await signedIn(browser, admin.token, false);
   const adminPage = await adminContext.newPage();
   const setOff = (off: string[]) => send(adminPage, { action: "admin.settings", settings: { modulesOff: off } });

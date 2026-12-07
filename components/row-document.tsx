@@ -106,7 +106,7 @@ export default function RowDocument({
     const next = await api<RowDocumentData>(
       `/api/pages/${pageId}/rows/${rowId}`,
       undefined,
-      visit ? { "X-Flowplan-Visit": "1" } : {},
+      visit ? { "X-Unpause-Visit": "1" } : {},
     );
     const cache = appCache();
     cache.set(rowKey(pageId, rowId), next, { policy: recordCachePolicy(cache, pageId) });

@@ -4,7 +4,7 @@ import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { Identity } from "../lib/types";
-process.env.FLOWPLAN_DATA_DIR = mkdtempSync(join(tmpdir(), "flowplan-md-source-"));
+process.env.UNPAUSE_DATA_DIR = mkdtempSync(join(tmpdir(), "unpause-md-source-"));
 const { id, run, one, all } = await import("../lib/db");
 const { createWorkspace } = await import("../lib/seed");
 const { command, bootstrap } = await import("../lib/api");
@@ -81,9 +81,9 @@ test("blocks without Markdown form become markers and come back unchanged", () =
     source.blocks.map((block) => block.label),
     ["Verknüpfte Datenbank", "Synchronisierter Block", "Whiteboard", "Medium", "Spalten", "Tabelle"],
   );
-  assert.match(source.markdown, /^Vorher\n\n<!-- flowplan:block 0 Verknüpfte Datenbank -->\n\n<!-- flowplan:block 1 /);
+  assert.match(source.markdown, /^Vorher\n\n<!-- unpause:block 0 Verknüpfte Datenbank -->\n\n<!-- unpause:block 1 /);
   // Moved markers move their blocks.
-  const moved = source.markdown.replace("<!-- flowplan:block 2 Whiteboard -->\n\n", "").replace("Nachher", "Nachher\n\n<!-- flowplan:block 2 Whiteboard -->");
+  const moved = source.markdown.replace("<!-- unpause:block 2 Whiteboard -->\n\n", "").replace("Nachher", "Nachher\n\n<!-- unpause:block 2 Whiteboard -->");
   const html2 = canonical(markdownToHtml(moved, (h) => h, { source: true, blocks: (i) => source.blocks[i]?.html ?? null }));
   assert.match(html2, new RegExp(`<p>Nachher</p><div data-whiteboard="${board}"`));
 });
@@ -186,7 +186,7 @@ test("the commands: reading for readers, applying for editors, a version first, 
   await seed(html);
   // Readers get the text, but cannot apply it.
   const read = (await command(reader, { action: "document.markdown", pageId, html })) as Awaited<ReturnType<typeof markdownSource>>;
-  assert.match(read.markdown, /^Hallo\n\n<!-- flowplan:block 0 Synchronisierter Block -->\n\nWelt\n$/);
+  assert.match(read.markdown, /^Hallo\n\n<!-- unpause:block 0 Synchronisierter Block -->\n\nWelt\n$/);
   const blocks = read.blocks.map((block) => block.html);
   await assert.rejects(
     async () => await command(reader, { action: "document.markdown.apply", pageId, markdown: "x", blocks }),
@@ -199,13 +199,13 @@ test("the commands: reading for readers, applying for editors, a version first, 
   assert.deepEqual(check.missing, [0]);
   assert.equal(await versions(), count);
   // Applying keeps the current state as a version and returns the new content.
-  const done = (await command(owner, { action: "document.markdown.apply", pageId, markdown: "# Hallo\n\n<!-- flowplan:block 0 -->\n\nWelt", blocks })) as { html: string; missing: number[] };
+  const done = (await command(owner, { action: "document.markdown.apply", pageId, markdown: "# Hallo\n\n<!-- unpause:block 0 -->\n\nWelt", blocks })) as { html: string; missing: number[] };
   assert.deepEqual(done.missing, []);
   assert.match(done.html, new RegExp(`^<h1>Hallo</h1>\\n?<div data-synced-block="${synced}"`));
   assert.equal(await versions(), count + 1);
   assert.equal((await one<{ html: string }>("SELECT html FROM snapshots WHERE page_id=? ORDER BY created_at DESC, seq DESC", pageId))?.html, html);
   // A copied marker does not copy the block.
-  const twice = (await command(owner, { action: "document.markdown.apply", pageId, markdown: "<!-- flowplan:block 0 -->\n\n<!-- flowplan:block 0 -->", blocks, check: true })) as { html: string };
+  const twice = (await command(owner, { action: "document.markdown.apply", pageId, markdown: "<!-- unpause:block 0 -->\n\n<!-- unpause:block 0 -->", blocks, check: true })) as { html: string };
   assert.equal((twice.html.match(/data-synced-block/g) || []).length, 1);
   // Locked pages refuse.
   await command(owner, { action: "page.update", pageId, patch: { locked: true } });

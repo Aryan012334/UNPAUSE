@@ -66,11 +66,11 @@ export const instanceSettingsSchema = z.object({
   pluginsAnyOrigin: z.boolean().default(false),
   // Owners may serve publications under their own domain (lib/custom-domains.ts).
   customDomains: z.boolean().default(false),
-  // Publishing to and importing from the Flowplan Marketplace (lib/marketplace-config.ts);
-  // FLOWPLAN_MARKETPLACE_URL=off switches it off regardless.
+  // Publishing to and importing from the Unpause Marketplace (lib/marketplace-config.ts);
+  // UNPAUSE_MARKETPLACE_URL=off switches it off regardless.
   marketplace: z.boolean().default(true),
   // Asking GitHub once a day for a newer release, shown to administrators
-  // (lib/update-check.ts); FLOWPLAN_UPDATE_CHECK=off switches it off regardless.
+  // (lib/update-check.ts); UNPAUSE_UPDATE_CHECK=off switches it off regardless.
   updateCheck: z.boolean().default(true),
   // How long sessions last (lib/session-policy.ts). null follows the
   // environment (SESSION_HOURS, SESSION_REMEMBER, SESSION_IDLE_HOURS,
@@ -95,14 +95,14 @@ export const instanceSettingsSchema = z.object({
   settingsLevelDefault: settingsLevelSchema.default("normal"),
   // Emergency access for trusted contacts (#281, lib/emergency-access.ts):
   // on by default; off suspends every granted access and refuses new
-  // requests. FLOWPLAN_EMERGENCY_ACCESS=off switches it off regardless.
+  // requests. UNPAUSE_EMERGENCY_ACCESS=off switches it off regardless.
   emergencyAccess: z.boolean().default(true),
   // Inactivity message per workspace ("dead man's switch", #282,
   // lib/dead-man-switch.ts): on by default (needs e-mail delivery); off
-  // nothing is warned about or sent. FLOWPLAN_DEAD_MAN_SWITCH=off wins.
+  // nothing is warned about or sent. UNPAUSE_DEAD_MAN_SWITCH=off wins.
   deadManSwitch: z.boolean().default(true),
   // Invitation links for several people (#320, lib/invite-links.ts): on by
-  // default; off, no link can be created or opened. FLOWPLAN_INVITE_LINKS=off
+  // default; off, no link can be created or opened. UNPAUSE_INVITE_LINKS=off
   // in the environment wins.
   inviteLinks: z.boolean().default(true),
   // "Standard-Formatierungsleiste" (#292, lib/toolbar-layout.ts): the

@@ -33,12 +33,12 @@ type State = {
 // own, so that losing the leader's connection does not also drop the lock
 // of a round still running on it.
 type Name = "session" | "duties";
-const holder = globalThis as unknown as { flowplanPgSession?: State; flowplanPgSessions?: Map<Name, State> };
+const holder = globalThis as unknown as { unpausePgSession?: State; unpausePgSessions?: Map<Name, State> };
 const fresh = (name: Name): State => ({ name, client: null, connecting: null, listeners: new Map(), generation: 0, attempt: 0, closed: false, lastError: null, busy: 0 });
 const state = (name: Name = "session"): State => {
-  const all = (holder.flowplanPgSessions ??= new Map());
+  const all = (holder.unpausePgSessions ??= new Map());
   let s = all.get(name);
-  if (!s) all.set(name, (s = name === "session" ? (holder.flowplanPgSession ??= fresh(name)) : fresh(name)));
+  if (!s) all.set(name, (s = name === "session" ? (holder.unpausePgSession ??= fresh(name)) : fresh(name)));
   return s;
 };
 
@@ -73,7 +73,7 @@ async function open(s: State): Promise<pg.Client> {
   const client = new pg.Client({
     connectionString: url,
     options: `-c search_path=${postgresSchema()} -c statement_timeout=30000 -c idle_in_transaction_session_timeout=60000`,
-    application_name: `flowplan-${s.name}${process.env.FLOWPLAN_INSTANCE_ID ? `:${process.env.FLOWPLAN_INSTANCE_ID}` : ""}`.slice(0, 63),
+    application_name: `unpause-${s.name}${process.env.UNPAUSE_INSTANCE_ID ? `:${process.env.UNPAUSE_INSTANCE_ID}` : ""}`.slice(0, 63),
     connectionTimeoutMillis: 10_000,
     keepAlive: true,
   });

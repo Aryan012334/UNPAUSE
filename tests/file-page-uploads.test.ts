@@ -43,7 +43,7 @@ test("the form names the place before the file", () => {
   assert.equal(form.get("purpose"), "page");
   assert.deepEqual([...filePageForm(file("a.pdf"), { spaceId: space, parentId: null }).keys()], ["purpose", "spaceId", "file"]);
   assert.equal(carriesFiles(["Files"]), true);
-  assert.equal(carriesFiles(["application/x-flowplan-page", "text/html"]), false);
+  assert.equal(carriesFiles(["application/x-unpause-page", "text/html"]), false);
 });
 
 test("files go up one after the other, with progress; a refusal does not stop the next", async () => {

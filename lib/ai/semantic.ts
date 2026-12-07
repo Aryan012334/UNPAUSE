@@ -103,11 +103,11 @@ async function markEverything() {
   await run("INSERT INTO ai_embed_dirty SELECT page_id,id FROM rows WHERE true ON CONFLICT DO NOTHING");
 }
 
-// Texts per hour for the background job (FLOWPLAN_AI_EMBED_PER_HOUR).
-const perHour = () => Math.max(1, Number(process.env.FLOWPLAN_AI_EMBED_PER_HOUR) || 5000);
-const runtime = globalThis as typeof globalThis & { flowplanEmbedLog?: { at: number; n: number }[]; flowplanEmbedRetry?: number };
+// Texts per hour for the background job (UNPAUSE_AI_EMBED_PER_HOUR).
+const perHour = () => Math.max(1, Number(process.env.UNPAUSE_AI_EMBED_PER_HOUR) || 5000);
+const runtime = globalThis as typeof globalThis & { unpauseEmbedLog?: { at: number; n: number }[]; unpauseEmbedRetry?: number };
 function budgetLeft(now = Date.now()) {
-  const log = (runtime.flowplanEmbedLog = (runtime.flowplanEmbedLog || []).filter((e) => e.at > now - 3_600_000));
+  const log = (runtime.unpauseEmbedLog = (runtime.unpauseEmbedLog || []).filter((e) => e.at > now - 3_600_000));
   return perHour() - log.reduce((sum, e) => sum + e.n, 0);
 }
 
@@ -141,7 +141,7 @@ export async function processEmbeddings(maxTexts = 64, signal?: AbortSignal): Pr
       await markEverything();
       await setMeta("embed-blocks", signature);
     });
-  if ((runtime.flowplanEmbedRetry || 0) > Date.now()) return result;
+  if ((runtime.unpauseEmbedRetry || 0) > Date.now()) return result;
   const allowance = Math.min(maxTexts, budgetLeft());
   const embeddable = await embeddableChecker();
   const entries = await all<{ page_id: string; row_id: string }>("SELECT page_id,row_id FROM ai_embed_dirty LIMIT 100");
@@ -189,11 +189,11 @@ export async function processEmbeddings(maxTexts = 64, signal?: AbortSignal): Pr
       }
     } catch (error) {
       await run("INSERT INTO ai_embed_dirty VALUES(?,?) ON CONFLICT DO NOTHING", entry.page_id, entry.row_id);
-      runtime.flowplanEmbedRetry = Date.now() + 5 * 60_000;
+      runtime.unpauseEmbedRetry = Date.now() + 5 * 60_000;
       console.error("Embeddings fehlgeschlagen:", redactSecrets(String((error as Error)?.message || error), [config.apiKey]));
       break;
     }
-    if (vectors.length) (runtime.flowplanEmbedLog ||= []).push({ at: Date.now(), n: vectors.length });
+    if (vectors.length) (runtime.unpauseEmbedLog ||= []).push({ at: Date.now(), n: vectors.length });
     const fresh = new Map(unique.map((u, i) => [u.hash, toVector(vectors[i])]));
     await transaction(async () => {
       // Deleted while embedding: nothing to store.

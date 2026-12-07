@@ -15,7 +15,7 @@
 // repository – its default or a database's mapping (lib/issue-sync.ts
 // issueReadCredentials): those tokens are tried first, then none. Other
 // private repositories the token could read stay "private". The token never leaves the
-// server and never goes to another host. Nothing of the Flowplan user goes
+// server and never goes to another host. Nothing of the Unpause user goes
 // to the provider: no name, no address, no cookie – a fixed user agent.
 //
 // Answers are kept for five minutes (refusals as well, rate limits for one),
@@ -176,8 +176,8 @@ const apiPath = (provider: IssueProvider, ref: IssueLinkRef) =>
     : `/repos/${ref.repo}/issues/${ref.number}`;
 const publicHeaders = (provider: IssueProvider): Record<string, string> =>
   provider === "github"
-    ? { accept: "application/vnd.github+json", "x-github-api-version": "2022-11-28", "user-agent": "Flowplan-IssuePreview" }
-    : { accept: "application/json", "user-agent": "Flowplan-IssuePreview" };
+    ? { accept: "application/vnd.github+json", "x-github-api-version": "2022-11-28", "user-agent": "Unpause-IssuePreview" }
+    : { accept: "application/json", "user-agent": "Unpause-IssuePreview" };
 
 type Attempt = { kind: "ok"; data: any } | { kind: "refused" } | { kind: "limited" } | { kind: "failed" };
 async function attempt(endpoint: Endpoint, path: string, headers: Record<string, string>): Promise<Attempt> {
@@ -251,9 +251,9 @@ async function lookup(plan: Plan, ref: IssueLinkRef): Promise<IssuePreviewResult
 /* ---------- Cache ---------- */
 
 type Kept = { at: number; ttl: number; result: IssuePreviewResult };
-const runtime = globalThis as typeof globalThis & { flowplanIssuePreviews?: Map<string, Kept>; flowplanIssuePreviewsRunning?: Map<string, Promise<IssuePreviewResult>> };
-const cache = () => (runtime.flowplanIssuePreviews ??= new Map());
-const running = () => (runtime.flowplanIssuePreviewsRunning ??= new Map());
+const runtime = globalThis as typeof globalThis & { unpauseIssuePreviews?: Map<string, Kept>; unpauseIssuePreviewsRunning?: Map<string, Promise<IssuePreviewResult>> };
+const cache = () => (runtime.unpauseIssuePreviews ??= new Map());
+const running = () => (runtime.unpauseIssuePreviewsRunning ??= new Map());
 // Tests start over.
 export function clearIssuePreviewCache() {
   cache().clear();

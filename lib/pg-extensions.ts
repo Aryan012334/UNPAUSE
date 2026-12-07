@@ -1,11 +1,11 @@
-// PostgreSQL extensions Flowplan uses when the server has them: pg_trgm
+// PostgreSQL extensions Unpause uses when the server has them: pg_trgm
 // for the full-text search (lib/search-store.ts) and pgvector for semantic
 // search (lib/ai/vector-store.ts). Both are optional – without them the
 // same features work, only slower.
 //
 // Where they live: an extension someone installed already is used where it
-// is. Otherwise Flowplan installs it into a schema of its own,
-// `flowplan_ext`, not into the instance's schema: a backup with pg_dump
+// is. Otherwise Unpause installs it into a schema of its own,
+// `unpause_ext`, not into the instance's schema: a backup with pg_dump
 // (lib/pg-backup.ts) covers the instance's schema, and a restore empties it
 // – the extensions must survive that and are shared by every instance in
 // the database. Without the right to create a schema, into the instance's
@@ -15,7 +15,7 @@
 // installs it (`CREATE EXTENSION vector`), see the documentation.
 import { db } from "./db-driver";
 
-export const EXTENSION_SCHEMA = "flowplan_ext";
+export const EXTENSION_SCHEMA = "unpause_ext";
 
 // The schema of an installed extension, installing it first when the server
 // has it; null when it cannot be used. Inside a transaction: each attempt
@@ -30,7 +30,7 @@ export async function extensionSchema(name: string, options: { install?: boolean
     try {
       await db.tx(async () => {
         // Two instances (or test processes) at once: one after the other.
-        await db.one("SELECT pg_advisory_xact_lock(hashtextextended('flowplan:extensions',0))");
+        await db.one("SELECT pg_advisory_xact_lock(hashtextextended('unpause:extensions',0))");
         await db.exec(sql);
       });
       return true;

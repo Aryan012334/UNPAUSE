@@ -288,9 +288,9 @@ test("JSON: export and import keep racks, devices, ports and cables", () => {
   // Wrong files say why.
   assert.throws(() => parseRacksJson("{"), (e) => e instanceof RackJsonError && e.message === "json");
   assert.throws(() => parseRacksJson('{"format":"other"}'), (e) => e instanceof RackJsonError && e.message === "format");
-  assert.throws(() => parseRacksJson('{"format":"flowplan-racks"}'), (e) => e instanceof RackJsonError && e.message === "empty");
+  assert.throws(() => parseRacksJson('{"format":"unpause-racks"}'), (e) => e instanceof RackJsonError && e.message === "empty");
   // Bad values from a file are dropped or replaced, never kept.
-  const bad = parseRacksJson({ format: "flowplan-racks", racks: [{ id: 1, name: "<b>", u: 900, width: 7 }], devices: [{ id: 2, rack: 1, u: -4, height: "x", ports: [{ id: "a b", type: "rj45" }, { id: "ok", type: "bogus" }, { id: "p", type: "sfp+", face: "side" }] }] });
+  const bad = parseRacksJson({ format: "unpause-racks", racks: [{ id: 1, name: "<b>", u: 900, width: 7 }], devices: [{ id: 2, rack: 1, u: -4, height: "x", ports: [{ id: "a b", type: "rj45" }, { id: "ok", type: "bogus" }, { id: "p", type: "sfp+", face: "side" }] }] });
   assert.equal(bad[0].rack?.u, 42);
   assert.equal(bad[0].rack?.width, 19);
   assert.equal(bad[1].u, 1);

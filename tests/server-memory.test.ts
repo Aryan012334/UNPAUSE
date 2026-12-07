@@ -1,4 +1,4 @@
-// Memory of several processes (FLOWPLAN_PROCESSES) and hosts in the server
+// Memory of several processes (UNPAUSE_PROCESSES) and hosts in the server
 // metrics (lib/server-metrics.ts): the container's memory counted once per
 // host, the processes' RSS apart, each process with its own breakdown.
 import { test } from "node:test";
@@ -7,8 +7,8 @@ import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
-process.env.FLOWPLAN_DATA_DIR = mkdtempSync(join(tmpdir(), "flowplan-server-memory-"));
-delete process.env.FLOWPLAN_METRICS;
+process.env.UNPAUSE_DATA_DIR = mkdtempSync(join(tmpdir(), "unpause-server-memory-"));
+delete process.env.UNPAUSE_METRICS;
 const { run } = await import("../lib/db");
 const server = await import("../lib/server-metrics");
 type Row = import("../lib/server-metrics").NowRow;

@@ -14,8 +14,8 @@ import { crc32, deflateRawSync } from "node:zlib";
 import { ZipFile } from "yazl";
 import type { Identity } from "../lib/types";
 
-const dataDir = mkdtempSync(join(tmpdir(), "flowplan-zip-disk-"));
-process.env.FLOWPLAN_DATA_DIR = dataDir;
+const dataDir = mkdtempSync(join(tmpdir(), "unpause-zip-disk-"));
+process.env.UNPAUSE_DATA_DIR = dataDir;
 const { all, one, run, id } = await import("../lib/db");
 const { createWorkspace } = await import("../lib/seed");
 const { bootstrap } = await import("../lib/api");
@@ -31,7 +31,7 @@ const wid = await createWorkspace(owner.id, "Große Importe");
 const space = (await bootstrap(owner, wid)).spaces[0].id;
 
 // Generated ZIPs go into a folder of their own, removed at the end.
-const zips = mkdtempSync(join(tmpdir(), "flowplan-zip-disk-files-"));
+const zips = mkdtempSync(join(tmpdir(), "unpause-zip-disk-files-"));
 test.after(() => rmSync(zips, { recursive: true, force: true }));
 const fixtures = join(import.meta.dirname, "fixtures", "import");
 const walk = (dir: string): string[] =>
@@ -168,7 +168,7 @@ test("lazy entries keep the zip-bomb checks: size, checksum, ratio, names, count
 
 test("a vault ZIP larger than 100 MB imports from disk with flat memory", async () => {
   // Everything on this thread, so the measurement sees it all.
-  process.env.FLOWPLAN_WORKERS = "0";
+  process.env.UNPAUSE_WORKERS = "0";
   const count = 36,
     each = 4 * 1024 * 1024;
   const block = randomBytes(1024 * 1024);
@@ -205,7 +205,7 @@ test("a vault ZIP larger than 100 MB imports from disk with flat memory", async 
     assert.equal(result.files, count);
   } finally {
     clearInterval(sampler);
-    delete process.env.FLOWPLAN_WORKERS;
+    delete process.env.UNPAUSE_WORKERS;
   }
   peak = Math.max(peak, used() - base);
   const stored = await all<{ id: string; size: number; mime: string }>("SELECT f.id,f.size,f.mime FROM files f JOIN pages p ON p.id=f.page_id WHERE p.workspace_id=? AND f.name LIKE 'Dokument %.pdf'", wid);

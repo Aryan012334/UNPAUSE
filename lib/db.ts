@@ -20,10 +20,10 @@ import { closeDatabase, database } from "./db-driver";
 // `sql` is the dialect of this process, `nowText()` the CURRENT_TIMESTAMP text.
 export { sql, nowText, daysAgoText } from "./db-driver/dialect";
 const globalDb = globalThis as unknown as {
-  flowplanDb?: DatabaseSync;
-  flowplanSchema?: number;
-  flowplanRollback?: (() => void)[];
-  flowplanWrites?: number;
+  unpauseDb?: DatabaseSync;
+  unpauseSchema?: number;
+  unpauseRollback?: (() => void)[];
+  unpauseWrites?: number;
 };
 // While an asynchronous transaction (lib/db-driver/sqlite.ts) holds the one
 // SQLite connection, synchronous writes from elsewhere would land in it
@@ -37,7 +37,7 @@ function outsideAsyncTransaction(write: boolean) {
     "A synchronous database write ran while an asynchronous transaction holds the database. Use the asynchronous db (lib/db-driver) or keep the write out of the transaction.",
   );
 }
-// The schema this version of Flowplan writes, kept in the database file as
+// The schema this version of Unpause writes, kept in the database file as
 // PRAGMA user_version: a restore refuses a backup from a newer version
 // (lib/setup-restore.ts); older ones are brought up to date by migrate().
 // Raise it together with the "Schema NN" step at the end of migrate().
@@ -64,7 +64,7 @@ export const SEQ_TABLES = [
   "spaces",
 ] as const;
 function migrate(d: DatabaseSync) {
-  if (globalDb.flowplanSchema === SCHEMA_VERSION) return;
+  if (globalDb.unpauseSchema === SCHEMA_VERSION) return;
   // Columns change below: cached `SELECT *` statements would keep the old ones.
   forgetStatements(d);
   // One-time data steps done (lib/data-steps.ts).
@@ -524,7 +524,7 @@ function migrate(d: DatabaseSync) {
   // with before are recognised by their user agent.
   if (!sessionColumns.includes("app")) {
     d.exec("ALTER TABLE sessions ADD COLUMN app INTEGER NOT NULL DEFAULT 0");
-    d.exec("UPDATE sessions SET app=1,remember=1 WHERE agent LIKE '%FlowplanMobile/%' OR agent LIKE '%FlowplanDesktop/%'");
+    d.exec("UPDATE sessions SET app=1,remember=1 WHERE agent LIKE '%UnpauseMobile/%' OR agent LIKE '%UnpauseDesktop/%'");
   }
   if (
     !(
@@ -961,7 +961,7 @@ function migrate(d: DatabaseSync) {
       CREATE INDEX IF NOT EXISTS notebook_sheet_trash_page ON notebook_sheet_trash(page_id,deleted_at);`);
   }
   // Schema 61 – the push relay (lib/push-relay.ts, PROTOCOL.md of
-  // flowplan-push): the instance's Ed25519 signing keys (private key only
+  // unpause-push): the instance's Ed25519 signing keys (private key only
   // sealed, lib/ai/secrets.ts), per app installation the relay token (sealed)
   // and the X25519 public key notifications are encrypted to, the relay
   // tokens of its Live Activities and the queue of their updates.
@@ -1302,7 +1302,7 @@ function migrate(d: DatabaseSync) {
   migrateWorkflows(d);
   // Schema 98 – back-link comments of the Git connection (#184,
   // lib/git-backlinks.ts): per database and pull/merge request the one
-  // comment Flowplan wrote there (updated instead of posting another), the
+  // comment Unpause wrote there (updated instead of posting another), the
   // hash of its text and the outcome of the last attempt (the status shown
   // in the connection's settings).
   d.exec(`CREATE TABLE IF NOT EXISTS git_backlinks(page_id TEXT NOT NULL REFERENCES pages(id) ON DELETE CASCADE,url TEXT NOT NULL,comment_id TEXT,body_hash TEXT NOT NULL DEFAULT '',status INTEGER,error TEXT,at INTEGER NOT NULL,PRIMARY KEY(page_id,url));
@@ -1570,7 +1570,7 @@ function migrate(d: DatabaseSync) {
   // The introduction's follow-up (lib/getting-started.ts, lib/sample-space.ts):
   // getting_started holds per person and workspace the checklist "Erste
   // Schritte" – when it started (the introduction ended), whether it is
-  // hidden, what the person said they use Flowplan for and where they come
+  // hidden, what the person said they use Unpause for and where they come
   // from, and which items are done when (JSON {item: ms}). sample_spaces
   // names the "Beispielbereich" a person created from the introduction and
   // the pages created in it (JSON ids), so removing it removes exactly
@@ -1741,7 +1741,7 @@ function migrate(d: DatabaseSync) {
   if (Number((d.prepare("PRAGMA user_version").get() as { user_version: number }).user_version) < SCHEMA_VERSION)
     d.exec(`PRAGMA user_version=${SCHEMA_VERSION}`);
   forgetStatements(d);
-  globalDb.flowplanSchema = SCHEMA_VERSION;
+  globalDb.unpauseSchema = SCHEMA_VERSION;
 }
 // Schema 141 – error_digest_state (lib/error-digest.ts): per error
 // signature ("fp-err-v1-…", computed from error_groups when reading) when it
@@ -1757,8 +1757,8 @@ function migrateErrorDigest(d: DatabaseSync) {
 // Schema 145 – users.personal_look (#796, lib/workspace-theme.ts): this
 // person's own accent and background tint as JSON { accent, background }
 // (NULL: none), shown in every workspace while users.plain_look is 2 (0:
-// the workspace's look, 1: Flowplan's own). An older version would read 2
-// as Flowplan's own look and never show the colours, hence the number.
+// the workspace's look, 1: Unpause's own). An older version would read 2
+// as Unpause's own look and never show the colours, hence the number.
 function migratePersonalLook(d: DatabaseSync) {
   if (!(d.prepare("PRAGMA table_info(users)").all() as { name: string }[]).some((c) => c.name === "personal_look"))
     d.exec("ALTER TABLE users ADD COLUMN personal_look TEXT");
@@ -1878,8 +1878,8 @@ function migrateUpstreamFailures(d: DatabaseSync) {
     CREATE INDEX IF NOT EXISTS upstream_failures_last ON upstream_failures(last_seen);`);
 }
 // Schema 133 – users.ui_font (#512, lib/personal-font.ts): the typeface
-// this person reads Flowplan in (NULL: the default – the workspace's
-// interface font or Flowplan's own –, otherwise an id of PERSONAL_FONTS).
+// this person reads Unpause in (NULL: the default – the workspace's
+// interface font or Unpause's own –, otherwise an id of PERSONAL_FONTS).
 // An older version would ignore it, hence the number.
 function migratePersonalFont(d: DatabaseSync) {
   if (!(d.prepare("PRAGMA table_info(users)").all() as { name: string }[]).some((c) => c.name === "ui_font"))
@@ -1987,7 +1987,7 @@ function migrateMyTaskTarget(d: DatabaseSync) {
 }
 // Schema 128 – calendar sync with CalDAV servers (#460, lib/calendar-sync.ts):
 // calendar_sync_items.etag is the version of the event last read or written,
-// sent as If-Match when Flowplan changes or deletes it, so a change made in
+// sent as If-Match when Unpause changes or deletes it, so a change made in
 // the calendar meanwhile is not overwritten. NULL for Google and Microsoft
 // (their APIs need none) and for every item synced before. An older version
 // would leave it stale, hence the number.
@@ -2355,7 +2355,7 @@ function migrateStudyReminders(d: DatabaseSync) {
 function migrateServerMetrics(d: DatabaseSync) {
   d.exec(`CREATE TABLE IF NOT EXISTS metrics_server(at INTEGER NOT NULL,instance TEXT NOT NULL DEFAULT '',wall_ms INTEGER NOT NULL,cpu_us INTEGER NOT NULL,cpu_limit INTEGER NOT NULL,cpu_limited INTEGER NOT NULL DEFAULT 0,rss INTEGER NOT NULL,mem_limit INTEGER NOT NULL,mem_limited INTEGER NOT NULL DEFAULT 0,cgroup_mem INTEGER,heap_used INTEGER NOT NULL DEFAULT 0,heap_total INTEGER NOT NULL DEFAULT 0,external_mem INTEGER NOT NULL DEFAULT 0,array_buffers INTEGER NOT NULL DEFAULT 0,documents INTEGER NOT NULL DEFAULT 0,connections INTEGER NOT NULL DEFAULT 0,streams INTEGER NOT NULL DEFAULT 0,elu INTEGER NOT NULL DEFAULT 0,disk_total INTEGER,disk_free INTEGER,database_bytes INTEGER,upload_bytes INTEGER,active INTEGER,areas TEXT NOT NULL DEFAULT '{}',PRIMARY KEY(at,instance));
     CREATE TABLE IF NOT EXISTS metrics_routes(at INTEGER NOT NULL,route TEXT NOT NULL,requests INTEGER NOT NULL DEFAULT 0,errors INTEGER NOT NULL DEFAULT 0,ms_total INTEGER NOT NULL DEFAULT 0,hist TEXT NOT NULL DEFAULT '',PRIMARY KEY(at,route));`);
-  // Per process (several on one host, FLOWPLAN_PROCESSES): the host the
+  // Per process (several on one host, UNPAUSE_PROCESSES): the host the
   // row belongs to (its processes share the container, counted once), the
   // process number and pid, its uptime, the heaps of its worker threads and
   // the container's memory split into anonymous memory and file cache.
@@ -2446,10 +2446,10 @@ function migrateRestartEvents(d: DatabaseSync) {
     CREATE INDEX IF NOT EXISTS restart_events_incident ON restart_events(incident);`);
 }
 // Schema 102 – a workspace's look (#196): workspaces.theme (JSON, NULL =
-// Flowplan's own: accent, background tint, typefaces; lib/workspace-theme.ts),
+// Unpause's own: accent, background tint, typefaces; lib/workspace-theme.ts),
 // the faces its owners uploaded (blobs like notebook_templates, counted in
 // workspaceBytes and removed with the workspace; lib/workspace-fonts.ts)
-// and per person users.plain_look (1 = Flowplan's own look everywhere).
+// and per person users.plain_look (1 = Unpause's own look everywhere).
 // An older version would ignore the look, hence the new number.
 function migrateWorkspaceTheme(d: DatabaseSync) {
   if (!(d.prepare("PRAGMA table_info(workspaces)").all() as { name: string }[]).some((c) => c.name === "theme"))
@@ -2682,7 +2682,7 @@ async function cleanDeletedFiles() {
         continue;
       try {
         unlinkSync(
-          resolve(/*turbopackIgnore: true*/ process.env.FLOWPLAN_DATA_DIR || "./data", "uploads", fileId),
+          resolve(/*turbopackIgnore: true*/ process.env.UNPAUSE_DATA_DIR || "./data", "uploads", fileId),
         );
       } catch (error) {
         if ((error as NodeJS.ErrnoException).code !== "ENOENT") continue;
@@ -2736,25 +2736,25 @@ const OPTIMIZE_EVERY = 6 * 3600_000;
 // the asynchronous driver (it waits for a transaction that holds the
 // connection). Once per process; SQLite only.
 function scheduleOptimize() {
-  const runtime = globalThis as { flowplanOptimizeTimer?: NodeJS.Timeout };
-  if (runtime.flowplanOptimizeTimer) return;
-  runtime.flowplanOptimizeTimer = setInterval(() => {
-    if (!globalDb.flowplanDb || database().backend !== "sqlite") return;
+  const runtime = globalThis as { unpauseOptimizeTimer?: NodeJS.Timeout };
+  if (runtime.unpauseOptimizeTimer) return;
+  runtime.unpauseOptimizeTimer = setInterval(() => {
+    if (!globalDb.unpauseDb || database().backend !== "sqlite") return;
     void database()
       .exec("PRAGMA optimize") // sqlite-only
       .catch((error) => console.error("PRAGMA optimize failed", error));
   }, OPTIMIZE_EVERY);
-  runtime.flowplanOptimizeTimer.unref();
+  runtime.unpauseOptimizeTimer.unref();
 }
 
 export function db() {
-  if (globalDb.flowplanDb) {
-    if (!readerThread()) migrate(globalDb.flowplanDb);
-    return globalDb.flowplanDb;
+  if (globalDb.unpauseDb) {
+    if (!readerThread()) migrate(globalDb.unpauseDb);
+    return globalDb.unpauseDb;
   }
-  if (readerThread()) return (globalDb.flowplanDb = readerConnection());
+  if (readerThread()) return (globalDb.unpauseDb = readerConnection());
   const dir = resolve(
-    /* turbopackIgnore: true */ process.env.FLOWPLAN_DATA_DIR || "./data",
+    /* turbopackIgnore: true */ process.env.UNPAUSE_DATA_DIR || "./data",
   );
   mkdirSync(dir, { recursive: true });
   // Several processes on the host: only process 1 at the host's start
@@ -2762,7 +2762,7 @@ export function db() {
   const restored = restoreAtThisStart() ? applyPendingRestore(dir, { dumps: false }) : null;
   if (restored)
     console.log(`Instanz wiederhergestellt; vorheriger Stand in ${restored}`);
-  const d = new DatabaseSync(resolve(dir, "flowplan.sqlite"));
+  const d = new DatabaseSync(resolve(dir, "unpause.sqlite"));
   d.exec(
     "PRAGMA journal_mode=WAL; PRAGMA foreign_keys=ON; PRAGMA busy_timeout=5000;",
   );
@@ -2796,7 +2796,7 @@ export function db() {
  CREATE INDEX IF NOT EXISTS rows_page ON rows(page_id);
  CREATE INDEX IF NOT EXISTS notifications_user ON notifications(user_id);
  `);
-  globalDb.flowplanDb = d;
+  globalDb.unpauseDb = d;
   migrate(d);
   // Statistics for the query planner (#383): the tables whose numbers are
   // missing or outdated, with a bounded analysis, then every few hours.
@@ -2816,19 +2816,19 @@ export function db() {
 // of its own, which never waits for the main thread's transactions and
 // never holds them up. Nothing is created, migrated or cleaned up here.
 function readerConnection() {
-  const d = new DatabaseSync(resolve(/* turbopackIgnore: true */ process.env.FLOWPLAN_DATA_DIR || "./data", "flowplan.sqlite"), { readOnly: true });
+  const d = new DatabaseSync(resolve(/* turbopackIgnore: true */ process.env.UNPAUSE_DATA_DIR || "./data", "unpause.sqlite"), { readOnly: true });
   d.exec("PRAGMA busy_timeout=5000; PRAGMA cache_size=-16384; PRAGMA mmap_size=268435456; PRAGMA temp_store=MEMORY;");
   return d;
 }
 // The migrations on another SQLite file (a restored backup that is loaded
 // into PostgreSQL, lib/db-restore.ts).
 export function migrateFile(d: DatabaseSync) {
-  const saved = globalDb.flowplanSchema;
-  globalDb.flowplanSchema = undefined;
+  const saved = globalDb.unpauseSchema;
+  globalDb.unpauseSchema = undefined;
   try {
     migrate(d);
   } finally {
-    globalDb.flowplanSchema = saved;
+    globalDb.unpauseSchema = saved;
   }
 }
 // Closes the database and opens it again; a staged restore
@@ -2847,12 +2847,12 @@ export async function reopenDatabase() {
   }
   // The data steps run again for the file opened next (dbContext.hooks.open).
   await closeDatabase();
-  if (globalDb.flowplanDb) forgetStatements(globalDb.flowplanDb);
+  if (globalDb.unpauseDb) forgetStatements(globalDb.unpauseDb);
   try {
-    globalDb.flowplanDb?.close();
+    globalDb.unpauseDb?.close();
   } catch {}
-  globalDb.flowplanDb = undefined;
-  globalDb.flowplanSchema = undefined;
+  globalDb.unpauseDb = undefined;
+  globalDb.unpauseSchema = undefined;
   noteWrite();
   return db();
 }
@@ -2869,7 +2869,7 @@ const STATEMENT_CACHE_SIZE = 500;
 // once per statement, when first needed (lib/kept-answers.ts).
 type Cached = { statement: StatementSync; reads: boolean; names: string[] | null; tables?: readonly string[]; writes?: readonly string[] | null };
 function statementCaches() {
-  return ((globalThis as { flowplanStatements?: WeakMap<DatabaseSync, Map<string, Cached>> }).flowplanStatements ??= new WeakMap());
+  return ((globalThis as { unpauseStatements?: WeakMap<DatabaseSync, Map<string, Cached>> }).unpauseStatements ??= new WeakMap());
 }
 // Only reads: a SELECT, or a WITH … SELECT without INSERT/UPDATE/DELETE.
 const READ_ONLY = /^\s*(SELECT\b|WITH\b(?![\s\S]*\b(INSERT|UPDATE|DELETE|REPLACE)\b))/i;
@@ -2907,7 +2907,7 @@ function forgetStatements(d: DatabaseSync) {
 // rolled back transaction, a reopened database): what was read before may
 // be outdated (lib/read-memo.ts).
 export function writeGeneration() {
-  return globalDb.flowplanWrites ?? 0;
+  return globalDb.unpauseWrites ?? 0;
 }
 
 // ---- Which tables were written when (lib/kept-answers.ts, #383) ----
@@ -2920,7 +2920,7 @@ export function writeGeneration() {
 // process goes through the helpers below; writes of other processes on the
 // same file show in PRAGMA data_version (sqliteDataVersion()).
 type TableClock = { now: number; unknown: number; at: Map<string, number> };
-const tableClock = (): TableClock => ((globalDb as { flowplanTableClock?: TableClock }).flowplanTableClock ??= { now: 0, unknown: 0, at: new Map() });
+const tableClock = (): TableClock => ((globalDb as { unpauseTableClock?: TableClock }).unpauseTableClock ??= { now: 0, unknown: 0, at: new Map() });
 function noteTablesWritten(tables: readonly string[] | null | undefined) {
   const clock = tableClock();
   clock.now++;
@@ -2950,7 +2950,7 @@ export function noteNamesRead(names: readonly string[]) {
 // The tables read by the code running now, when it is being tracked
 // (lib/read-memo.ts withTrackedReads; the store is on globalThis there).
 const readTracker = () =>
-  (globalThis as { flowplanReadMemo?: { getStore(): { tables?: Set<string> } | undefined } }).flowplanReadMemo?.getStore()?.tables;
+  (globalThis as { unpauseReadMemo?: { getStore(): { tables?: Set<string> } | undefined } }).unpauseReadMemo?.getStore()?.tables;
 // Writes of other connections to the SQLite file (scripts, the command
 // line): PRAGMA data_version moves when one of them commits.
 const dataVersions = new WeakMap<DatabaseSync, StatementSync>();
@@ -3074,13 +3074,13 @@ export function notificationParamIndex(sqlText: string): number {
 }
 function noteNotificationInsert(sqlText: string, params: readonly Param[]) {
   if (!/^\s*INSERT\s+INTO\s+notifications\b/i.test(sqlText)) return;
-  const hook = (globalThis as { flowplanNotificationHook?: (userId: string) => void }).flowplanNotificationHook;
+  const hook = (globalThis as { unpauseNotificationHook?: (userId: string) => void }).unpauseNotificationHook;
   const index = hook ? notificationParamIndex(sqlText) : -1;
   const userId = index >= 0 ? params[index] : null;
   if (hook && typeof userId === "string") hook(userId);
 }
 function noteWrite(tables?: readonly string[] | null) {
-  globalDb.flowplanWrites = (globalDb.flowplanWrites ?? 0) + 1;
+  globalDb.unpauseWrites = (globalDb.unpauseWrites ?? 0) + 1;
   noteTablesWritten(tables);
 }
 // A write whose tables are not known (exec() of the SQLite driver).
@@ -3184,7 +3184,7 @@ export async function tableNames(): Promise<string[]> {
   if (isPostgres())
     return (
       await all<{ name: string }>(
-        "SELECT table_name AS name FROM information_schema.tables WHERE table_schema=current_schema() AND table_type='BASE TABLE' AND table_name<>'flowplan_meta' ORDER BY table_name",
+        "SELECT table_name AS name FROM information_schema.tables WHERE table_schema=current_schema() AND table_type='BASE TABLE' AND table_name<>'unpause_meta' ORDER BY table_name",
       )
     ).map((t) => t.name);
   return (
@@ -3262,9 +3262,9 @@ export async function sqliteCacheBytes(): Promise<number | null> {
 // PostgreSQL: the tables of this instance's schema).
 export async function databaseBytes(): Promise<number> {
   if (isPostgres()) return (await tableSizes()).reduce((n, t) => n + Number(t.bytes), 0);
-  const dir = resolve(/* turbopackIgnore: true */ process.env.FLOWPLAN_DATA_DIR || "./data");
+  const dir = resolve(/* turbopackIgnore: true */ process.env.UNPAUSE_DATA_DIR || "./data");
   let bytes = 0;
-  for (const name of ["flowplan.sqlite", "flowplan.sqlite-wal"])
+  for (const name of ["unpause.sqlite", "unpause.sqlite-wal"])
     try {
       bytes += statSync(resolve(/*turbopackIgnore: true*/ dir, name)).size;
     } catch {}
@@ -3309,11 +3309,11 @@ export async function untimed() {
 }
 // The schema version of the database in use: SQLite's migrations (as run
 // in this process), on PostgreSQL the version its schema was made for
-// (flowplan_meta, written by ensurePostgresSchema). 0 when unknown.
+// (unpause_meta, written by ensurePostgresSchema). 0 when unknown.
 export async function schemaVersion(): Promise<number> {
-  if (isPostgres()) return Number((await one<{ value: string }>("SELECT value FROM flowplan_meta WHERE key='sqlite_schema'"))?.value || 0);
+  if (isPostgres()) return Number((await one<{ value: string }>("SELECT value FROM unpause_meta WHERE key='sqlite_schema'"))?.value || 0);
   db();
-  return Number(globalDb.flowplanSchema || 0);
+  return Number(globalDb.unpauseSchema || 0);
 }
 // Whether the caller runs inside a transaction.
 export function inTransaction() {
@@ -3328,7 +3328,7 @@ export async function inSavepoint<T>(fn: () => T | Promise<T>): Promise<T> {
   return database().tx(async () => fn());
 }
 // Text PostgreSQL cannot hold – a NUL character (SQLite stores it): a
-// value the sender made up, never one Flowplan writes; a 400, not a 500.
+// value the sender made up, never one Unpause writes; a 400, not a 500.
 export const isUnstorableText = (e: unknown) => {
   const code = (e as { code?: unknown } | null)?.code;
   return code === "22021" || code === "22P05";
@@ -3377,8 +3377,8 @@ type AuditListener = (actor: string, action: string, resource: string, detail: s
 // copy registers again – the last one replaces the others, so an entry is
 // handled once (not once per bundle: duplicated security events).
 export function auditListeners() {
-  const holder = globalThis as { flowplanAuditHandlers?: Map<string, AuditListener> };
-  return (holder.flowplanAuditHandlers ??= new Map());
+  const holder = globalThis as { unpauseAuditHandlers?: Map<string, AuditListener> };
+  return (holder.unpauseAuditHandlers ??= new Map());
 }
 export function onAudit(name: string, listener: AuditListener) {
   auditListeners().set(name, listener);
@@ -3387,8 +3387,8 @@ export function onAudit(name: string, listener: AuditListener) {
 // of its job go back with the result, and the main thread writes them
 // once the job has succeeded (writeAudits).
 export type AuditEntry = [actor: string, action: string, resource: string, detail: string];
-const auditHolder = globalThis as { flowplanAuditCollector?: AsyncLocalStorage<AuditEntry[]> };
-const auditCollector = (auditHolder.flowplanAuditCollector ??= new AsyncLocalStorage<AuditEntry[]>());
+const auditHolder = globalThis as { unpauseAuditCollector?: AsyncLocalStorage<AuditEntry[]> };
+const auditCollector = (auditHolder.unpauseAuditCollector ??= new AsyncLocalStorage<AuditEntry[]>());
 export async function collectingAudits<T>(fn: () => Promise<T>): Promise<{ value: T; audits: AuditEntry[] }> {
   const audits: AuditEntry[] = [];
   const value = await auditCollector.run(audits, fn);

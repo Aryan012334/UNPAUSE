@@ -1,5 +1,5 @@
 // SCIM 2.0 provisioning (lib/scim.ts): its own standard with its own bearer
-// tokens, outside the Flowplan token API.
+// tokens, outside the Unpause token API.
 import { HttpError } from "@/lib/auth";
 import { readTextLimited } from "@/lib/request-body";
 import { handleScim, SCIM_CONTENT_TYPE } from "@/lib/scim";

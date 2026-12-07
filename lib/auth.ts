@@ -13,12 +13,32 @@ import { readOnlyRefusal } from "./instance-read-only";
 import { rememberPolicy, rememberedEnd, sessionTerms } from "./session-policy";
 import { proxySessionEnds } from "./proxy-auth-config";
 import { NOTIFICATION_FIELDS, NOTIFICATION_FIELD_VALUES, notificationFields } from "./notification-fields";
-export const cookieName = "flowplan_session";
+export const cookieName = "unpause_session";
 export const appUrl = () => process.env.APP_URL || "http://localhost:3000";
+function sameRequestOrigin(origin: string | null, configuredUrl: string) {
+  if (!origin) return false;
+  try {
+    const actual = new URL(origin);
+    const expected = new URL(configuredUrl);
+    if (actual.origin === expected.origin) return true;
+    // In local development LAN mode, the laptop may still have a tab open
+    // through loopback while another device uses the explicitly configured
+    // private LAN address. Keep scheme and port strict and require the LAN
+    // host to be explicitly configured; never apply this in production.
+    const loopback = (host: string) => host === "localhost" || host === "127.0.0.1" || host === "[::1]";
+    return process.env.NODE_ENV === "development" &&
+      actual.protocol === expected.protocol &&
+      actual.port === expected.port &&
+      loopback(actual.hostname) &&
+      (loopback(expected.hostname) || process.env.UNPAUSE_LAN_HOST?.trim() === expected.hostname);
+  } catch {
+    return false;
+  }
+}
 export const hash = (value: string) =>
   createHash("sha256").update(value).digest("hex");
 export function adminGroup() {
-  return process.env.OIDC_ADMIN_GROUP || "flowplan-admins";
+  return process.env.OIDC_ADMIN_GROUP || "unpause-admins";
 }
 // Who is an administrator, for the lists of the administration: the group
 // of their latest sign-in (SSO, local accounts and LDAP all write it into
@@ -434,7 +454,7 @@ export function upstreamHost(host: string | URL | null | undefined): string {
   return /^[a-z0-9.-]{1,253}$/.test(name) ? name : "";
 }
 export class HttpError extends Error {
-  // Set when a third-party service failed, not Flowplan (#514): the
+  // Set when a third-party service failed, not Unpause (#514): the
   // monitoring counts such an answer apart from the server errors.
   upstream?: UpstreamMark;
   constructor(
@@ -465,7 +485,7 @@ export async function checkOrigin(req: Request) {
   // be forged by another site (the cookie is ignored for them).
   if (req.headers.get("authorization")?.startsWith("Bearer fp_")) return;
   const origin = req.headers.get("origin");
-  if (origin !== new URL(appUrl()).origin) {
+  if (!sameRequestOrigin(origin, appUrl())) {
     securityEvent("request.origin", { headers: req.headers, detail: `${origin || "no origin"} → ${new URL(req.url).pathname}` });
     throw new HttpError(403, "Ungültiger Anfrageursprung.");
   }

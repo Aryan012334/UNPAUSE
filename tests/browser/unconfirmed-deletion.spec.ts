@@ -13,13 +13,13 @@ import { join } from "node:path";
 // The specs' servers send no e-mail, and the feature is only offered with
 // e-mail. This spec starts one more server of the same build with SMTP_HOST
 // pointing at a closed local port: the e-mails stay in its queue, where the
-// spec reads the link. FLOWPLAN_UNCONFIRMED_CHECK_MS runs the job every
+// spec reads the link. UNPAUSE_UNCONFIRMED_CHECK_MS runs the job every
 // two seconds; "the clock moves on" by setting the day of deletion into
 // the past in the database.
 const base = process.env.TEST_BASE_URL || "http://127.0.0.1:3000";
 const port = Number(new URL(base).port || 80) + 60;
 const origin = `http://127.0.0.1:${port}`;
-const dataDir = `${process.env.FLOWPLAN_DATA_DIR}mail`;
+const dataDir = `${process.env.UNPAUSE_DATA_DIR}mail`;
 const sha = (value: string) => createHash("sha256").update(value).digest("hex");
 const PASSWORD = "ein-langes-passwort";
 function passwordHash(password: string) {
@@ -28,7 +28,7 @@ function passwordHash(password: string) {
   return `scrypt$32768$8$1$${salt.toString("base64url")}$${key.toString("base64url")}`;
 }
 const database = () => {
-  const db = new DatabaseSync(join(dataDir, "flowplan.sqlite"));
+  const db = new DatabaseSync(join(dataDir, "unpause.sqlite"));
   db.exec("PRAGMA busy_timeout=5000;");
   return db;
 };
@@ -60,7 +60,7 @@ function account(name: string, confirmed: boolean, groups: string[] = []) {
   return { uid, email, name, token };
 }
 async function signIn(context: BrowserContext, token: string) {
-  await context.addCookies([{ name: "flowplan_session", value: token, url: origin, httpOnly: true, sameSite: "Lax" }]);
+  await context.addCookies([{ name: "unpause_session", value: token, url: origin, httpOnly: true, sameSite: "Lax" }]);
 }
 const linkFor = (email: string) =>
   withDb((db) => {
@@ -70,18 +70,18 @@ const linkFor = (email: string) =>
 
 let server: ChildProcess | null = null;
 test.beforeAll(async ({}, info) => {
-  if (!process.env.FLOWPLAN_DATA_DIR || info.project.name !== "desktop") return;
+  if (!process.env.UNPAUSE_DATA_DIR || info.project.name !== "desktop") return;
   test.setTimeout(120_000);
   server = spawn(process.execPath, ["scripts/e2e-server.mjs"], {
     env: {
       ...process.env,
       PORT: String(port),
-      FLOWPLAN_DATA_DIR: dataDir,
+      UNPAUSE_DATA_DIR: dataDir,
       APP_URL: origin,
       SMTP_HOST: "127.0.0.1",
       SMTP_PORT: "9",
-      SMTP_FROM: "Flowplan <flowplan@example.test>",
-      FLOWPLAN_UNCONFIRMED_CHECK_MS: "2000",
+      SMTP_FROM: "Unpause <unpause@example.test>",
+      UNPAUSE_UNCONFIRMED_CHECK_MS: "2000",
     },
     stdio: "ignore",
   });
@@ -101,15 +101,15 @@ test.afterAll(async () => {
 });
 
 test("an administrator marks unconfirmed accounts; confirming keeps one, the other is deleted on its day", async ({ browser }, info) => {
-  test.skip(!process.env.FLOWPLAN_DATA_DIR, "FLOWPLAN_DATA_DIR of the test server is required.");
+  test.skip(!process.env.UNPAUSE_DATA_DIR, "UNPAUSE_DATA_DIR of the test server is required.");
   test.skip(info.project.name !== "desktop", "Once is enough.");
   test.setTimeout(180_000);
-  const storageState = { cookies: [], origins: [{ origin, localStorage: [{ name: "flowplan-offline-offer", value: "never" }] }] };
+  const storageState = { cookies: [], origins: [{ origin, localStorage: [{ name: "unpause-offline-offer", value: "never" }] }] };
   const adminContext = await browser.newContext({ locale: "de-DE", storageState });
   const personContext = await browser.newContext({ locale: "de-DE", storageState });
   const errors: string[] = [];
   try {
-    const admin = account("Admin Vormerken", true, ["flowplan-admins"]);
+    const admin = account("Admin Vormerken", true, ["unpause-admins"]);
     const stamp = Date.now().toString(36);
     const rita = account(`Rita Echt ${stamp}`, false);
     const sam = account(`Sam Spam ${stamp}`, false);

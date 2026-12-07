@@ -203,7 +203,7 @@ export function WebhookSettings({
       title={t("Webhooks des Arbeitsbereichs", "Webhooks of the workspace")}
       description={
         <>
-          {t("Flowplan schickt bei den gewählten Ereignissen ein JSON per POST an die Adresse. Die Kopfzeile", "On the chosen events Flowplan sends a JSON POST to the address. The header")} <code>X-Flowplan-Signature</code> {t("enthält", "contains")} <code>sha256=</code>{" "}
+          {t("Unpause schickt bei den gewählten Ereignissen ein JSON per POST an die Adresse. Die Kopfzeile", "On the chosen events Unpause sends a JSON POST to the address. The header")} <code>X-Unpause-Signature</code> {t("enthält", "contains")} <code>sha256=</code>{" "}
           {t("und die HMAC-Signatur des Inhalts mit dem geheimen Schlüssel des Webhooks. Fehlgeschlagene Zustellungen werden wiederholt.", "and the HMAC signature of the content with the webhook's secret key. Failed deliveries are retried.")}{" "}
           {t("Für Slack, Matrix, Microsoft Teams und Discord kommt stattdessen eine fertige Chatnachricht an.", "For Slack, Matrix, Microsoft Teams and Discord a ready chat message arrives instead.")}
         </>
@@ -424,7 +424,7 @@ function WebhookEditor({
           void submit();
         }}
       >
-        <SettingGroup id="target" title={t("Ziel", "Target")} description={t("Wohin Flowplan die Ereignisse schickt und in welchem Format.", "Where Flowplan sends the events and in which format.")}>
+        <SettingGroup id="target" title={t("Ziel", "Target")} description={t("Wohin Unpause die Ereignisse schickt und in welchem Format.", "Where Unpause sends the events and in which format.")}>
           <SettingRow id="webhook-format" label={t("Format", "Format")}>
             <Select id="webhook-format" className={CONTROL.lg} value={draft.format} onChange={(e) => set("format", e.target.value as ChatFormat)}>
               {chatFormats.map((f) => (

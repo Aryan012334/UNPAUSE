@@ -15,10 +15,10 @@ import { join } from "node:path";
 import { ZodError } from "zod";
 import type { Identity } from "../lib/types";
 
-process.env.FLOWPLAN_DATA_DIR = mkdtempSync(join(tmpdir(), "flowplan-content-reports-"));
-process.env.APP_URL = "https://flowplan.example.test";
+process.env.UNPAUSE_DATA_DIR = mkdtempSync(join(tmpdir(), "unpause-content-reports-"));
+process.env.APP_URL = "https://unpause.example.test";
 process.env.SMTP_HOST = "smtp.example.test";
-process.env.SMTP_FROM = "Flowplan <flowplan@example.test>";
+process.env.SMTP_FROM = "Unpause <unpause@example.test>";
 const { run, one, all, id, tableNames } = await import("../lib/db");
 const { hash, HttpError } = await import("../lib/auth");
 const { setMailSender } = await import("../lib/mail");
@@ -36,10 +36,10 @@ async function account(name: string, groups: string[] = [], locale = "de") {
   const uid = id();
   await run("INSERT INTO users(id,subject,name,email,locale) VALUES(?,?,?,?,?)", uid, `sub-${uid}`, name, `${name.toLowerCase()}@example.test`, locale);
   await run("INSERT INTO sessions(token,user_id,groups_json,expires,created_at) VALUES(?,?,?,?,?)", hash(`session-${uid}`), uid, JSON.stringify(groups), Date.now() + 3_600_000, Date.now());
-  const identity: Identity = { id: uid, name, email: `${name.toLowerCase()}@example.test`, groups, isAdmin: groups.includes("flowplan-admins"), disabled: 0, created_at: "" };
+  const identity: Identity = { id: uid, name, email: `${name.toLowerCase()}@example.test`, groups, isAdmin: groups.includes("unpause-admins"), disabled: 0, created_at: "" };
   return identity;
 }
-const admin = await account("Ada", ["flowplan-admins"]);
+const admin = await account("Ada", ["unpause-admins"]);
 const owner = await account("Olga");
 const english = await account("Emma", [], "en");
 const visitor = await account("Vera");
@@ -105,7 +105,7 @@ test("a report of a published page: stored with the page, the administrators not
   assert.equal(row?.page_id, p.page);
   assert.equal(row?.published_by, owner.id);
   assert.equal(row?.status, "open");
-  assert.equal(row?.url, `https://flowplan.example.test/share/${p.token}`);
+  assert.equal(row?.url, `https://unpause.example.test/share/${p.token}`);
   assert.equal(row?.notifier_email, "nina@example.test");
   const notes = await all<{ user_id: string; body: string; link: string; subtype: string; params: string }>("SELECT user_id,body,link,subtype,params FROM notifications WHERE kind='content_report'");
   assert.deepEqual(notes.map((n) => n.user_id), [admin.id], "only administrators");
@@ -147,7 +147,7 @@ test("a sub-page, a share link, a shared record's address and a public form are 
   const a = await reports.resolveReportTarget({ share: p.token, page: sub });
   assert.equal(a.pageId, sub);
   assert.equal(a.title, "Kapitel 2");
-  assert.equal(a.url, `https://flowplan.example.test/share/${p.token}/${sub}`);
+  assert.equal(a.url, `https://unpause.example.test/share/${p.token}/${sub}`);
   const s = await shared("Intern geteilt");
   const b = await reports.resolveReportTarget({ share: s.token });
   assert.equal(b.target, "share_link");
@@ -155,9 +155,9 @@ test("a sub-page, a share link, a shared record's address and a public form are 
   const f = await publicForm("Gewinnspiel");
   const c = await reports.resolveReportTarget({ form: f.token });
   assert.equal(c.target, "form");
-  assert.equal(c.url, `https://flowplan.example.test/forms/${f.token}`);
+  assert.equal(c.url, `https://unpause.example.test/forms/${f.token}`);
   assert.equal(reports.reportHref({ share: p.token, page: sub }), `/report?share=${p.token}&page=${sub}`);
-  assert.equal(reports.reportHref({ form: f.token }, true), `https://flowplan.example.test/report?form=${f.token}`);
+  assert.equal(reports.reportHref({ form: f.token }, true), `https://unpause.example.test/report?form=${f.token}`);
 });
 
 test("the honeypot: answered like a success, nothing stored", async () => {
@@ -197,7 +197,7 @@ test("switched off: no reports, the API answers 404, the form's link is gone", a
   try {
     await refused(() => reports.submitReport(valid({ share: p.token }), headers()), 404);
     const response = await handler.POST(
-      new Request("https://flowplan.example.test/api/report", { method: "POST", headers: { origin: "https://flowplan.example.test", "content-type": "application/json", "x-forwarded-for": "203.0.113.250" }, body: JSON.stringify(valid({ share: p.token })) }),
+      new Request("https://unpause.example.test/api/report", { method: "POST", headers: { origin: "https://unpause.example.test", "content-type": "application/json", "x-forwarded-for": "203.0.113.250" }, body: JSON.stringify(valid({ share: p.token })) }),
     );
     assert.equal(response.status, 404);
   } finally {
@@ -209,9 +209,9 @@ test("the plain form without JavaScript: sent on to the confirmation, refusals b
   const p = await published("Ohne Skript");
   const post = (body: Record<string, string>) =>
     handler.POST(
-      new Request("https://flowplan.example.test/api/report", {
+      new Request("https://unpause.example.test/api/report", {
         method: "POST",
-        headers: { origin: "https://flowplan.example.test", "content-type": "application/x-www-form-urlencoded", "x-forwarded-for": `203.0.113.${ip++}` },
+        headers: { origin: "https://unpause.example.test", "content-type": "application/x-www-form-urlencoded", "x-forwarded-for": `203.0.113.${ip++}` },
         body: new URLSearchParams(body).toString(),
       }),
     );
@@ -220,9 +220,9 @@ test("the plain form without JavaScript: sent on to the confirmation, refusals b
   assert.match(ok.headers.get("location")!, /\/report\?done=R-[A-Z0-9]{4}-[A-Z0-9]{4}&mailed=1$/);
   const bad = await post({ share: p.token, reason: "spam", explanation: "Werbung", goodFaith: "on" });
   assert.equal(bad.status, 303);
-  assert.equal(bad.headers.get("location"), `https://flowplan.example.test/report?share=${p.token}&error=invalid`);
+  assert.equal(bad.headers.get("location"), `https://unpause.example.test/report?share=${p.token}&error=invalid`);
   // Another origin is refused.
-  const foreign = await handler.POST(new Request("https://flowplan.example.test/api/report", { method: "POST", headers: { origin: "https://evil.example", "content-type": "application/json" }, body: "{}" }));
+  const foreign = await handler.POST(new Request("https://unpause.example.test/api/report", { method: "POST", headers: { origin: "https://evil.example", "content-type": "application/json" }, body: "{}" }));
   assert.equal(foreign.status, 403);
 });
 

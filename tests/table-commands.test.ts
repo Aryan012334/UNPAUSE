@@ -12,10 +12,10 @@ import * as Y from "yjs";
 import { EditorState, type Transaction } from "@tiptap/pm/state";
 import type { Node as PMNode } from "@tiptap/pm/model";
 
-process.env.FLOWPLAN_DATA_DIR = mkdtempSync(join(tmpdir(), "flowplan-table-commands-"));
-process.env.APP_URL = "https://flowplan.example.test";
+process.env.UNPAUSE_DATA_DIR = mkdtempSync(join(tmpdir(), "unpause-table-commands-"));
+process.env.APP_URL = "https://unpause.example.test";
 
-const win = new Window({ url: "https://flowplan.test/" });
+const win = new Window({ url: "https://unpause.test/" });
 const g = globalThis as Record<string, unknown>;
 for (const key of ["window", "document", "navigator", "Node", "HTMLElement", "Element", "getComputedStyle", "MutationObserver", "DOMParser"]) {
   if (!(key in g)) g[key] = key === "window" ? win : (win as unknown as Record<string, unknown>)[key];
@@ -203,18 +203,18 @@ test("cell colours survive storage, HTML cleaning and Markdown; anything else is
   assert.doesNotMatch(cleanHtml('<td data-block-color="red;background:url(x)">x</td>'), /data-block-color="|url/);
 
   const markdown = htmlToMarkdown(stored, { url: (u: string) => u, linked: () => null });
-  assert.match(markdown, /<!-- flowplan:cells 0\.0=gray-background 1\.0=red 2\.1=green-background -->\n\| Kopf \| Zwei \|/);
+  assert.match(markdown, /<!-- unpause:cells 0\.0=gray-background 1\.0=red 2\.1=green-background -->\n\| Kopf \| Zwei \|/);
   const back = roundTrip(markdownToHtml(markdown));
   assert.match(back, /<th[^>]* data-block-color="gray-background"[^>]*><p>Kopf<\/p><\/th>/);
   assert.match(back, /<td[^>]* data-block-color="red"[^>]*><p>rot<\/p><\/td>/);
   assert.match(back, /<td[^>]* data-block-color="green-background"[^>]*><p>grün<\/p><\/td>/);
-  assert.doesNotMatch(back, /flowplan:cells/);
+  assert.doesNotMatch(back, /unpause:cells/);
   // Without a header row (the empty header Markdown needs is dropped again).
   const plain = roundTrip('<table><tbody><tr><td data-block-color="blue"><p>a</p></td><td><p>b</p></td></tr></tbody></table>');
   const plainBack = roundTrip(markdownToHtml(htmlToMarkdown(plain, { url: (u: string) => u, linked: () => null })));
   assert.match(plainBack, /<td[^>]* data-block-color="blue"[^>]*><p>a<\/p><\/td>/);
   // A hand-written marker with nonsense keeps only the valid names.
-  const hand = roundTrip(markdownToHtml('<!-- flowplan:cells 0.0=red 0.1=teal -->\n| a | b |\n| --- | --- |\n| c | d |'));
+  const hand = roundTrip(markdownToHtml('<!-- unpause:cells 0.0=red 0.1=teal -->\n| a | b |\n| --- | --- |\n| c | d |'));
   assert.match(hand, /<th[^>]* data-block-color="red"/);
   assert.doesNotMatch(hand, /teal/);
 });

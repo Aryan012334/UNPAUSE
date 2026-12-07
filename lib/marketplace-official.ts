@@ -1,9 +1,9 @@
-// The templates that come with Flowplan as marketplace packages
+// The templates that come with Unpause as marketplace packages
 // (scripts/marketplace-official.mjs): every document and database template
 // of the catalog (lib/template-catalog.ts, English texts from
 // lib/template-catalog-en.ts), the whiteboard gallery
 // (lib/whiteboard-template-gallery.ts) and the workflow gallery
-// (lib/workflows/templates.ts), each a `<kind>-<id>.flowplan-template`.
+// (lib/workflows/templates.ts), each a `<kind>-<id>.unpause-template`.
 //
 // Deterministic: fixed ZIP timestamps, sorted entries, row ids derived from
 // the template's key and example dates relative to a fixed day – running it
@@ -91,10 +91,10 @@ async function envelope(m: Meta, version: string, previews: Map<string, Buffer>)
   const key = `${m.kind}-${m.id}`;
   const file = key.replace(/([a-z0-9])([A-Z])/g, "$1-$2").toLowerCase();
   const language = m.language ?? "de";
-  const descriptionDe = `${m.description?.de ?? m.summary.de}\n\nDiese Vorlage gehört zu Flowplan und ist gemeinfrei (CC0).`;
+  const descriptionDe = `${m.description?.de ?? m.summary.de}\n\nDiese Vorlage gehört zu Unpause und ist gemeinfrei (CC0).`;
   const descriptionEn = m.description
-    ? `${m.description.en}\n\nThis template comes with Flowplan and is in the public domain (CC0).${language === "de" ? " Its content is in German." : ""}`
-    : `${m.summary.en}\n\nThis template comes with Flowplan and is in the public domain (CC0). Its content is in German.`;
+    ? `${m.description.en}\n\nThis template comes with Unpause and is in the public domain (CC0).${language === "de" ? " Its content is in German." : ""}`
+    : `${m.summary.en}\n\nThis template comes with Unpause and is in the public domain (CC0). Its content is in German.`;
   const manifest = {
     format: MARKETPLACE_FORMAT,
     kind: m.kind,
@@ -111,14 +111,14 @@ async function envelope(m: Meta, version: string, previews: Map<string, Buffer>)
     language,
     payload: m.payload,
     license: "CC0-1.0",
-    author: { name: "Flowplan", handle: "flowplan" },
+    author: { name: "Unpause", handle: "unpause" },
   };
   const preview = previews.get(key) ?? previews.get(file);
   const bytes = await stableZip([["template.json", json(manifest)], ...m.entries, ...(preview ? ([["preview/1.png", preview]] as [string, Buffer][]) : [])]);
-  return { file: `${file}.flowplan-template`, kind: m.kind, id: m.id, title: m.title, bytes };
+  return { file: `${file}.unpause-template`, kind: m.kind, id: m.id, title: m.title, bytes };
 }
 
-// A catalog template as flowplan-template-1 (what "Als Vorlage speichern" would write),
+// A catalog template as unpause-template-1 (what "Als Vorlage speichern" would write),
 // a flashcard deck with the preview's payload/study-meta.json next to it.
 async function catalogPayload(key: string, t: CatalogTemplate): Promise<[string, Buffer][]> {
   const study = t.settings?.study;
@@ -206,7 +206,7 @@ export async function officialPackages(version: string, previews: Map<string, Bu
           titleEn: e?.name ?? "",
           summary: { de: t.description, en: e?.description ?? "" },
           category: t.category,
-          tags: ["Flowplan", deLabels[t.category], t.kind === "database" ? "Datenbank" : "Dokument", ...(t.settings?.study ? [FLASHCARD_TAG] : [])],
+          tags: ["Unpause", deLabels[t.category], t.kind === "database" ? "Datenbank" : "Dokument", ...(t.settings?.study ? [FLASHCARD_TAG] : [])],
           payload: "payload/template.zip",
           entries: await catalogPayload(key, t),
         },
@@ -227,7 +227,7 @@ export async function officialPackages(version: string, previews: Map<string, Bu
           titleEn: g.name(tEn),
           summary: { de: g.description(tDe), en: g.description(tEn) },
           category: boardCategory[g.category],
-          tags: ["Flowplan", "Whiteboard", category ? category.name(tDe) : g.category],
+          tags: ["Unpause", "Whiteboard", category ? category.name(tDe) : g.category],
           payload: "payload/whiteboard.json",
           entries: [["payload/whiteboard.json", json({ format: BOARD_TEMPLATE_FORMAT, version: 1, name: g.name(tDe), items })]],
         },
@@ -258,7 +258,7 @@ export async function officialPackages(version: string, previews: Map<string, Bu
           titleEn: e?.name ?? "",
           summary: { de: w.description, en: e?.description ?? "" },
           category: workflowCategory[w.id] ?? "other",
-          tags: ["Flowplan", "Workflow", "Automatisierung"],
+          tags: ["Unpause", "Workflow", "Automatisierung"],
           payload: "payload/workflow.json",
           entries: [
             ["payload/workflow.json", json({ format: GRAPH_FORMAT, version: GRAPH_VERSION, title: w.name, graph, references: {}, gaps })],
@@ -283,7 +283,7 @@ export async function officialPackages(version: string, previews: Map<string, Bu
           description: x.description,
           language: x.language ?? "de",
           category: x.category,
-          tags: ["Flowplan", deLabels[x.category], kindTag[x.kind], ...x.tags],
+          tags: ["Unpause", deLabels[x.category], kindTag[x.kind], ...x.tags],
           payload,
           entries,
         },

@@ -2,7 +2,7 @@
 // Seeds a fresh dev instance with the demo content for the media of the docs
 // and the website. Order:
 //
-//   FLOWPLAN_DATA_DIR=/dev/shm/media APP_URL=http://127.0.0.1:3641 npx next dev --hostname 127.0.0.1 -p 3641
+//   UNPAUSE_DATA_DIR=/dev/shm/media APP_URL=http://127.0.0.1:3641 npx next dev --hostname 127.0.0.1 -p 3641
 //   node scripts/site-media/ai-mock.mjs &                 # the stand-in AI provider
 //   MEDIA_URL=http://127.0.0.1:3641 MEDIA_DATA=/dev/shm/media node scripts/site-media/seed.mjs
 //   MEDIA_URL=… node scripts/site-media/shots.mjs [name …]   # screenshots
@@ -29,11 +29,11 @@ import { handwriting, penPath } from "./handwriting.mjs";
 import { paper } from "./paper.mjs";
 import { HOME_LAYOUT } from "./home-layout.mjs";
 
-if (!DATA) throw new Error("MEDIA_DATA: the instance's FLOWPLAN_DATA_DIR");
+if (!DATA) throw new Error("MEDIA_DATA: the instance's UNPAUSE_DATA_DIR");
 const require = createRequire(new URL("../../package.json", import.meta.url));
 const { DatabaseSync } = require("node:sqlite");
 const sql = (fn) => {
-  const db = new DatabaseSync(join(DATA, "flowplan.sqlite"));
+  const db = new DatabaseSync(join(DATA, "unpause.sqlite"));
   db.exec("PRAGMA busy_timeout=10000");
   try {
     return fn(db);
@@ -174,7 +174,7 @@ const weekday = nice(0, { weekday: "long", day: "numeric", month: "long" });
 const plan = await doc(
   "Launch plan",
   `<aside data-callout="important"><p><strong>Launch: ${weekday}.</strong> The go/no-go review is the day before – everything below feeds into it.</p></aside>` +
-    `<p>Everything for the release of Flowplan 2.0 in one place: goals, open tasks, who announces what, and when. The tasks themselves live in <a href="/#page=${db}">Product launch</a>.</p>` +
+    `<p>Everything for the release of Unpause 2.0 in one place: goals, open tasks, who announces what, and when. The tasks themselves live in <a href="/#page=${db}">Product launch</a>.</p>` +
     `<h2>Checklist</h2><ul data-type="taskList">` +
     task("Pricing page signed off", true) +
     task(`Release notes reviewed by ${mention("Noah")}`, true) +
@@ -184,7 +184,7 @@ const plan = await doc(
     `</ul>` +
     `<h2>Goals</h2><ul><li><p>Every beta workspace migrated without data loss</p></li><li><p>500 new sign-ups in the first two weeks</p></li><li><p>Help center articles for every new feature on day one</p></li></ul>` +
     `<h2>Rollout</h2>` +
-    `<p>Flowplan 2.0 goes live on ${nice(0)}. Rather than switching everyone over on a single day, we are planning a staged rollout: the beta customers who have been testing with us since the summer get the new version first, and everyone else follows about a week later, once we are confident that the migration runs smoothly. Marketing, support and documentation will all go live at the same time, so that nobody hears about a feature before the help center can explain it. Mia owns the final go/no-go decision, which we will make together the day before the launch, based on the beta rollout and the migration dry run.</p>` +
+    `<p>Unpause 2.0 goes live on ${nice(0)}. Rather than switching everyone over on a single day, we are planning a staged rollout: the beta customers who have been testing with us since the summer get the new version first, and everyone else follows about a week later, once we are confident that the migration runs smoothly. Marketing, support and documentation will all go live at the same time, so that nobody hears about a feature before the help center can explain it. Mia owns the final go/no-go decision, which we will make together the day before the launch, based on the beta rollout and the migration dry run.</p>` +
     `<h2>Channels</h2><table><tbody><tr><th><p>Channel</p></th><th><p>Owner</p></th><th><p>Goes out</p></th></tr>` +
     `<tr><td><p>Blog post and newsletter</p></td><td><p>Lena</p></td><td><p>${nice(0, { day: "numeric", month: "short" })}, 9:00</p></td></tr>` +
     `<tr><td><p>In-app announcement</p></td><td><p>Noah</p></td><td><p>${nice(0, { day: "numeric", month: "short" })}, 10:00</p></td></tr>` +
@@ -197,7 +197,7 @@ const plan = await doc(
 const marketing = await doc("Marketing", `<p>Everything we publish around the launch, in one place.</p><ul><li><p>Launch announcement – blog post and newsletter</p></li><li><p>Press kit – logos, screenshots, quotes</p></li></ul>`, "📣");
 await doc(
   "Launch announcement",
-  `<h2>Your whole team's work, in one place – now faster</h2><p>Today we are releasing Flowplan 2.0. Pages open instantly, boards and timelines move with you, and the new writing assistant helps you get to the point.</p><h3>What's new</h3><ul><li><p>A faster editor and page tree</p></li><li><p>Timelines with dependencies and a critical path</p></li><li><p>Optional AI that runs on your own server</p></li></ul>`,
+  `<h2>Your whole team's work, in one place – now faster</h2><p>Today we are releasing Unpause 2.0. Pages open instantly, boards and timelines move with you, and the new writing assistant helps you get to the point.</p><h3>What's new</h3><ul><li><p>A faster editor and page tree</p></li><li><p>Timelines with dependencies and a critical path</p></li><li><p>Optional AI that runs on your own server</p></li></ul>`,
   "📝",
   marketing,
 );
@@ -219,7 +219,7 @@ await doc(
 // ---- Release notes: a Markdown code block, code and preview side by side ---
 const PIPELINE_HTML =
   `<p>The release notes are written in Markdown; the preview shows them as the blog will.</p>` +
-  `<pre data-code-view="split" data-line-numbers="true" data-highlight-lines="3"><code class="language-markdown">## Flowplan 2.0
+  `<pre data-code-view="split" data-line-numbers="true" data-highlight-lines="3"><code class="language-markdown">## Unpause 2.0
 _Your whole team's work, in one place – now faster._
 **Ships first to the beta customers.**
 
@@ -258,7 +258,7 @@ const flow = await doc(
   w("invite before the template !", 320, 320, 22, 33, "#e03131");
   await page.request.put(`${APP}/api/pages/${flow}/ink?surface=${BLOCK}`, {
     headers: { Origin: APP, "content-type": "application/json" },
-    data: { base: 0, doc: { format: "flowplan-ink", version: 1, unit: "pt", pages: { [BLOCK]: ink } } },
+    data: { base: 0, doc: { format: "unpause-ink", version: 1, unit: "pt", pages: { [BLOCK]: ink } } },
   }).then(async (r) => r.ok() || console.warn("draw block ink", r.status(), await r.text()));
 }
 
@@ -271,7 +271,7 @@ await cmd(page, { action: "notebook.paper", pageId: notebook, paper: { template:
 const saveSheet = (sheet, items) =>
   page.request.put(`${APP}/api/pages/${notebook}/ink?surface=${sheet}`, {
     headers: { Origin: APP, "content-type": "application/json" },
-    data: { base: 0, doc: { format: "flowplan-ink", version: 1, unit: "pt", pages: { [sheet]: items } } },
+    data: { base: 0, doc: { format: "unpause-ink", version: 1, unit: "pt", pages: { [sheet]: items } } },
   }).then(async (r) => r.ok() || console.warn("notebook ink", r.status(), await r.text()));
 if (sheets[0]) {
   const r = 20.25;

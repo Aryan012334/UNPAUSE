@@ -257,9 +257,9 @@ export async function processScheduledAutomations(now = Date.now()) {
   return created;
 }
 
-const runtime = globalThis as typeof globalThis & { flowplanAutomationTimer?: ReturnType<typeof setInterval> };
+const runtime = globalThis as typeof globalThis & { unpauseAutomationTimer?: ReturnType<typeof setInterval> };
 export function startAutomationWorker(onFired: () => void) {
-  if (runtime.flowplanAutomationTimer) return;
+  if (runtime.unpauseAutomationTimer) return;
   const tick = () => leaderDuty("automations", async () => {
     // Cluster mode: the leader only (lib/cluster/leader.ts).
     if (await workersPaused()) return;
@@ -270,8 +270,8 @@ export function startAutomationWorker(onFired: () => void) {
       console.error("Automations failed", error);
     }
   });
-  runtime.flowplanAutomationTimer = setInterval(tick, 5 * 60_000);
-  runtime.flowplanAutomationTimer.unref();
+  runtime.unpauseAutomationTimer = setInterval(tick, 5 * 60_000);
+  runtime.unpauseAutomationTimer.unref();
   setTimeout(tick, 20_000).unref();
 }
 const transactionalOverdue = async () => await transaction(async () => await processOverdueAutomations());

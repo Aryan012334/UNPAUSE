@@ -7,7 +7,7 @@
 // goes to a thread only when one is free (offThread ifFree, wave 3).
 //
 // A small pool per process (cluster instances and the single container
-// alike): FLOWPLAN_WORKERS threads (default: the cores the process may use
+// alike): UNPAUSE_WORKERS threads (default: the cores the process may use
 // minus one, at least one; 0 = none, everything runs on the request thread
 // as before). Threads start on first use and end after IDLE_MS without
 // work. Each runs one job at a time; further jobs wait in a bounded queue
@@ -53,9 +53,9 @@ export const BUSY_MESSAGE = "Der Server ist gerade ausgelastet. Bitte versuche e
 export const TIMEOUT_MESSAGE = "Zeitüberschreitung bei der Hintergrundarbeit.";
 export const STOPPING_MESSAGE = "Der Server wird gerade neu gestartet. Bitte versuche es gleich noch einmal.";
 
-// How many worker threads (FLOWPLAN_WORKERS; unset or invalid: cores − 1).
+// How many worker threads (UNPAUSE_WORKERS; unset or invalid: cores − 1).
 export function workerCount(env: Record<string, string | undefined> = process.env, cores = availableParallelism()) {
-  const raw = env.FLOWPLAN_WORKERS?.trim();
+  const raw = env.UNPAUSE_WORKERS?.trim();
   if (raw && /^\d+$/.test(raw)) return Math.min(MAX_WORKERS, Number(raw));
   return Math.min(MAX_WORKERS, Math.max(1, cores - 1));
 }
@@ -142,15 +142,15 @@ type Pool = {
   started: number;
   completed: number;
 };
-const holder = globalThis as { flowplanWorkerPool?: Pool };
-const pool = (): Pool => (holder.flowplanWorkerPool ??= { slots: new Set(), queue: [], next: 1, broken: false, stopping: false, shutdownHooked: false, started: 0, completed: 0 });
+const holder = globalThis as { unpauseWorkerPool?: Pool };
+const pool = (): Pool => (holder.unpauseWorkerPool ??= { slots: new Set(), queue: [], next: 1, broken: false, stopping: false, shutdownHooked: false, started: 0, completed: 0 });
 
 function spawn(p: Pool): Slot | null {
   if (p.broken) return null;
   let worker: Worker;
   try {
     // The process's environment, live (tests and the administration change it).
-    const options: WorkerOptions = { env: SHARE_ENV, workerData: { flowplanDbReader: true }, name: "flowplan-worker" };
+    const options: WorkerOptions = { env: SHARE_ENV, workerData: { unpauseDbReader: true }, name: "unpause-worker" };
     // Turbopack bundles the entry (and what it imports) as a worker chunk
     // of its own – it needs the literal `new Worker(new URL(…))`; under tsx
     // (tests, scripts) the TypeScript file runs as it is.
@@ -466,5 +466,5 @@ export async function workerHeaps(timeoutMs = 500): Promise<{ threads: number; u
 // Tests: a fresh pool (after stopWorkers), optionally with another script.
 export async function resetWorkerPool(script?: URL | string) {
   await stopWorkers();
-  holder.flowplanWorkerPool = { slots: new Set(), queue: [], next: 1, broken: false, stopping: false, shutdownHooked: false, started: 0, completed: 0, script };
+  holder.unpauseWorkerPool = { slots: new Set(), queue: [], next: 1, broken: false, stopping: false, shutdownHooked: false, started: 0, completed: 0, script };
 }

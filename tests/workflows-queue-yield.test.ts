@@ -13,8 +13,8 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { Identity } from "../lib/types";
 
-process.env.FLOWPLAN_DATA_DIR = mkdtempSync(join(tmpdir(), "flowplan-wfyield-"));
-process.env.FLOWPLAN_WORKFLOW_POLL_MS = "100";
+process.env.UNPAUSE_DATA_DIR = mkdtempSync(join(tmpdir(), "unpause-wfyield-"));
+process.env.UNPAUSE_WORKFLOW_POLL_MS = "100";
 const { id, run, one, transaction, writeGeneration } = await import("../lib/db");
 const { command, bootstrap } = await import("../lib/api");
 const { createWorkspace } = await import("../lib/seed");
@@ -30,13 +30,13 @@ const space = (await bootstrap(owner, wid)).spaces[0].id;
 const act = async (body: Record<string, unknown>): Promise<any> => await command(owner, body);
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
-// How often the environment's limits were read (FLOWPLAN_WORKFLOW_WORKERS
+// How often the environment's limits were read (UNPAUSE_WORKFLOW_WORKERS
 // is read once per uncached workflowLimits()).
 let limitReads = 0;
 const env = process.env;
 process.env = new Proxy(env, {
   get(target, key) {
-    if (key === "FLOWPLAN_WORKFLOW_WORKERS") limitReads++;
+    if (key === "UNPAUSE_WORKFLOW_WORKERS") limitReads++;
     return Reflect.get(target, key);
   },
 });

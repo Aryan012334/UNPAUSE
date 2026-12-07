@@ -8,13 +8,13 @@ import dns from "node:dns";
 import { syncBuiltinESMExports } from "node:module";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-process.env.FLOWPLAN_DATA_DIR = mkdtempSync(join(tmpdir(), "flowplan-ssrf-"));
+process.env.UNPAUSE_DATA_DIR = mkdtempSync(join(tmpdir(), "unpause-ssrf-"));
 const { safeFetch, safeSend } = await import("../lib/safe-fetch");
 
 // A self-signed certificate for localhost, made for this run.
 function certificate() {
   try {
-    const dir = mkdtempSync(join(tmpdir(), "flowplan-ssrf-cert-"));
+    const dir = mkdtempSync(join(tmpdir(), "unpause-ssrf-cert-"));
     execFileSync(
       "openssl",
       ["req", "-x509", "-newkey", "rsa:2048", "-nodes", "-days", "1", "-subj", "/CN=localhost", "-keyout", join(dir, "key.pem"), "-out", join(dir, "cert.pem")],
@@ -63,7 +63,7 @@ test("a name with an IPv6 and an IPv4 address connects when the server answers o
   await new Promise<void>((done) => server.listen(0, "127.0.0.1", done));
   const real = dns.lookup;
   const fake = ((host: string, options: unknown, callback: unknown) => {
-    if (host !== "dual.flowplan.test") return (real as (...a: unknown[]) => void)(host, options, callback);
+    if (host !== "dual.unpause.test") return (real as (...a: unknown[]) => void)(host, options, callback);
     const list = [
       { address: "::1", family: 6 },
       { address: "127.0.0.1", family: 4 },
@@ -74,10 +74,10 @@ test("a name with an IPv6 and an IPv4 address connects when the server answers o
   syncBuiltinESMExports();
   try {
     const port = (server.address() as { port: number }).port;
-    const answer = await safeSend(`http://dual.flowplan.test:${port}/`, "", {}, { method: "GET", allowPrivate: true, maxBytes: 100 });
+    const answer = await safeSend(`http://dual.unpause.test:${port}/`, "", {}, { method: "GET", allowPrivate: true, maxBytes: 100 });
     assert.equal(answer.body, "v4");
     // The check still covers every address: an internal one refuses the name.
-    await assert.rejects(safeSend(`https://dual.flowplan.test:${port}/`, "", {}), /Interne/);
+    await assert.rejects(safeSend(`https://dual.unpause.test:${port}/`, "", {}), /Interne/);
   } finally {
     dns.lookup = real;
     syncBuiltinESMExports();

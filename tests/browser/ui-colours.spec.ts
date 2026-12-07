@@ -43,7 +43,7 @@ async function openApp(page: Page) {
 
 async function setTheme(page: Page, theme: "light" | "dark") {
   await page.evaluate((value) => {
-    localStorage.setItem("flowplan-theme", value);
+    localStorage.setItem("unpause-theme", value);
     document.documentElement.dataset.theme = value;
   }, theme);
   // Past the colour transitions of buttons and chips.

@@ -14,8 +14,8 @@ import { AttrStep } from "@tiptap/pm/transform";
 import { ySyncPluginKey } from "@tiptap/y-tiptap";
 import type { Identity } from "../lib/types";
 import { findAsync } from "../lib/each-async";
-process.env.FLOWPLAN_DATA_DIR = mkdtempSync(join(tmpdir(), "flowplan-block-links-"));
-process.env.APP_URL = "https://flowplan.example.test";
+process.env.UNPAUSE_DATA_DIR = mkdtempSync(join(tmpdir(), "unpause-block-links-"));
+process.env.APP_URL = "https://unpause.example.test";
 const { all, id, one, run } = await import("../lib/db");
 const { createWorkspace, createPage } = await import("../lib/seed");
 const { bootstrap, command } = await import("../lib/api");
@@ -68,17 +68,17 @@ test("block links: format, parsing and page locations", () => {
   assert.equal(ids.blockLinkHref({ pageId: UUID, blockId: "abc12345" }), `/#page=${UUID}&block=abc12345`);
   const row = "7a5e1c3a-1111-4222-8333-944455556666";
   assert.equal(ids.blockLinkHref({ pageId: UUID, rowId: row, blockId: "x" }), `/#page=${UUID}&row=${row}&block=x`);
-  // Relative, as stored (also HTML-escaped), and as a full address of this Flowplan.
+  // Relative, as stored (also HTML-escaped), and as a full address of this Unpause.
   assert.deepEqual(ids.parseBlockLink(`/#page=${UUID}&block=abc`), { pageId: UUID, blockId: "abc" });
   assert.deepEqual(ids.parseBlockLink(`/#page=${UUID}&amp;block=abc`), { pageId: UUID, blockId: "abc" });
-  assert.deepEqual(ids.parseBlockLink(`https://flowplan.example.test/#page=${UUID}&row=${row}&block=abc`, "https://flowplan.example.test"), {
+  assert.deepEqual(ids.parseBlockLink(`https://unpause.example.test/#page=${UUID}&row=${row}&block=abc`, "https://unpause.example.test"), {
     pageId: UUID,
     rowId: row,
     blockId: "abc",
   });
   // Another site, another path, a page link, broken ids, unknown parameters.
-  assert.equal(ids.parseBlockLink(`https://evil.example/#page=${UUID}&block=abc`, "https://flowplan.example.test"), null);
-  assert.equal(ids.parseBlockLink(`https://flowplan.example.test/x/#page=${UUID}&block=abc`, "https://flowplan.example.test"), null);
+  assert.equal(ids.parseBlockLink(`https://evil.example/#page=${UUID}&block=abc`, "https://unpause.example.test"), null);
+  assert.equal(ids.parseBlockLink(`https://unpause.example.test/x/#page=${UUID}&block=abc`, "https://unpause.example.test"), null);
   assert.equal(ids.parseBlockLink(`/#page=${UUID}`), null);
   assert.equal(ids.parseBlockLink(`/#page=${UUID}&block=a%20b`), null);
   assert.equal(ids.parseBlockLink(`/#page=nope&block=abc`), null);
@@ -272,9 +272,9 @@ test("Markdown: markers for linked blocks, block links as file anchors, and back
   assert.notEqual(link![1], root);
   assert.equal(link![2], "para1");
   assert.match(await html(link![1]), /<p data-block-id="para1">Erster Absatz<\/p>/);
-  // Not in a ZIP: the address in Flowplan with the block.
+  // Not in a ZIP: the address in Unpause with the block.
   const single = await exportMarkdown(owner, { pageId: kapitelId, format: "markdown", includeSubpages: false });
-  assert.match(single.bytes.toString("utf8"), /https:\/\/flowplan\.example\.test\/#page=[0-9a-f-]{36}&block=para1/);
+  assert.match(single.bytes.toString("utf8"), /https:\/\/unpause\.example\.test\/#page=[0-9a-f-]{36}&block=para1/);
 });
 
 test("Git export: links between exported files come back as page and block links", () => {
@@ -301,7 +301,7 @@ test("import anchors: block ids and headings of a converted document", () => {
   assert.equal(findAnchor(anchors, "Seite-MeinZiel"), fresh[0], "Confluence's page-title anchors");
   assert.equal(findAnchor(anchors, "nothing"), null);
   assert.deepEqual(anchorKeys("^abc"), ["id:abc"]);
-  // Own ids stay when the source is Flowplan's (or Obsidian's) Markdown.
+  // Own ids stay when the source is Unpause's (or Obsidian's) Markdown.
   assert.match(documentAnchors('<p data-block-id="keep1">K</p>', "", false).html, /data-block-id="keep1"/);
   const pending = `<a href="/#page=${UUID}&amp;anchor=mein-ziel">x</a><a href="/#page=${UUID}&amp;anchor=fehlt">y</a>`;
   assert.equal(
@@ -451,6 +451,6 @@ test("AFFiNE: references and app links with blockIds lead to the block's new id"
   assert.equal(await blockTextIn(ziel, links[0].block!), "Zielabsatz");
   assert.equal(await blockTextIn(ziel, links[1].block!), "Kopf");
   assert.equal(links[2].block, null, "a block that is not there: the page");
-  // New Flowplan ids, not AFFiNE's.
+  // New Unpause ids, not AFFiNE's.
   assert.doesNotMatch(await html(ziel), /blk-ziel|blk-kopf/);
 });

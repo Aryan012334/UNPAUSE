@@ -16,8 +16,8 @@ import { startFakeS3 } from "./helpers/fake-s3";
 import { startSftpServer } from "./helpers/sftp-server";
 
 const s3 = await startFakeS3();
-const dir = mkdtempSync(join(tmpdir(), "flowplan-local-cache-"));
-process.env.FLOWPLAN_DATA_DIR = dir;
+const dir = mkdtempSync(join(tmpdir(), "unpause-local-cache-"));
+process.env.UNPAUSE_DATA_DIR = dir;
 process.env.S3_ENDPOINT = s3.endpoint;
 process.env.S3_BUCKET = "bucket";
 process.env.S3_ACCESS_KEY_ID = "key";
@@ -25,11 +25,11 @@ process.env.S3_SECRET_ACCESS_KEY = "secret";
 // Large enough that the automatic rounds leave the test alone; the tests
 // call the round with their own limit.
 process.env.S3_LOCAL_CACHE = "1GB";
-process.env.FLOWPLAN_OCR = "0";
-process.env.FLOWPLAN_BACKUP_FORMAT = "sqlite";
-process.env.FLOWPLAN_METRICS_TOKEN = "metrics-token-0123456789";
-delete process.env.FLOWPLAN_CLUSTER;
-delete process.env.FLOWPLAN_ENCRYPTION_KEY;
+process.env.UNPAUSE_OCR = "0";
+process.env.UNPAUSE_BACKUP_FORMAT = "sqlite";
+process.env.UNPAUSE_METRICS_TOKEN = "metrics-token-0123456789";
+delete process.env.UNPAUSE_CLUSTER;
+delete process.env.UNPAUSE_ENCRYPTION_KEY;
 const { run, id, one } = await import("../lib/db");
 const storage = await import("../lib/storage");
 const { storeUpload } = await import("../lib/page-upload");
@@ -52,7 +52,7 @@ const space = String((await one<{ id: string }>("SELECT id FROM spaces WHERE wor
 const pageId = await createPage(workspace, space, uid, "Dateien");
 const page = { id: pageId, workspace_id: workspace };
 const uploads = join(dir, "uploads");
-const object = (key: string) => `/bucket/flowplan/uploads/${key}`;
+const object = (key: string) => `/bucket/unpause/uploads/${key}`;
 const here = (key: string) => existsSync(join(uploads, key));
 const until = async (check: () => boolean | Promise<boolean>, label: string) => {
   for (let i = 0; i < 500; i++) {
@@ -61,7 +61,7 @@ const until = async (check: () => boolean | Promise<boolean>, label: string) => 
   }
   assert.fail(`timed out: ${label}`);
 };
-const remote = mkdtempSync(join(tmpdir(), "flowplan-local-cache-sftp-"));
+const remote = mkdtempSync(join(tmpdir(), "unpause-local-cache-sftp-"));
 const server = await startSftpServer(remote, { user: "backup", password: "richtig-geheim" });
 after(() => server.close());
 const HOUR = 3_600_000;
@@ -96,14 +96,14 @@ test("S3_LOCAL_CACHE: sizes, the cluster's limit as fallback, only with a bucket
   for (const wrong of ["12", "zwei GB", "-1GB", "1 PB", "1KiBB"]) assert.equal(storage.parseCacheSize(wrong), null, wrong);
   assert.equal(storage.cacheLimitBytes({ S3_LOCAL_CACHE: "2GB" }), 2 * 1024 ** 3);
   assert.equal(storage.cacheLimitBytes({ S3_LOCAL_CACHE: "" }), 0);
-  assert.equal(storage.cacheLimitBytes({ FLOWPLAN_CACHE_MAX_MB: "100" }), 0, "FLOWPLAN_CACHE_MAX_MB only in cluster mode");
-  assert.equal(storage.cacheLimitBytes({ FLOWPLAN_CLUSTER: "1", FLOWPLAN_CACHE_MAX_MB: "100" }), 100 * 1024 ** 2);
-  assert.equal(storage.cacheLimitBytes({ FLOWPLAN_CLUSTER: "1", FLOWPLAN_CACHE_MAX_MB: "100", S3_LOCAL_CACHE: "1GB" }), 1024 ** 3);
+  assert.equal(storage.cacheLimitBytes({ UNPAUSE_CACHE_MAX_MB: "100" }), 0, "UNPAUSE_CACHE_MAX_MB only in cluster mode");
+  assert.equal(storage.cacheLimitBytes({ UNPAUSE_CLUSTER: "1", UNPAUSE_CACHE_MAX_MB: "100" }), 100 * 1024 ** 2);
+  assert.equal(storage.cacheLimitBytes({ UNPAUSE_CLUSTER: "1", UNPAUSE_CACHE_MAX_MB: "100", S3_LOCAL_CACHE: "1GB" }), 1024 ** 3);
   assert.equal(storage.localCacheMode({ S3_LOCAL_CACHE: "2GB" }), false, "ignored without S3");
   assert.equal(storage.localCacheMode({ S3_BUCKET: "b" }), false, "everything stays local");
   assert.equal(storage.localCacheMode({ S3_BUCKET: "b", S3_LOCAL_CACHE: "2GB" }), true);
   assert.equal(storage.localCacheMode({ S3_BUCKET: "b", S3_LOCAL_CACHE: "viel" }), false, "not understood: ignored");
-  assert.equal(storage.localCacheMode({ S3_BUCKET: "b", FLOWPLAN_CLUSTER: "1" }), true);
+  assert.equal(storage.localCacheMode({ S3_BUCKET: "b", UNPAUSE_CLUSTER: "1" }), true);
 });
 
 const files: Record<string, string> = {};
@@ -136,7 +136,7 @@ test("least recently used first – and only files confirmed in the bucket", asy
   age(files.queued, Date.now());
   age(files.vanished, Date.now());
   // Never the database.
-  assert.ok(readdirSync(dir).includes("flowplan.sqlite") || !!process.env.DATABASE_URL);
+  assert.ok(readdirSync(dir).includes("unpause.sqlite") || !!process.env.DATABASE_URL);
 });
 
 test("reading a file moves it to the end of the order (kept across restarts as mtime)", async () => {
@@ -160,7 +160,7 @@ test("evicted files come back on demand: download, image placeholder, PDF text",
   assert.equal((await storage.readUpload(files.a))?.length, 100_000);
   assert.equal(here(files.a), true);
   // A download (GET /api/files/…).
-  const response = await fileResponse(new Request("https://flowplan.example.test/api/files/x"), { id: files.b, name: "b.bin", mime: "application/octet-stream" });
+  const response = await fileResponse(new Request("https://unpause.example.test/api/files/x"), { id: files.b, name: "b.bin", mime: "application/octet-stream" });
   assert.equal(response.status, 200);
   assert.equal(Buffer.from(await response.arrayBuffer()).length, 100_000);
   // The placeholder of an image computed after it left the cache.
@@ -234,7 +234,7 @@ test("Admin → Storage & backup and /api/health show the cache", async () => {
     { limit: cache?.limitBytes, bytes: cache?.bytes, files: cache?.onlyInBucketFiles, remote: cache?.onlyInBucketBytes },
     { limit: 1024 ** 3, bytes: localBytes(), files: missing.length, remote: missing.reduce((sum, f) => sum + Number(f.size), 0) },
   );
-  const health = await healthRoute.GET(new Request("https://flowplan.example.test/api/health", { headers: { authorization: "Bearer metrics-token-0123456789" } }));
+  const health = await healthRoute.GET(new Request("https://unpause.example.test/api/health", { headers: { authorization: "Bearer metrics-token-0123456789" } }));
   const body = (await health.json()) as { objectStorage: { localCache?: { limitBytes: number; onlyInBucketFiles: number; bytes: number } } };
   assert.deepEqual(
     [body.objectStorage.localCache?.limitBytes, body.objectStorage.localCache?.onlyInBucketFiles, body.objectStorage.localCache?.bytes],

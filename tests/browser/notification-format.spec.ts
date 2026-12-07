@@ -51,7 +51,7 @@ async function shots(page: Page, target: Locator, name: string, project: string)
 }
 
 test("a rule's message with bold, a link, a mention and a formula shows formatted in the inbox", async ({ page }, info) => {
-  test.skip(!process.env.FLOWPLAN_DATA_DIR, "FLOWPLAN_DATA_DIR of the test server is required.");
+  test.skip(!process.env.UNPAUSE_DATA_DIR, "UNPAUSE_DATA_DIR of the test server is required.");
   test.setTimeout(150_000);
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
@@ -65,7 +65,7 @@ test("a rule's message with bold, a link, a mention and a formula shows formatte
   };
   await command({ action: "profile.onboarded" });
   // A second member to mention.
-  const db = new DatabaseSync(join(process.env.FLOWPLAN_DATA_DIR!, "flowplan.sqlite"));
+  const db = new DatabaseSync(join(process.env.UNPAUSE_DATA_DIR!, "unpause.sqlite"));
   db.exec("PRAGMA busy_timeout=5000;");
   const mia = randomUUID();
   // The projects share the demo workspace: a name of its own each.

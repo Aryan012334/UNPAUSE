@@ -1,5 +1,5 @@
 // Siri, Shortcuts, Spotlight and Focus filters of the iPhone and iPad app
-// (App Intents in flowplan-app), on top of the device token of
+// (App Intents in unpause-app), on top of the device token of
 // lib/mobile-devices.ts – like the widgets (lib/mobile-widgets.ts), whose
 // capture and task actions the intents use for writing:
 //

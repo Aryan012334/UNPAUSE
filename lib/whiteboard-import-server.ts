@@ -50,7 +50,7 @@ export async function storeBoardImages(
   const urls = new Map<string, string>();
   if (!board.images.length) return urls;
   const maxFile = Math.min(IN_MEMORY_FILE_MB, await maxUploadMbFor(user)) * 1024 * 1024;
-  const dir = resolve(process.env.FLOWPLAN_DATA_DIR || "./data", "uploads");
+  const dir = resolve(process.env.UNPAUSE_DATA_DIR || "./data", "uploads");
   mkdirSync(dir, { recursive: true });
   for (const image of board.images) {
     const data = Buffer.from(image.data);

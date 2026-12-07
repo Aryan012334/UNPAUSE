@@ -9,7 +9,7 @@ import { mkdtempSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { Identity } from "../lib/types";
-process.env.FLOWPLAN_DATA_DIR = mkdtempSync(join(tmpdir(), "flowplan-notification-sound-"));
+process.env.UNPAUSE_DATA_DIR = mkdtempSync(join(tmpdir(), "unpause-notification-sound-"));
 const { run, id, one } = await import("../lib/db");
 const { createWorkspace } = await import("../lib/seed");
 const { command, bootstrap } = await import("../lib/api");
@@ -143,7 +143,7 @@ test("each person saves the sound; values are validated; the bootstrap delivers 
   for (const bad of ["loud", "", "SOFT", null, undefined, true, 1, { value: "bell" }])
     await rejects(() => command(anna, { action: "profile.notificationSound", notificationSound: bad }));
   assert.equal((await bootstrap(anna, wid)).notificationSound, "off", "a rejected value changes nothing");
-  // A value written outside Flowplan reads as the default.
+  // A value written outside Unpause reads as the default.
   await run("UPDATE users SET notification_sound=? WHERE id=?", "trumpet", ben.id);
   assert.equal((await bootstrap(ben, wid)).notificationSound, "soft");
 });
@@ -153,7 +153,7 @@ test("the command is documented in the API", () => {
   assert.ok(doc);
   assert.equal(doc!.input.safeParse({ action: "profile.notificationSound", notificationSound: "clear" }).success, true);
   assert.equal(doc!.input.safeParse({ action: "profile.notificationSound", notificationSound: "loud" }).success, false);
-  const sdk = readFileSync(new URL("../sdk/typescript/flowplan.ts", import.meta.url), "utf8");
+  const sdk = readFileSync(new URL("../sdk/typescript/unpause.ts", import.meta.url), "utf8");
   assert.match(sdk, /profile\.notificationSound/);
 });
 

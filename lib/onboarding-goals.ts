@@ -1,5 +1,5 @@
 // What the introduction proposes to start with, by what the person uses
-// Flowplan for (components/onboarding.tsx, step "Womit möchtest du
+// Unpause for (components/onboarding.tsx, step "Womit möchtest du
 // starten?"). A starter is either a plain page kind (with the database
 // kind of an empty database) or a template of the catalog
 // (lib/template-catalog.ts) – page.create with `starterTemplate`.

@@ -11,10 +11,10 @@ import * as Y from "yjs";
 import { EditorState, TextSelection } from "@tiptap/pm/state";
 import type { Node as PMNode } from "@tiptap/pm/model";
 
-process.env.FLOWPLAN_DATA_DIR = mkdtempSync(join(tmpdir(), "flowplan-block-turn-"));
-process.env.APP_URL = "https://flowplan.example.test";
+process.env.UNPAUSE_DATA_DIR = mkdtempSync(join(tmpdir(), "unpause-block-turn-"));
+process.env.APP_URL = "https://unpause.example.test";
 
-const win = new Window({ url: "https://flowplan.test/" });
+const win = new Window({ url: "https://unpause.test/" });
 const g = globalThis as Record<string, unknown>;
 for (const key of ["window", "document", "navigator", "Node", "HTMLElement", "Element", "getComputedStyle", "MutationObserver", "DOMParser"]) {
   if (!(key in g)) g[key] = key === "window" ? win : (win as unknown as Record<string, unknown>)[key];
@@ -124,9 +124,9 @@ test("toggle headings and block colours survive storage, HTML cleaning and Markd
 
   const markdown = htmlToMarkdown(stored, { url: (u: string) => u, linked: () => null });
   assert.match(markdown, /<summary><h2>Kapitel<\/h2><\/summary>/);
-  assert.match(markdown, /<!-- flowplan:color red -->\n\nRot/);
-  assert.match(markdown, /<!-- flowplan:color blue-background -->\n\n### Blau/);
-  assert.match(markdown, /- Grün <!-- flowplan:color green -->/);
+  assert.match(markdown, /<!-- unpause:color red -->\n\nRot/);
+  assert.match(markdown, /<!-- unpause:color blue-background -->\n\n### Blau/);
+  assert.match(markdown, /- Grün <!-- unpause:color green -->/);
   const back = roundTrip(markdownToHtml(markdown));
   assert.match(back, /<details[^>]* data-heading="2"[^>]*><summary>Kapitel<\/summary>/);
   assert.match(back, /<p data-block-color="red">Rot<\/p>/);
@@ -134,11 +134,11 @@ test("toggle headings and block colours survive storage, HTML cleaning and Markd
   assert.match(back, /<li data-block-color="green"><p>Grün<\/p><\/li><li><p>Normal<\/p><\/li>/);
   assert.match(back, /<blockquote data-block-color="purple">/);
   // A task item's colour too.
-  const task = roundTrip(markdownToHtml("- [ ] Aufgabe <!-- flowplan:color orange --> 📅 2026-05-04"));
+  const task = roundTrip(markdownToHtml("- [ ] Aufgabe <!-- unpause:color orange --> 📅 2026-05-04"));
   assert.match(task, /data-block-color="orange"/);
   assert.match(task, /Aufgabe/);
   assert.match(task, /data-due="2026-05-04"/);
-  assert.doesNotMatch(task, /flowplan:color/);
+  assert.doesNotMatch(task, /unpause:color/);
   // A toggle heading written by hand (GitHub style).
   assert.match(roundTrip(markdownToHtml("<details>\n<summary><h3>Hand</h3></summary>\n\nText\n\n</details>")), /<details[^>]* data-heading="3"[^>]*><summary>Hand<\/summary>/);
 });

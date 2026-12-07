@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// The draw.io editor that Flowplan ships (#454): the web app of the pinned
+// The draw.io editor that Unpause ships (#454): the web app of the pinned
 // jgraph/drawio release (scripts/drawio.json, Apache-2.0), served under
 // /drawio/<version>/ by app/drawio/[...path]/route.ts. Not in git (about
 // 50 MB): the Dockerfile runs this script while building the image, CI's
@@ -23,7 +23,7 @@ import yauzl from "yauzl";
 
 const root = resolve(dirname(new URL(import.meta.url).pathname), "..");
 const pin = JSON.parse(readFileSync(join(root, "scripts", "drawio.json"), "utf8"));
-export const MARKER = ".flowplan-drawio.json";
+export const MARKER = ".unpause-drawio.json";
 
 // What embed mode loads, at start or later on (shape libraries, layouts,
 // imports, math): everything else in the archive stays out.

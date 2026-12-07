@@ -7,8 +7,8 @@ const origin = process.env.TEST_BASE_URL || "http://127.0.0.1:3000";
 const hash = (value: string) => createHash("sha256").update(value).digest("hex");
 
 function createFixture() {
-  if (!process.env.FLOWPLAN_DATA_DIR) throw new Error("FLOWPLAN_DATA_DIR is required");
-  const db = new DatabaseSync(join(process.env.FLOWPLAN_DATA_DIR, "flowplan.sqlite"));
+  if (!process.env.UNPAUSE_DATA_DIR) throw new Error("UNPAUSE_DATA_DIR is required");
+  const db = new DatabaseSync(join(process.env.UNPAUSE_DATA_DIR, "unpause.sqlite"));
   db.exec("PRAGMA busy_timeout=5000;");
   const userId = randomUUID();
   const workspaceId = randomUUID();
@@ -43,7 +43,7 @@ function createFixture() {
     pageId,
     sessions,
     cleanup() {
-      const clean = new DatabaseSync(join(process.env.FLOWPLAN_DATA_DIR!, "flowplan.sqlite"));
+      const clean = new DatabaseSync(join(process.env.UNPAUSE_DATA_DIR!, "unpause.sqlite"));
       try {
         // workspaces.created_by has a restrictive foreign key, so remove the
         // fixture workspace before its owner. Its children cascade normally.
@@ -57,7 +57,7 @@ function createFixture() {
 
 async function signIn(context: BrowserContext, token: string) {
   await context.addCookies([{
-    name: "flowplan_session",
+    name: "unpause_session",
     value: token,
     url: origin,
     httpOnly: true,
@@ -66,7 +66,7 @@ async function signIn(context: BrowserContext, token: string) {
 }
 
 test("a second authenticated device retrieves and restores the synchronized checkpoint", async ({ browser }, info) => {
-  test.skip(!process.env.FLOWPLAN_DATA_DIR, "FLOWPLAN_DATA_DIR of the test server is required.");
+  test.skip(!process.env.UNPAUSE_DATA_DIR, "UNPAUSE_DATA_DIR of the test server is required.");
   test.skip(info.project.name !== "desktop", "The two-device flow runs once.");
   test.setTimeout(120_000);
 

@@ -6,7 +6,7 @@
 // - Readiness (/api/health/ready): it should get requests: the opening
 //   steps are done (schema, data steps – checkOpening below), the database
 //   answers, and in cluster mode Redis and the bucket too (which of those
-//   two count: FLOWPLAN_READY_REQUIRE); not while the instance is stopping
+//   two count: UNPAUSE_READY_REQUIRE); not while the instance is stopping
 //   (lib/cluster/runtime.ts).
 import { one } from "../db";
 import { clusterMode } from "./config";
@@ -53,14 +53,14 @@ export async function checkBucket(now = Date.now()): Promise<Check> {
   return check;
 }
 
-// Which checks decide readiness (FLOWPLAN_READY_REQUIRE, a comma list;
+// Which checks decide readiness (UNPAUSE_READY_REQUIRE, a comma list;
 // default all of them). Redis and the bucket are shared by every instance:
 // when one is away, all instances turn unready together and the balancer
 // has nothing left – leaving them out keeps the instances serving (editing
 // works without Redis; live updates between instances and shared limits
 // pause) while the checks still show the failure.
 export function readinessRequires(env: Record<string, string | undefined> = process.env): Set<string> {
-  const raw = env.FLOWPLAN_READY_REQUIRE?.trim();
+  const raw = env.UNPAUSE_READY_REQUIRE?.trim();
   return new Set(raw ? raw.split(",").map((s) => s.trim()).filter(Boolean) : ["database", "redis", "objectStorage"]);
 }
 
@@ -70,8 +70,8 @@ export function readinessRequires(env: Record<string, string | undefined> = proc
 // with the reason (a rolling update then stops at this pod instead of
 // replacing working ones). Failed data steps are tried again at most once
 // a minute; the database's schema must be at least this version's
-// (FLOWPLAN_PG_SCHEMA_AUTO=off leaves it to the migration Job).
-const retry = globalThis as unknown as { flowplanStepRetry?: number };
+// (UNPAUSE_PG_SCHEMA_AUTO=off leaves it to the migration Job).
+const retry = globalThis as unknown as { unpauseStepRetry?: number };
 export async function checkOpening(now = Date.now()): Promise<Check> {
   const start = performance.now();
   const ms = () => Math.round(performance.now() - start);
@@ -87,8 +87,8 @@ export async function checkOpening(now = Date.now()): Promise<Check> {
   const { failedDataSteps, runDataSteps } = await import("../data-steps");
   const failed = failedDataSteps();
   if (failed.size) {
-    if (now - (retry.flowplanStepRetry ?? 0) > 60_000) {
-      retry.flowplanStepRetry = now;
+    if (now - (retry.unpauseStepRetry ?? 0) > 60_000) {
+      retry.unpauseStepRetry = now;
       void runDataSteps([...failed.keys()]).catch(() => {});
     }
     const [name, error] = [...failed.entries()][0];

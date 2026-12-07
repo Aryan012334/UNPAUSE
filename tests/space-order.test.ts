@@ -8,7 +8,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { Bootstrap, Identity } from "../lib/types";
 import { mapAsync } from "../lib/each-async";
-process.env.FLOWPLAN_DATA_DIR = mkdtempSync(join(tmpdir(), "flowplan-space-order-"));
+process.env.UNPAUSE_DATA_DIR = mkdtempSync(join(tmpdir(), "unpause-space-order-"));
 const { id, run, all, one } = await import("../lib/db");
 const { command, bootstrap } = await import("../lib/api");
 const { createWorkspace } = await import("../lib/seed");
@@ -202,16 +202,16 @@ test("archives keep the order of their spaces; old archives without positions ke
   // The manifest lists them in order, with positions; shuffled with
   // positions they still come in order.
   const entries = await readZip(bytes);
-  const manifest = JSON.parse(entries.get("flowplan.json")!.toString());
+  const manifest = JSON.parse(entries.get("unpause.json")!.toString());
   assert.deepEqual(manifest.spaces.map((s: { name: string }) => s.name), ["C", "A", "Teamspace", "B"]);
   manifest.spaces.reverse();
-  entries.set("flowplan.json", Buffer.from(JSON.stringify(manifest)));
+  entries.set("unpause.json", Buffer.from(JSON.stringify(manifest)));
   const shuffled = await createWorkspace(f.owner.id, "Shuffled");
   await importArchive(f.owner, shuffled, await writeZip(entries));
   assert.deepEqual(await stored(shuffled), ["Teamspace", "C (Import)", "A (Import)", "Teamspace (Import)", "B (Import)"]);
   // Before schema 67 archives had no positions: their list order counts.
   for (const s of manifest.spaces) delete s.position;
-  entries.set("flowplan.json", Buffer.from(JSON.stringify(manifest)));
+  entries.set("unpause.json", Buffer.from(JSON.stringify(manifest)));
   const legacy = await createWorkspace(f.owner.id, "Legacy");
   await importArchive(f.owner, legacy, await writeZip(entries));
   assert.deepEqual(await stored(legacy), ["Teamspace", "B (Import)", "Teamspace (Import)", "A (Import)", "C (Import)"]);

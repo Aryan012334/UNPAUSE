@@ -28,7 +28,7 @@ export const BUDGET_CHOICES = [200 * MB, GB, 2 * GB, 5 * GB, 10 * GB] as const;
 export const BROWSER_BUDGET = 200 * MB;
 export const DESKTOP_BUDGET = 2 * GB;
 // The iPhone and iPad app keeps at most 2 GB per profile for the whole
-// copy – pages and the app's files included (flowplan-app
+// copy – pages and the app's files included (unpause-app
 // src/offline/policy.ts MAX_PROFILE) – so it offers less than that for
 // record contents and files, and keeps 200 MB unless chosen otherwise.
 export const APP_PROFILE_LIMIT = 2 * GB;

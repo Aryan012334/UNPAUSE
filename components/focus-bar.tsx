@@ -30,7 +30,7 @@ export function FocusBar({
   onClose: () => void;
 }) {
   const t = useT();
-  const key = `flowplan:word-goal:${pageId}`;
+  const key = `unpause:word-goal:${pageId}`;
   const [words, setWords] = useState(() => countWords(html()));
   const [start] = useState(() => countWords(html()));
   const [goal, setGoal] = useState<number>(() => {

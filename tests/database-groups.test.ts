@@ -152,7 +152,7 @@ test("group keys are bounded for long values; member/checkbox groups are meaning
     false,
   );
 });
-process.env.FLOWPLAN_DATA_DIR = mkdtempSync(join(tmpdir(), "flowplan-groups-"));
+process.env.UNPAUSE_DATA_DIR = mkdtempSync(join(tmpdir(), "unpause-groups-"));
 const { id, run, one } = await import("../lib/db");
 const { command, database, rows, bootstrap } = await import("../lib/api");
 const { createWorkspace } = await import("../lib/seed");
@@ -345,7 +345,7 @@ test("collapsed relation groups remap through page copies, templates, JSON/ZIP a
       workspaceId: wid,
       spaceId: boot.spaces[0].id,
       backup: {
-        format: "flowplan-1",
+        format: "unpause-1",
         pages: [
           {
             id: page,

@@ -1,13 +1,13 @@
-// The Flowplan help for "Ask AI" (lib/ai/help.ts): the documentation of
-// docs.flowplan.org, German and English, split into sections and written to
-// lib/ai/help-docs.json – part of the app, so answers about Flowplan need no
+// The Unpause help for "Ask AI" (lib/ai/help.ts): the documentation of
+// github.com/Aryan012334/UNPAUSE, German and English, split into sections and written to
+// lib/ai/help-docs.json – part of the app, so answers about Unpause need no
 // outside request and always match the installed version.
 //
-//   npm run help-docs                       # ../flowplan-docs next to this repository
-//   FLOWPLAN_DOCS_DIR=/path/to/flowplan-docs npm run help-docs
+//   npm run help-docs                       # ../unpause-docs next to this repository
+//   UNPAUSE_DOCS_DIR=/path/to/unpause-docs npm run help-docs
 //
 // Each section: the page (slug and title), the heading and its anchor (as
-// docs.flowplan.org builds it, lib/docs.ts headingId there) and the text as
+// github.com/Aryan012334/UNPAUSE builds it, lib/docs.ts headingId there) and the text as
 // paragraphs without Markdown, images or HTML.
 import { readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
@@ -15,7 +15,7 @@ import { fileURLToPath } from "node:url";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const docs = resolve(
-  process.env.FLOWPLAN_DOCS_DIR || join(root, "..", "flowplan-docs"),
+  process.env.UNPAUSE_DOCS_DIR || join(root, "..", "unpause-docs"),
   "content",
   "docs",
 );
@@ -39,7 +39,7 @@ const docsSyntax = (markdown) =>
     .replace(/\+\+(.+?)\+\+(?!\+)/g, "$1")
     .replace(/^(\s*>\s*)\[!(?:NOTE|TIP|IMPORTANT|WARNING|CAUTION|ADMIN|DESKTOP)\]\s*/gim, "$1");
 
-// A version marker ({since=0.9.8}) shows as a badge on docs.flowplan.org
+// A version marker ({since=0.9.8}) shows as a badge on github.com/Aryan012334/UNPAUSE
 // and is part of neither the heading's id nor its text there.
 const SINCE = /\s*\{since=[^}]*\}/g;
 

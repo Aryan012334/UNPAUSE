@@ -7,10 +7,10 @@ import { test, expect, devices } from "@playwright/test";
 // (window.print is stubbed below; WebKit is not installed where the specs run).
 const { defaultBrowserType: _browser, ...iPhone } = devices["iPhone 13"];
 test.use({ ...iPhone, locale: "de-DE" });
-// The hint that Flowplan is also an app (components/app-promo.tsx) has been
+// The hint that Unpause is also an app (components/app-promo.tsx) has been
 // seen: on an iPhone it would cover the page.
 test.beforeEach(async ({ page }) => {
-  await page.addInitScript(() => localStorage.setItem("flowplan-app-promo", "1"));
+  await page.addInitScript(() => localStorage.setItem("unpause-app-promo", "1"));
 });
 
 test("print on iPhone prints a lean copy in the page right away", async ({ page }) => {

@@ -14,7 +14,7 @@ test("a PDF block survives cleaning and saving as a document", () => {
   Y.applyUpdate(doc, htmlState(clean));
   const html = stateHtml(doc);
   assert.match(html, new RegExp(`<div data-pdf="/api/files/${id}" data-title="Vertrag.pdf" class="pdf-block"><a href="/api/files/${id}"[^>]*>Vertrag.pdf</a></div>`));
-  // Only Flowplan files: other addresses do not become PDF blocks.
+  // Only Unpause files: other addresses do not become PDF blocks.
   const foreign = new Y.Doc();
   Y.applyUpdate(foreign, htmlState(`<div data-pdf="https://example.com/x.pdf" data-title="x.pdf"></div>`));
   assert.doesNotMatch(stateHtml(foreign), /data-pdf="https:/);

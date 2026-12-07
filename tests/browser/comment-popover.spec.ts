@@ -21,7 +21,7 @@ const HTML = (img: string) =>
   "<p>India Juliett Kilo</p>";
 
 async function fixture(page: Page, browser: Browser) {
-  if (!process.env.FLOWPLAN_DATA_DIR?.startsWith("/tmp/flowplan-inline-e2e."))
+  if (!process.env.UNPAUSE_DATA_DIR?.startsWith("/tmp/unpause-inline-e2e."))
     throw new Error("Use isolated inline-comment data.");
   await page.request.post("/api/auth/demo", { headers: { origin } });
   const boot = await (await page.request.get("/api/bootstrap")).json();
@@ -48,7 +48,7 @@ async function fixture(page: Page, browser: Browser) {
   const html = HTML((await upload.json()).url);
   // Imported here, not at the top: see playwright.config.ts.
   const { htmlState } = await import("../../lib/document-server");
-  const db = new DatabaseSync(join(process.env.FLOWPLAN_DATA_DIR, "flowplan.sqlite"));
+  const db = new DatabaseSync(join(process.env.UNPAUSE_DATA_DIR, "unpause.sqlite"));
   db.exec("PRAGMA busy_timeout=5000;");
   db.prepare("UPDATE documents SET state=?,html=? WHERE page_id=?").run(htmlState(html), html, doc.id);
   // A second person: a reader of the workspace with a session of their own.
@@ -62,7 +62,7 @@ async function fixture(page: Page, browser: Browser) {
   page.on("pageerror", (e) => errors.push(e.message));
   const second = async () => {
     const context = await browser.newContext({ viewport: page.viewportSize(), isMobile: test.info().project.name === "mobile", hasTouch: test.info().project.name === "mobile" });
-    await context.addCookies([{ name: "flowplan_session", value: token, url: origin }]);
+    await context.addCookies([{ name: "unpause_session", value: token, url: origin }]);
     const other = await context.newPage();
     other.on("pageerror", (e) => errors.push(e.message));
     return other;

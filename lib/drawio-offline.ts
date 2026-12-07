@@ -1,6 +1,6 @@
 // The shipped draw.io offline (#454): on a device with offline use switched
 // on, public/sw.js keeps the files of /drawio/<version>/ that the editor
-// loads in a cache of that version (flowplan-drawio-<version>) and answers
+// loads in a cache of that version (unpause-drawio-<version>) and answers
 // from it without a connection. The files of a version never change, so
 // they come from the cache first; the page and its settings (index.html,
 // js/PreConfig.js, the list below) from the network first. Once a file of
@@ -17,8 +17,8 @@
 // (tests/drawio-offline.test.ts checks both agree).
 import type { DrawioConfig } from "./drawio";
 
-export const DRAWIO_CACHE_PREFIX = "flowplan-drawio-";
-export const DRAWIO_OFFLINE_LIST = "flowplan-offline.json";
+export const DRAWIO_CACHE_PREFIX = "unpause-drawio-";
+export const DRAWIO_OFFLINE_LIST = "unpause-offline.json";
 const DRAWIO_FILE = /^\/drawio\/(\d{1,4}\.\d{1,4}\.\d{1,4})\/(.*)$/;
 
 export const drawioCacheName = (version: string) => `${DRAWIO_CACHE_PREFIX}${version}`;

@@ -285,7 +285,7 @@ export function RecoveryLab({ userId, context, onClose }: RecoveryLabProps) {
         {devices === null ? <p role="status">Loading signed-in devices…</p> : devices.length === 0 ? <p>No active sessions were returned for this account.</p> : (
           <ul style={{ listStyle: "none", padding: 0, margin: 0, display: "grid", gap: 8 }}>
             {devices.map((device) => {
-              const name = [device.app.replace(/\bFlowplan\b/g, "UNPAUSE"), device.browser, device.system].filter(Boolean).join(" · ") || "Unknown device";
+              const name = [device.app.replace(/\bUnpause\b/g, "UNPAUSE"), device.browser, device.system].filter(Boolean).join(" · ") || "Unknown device";
               return (
                 <li key={device.id} style={{ display: "flex", alignItems: "center", gap: 10, border: "1px solid var(--color-border)", borderRadius: 9, padding: 10 }}>
                   {device.current ? <Desktop size={18} color="var(--color-blue)" /> : <DeviceMobile size={18} color="var(--color-text-2)" />}

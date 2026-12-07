@@ -2,22 +2,22 @@
 // (Administration → Grenzen & Aufbewahrung → Export / Import): so an
 // administrator can set everything for the paid plans in one go.
 //
-// The file (version 1) is shared with flowplan-billing's catalogue file
+// The file (version 1) is shared with unpause-billing's catalogue file
 // (its README "Catalogue file"): each side reads its own keys and ignores
 // the other's. Here: per plan `group`, `kind`, `storageMb`, `uploadMb`,
 // `workspaces`, `aiActions`, `aiModels`, `aiDefault`, `aiAfter`, `aiModel`, and the
-// top-level `flowplan` object; Paddle's keys (prices, names, descriptions,
+// top-level `unpause` object; Paddle's keys (prices, names, descriptions,
 // order, highlight, …) and keys starting with "_" are ignored. Any other
 // unknown key is an error, so a typo cannot pass silently.
 //
 //   { "version": 1,
-//     "plans": [{ "group": "Flowplan Plus", "kind": "plan"|"team"|"addon",
+//     "plans": [{ "group": "Unpause Plus", "kind": "plan"|"team"|"addon",
 //                 "storageMb": 25600, "uploadMb": 1024, "workspaces"?: 5,
 //                 "aiTokens": 5000000 | "aiActions": 1000, "aiModels": "haiku"|"sonnet"|"all",
 //                 "aiDefault"?: "smallest"|"largest" (with aiModels "all"),
 //                 "aiAfter"?: "haiku"|"<model id>"|"off", "aiAfterTokens"?: 20000000,
 //                 "aiModel"?: "<model id>" }],
-//     "flowplan": { "defaults": { "storageMb", "uploadMb", "workspaces"? },
+//     "unpause": { "defaults": { "storageMb", "uploadMb", "workspaces"? },
 //                   "aiQuota": { "period"?, "unit"?, "tokensPerAction"?, "costPerAction"?,
 //                                "defaultTokens"? | "defaultActions"?, "defaultAfter"?, "defaultAfterTokens"?,
 //                                "instanceCapUsd"? | "instanceCap"? | "instanceCapTokens"? },
@@ -31,15 +31,15 @@
 //   largest upload (not for add-ons; 0 = not set by the group, above the
 //   server's 10240 MB (10 GB) it is capped with a note) and own workspaces;
 // - the AI quota rule of the group (ai_quota_rules, lib/ai/quota.ts):
-//   aiActions per period (flowplan.aiQuota.period, default month),
+//   aiActions per period (unpause.aiQuota.period, default month),
 //   converted into the quota's unit – tokensPerAction (default 5,000) or
 //   costPerAction (default 0.02 in the instance's currency) – and "Danach"
 //   from aiAfter ("off": AI stops; "haiku"/"sonnet"/"opus": the instance's
 //   model of that family; else a model id the instance knows). aiTokens
-//   (flowplan.aiQuota.defaultTokens for the default) sets the limit in
+//   (unpause.aiQuota.defaultTokens for the default) sets the limit in
 //   tokens per period directly, without a conversion – only with the unit
 //   "tokens" (with the unit "cost" and no aiActions it is an error); given
-//   with aiActions, aiTokens wins (a note in the check). flowplan-billing's
+//   with aiActions, aiTokens wins (a note in the check). unpause-billing's
 //   catalogue writes aiTokens; aiActions stays for older files.
 //   aiAfterTokens (defaultAfterTokens): how many tokens per period may be
 //   used with the model of aiAfter once the limit is used up (the rule's
@@ -106,13 +106,13 @@ const isObj = (v: unknown): v is Obj => !!v && typeof v === "object" && !Array.i
 // accepted (models, units); `max`: the limit a value was capped at.
 export type FileIssue = { path: string; code: string; allowed?: string[]; max?: number; value?: string };
 
-// The payment provider's keys of a plan (flowplan-billing: "creem", older
+// The payment provider's keys of a plan (unpause-billing: "creem", older
 // files "paddle") and the top level: ignored here.
 const BILLING_PLAN_KEYS = ["status", "creem", "paddle", "prices", "name_de", "name_en", "description_de", "description_en", "prioritySupport", "order", "highlight", "studentDiscount", "minSeats", "taxCategory"];
 const PLAN_KEYS = new Set(["group", "kind", "storageMb", "uploadMb", "workspaces", "aiActions", "aiTokens", "aiModels", "aiDefault", "aiAfter", "aiAfterTokens", "aiModel", ...BILLING_PLAN_KEYS]);
 const GROUP_KEYS = new Set(["group", "workspaceGroup", "kind", "storageMb", "uploadMb", "workspaces", "aiActions", "aiTokens", "aiModels", "aiDefault", "aiAfter", "aiAfterTokens", "aiModel"]);
-const TOP_KEYS = new Set(["version", "plans", "flowplan", "archiveMissing"]);
-const FLOWPLAN_KEYS = new Set(["defaults", "aiQuota", "moreLimitsUrl", "groups", "removeMissing"]);
+const TOP_KEYS = new Set(["version", "plans", "unpause", "archiveMissing"]);
+const UNPAUSE_KEYS = new Set(["defaults", "aiQuota", "moreLimitsUrl", "groups", "removeMissing"]);
 const DEFAULTS_KEYS = new Set(["storageMb", "uploadMb", "workspaces"]);
 const AI_KEYS = new Set(["period", "unit", "tokensPerAction", "costPerAction", "defaultActions", "defaultTokens", "defaultAfter", "defaultAfterTokens", "instanceCapUsd", "instanceCap", "instanceCapTokens"]);
 const KINDS = ["plan", "team", "addon"] as const;
@@ -193,7 +193,7 @@ function modelChoice(v: unknown, path: string, errors: FileIssue[]): ModelChoice
   return (MODEL_FAMILIES as readonly string[]).includes(s.toLowerCase()) ? { family: s.toLowerCase() as Family } : { model: s };
 }
 
-// A plan or an entry of flowplan.groups. `notes`: values that were capped.
+// A plan or an entry of unpause.groups. `notes`: values that were capped.
 async function parseGroup(raw: unknown, path: string, plan: boolean, errors: FileIssue[], notes: FileIssue[]): Promise<DesiredGroup | null> {
   if (!isObj(raw)) {
     errors.push({ path, code: "invalid" });
@@ -206,7 +206,7 @@ async function parseGroup(raw: unknown, path: string, plan: boolean, errors: Fil
     if (!(KINDS as readonly string[]).includes(raw.kind as string)) errors.push({ path: `${path}.kind`, code: plan && !has(raw, "kind") ? "required" : "invalid", allowed: [...KINDS] });
     else kind = raw.kind as Kind;
   }
-  // The group: a directory group by name, or (flowplan.groups only) a
+  // The group: a directory group by name, or (unpause.groups only) a
   // workspace group by its workspace's and its own name.
   let target = "",
     name = "";
@@ -310,18 +310,18 @@ async function parseFile(file: unknown, errors: FileIssue[], notes: FileIssue[])
     const g = await parseGroup(p, `plans[${i}]`, true, errors, notes);
     if (g) desired.groups.push(g);
   }
-  if (has(raw, "flowplan") && !isObj(raw.flowplan)) errors.push({ path: "flowplan", code: "invalid" });
-  const fp = isObj(raw.flowplan) ? raw.flowplan : {};
-  unknownKeys(fp, FLOWPLAN_KEYS, "flowplan.", errors);
+  if (has(raw, "unpause") && !isObj(raw.unpause)) errors.push({ path: "unpause", code: "invalid" });
+  const fp = isObj(raw.unpause) ? raw.unpause : {};
+  unknownKeys(fp, UNPAUSE_KEYS, "unpause.", errors);
   if (has(fp, "removeMissing")) {
-    if (typeof fp.removeMissing !== "boolean") errors.push({ path: "flowplan.removeMissing", code: "invalid" });
+    if (typeof fp.removeMissing !== "boolean") errors.push({ path: "unpause.removeMissing", code: "invalid" });
     else desired.removeMissing = fp.removeMissing;
   }
-  if (has(fp, "groups") && !Array.isArray(fp.groups)) errors.push({ path: "flowplan.groups", code: "invalid" });
+  if (has(fp, "groups") && !Array.isArray(fp.groups)) errors.push({ path: "unpause.groups", code: "invalid" });
   const extra = Array.isArray(fp.groups) ? fp.groups : [];
-  if (extra.length > MAX_PLANS) errors.push({ path: "flowplan.groups", code: "too_many", max: MAX_PLANS });
+  if (extra.length > MAX_PLANS) errors.push({ path: "unpause.groups", code: "too_many", max: MAX_PLANS });
   for (const [i, p] of extra.slice(0, MAX_PLANS).entries()) {
-    const g = await parseGroup(p, `flowplan.groups[${i}]`, false, errors, notes);
+    const g = await parseGroup(p, `unpause.groups[${i}]`, false, errors, notes);
     if (g) desired.groups.push(g);
   }
   // A group once (directory names compared exactly, as the SSO mappings do).
@@ -331,62 +331,62 @@ async function parseFile(file: unknown, errors: FileIssue[], notes: FileIssue[])
     seen.add(g.target);
   }
   // The instance's defaults.
-  if (has(fp, "defaults") && !isObj(fp.defaults)) errors.push({ path: "flowplan.defaults", code: "invalid" });
+  if (has(fp, "defaults") && !isObj(fp.defaults)) errors.push({ path: "unpause.defaults", code: "invalid" });
   const d = isObj(fp.defaults) ? fp.defaults : {};
-  unknownKeys(d, DEFAULTS_KEYS, "flowplan.defaults.", errors);
-  const storage = count(d, "storageMb", "flowplan.defaults.storageMb", errors, 10_000_000);
+  unknownKeys(d, DEFAULTS_KEYS, "unpause.defaults.", errors);
+  const storage = count(d, "storageMb", "unpause.defaults.storageMb", errors, 10_000_000);
   if (storage !== undefined) desired.defaults.storageMb = storage;
-  const upload = count(d, "uploadMb", "flowplan.defaults.uploadMb", errors, 100_000_000, false);
+  const upload = count(d, "uploadMb", "unpause.defaults.uploadMb", errors, 100_000_000, false);
   if (upload !== undefined && upload !== null) {
-    if (upload < 1) errors.push({ path: "flowplan.defaults.uploadMb", code: "out_of_range", max: MAX_UPLOAD_MB });
+    if (upload < 1) errors.push({ path: "unpause.defaults.uploadMb", code: "out_of_range", max: MAX_UPLOAD_MB });
     else if (upload > MAX_UPLOAD_MB) {
-      notes.push({ path: "flowplan.defaults.uploadMb", code: "capped", max: MAX_UPLOAD_MB });
+      notes.push({ path: "unpause.defaults.uploadMb", code: "capped", max: MAX_UPLOAD_MB });
       desired.defaults.uploadMb = MAX_UPLOAD_MB;
     } else desired.defaults.uploadMb = upload;
   }
-  const workspaces = count(d, "workspaces", "flowplan.defaults.workspaces", errors, 10_000);
+  const workspaces = count(d, "workspaces", "unpause.defaults.workspaces", errors, 10_000);
   if (workspaces !== undefined) desired.defaults.workspaces = workspaces;
   if (has(fp, "moreLimitsUrl")) {
     const u = fp.moreLimitsUrl === null ? "" : fp.moreLimitsUrl;
-    if (typeof u !== "string" || u.trim().length > 500 || (u.trim() !== "" && !(/^https?:\/\/\S+$/i.test(u.trim()) && URL.canParse(u.trim())))) errors.push({ path: "flowplan.moreLimitsUrl", code: "invalid_url" });
+    if (typeof u !== "string" || u.trim().length > 500 || (u.trim() !== "" && !(/^https?:\/\/\S+$/i.test(u.trim()) && URL.canParse(u.trim())))) errors.push({ path: "unpause.moreLimitsUrl", code: "invalid_url" });
     else desired.moreLimitsUrl = u.trim();
   }
   // The AI quota.
-  if (has(fp, "aiQuota") && !isObj(fp.aiQuota)) errors.push({ path: "flowplan.aiQuota", code: "invalid" });
+  if (has(fp, "aiQuota") && !isObj(fp.aiQuota)) errors.push({ path: "unpause.aiQuota", code: "invalid" });
   const a = isObj(fp.aiQuota) ? fp.aiQuota : {};
-  unknownKeys(a, AI_KEYS, "flowplan.aiQuota.", errors);
+  unknownKeys(a, AI_KEYS, "unpause.aiQuota.", errors);
   if (has(a, "period")) {
     if ((QUOTA_PERIODS as readonly string[]).includes(a.period as string)) desired.ai.period = a.period as QuotaPeriod;
-    else errors.push({ path: "flowplan.aiQuota.period", code: "invalid", allowed: [...QUOTA_PERIODS] });
+    else errors.push({ path: "unpause.aiQuota.period", code: "invalid", allowed: [...QUOTA_PERIODS] });
   }
   if (has(a, "unit")) {
     if (a.unit === "tokens" || a.unit === "cost") desired.ai.unit = a.unit;
-    else errors.push({ path: "flowplan.aiQuota.unit", code: "invalid", allowed: ["tokens", "cost"] });
+    else errors.push({ path: "unpause.aiQuota.unit", code: "invalid", allowed: ["tokens", "cost"] });
   }
   if (has(a, "tokensPerAction")) {
     const v = a.tokensPerAction;
-    if (typeof v !== "number" || !Number.isInteger(v) || v < 1 || v > 10_000_000) errors.push({ path: "flowplan.aiQuota.tokensPerAction", code: "out_of_range", max: 10_000_000 });
+    if (typeof v !== "number" || !Number.isInteger(v) || v < 1 || v > 10_000_000) errors.push({ path: "unpause.aiQuota.tokensPerAction", code: "out_of_range", max: 10_000_000 });
     else desired.ai.tokensPerAction = v;
   }
   if (has(a, "costPerAction")) {
     const v = a.costPerAction;
-    if (typeof v !== "number" || !Number.isFinite(v) || v <= 0 || v > 1000) errors.push({ path: "flowplan.aiQuota.costPerAction", code: "out_of_range", max: 1000 });
+    if (typeof v !== "number" || !Number.isFinite(v) || v <= 0 || v > 1000) errors.push({ path: "unpause.aiQuota.costPerAction", code: "out_of_range", max: 1000 });
     else desired.ai.costPerAction = v;
   }
-  const defaultActions = count(a, "defaultActions", "flowplan.aiQuota.defaultActions", errors, 10_000_000);
+  const defaultActions = count(a, "defaultActions", "unpause.aiQuota.defaultActions", errors, 10_000_000);
   if (defaultActions !== undefined) desired.ai.defaultActions = defaultActions;
-  const defaultTokens = count(a, "defaultTokens", "flowplan.aiQuota.defaultTokens", errors, MAX_AI_TOKENS);
+  const defaultTokens = count(a, "defaultTokens", "unpause.aiQuota.defaultTokens", errors, MAX_AI_TOKENS);
   if (defaultTokens !== undefined) desired.ai.defaultTokens = defaultTokens;
-  const defaultAfter = modelChoice(a.defaultAfter, "flowplan.aiQuota.defaultAfter", errors);
+  const defaultAfter = modelChoice(a.defaultAfter, "unpause.aiQuota.defaultAfter", errors);
   if (defaultAfter) desired.ai.defaultAfter = defaultAfter;
-  const defaultAfterTokens = count(a, "defaultAfterTokens", "flowplan.aiQuota.defaultAfterTokens", errors, MAX_AI_TOKENS);
+  const defaultAfterTokens = count(a, "defaultAfterTokens", "unpause.aiQuota.defaultAfterTokens", errors, MAX_AI_TOKENS);
   if (defaultAfterTokens !== undefined) desired.ai.defaultAfterTokens = defaultAfterTokens;
   const caps = (["instanceCapUsd", "instanceCap", "instanceCapTokens"] as const).filter((k) => has(a, k));
-  if (caps.length > 1) for (const k of caps.slice(1)) errors.push({ path: `flowplan.aiQuota.${k}`, code: "duplicate" });
+  if (caps.length > 1) for (const k of caps.slice(1)) errors.push({ path: `unpause.aiQuota.${k}`, code: "duplicate" });
   if (caps.length) {
     const key = caps[0];
     const v = a[key];
-    const path = `flowplan.aiQuota.${key}`;
+    const path = `unpause.aiQuota.${key}`;
     if (v === null) desired.ai.instanceCap = { value: null, path, key };
     else if (typeof v !== "number" || !Number.isFinite(v) || v < 0 || v > 1e12) errors.push({ path, code: "invalid" });
     else desired.ai.instanceCap = { value: v, path, key };
@@ -520,7 +520,7 @@ async function plan(desired: Desired, state: State, errors: FileIssue[], notes: 
 
   // The unit: cost needs prices; another unit empties the numbers of the
   // rules the file does not set (as Administration → KI → Kontingente).
-  if (unit === "cost" && !state.prices.length) errors.push({ path: desired.ai.unit ? "flowplan.aiQuota.unit" : "flowplan.aiQuota", code: "no_prices" });
+  if (unit === "cost" && !state.prices.length) errors.push({ path: desired.ai.unit ? "unpause.aiQuota.unit" : "unpause.aiQuota", code: "no_prices" });
   const cap = desired.ai.instanceCap;
   if (cap && cap.value !== null) {
     if (cap.key === "instanceCapTokens" && unit !== "tokens") errors.push({ path: cap.path, code: "unit_mismatch", allowed: ["instanceCapUsd", "instanceCap"], value: unit });
@@ -610,8 +610,8 @@ async function plan(desired: Desired, state: State, errors: FileIssue[], notes: 
     notes.push({ path: `${path}.${tokensKey}`, code: "tokens_ignored", value: unit });
     return { value: actions, isLimit: false, direct: false };
   };
-  const defaults = amount(desired.ai.defaultActions, desired.ai.defaultTokens, "flowplan.aiQuota", "defaultActions", "defaultTokens");
-  quotaRule("default", "", "", defaults.value, desired.ai.defaultAfter, "flowplan.aiQuota.defaultAfter", defaults.isLimit, defaults.direct, { value: desired.ai.defaultAfterTokens, path: "flowplan.aiQuota.defaultAfterTokens" });
+  const defaults = amount(desired.ai.defaultActions, desired.ai.defaultTokens, "unpause.aiQuota", "defaultActions", "defaultTokens");
+  quotaRule("default", "", "", defaults.value, desired.ai.defaultAfter, "unpause.aiQuota.defaultAfter", defaults.isLimit, defaults.direct, { value: desired.ai.defaultAfterTokens, path: "unpause.aiQuota.defaultAfterTokens" });
   if (cap) quotaRule("instance", "", "", cap.value, undefined, cap.path, true);
 
   // The groups.
@@ -927,7 +927,7 @@ export async function exportLimitsFile(user: Identity) {
     version: LIMITS_FILE_VERSION,
     _exportedAt: new Date().toISOString(),
     plans,
-    flowplan: {
+    unpause: {
       defaults: {
         storageMb: state.settings.defaultUserStorageMb ?? 0,
         uploadMb: state.settings.maxUploadMb,

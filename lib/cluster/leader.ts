@@ -4,16 +4,16 @@
 // dedicated connection (lib/cluster/pg-session.ts): the lock lives as long
 // as that connection, so when the leader stops, crashes or loses the
 // database, PostgreSQL frees it and the next instance to try takes over
-// (within FLOWPLAN_LEADER_INTERVAL, default 5 s). No Redis needed for it.
+// (within UNPAUSE_LEADER_INTERVAL, default 5 s). No Redis needed for it.
 //
 // Outside cluster mode this process is the only one and always leads – or,
-// with several processes on the host (FLOWPLAN_PROCESSES), process 1 leads
+// with several processes on the host (UNPAUSE_PROCESSES), process 1 leads
 // and the others never do (lib/cluster/processes.ts).
 // Workers run each round through leaderDuty():
 //
 //   setInterval(() => void leaderDuty("reminders", async () => { … }), 60_000);
 //
-// Fencing: taking the lock raises a term in flowplan_meta ("leader_term");
+// Fencing: taking the lock raises a term in unpause_meta ("leader_term");
 // the leader's term is its token. A round starts only when (1) this
 // instance leads, (2) the term in the database is still its own – an
 // instance that lost the lead without noticing yet (its connection broke)
@@ -44,13 +44,13 @@ type State = {
   active: Set<string>;
   skipped: number;
 };
-const holder = globalThis as unknown as { flowplanLeader?: State };
+const holder = globalThis as unknown as { unpauseLeader?: State };
 const state = (): State =>
-  (holder.flowplanLeader ??= { leader: false, since: null, generation: -1, term: null, running: false, handlers: new Set(), lastError: null, stopped: false, duties: new Set(), active: new Set(), skipped: 0 });
+  (holder.unpauseLeader ??= { leader: false, since: null, generation: -1, term: null, running: false, handlers: new Set(), lastError: null, stopped: false, duties: new Set(), active: new Set(), skipped: 0 });
 
 // One lock per installation (schema): tests run several on one database.
-export const leaderLockKey = () => `flowplan:leader:${postgresSchema()}`;
-export const dutyLockKey = (name: string) => `flowplan:duty:${postgresSchema()}:${name}`;
+export const leaderLockKey = () => `unpause:leader:${postgresSchema()}`;
+export const dutyLockKey = (name: string) => `unpause:duty:${postgresSchema()}:${name}`;
 
 export function isLeader(): boolean {
   if (!clusterMode()) return primaryProcess();
@@ -91,9 +91,9 @@ function change(s: State, leader: boolean) {
 
 // The next term, written by the instance that holds the leader lock.
 async function raiseTerm(): Promise<number> {
-  await sessionQuery("CREATE TABLE IF NOT EXISTS flowplan_meta(key text PRIMARY KEY,value text NOT NULL)");
+  await sessionQuery("CREATE TABLE IF NOT EXISTS unpause_meta(key text PRIMARY KEY,value text NOT NULL)");
   const { rows } = await sessionQuery<{ value: string }>(
-    "INSERT INTO flowplan_meta(key,value) VALUES('leader_term','1') ON CONFLICT(key) DO UPDATE SET value=(CASE WHEN flowplan_meta.value ~ '^[0-9]+$' THEN flowplan_meta.value::bigint ELSE 0 END+1)::text RETURNING value",
+    "INSERT INTO unpause_meta(key,value) VALUES('leader_term','1') ON CONFLICT(key) DO UPDATE SET value=(CASE WHEN unpause_meta.value ~ '^[0-9]+$' THEN unpause_meta.value::bigint ELSE 0 END+1)::text RETURNING value",
   );
   return Number(rows[0].value);
 }
@@ -105,7 +105,7 @@ export async function electionRound() {
   try {
     if (s.leader) {
       // Still the same connection? A new one has lost the lock with the old.
-      const { rows } = await sessionQuery<{ term: string | null }>("SELECT (SELECT value FROM flowplan_meta WHERE key='leader_term') AS term");
+      const { rows } = await sessionQuery<{ term: string | null }>("SELECT (SELECT value FROM unpause_meta WHERE key='leader_term') AS term");
       if (sessionGeneration() !== s.generation) change(s, false);
       else {
         // The lock is ours, the term is not (a restore replaced the table):
@@ -161,7 +161,7 @@ async function fencedRound<T>(s: State, name: string, fn: () => Promise<T>): Pro
   let lockedOn: number | null = null;
   try {
     const { rows } = await dutySessionQuery<{ ok: boolean; term: string | null }>(
-      "SELECT pg_try_advisory_lock(hashtextextended($1,0)) AS ok, (SELECT value FROM flowplan_meta WHERE key='leader_term') AS term",
+      "SELECT pg_try_advisory_lock(hashtextextended($1,0)) AS ok, (SELECT value FROM unpause_meta WHERE key='leader_term') AS term",
       [key],
     );
     if (rows[0]?.ok) lockedOn = dutySessionGeneration();
@@ -215,7 +215,7 @@ export async function waitForDuties(deadline: number) {
 export function startLeaderElection() {
   const s = state();
   if (!clusterMode() || s.timer || s.stopped) return;
-  const every = Math.max(500, Number(process.env.FLOWPLAN_LEADER_INTERVAL) || 5000);
+  const every = Math.max(500, Number(process.env.UNPAUSE_LEADER_INTERVAL) || 5000);
   const round = async () => {
     if (s.running) return;
     s.running = true;

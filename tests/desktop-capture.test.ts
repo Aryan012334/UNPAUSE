@@ -6,8 +6,8 @@ import { join } from "node:path";
 import { createHash, randomUUID } from "node:crypto";
 import type { Field, Identity } from "../lib/types";
 
-process.env.FLOWPLAN_DATA_DIR = mkdtempSync(join(tmpdir(), "flowplan-desktop-capture-"));
-process.env.FLOWPLAN_OCR = "0";
+process.env.UNPAUSE_DATA_DIR = mkdtempSync(join(tmpdir(), "unpause-desktop-capture-"));
+process.env.UNPAUSE_OCR = "0";
 delete process.env.WHISPER_URL;
 const { id, one, all, run } = await import("../lib/db");
 const { command, bootstrap, database } = await import("../lib/api");
@@ -25,7 +25,7 @@ async function account(name: string) {
   await run("INSERT INTO users(id,subject,name,email) VALUES(?,?,?,?)", uid, uid, name, `${name}@example.test`);
   await run("INSERT INTO sessions(token,user_id,groups_json,expires) VALUES(?,?,?,?)", sha(cookie), uid, "[]", Date.now() + 3600_000);
   const user = { id: uid, name, email: `${name}@example.test`, groups: [], isAdmin: false, disabled: 0, created_at: "" } as unknown as Identity;
-  return { user, auth: { cookie: `flowplan_session=${cookie}` } as Record<string, string> };
+  return { user, auth: { cookie: `unpause_session=${cookie}` } as Record<string, string> };
 }
 const en = <T>(fn: () => T) => withContentLocale("en", fn);
 const TODAY = new Date().toISOString().slice(0, 10);

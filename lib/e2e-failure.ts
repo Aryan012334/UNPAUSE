@@ -4,7 +4,7 @@
 // (Next.js answers 500 and reports it to onRequestError). Only in the specs'
 // build (lib/e2e-build.ts): the catch-all route calls this under
 // `if (e2eBuild)`, a constant `false` in every other build, so the code is
-// not in an image; and at runtime only with FLOWPLAN_E2E_DEMO=1.
+// not in an image; and at runtime only with UNPAUSE_E2E_DEMO=1.
 import { demoSignInAllowed } from "./e2e-build";
 
 export class E2eTestFailure extends Error {

@@ -42,8 +42,8 @@ export default function UsageSection() {
   );
 }
 
-// "aus Gruppe Flowplan Plus", "25 GB aus Gruppe Flowplan Plus + 50 GB aus
-// Gruppe Flowplan +50 GB", "für dich festgelegt" or null (the default).
+// "aus Gruppe Unpause Plus", "25 GB aus Gruppe Unpause Plus + 50 GB aus
+// Gruppe Unpause +50 GB", "für dich festgelegt" or null (the default).
 function sourceText(limits: MyLimits, field: "storageMb" | "workspaces" | "uploadMb", t: T) {
   const source = limits.sources?.[field];
   const groupName = (group: string | null) => (group && limits.groupNames?.[group]) || t("einer deiner Gruppen", "one of your groups");

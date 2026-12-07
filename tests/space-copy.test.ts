@@ -12,8 +12,8 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { Identity, Space, Page, Field } from "../lib/types";
 import { mapAsync } from "../lib/each-async";
-process.env.FLOWPLAN_DATA_DIR = mkdtempSync(
-  join(tmpdir(), "flowplan-space-copy-"),
+process.env.UNPAUSE_DATA_DIR = mkdtempSync(
+  join(tmpdir(), "unpause-space-copy-"),
 );
 const { id, run, all, one, transaction } = await import("../lib/db");
 const { linkedDatabaseData } = await import("../lib/linked-databases");
@@ -85,7 +85,7 @@ async function space(sid: string) {
 }
 async function upload(pid: string, actor: Identity) {
   const fid = id(),
-    dir = join(process.env.FLOWPLAN_DATA_DIR!, "uploads");
+    dir = join(process.env.UNPAUSE_DATA_DIR!, "uploads");
   mkdirSync(dir, { recursive: true });
   writeFileSync(join(dir, fid), "Independent content " + fid);
   await run(
@@ -267,7 +267,7 @@ test("space copying remaps every root, nested pages, files, relations and views 
   assert.notEqual(copiedFile, fid);
   assert.equal(
     readFileSync(
-      join(process.env.FLOWPLAN_DATA_DIR!, "uploads", copiedFile),
+      join(process.env.UNPAUSE_DATA_DIR!, "uploads", copiedFile),
       "utf8",
     ),
     "Independent content " + fid,
@@ -353,9 +353,9 @@ test("space copying remaps every root, nested pages, files, relations and views 
   });
   assert.deepEqual((await rows(next("Projects").id))[0].cells[pair.right_field], []);
   assert.deepEqual((await rows(a))[0].cells.links, [rb]);
-  unlinkSync(join(process.env.FLOWPLAN_DATA_DIR!, "uploads", fid));
+  unlinkSync(join(process.env.UNPAUSE_DATA_DIR!, "uploads", fid));
   assert.ok(
-    readFileSync(join(process.env.FLOWPLAN_DATA_DIR!, "uploads", copiedFile))
+    readFileSync(join(process.env.UNPAUSE_DATA_DIR!, "uploads", copiedFile))
       .length,
   );
 });
@@ -399,7 +399,7 @@ test("failed or rolled-back space copies remove all new metadata and physical fi
     doc = await f.page("Uploads"),
     first = await upload(doc, f.owner),
     missing = await upload(doc, f.owner);
-  const dir = join(process.env.FLOWPLAN_DATA_DIR!, "uploads");
+  const dir = join(process.env.UNPAUSE_DATA_DIR!, "uploads");
   unlinkSync(join(dir, missing));
   const beforeFiles = readdirSync(dir).sort(),
     beforeSpaces = await all("SELECT id FROM spaces WHERE workspace_id=?", f.wid),

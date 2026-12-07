@@ -3,7 +3,7 @@
 //
 // - The limit follows the largest upload of the person (Administration →
 //   Grenzen & Aufbewahrung → "Größte Datei beim Hochladen", or their own
-//   limit under Benutzer), but is never below 100 MB; FLOWPLAN_IMPORT_MAX_MB
+//   limit under Benutzer), but is never below 100 MB; UNPAUSE_IMPORT_MAX_MB
 //   replaces it for the whole instance. The AFFiNE workspace file,
 //   Obsidian and Confluence ZIPs (#673) and the Markdown/Notion ZIP of
 //   POST /api/import/zip (0.12.3, a form streamed to disk by
@@ -30,8 +30,8 @@ const MAX_ENV_MB = 20480;
 const KEEP_MS = 6 * 3600e3;
 const MB = 1024 * 1024;
 
-// FLOWPLAN_IMPORT_MAX_MB as a number of MB (null: not set or invalid).
-export function importEnvMb(raw = process.env.FLOWPLAN_IMPORT_MAX_MB): number | null {
+// UNPAUSE_IMPORT_MAX_MB as a number of MB (null: not set or invalid).
+export function importEnvMb(raw = process.env.UNPAUSE_IMPORT_MAX_MB): number | null {
   if (raw === undefined || raw.trim() === "") return null;
   const n = Number(raw.trim());
   return Number.isInteger(n) && n >= 1 ? Math.min(n, MAX_ENV_MB) : null;
@@ -48,12 +48,12 @@ export function importTooLarge(limitMb: number, envMb = importEnvMb()) {
   return new HttpError(
     413,
     envMb !== null
-      ? `Die Datei darf höchstens ${limitMb} MB groß sein (FLOWPLAN_IMPORT_MAX_MB).`
+      ? `Die Datei darf höchstens ${limitMb} MB groß sein (UNPAUSE_IMPORT_MAX_MB).`
       : `Die Datei darf höchstens ${limitMb} MB groß sein. Die Grenze folgt der größten Datei beim Hochladen (Einstellungen → Instanz → Grenzen & Aufbewahrung), mindestens 100 MB.`,
   );
 }
 
-const root = () => resolve(process.env.FLOWPLAN_DATA_DIR || "./data", "tmp", "imports");
+const root = () => resolve(process.env.UNPAUSE_DATA_DIR || "./data", "tmp", "imports");
 const owner = (userId: string) => createHash("sha256").update(userId).digest("hex").slice(0, 16);
 const UPLOAD_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 const folderOf = (userId: string, uploadId: string) => resolve(root(), `${owner(userId)}-${uploadId}`);
@@ -210,10 +210,10 @@ export function discardImportUpload(userId: string, uploadId: string) {
 }
 // Cluster mode: the bucket's staged imports older than six hours (looked
 // at with every upload, at most every ten minutes per instance).
-const swept = globalThis as unknown as { flowplanImportSweep?: number };
+const swept = globalThis as unknown as { unpauseImportSweep?: number };
 export async function sweepStagedImports(now = Date.now()) {
-  if (!stagingInBucket() || now - (swept.flowplanImportSweep ?? 0) < 10 * 60_000) return;
-  swept.flowplanImportSweep = now;
+  if (!stagingInBucket() || now - (swept.unpauseImportSweep ?? 0) < 10 * 60_000) return;
+  swept.unpauseImportSweep = now;
   for (const folder of await staging("imports").folders("").catch(() => []))
     if (now - folder.at > KEEP_MS) await staging("imports").remove(folder.name);
 }

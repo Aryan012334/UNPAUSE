@@ -14,7 +14,7 @@ import { createServer as netServer, type Socket } from "node:net";
 import { createServer as tlsServer, TLSSocket } from "node:tls";
 import nodemailer from "nodemailer";
 
-process.env.FLOWPLAN_DATA_DIR = mkdtempSync(join(tmpdir(), "flowplan-tls-trust-"));
+process.env.UNPAUSE_DATA_DIR = mkdtempSync(join(tmpdir(), "unpause-tls-trust-"));
 const { mailConfig, mailStatus, smtpOptions, smtpTlsHint } = await import("../lib/mail");
 const ldap = await import("../lib/ldap");
 const { ldapStatus } = await import("../lib/ldap-auth");
@@ -227,7 +227,7 @@ test("LDAP over ldaps://: name mismatch with a hint, servername connects, switch
 test("switched off is never silent: start-up log once, Administration and the security overview", async (t) => {
   t.after(clean);
   clean();
-  const runtime = globalThis as { flowplanTlsWarned?: boolean };
+  const runtime = globalThis as { unpauseTlsWarned?: boolean };
   // Without a server the switch is moot: no warning.
   process.env.SMTP_TLS_REJECT_UNAUTHORIZED = "false";
   assert.deepEqual(trust.unverifiedTls(), []);
@@ -239,7 +239,7 @@ test("switched off is never silent: start-up log once, Administration and the se
   process.env.LDAP_TLS_REJECT_UNAUTHORIZED = "false";
   assert.deepEqual(trust.unverifiedTls(), ["SMTP", "LDAP"]);
 
-  delete runtime.flowplanTlsWarned;
+  delete runtime.unpauseTlsWarned;
   const lines: string[] = [];
   assert.equal(trust.warnUnverifiedTlsOnce((l) => lines.push(l)), 2);
   assert.match(lines[0], /SMTP_TLS_REJECT_UNAUTHORIZED=false.*NOT verified.*SMTP_TLS_CA.*SMTP_TLS_SERVERNAME/);
@@ -247,7 +247,7 @@ test("switched off is never silent: start-up log once, Administration and the se
   // Once per process.
   assert.equal(trust.warnUnverifiedTlsOnce((l) => lines.push(l)), 0);
   assert.equal(lines.length, 2);
-  delete runtime.flowplanTlsWarned;
+  delete runtime.unpauseTlsWarned;
 
   const mail = await mailStatus();
   assert.equal(mail.tlsUnverified, true);

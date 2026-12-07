@@ -124,13 +124,13 @@ test("favourites: the three pens of earlier versions become the first favourites
     // Nothing stored: the defaults.
     assert.deepEqual(loadFavorites(), DEFAULT_FAVORITES);
     // The old three pens.
-    store.set("flowplan-ink-presets", JSON.stringify([{ type: "pen", color: "#e03131", width: 2 }, { type: "pen", color: "#1c5fd6", width: 1.6 }, { type: "highlighter", color: "#8ce99a", width: 22 }]));
+    store.set("unpause-ink-presets", JSON.stringify([{ type: "pen", color: "#e03131", width: 2 }, { type: "pen", color: "#1c5fd6", width: 1.6 }, { type: "highlighter", color: "#8ce99a", width: 22 }]));
     assert.deepEqual(loadFavorites().map((f) => f.color), ["#e03131", "#1c5fd6", "#8ce99a"]);
     // Once saved, the new list counts – also when it is empty.
     saveFavorites([]);
     assert.deepEqual(loadFavorites(), []);
     // The old key stays as it was for older versions.
-    assert.ok(store.get("flowplan-ink-presets")!.includes("#e03131"));
+    assert.ok(store.get("unpause-ink-presets")!.includes("#e03131"));
   } finally {
     g.localStorage = before;
   }

@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 // Rack planning on the board (#90): the device library, the details of the
 // selected rack, device, port or cable, the board's port overview and cable
 // list, JSON import/export and the NetBox import. Racks, devices and cables
@@ -79,7 +79,7 @@ import { DraftInput, DraftTextarea, useDraft } from "./draft-field";
 type T = (de: string, en: string) => string;
 // Colours for devices (besides the colour of their kind).
 const DEVICE_SWATCHES = ["#3b5bdb", "#1971c2", "#0c8599", "#2b8a3e", "#f59f00", "#e8590c", "#c92a2a", "#c2255c", "#6741d9", "#5c636a", "#2b3035"];
-export const RACK_DRAG_TYPE = "application/x-flowplan-rack";
+export const RACK_DRAG_TYPE = "application/x-UNPAUSE-rack";
 
 // ---- the focused port (clicked on the board or chosen in the details) ----
 
@@ -137,7 +137,7 @@ export function placeDevice(board: BoardApi, device: DeviceData, name: string, t
     else {
       const c = board.center();
       props = { x: Math.round(c.x - draft.w / 2), y: Math.round(c.y - draft.h / 2) };
-      if (rack) showToast({ text: t("Im Rack ist kein Platz mehr – das Gerät liegt daneben.", "There is no room left in the rack – the device lies next to it.") });
+      if (rack) showToast({ text: t("Im Rack ist kein Platz mehr â€“ das GerÃ¤t liegt daneben.", "There is no room left in the rack â€“ the device lies next to it.") });
     }
   }
   let id = "";
@@ -176,16 +176,16 @@ export function insertRacks(board: BoardApi, data: unknown, t: T) {
     const racks = placed.filter((i) => i.type === "rack").length,
       devices = placed.filter((i) => i.type === "device").length,
       cables = placed.filter((i) => i.type === "connector").length;
-    showToast({ text: t(`Übernommen: ${racks} Racks, ${devices} Geräte, ${cables} Kabel`, `Imported: ${racks} racks, ${devices} devices, ${cables} cables`) });
+    showToast({ text: t(`Ãœbernommen: ${racks} Racks, ${devices} GerÃ¤te, ${cables} Kabel`, `Imported: ${racks} racks, ${devices} devices, ${cables} cables`) });
   } catch (error) {
     const code = error instanceof RackJsonError ? error.message : "";
     board.onError(
       code === "json"
-        ? t("Die Datei ist kein gültiges JSON.", "The file is not valid JSON.")
+        ? t("Die Datei ist kein gÃ¼ltiges JSON.", "The file is not valid JSON.")
         : code === "format"
-          ? t("Das ist keine Rack-Datei aus Flowplan.", "This is not a rack file from Flowplan.")
+          ? t("Das ist keine Rack-Datei aus UNPAUSE.", "This is not a rack file from UNPAUSE.")
           : code === "empty"
-            ? t("Die Datei enthält keine Racks oder Geräte.", "The file contains no racks or devices.")
+            ? t("Die Datei enthÃ¤lt keine Racks oder GerÃ¤te.", "The file contains no racks or devices.")
             : (error as Error).message,
     );
   }
@@ -194,7 +194,7 @@ export function exportRacksJson(board: BoardApi, title: string) {
   const items = board.items;
   const chosen = board.selection.size ? new Set(board.selection) : undefined;
   const data = racksJson(items, chosen && items.some((i) => chosen.has(i.id) && (i.type === "rack" || i.type === "device")) ? chosen : undefined);
-  saveFile(new Blob([JSON.stringify(data, null, 2)], { type: "application/json" }), exportFileName(`${title} – Racks`, "json"));
+  saveFile(new Blob([JSON.stringify(data, null, 2)], { type: "application/json" }), exportFileName(`${title} â€“ Racks`, "json"));
 }
 
 // ---- small pieces ----
@@ -285,11 +285,11 @@ function TextField({
 // Checks for the network fields (#187): what cannot be saved says why.
 const ipsError = (t: T) => (draft: string) => {
   const { invalid, tooMany } = parseIps(draft);
-  if (invalid.length) return t(`Keine gültige IP-Adresse: ${invalid[0]}`, `Not a valid IP address: ${invalid[0]}`);
-  return tooMany ? t(`Höchstens ${MAX_IPS} Adressen.`, `At most ${MAX_IPS} addresses.`) : null;
+  if (invalid.length) return t(`Keine gÃ¼ltige IP-Adresse: ${invalid[0]}`, `Not a valid IP address: ${invalid[0]}`);
+  return tooMany ? t(`HÃ¶chstens ${MAX_IPS} Adressen.`, `At most ${MAX_IPS} addresses.`) : null;
 };
-const ipError = (t: T) => (draft: string) => (!draft.trim() || cleanIp(draft) ? null : t("Keine gültige IP-Adresse (z. B. 10.0.0.5/24).", "Not a valid IP address (e.g. 10.0.0.5/24)."));
-const macError = (t: T) => (draft: string) => (!draft.trim() || normalizeMac(draft) ? null : t("Keine gültige MAC-Adresse (z. B. aa:bb:cc:dd:ee:ff).", "Not a valid MAC address (e.g. aa:bb:cc:dd:ee:ff)."));
+const ipError = (t: T) => (draft: string) => (!draft.trim() || cleanIp(draft) ? null : t("Keine gÃ¼ltige IP-Adresse (z. B. 10.0.0.5/24).", "Not a valid IP address (e.g. 10.0.0.5/24)."));
+const macError = (t: T) => (draft: string) => (!draft.trim() || normalizeMac(draft) ? null : t("Keine gÃ¼ltige MAC-Adresse (z. B. aa:bb:cc:dd:ee:ff).", "Not a valid MAC address (e.g. aa:bb:cc:dd:ee:ff)."));
 // Roles of a device as tags; suggestions in the person's language, a role
 // is kept as typed.
 function RoleField({ roles, onChange, t }: { roles: string[]; onChange: (roles: string[] | undefined) => void; t: T }) {
@@ -312,7 +312,7 @@ function RoleField({ roles, onChange, t }: { roles: string[]; onChange: (roles: 
         {roles.map((r) => (
           <span key={r} className="wb-rack-role">
             {r}
-            <button type="button" aria-label={t(`Rolle „${r}“ entfernen`, `Remove role “${r}”`)} onClick={() => onChange(cleanRoles(roles.filter((x) => x !== r)))}>
+            <button type="button" aria-label={t(`Rolle â€ž${r}â€œ entfernen`, `Remove role â€œ${r}â€`)} onClick={() => onChange(cleanRoles(roles.filter((x) => x !== r)))}>
               <X size={11} aria-hidden="true" />
             </button>
           </span>
@@ -323,7 +323,7 @@ function RoleField({ roles, onChange, t }: { roles: string[]; onChange: (roles: 
           aria-describedby={open && suggestions.length ? `${id}-list` : undefined}
           value={text}
           maxLength={40}
-          placeholder={roles.length ? t("Weitere Rolle …", "Another role …") : t("z. B. Docker-Host, Hypervisor", "e.g. Docker host, hypervisor")}
+          placeholder={roles.length ? t("Weitere Rolle â€¦", "Another role â€¦") : t("z. B. Docker-Host, Hypervisor", "e.g. Docker host, hypervisor")}
           onFocus={() => setOpen(true)}
           onBlur={() => {
             setOpen(false);
@@ -342,7 +342,7 @@ function RoleField({ roles, onChange, t }: { roles: string[]; onChange: (roles: 
         />
       </div>
       {open && !!suggestions.length && (
-        <div className="wb-rack-role-suggestions" id={`${id}-list`} aria-label={t("Vorschläge", "Suggestions")} role="group">
+        <div className="wb-rack-role-suggestions" id={`${id}-list`} aria-label={t("VorschlÃ¤ge", "Suggestions")} role="group">
           {suggestions.map((s) => (
             <button
               key={s}
@@ -408,10 +408,10 @@ export function RackLibrary({ board, onClose, title }: { board: BoardApi; onClos
       api<{ templates: OwnTemplate[] }>(`/api/whiteboards/${board.pageId}/rack-templates`)
         .then((r) => live && setOwn(r.templates))
         .catch(() => {});
-    window.addEventListener("flowplan-rack-templates", reload);
+    window.addEventListener("UNPAUSE-rack-templates", reload);
     return () => {
       live = false;
-      window.removeEventListener("flowplan-rack-templates", reload);
+      window.removeEventListener("UNPAUSE-rack-templates", reload);
     };
   }, [board.pageId]);
   const found = useMemo(() => searchTemplates(query, t), [query, t]);
@@ -432,14 +432,14 @@ export function RackLibrary({ board, onClose, title }: { board: BoardApi; onClos
           placeDevice(board, device, name, t, { fill });
           after();
         }}
-        title={t("Klicken: ins ausgewählte Rack an den nächsten freien Platz · Ziehen: an eine Stelle", "Click: into the selected rack at the next free place · Drag: to a spot")}
+        title={t("Klicken: ins ausgewÃ¤hlte Rack an den nÃ¤chsten freien Platz Â· Ziehen: an eine Stelle", "Click: into the selected rack at the next free place Â· Drag: to a spot")}
       >
         <DevicePreview device={device} fill={fill} name={name} t={t} />
         <span className="wb-rack-lib-name">{name}</span>
         <small>
           {device.mount === "left" || device.mount === "right" ? "0U" : `${device.height} U`}
-          {device.powerW ? ` · ${formatPower(device.powerW)}` : ""}
-          {device.ports.length ? ` · ${device.ports.length} ${t("Ports", "ports")}` : ""}
+          {device.powerW ? ` Â· ${formatPower(device.powerW)}` : ""}
+          {device.ports.length ? ` Â· ${device.ports.length} ${t("Ports", "ports")}` : ""}
         </small>
       </button>
       {extra}
@@ -455,8 +455,8 @@ export function RackLibrary({ board, onClose, title }: { board: BoardApi; onClos
         <input
           type="search"
           autoFocus={!board.dock}
-          aria-label={t("Geräte suchen", "Search devices")}
-          placeholder={t("Geräte suchen, z. B. Switch, PDU …", "Search devices, e.g. switch, PDU …")}
+          aria-label={t("GerÃ¤te suchen", "Search devices")}
+          placeholder={t("GerÃ¤te suchen, z. B. Switch, PDU â€¦", "Search devices, e.g. switch, PDU â€¦")}
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           onKeyDown={(e) => {
@@ -501,8 +501,8 @@ export function RackLibrary({ board, onClose, title }: { board: BoardApi; onClos
           </section>
         ))}
         {!!ownFound.length && (
-          <section aria-label={t("Eigene Geräte", "Own devices")}>
-            <h3>{t("Eigene Geräte", "Own devices")}</h3>
+          <section aria-label={t("Eigene GerÃ¤te", "Own devices")}>
+            <h3>{t("Eigene GerÃ¤te", "Own devices")}</h3>
             <div className="wb-rack-lib-list">
               {ownFound.map((o) =>
                 deviceButton(
@@ -514,10 +514,10 @@ export function RackLibrary({ board, onClose, title }: { board: BoardApi; onClos
                     <button
                       type="button"
                       className="wb-rack-lib-delete"
-                      aria-label={t(`„${o.name}“ löschen`, `Delete “${o.name}”`)}
-                      title={t("Eigenes Gerät löschen", "Delete own device")}
+                      aria-label={t(`â€ž${o.name}â€œ lÃ¶schen`, `Delete â€œ${o.name}â€`)}
+                      title={t("Eigenes GerÃ¤t lÃ¶schen", "Delete own device")}
                       onClick={async () => {
-                        if (!(await confirmDanger(t(`Eigenes Gerät „${o.name}“ für alle im Arbeitsbereich löschen?`, `Delete the own device “${o.name}” for everyone in the workspace?`), t("Löschen", "Delete")))) return;
+                        if (!(await confirmDanger(t(`Eigenes GerÃ¤t â€ž${o.name}â€œ fÃ¼r alle im Arbeitsbereich lÃ¶schen?`, `Delete the own device â€œ${o.name}â€ for everyone in the workspace?`), t("LÃ¶schen", "Delete")))) return;
                         try {
                           await api(`/api/whiteboards/${board.pageId}/rack-templates`, { action: "delete", templateId: o.id });
                           setOwn((list) => list.filter((x) => x.id !== o.id));
@@ -534,7 +534,7 @@ export function RackLibrary({ board, onClose, title }: { board: BoardApi; onClos
             </div>
           </section>
         )}
-        {!groups.length && !ownFound.length && <p className="muted">{t("Keine passenden Geräte.", "No matching devices.")}</p>}
+        {!groups.length && !ownFound.length && <p className="muted">{t("Keine passenden GerÃ¤te.", "No matching devices.")}</p>}
       </div>
       <div className="wb-rack-lib-actions">
         <button type="button" className="button" onClick={() => board.open({ kind: "rack-ports" })}>
@@ -542,7 +542,7 @@ export function RackLibrary({ board, onClose, title }: { board: BoardApi; onClos
         </button>
         {board.editable && !board.guest && (
           <button type="button" className="button" onClick={() => board.open({ kind: "rack-netbox" })}>
-            <CloudArrowDown size={16} aria-hidden="true" /> {t("Aus NetBox …", "From NetBox …")}
+            <CloudArrowDown size={16} aria-hidden="true" /> {t("Aus NetBox â€¦", "From NetBox â€¦")}
           </button>
         )}
         {board.editable && (
@@ -558,12 +558,12 @@ export function RackLibrary({ board, onClose, title }: { board: BoardApi; onClos
           type="file"
           hidden
           accept=".json,application/json"
-          aria-label={t("Rack-Datei öffnen", "Open rack file")}
+          aria-label={t("Rack-Datei Ã¶ffnen", "Open rack file")}
           onChange={async (e) => {
             const f = e.target.files?.[0];
             e.target.value = "";
             if (!f) return;
-            if (f.size > 10_000_000) return board.onError(t("Die Datei ist zu groß.", "The file is too large."));
+            if (f.size > 10_000_000) return board.onError(t("Die Datei ist zu groÃŸ.", "The file is too large."));
             insertRacks(board, await f.text(), t);
             after();
           }}
@@ -571,7 +571,7 @@ export function RackLibrary({ board, onClose, title }: { board: BoardApi; onClos
       </div>
       <p className="wb-lib-note muted">
         {t(
-          "Geräte ins Rack ziehen oder anklicken: Sie rasten an ganzen Höheneinheiten ein. Kabel zieht man mit dem Verbindungswerkzeug (L) von Port zu Port.",
+          "GerÃ¤te ins Rack ziehen oder anklicken: Sie rasten an ganzen HÃ¶heneinheiten ein. Kabel zieht man mit dem Verbindungswerkzeug (L) von Port zu Port.",
           "Drag devices into a rack or click them: they snap to whole rack units. Draw cables with the connector tool (L) from port to port.",
         )}
       </p>
@@ -579,7 +579,7 @@ export function RackLibrary({ board, onClose, title }: { board: BoardApi; onClos
   );
   if (board.dock)
     return (
-      <Modal open onClose={onClose} title={t("Racks und Geräte", "Racks and devices")} sheet className="wb-lib-sheet">
+      <Modal open onClose={onClose} title={t("Racks und GerÃ¤te", "Racks and devices")} sheet className="wb-lib-sheet">
         {body}
       </Modal>
     );
@@ -587,7 +587,7 @@ export function RackLibrary({ board, onClose, title }: { board: BoardApi; onClos
     <div
       className="wb-library wb-rack-library"
       role="dialog"
-      aria-label={t("Racks und Geräte", "Racks and devices")}
+      aria-label={t("Racks und GerÃ¤te", "Racks and devices")}
       onPointerDown={(e) => e.stopPropagation()}
       onKeyDown={(e) => {
         e.stopPropagation();
@@ -595,8 +595,8 @@ export function RackLibrary({ board, onClose, title }: { board: BoardApi; onClos
       }}
     >
       <div className="wb-lib-head">
-        <strong>{t("Racks und Geräte", "Racks and devices")}</strong>
-        <button type="button" aria-label={t("Gerätebibliothek schließen", "Close device library")} onClick={onClose}>
+        <strong>{t("Racks und GerÃ¤te", "Racks and devices")}</strong>
+        <button type="button" aria-label={t("GerÃ¤tebibliothek schlieÃŸen", "Close device library")} onClick={onClose}>
           <X size={16} />
         </button>
       </div>
@@ -618,12 +618,12 @@ export function RackInspector({ board, sheet, onClose, beside }: { board: BoardA
   const [hiddenFor, setHiddenFor] = useState<string | null>(null);
   useEffect(() => {
     const show = () => setHiddenFor(null);
-    window.addEventListener("flowplan-rack-details", show);
-    return () => window.removeEventListener("flowplan-rack-details", show);
+    window.addEventListener("UNPAUSE-rack-details", show);
+    return () => window.removeEventListener("UNPAUSE-rack-details", show);
   }, []);
   if (!item || (!sheet && (board.dock || hiddenFor === item.id))) return null;
   const close = () => (onClose ? onClose() : setHiddenFor(item.id));
-  const heading = item.type === "rack" ? "Rack" : item.type === "device" ? t("Gerät", "Device") : t("Kabel", "Cable");
+  const heading = item.type === "rack" ? "Rack" : item.type === "device" ? t("GerÃ¤t", "Device") : t("Kabel", "Cable");
   const body = (
     <div className="wb-rack-form">
       {/* One form per element, so no draft of one element's field reaches another (draft-field.tsx). */}
@@ -648,7 +648,7 @@ export function RackInspector({ board, sheet, onClose, beside }: { board: BoardA
     >
       <div className="wb-lib-head">
         <strong>{heading}</strong>
-        <button type="button" aria-label={t("Details schließen", "Close details")} onClick={close}>
+        <button type="button" aria-label={t("Details schlieÃŸen", "Close details")} onClick={close}>
           <X size={16} />
         </button>
       </div>
@@ -673,22 +673,22 @@ function RackForm({ board, item, t }: { board: BoardApi; item: WhiteboardItem; t
   const collisions = rackCollisions(board.items);
   const clashing = devices.filter((d) => collisions.has(d.id)).length;
   const warnings = [
-    totals?.overPower ? t(`Stromgrenze überschritten: ${formatPower(totals.powerW)} von ${formatPower(totals.maxPowerW || 0)}`, `Power limit exceeded: ${formatPower(totals.powerW)} of ${formatPower(totals.maxPowerW || 0)}`) : "",
-    totals?.overWeight ? t(`Gewichtsgrenze überschritten: ${formatWeight(totals.weightKg)} von ${formatWeight(totals.maxWeightKg || 0)}`, `Weight limit exceeded: ${formatWeight(totals.weightKg)} of ${formatWeight(totals.maxWeightKg || 0)}`) : "",
-    clashing ? t(`${clashing} Geräte überschneiden sich oder ragen heraus`, `${clashing} devices overlap or stick out`) : "",
+    totals?.overPower ? t(`Stromgrenze Ã¼berschritten: ${formatPower(totals.powerW)} von ${formatPower(totals.maxPowerW || 0)}`, `Power limit exceeded: ${formatPower(totals.powerW)} of ${formatPower(totals.maxPowerW || 0)}`) : "",
+    totals?.overWeight ? t(`Gewichtsgrenze Ã¼berschritten: ${formatWeight(totals.weightKg)} von ${formatWeight(totals.maxWeightKg || 0)}`, `Weight limit exceeded: ${formatWeight(totals.weightKg)} of ${formatWeight(totals.maxWeightKg || 0)}`) : "",
+    clashing ? t(`${clashing} GerÃ¤te Ã¼berschneiden sich oder ragen heraus`, `${clashing} devices overlap or stick out`) : "",
   ].filter(Boolean);
   return (
     <fieldset disabled={ro}>
       <TextField label={t("Name", "Name")} value={item.text} onChange={(text) => set({ text })} max={200} />
-      <TextField label={t("Standort", "Location")} value={rack.location} onChange={(location) => setRack({ location: location || undefined })} placeholder={t("z. B. RZ 1 · Reihe B", "e.g. DC 1 · Row B")} />
+      <TextField label={t("Standort", "Location")} value={rack.location} onChange={(location) => setRack({ location: location || undefined })} placeholder={t("z. B. RZ 1 Â· Reihe B", "e.g. DC 1 Â· Row B")} />
       <div className="wb-rack-row">
-        <NumberField label={t("Höhe", "Height")} suffix={t("HE", "U")} min={1} max={RACK_MAX_U} value={rack.u} onChange={(u) => u && setRack({ u: Math.round(u) })} />
+        <NumberField label={t("HÃ¶he", "Height")} suffix={t("HE", "U")} min={1} max={RACK_MAX_U} value={rack.u} onChange={(u) => u && setRack({ u: Math.round(u) })} />
         <label className="wb-rack-field">
           <span>{t("Breite", "Width")}</span>
           <Select value={String(rack.width)} onChange={(e) => setRack({ width: Number(e.target.value) as RackData["width"] })}>
             {rackWidths.map((w) => (
               <option key={w} value={w}>
-                {w}″
+                {w}â€³
               </option>
             ))}
           </Select>
@@ -699,7 +699,7 @@ function RackForm({ board, item, t }: { board: BoardApi; item: WhiteboardItem; t
         <div className="wb-rack-toggle" role="radiogroup" aria-label={t("Ansicht", "View")}>
           {(["front", "rear"] as const).map((f) => (
             <button key={f} type="button" role="radio" aria-checked={(rack.face || "front") === f} className={(rack.face || "front") === f ? "active" : ""} onClick={() => setRack({ face: f })}>
-              {f === "front" ? t("Vorderseite", "Front") : t("Rückseite", "Rear")}
+              {f === "front" ? t("Vorderseite", "Front") : t("RÃ¼ckseite", "Rear")}
             </button>
           ))}
         </div>
@@ -728,7 +728,7 @@ function RackForm({ board, item, t }: { board: BoardApi; item: WhiteboardItem; t
       )}
       <Warnings list={warnings} />
       <div className="wb-rack-field">
-        <span>{t("Geräte", "Devices")}</span>
+        <span>{t("GerÃ¤te", "Devices")}</span>
         {devices.length ? (
           <ul className="wb-rack-devices">
             {devices.map((d) => {
@@ -736,7 +736,7 @@ function RackForm({ board, item, t }: { board: BoardApi; item: WhiteboardItem; t
               return (
                 <li key={d.id}>
                   <button type="button" onClick={() => board.select([d.id])} className={collisions.has(d.id) ? "clash" : ""}>
-                    <span className="u">{data.mount === "left" || data.mount === "right" ? "0U" : d.u === undefined ? "" : data.height > 1 ? `${d.u}–${d.u + data.height - 1}` : d.u}</span>
+                    <span className="u">{data.mount === "left" || data.mount === "right" ? "0U" : d.u === undefined ? "" : data.height > 1 ? `${d.u}â€“${d.u + data.height - 1}` : d.u}</span>
                     <span className="name">{d.text || kindName(data.kind, t)}</span>
                     <small>{kindName(data.kind, t)}</small>
                   </button>
@@ -745,12 +745,12 @@ function RackForm({ board, item, t }: { board: BoardApi; item: WhiteboardItem; t
             })}
           </ul>
         ) : (
-          <p className="muted">{t("Noch keine Geräte – aus der Bibliothek hineinziehen.", "No devices yet – drag them in from the library.")}</p>
+          <p className="muted">{t("Noch keine GerÃ¤te â€“ aus der Bibliothek hineinziehen.", "No devices yet â€“ drag them in from the library.")}</p>
         )}
       </div>
       {board.editable && (
         <button type="button" className="button" onClick={() => board.open({ kind: "racks" })}>
-          <Plus size={14} aria-hidden="true" /> {t("Gerät hinzufügen", "Add device")}
+          <Plus size={14} aria-hidden="true" /> {t("GerÃ¤t hinzufÃ¼gen", "Add device")}
         </button>
       )}
     </fieldset>
@@ -775,8 +775,8 @@ function DeviceForm({ board, item, t }: { board: BoardApi; item: WhiteboardItem;
   const load = sourceLoads(board.items).get(item.id);
   const zero = device.mount === "left" || device.mount === "right";
   const warnings = [
-    collisions.has(item.id) ? t("Überschneidet sich mit einem anderen Gerät oder ragt aus dem Rack.", "Overlaps another device or sticks out of the rack.") : "",
-    load?.over ? t(`Überlastet: ${formatPower(load.loadW)} von ${formatPower(load.maxPowerW || 0)}`, `Overloaded: ${formatPower(load.loadW)} of ${formatPower(load.maxPowerW || 0)}`) : "",
+    collisions.has(item.id) ? t("Ãœberschneidet sich mit einem anderen GerÃ¤t oder ragt aus dem Rack.", "Overlaps another device or sticks out of the rack.") : "",
+    load?.over ? t(`Ãœberlastet: ${formatPower(load.loadW)} von ${formatPower(load.maxPowerW || 0)}`, `Overloaded: ${formatPower(load.loadW)} of ${formatPower(load.maxPowerW || 0)}`) : "",
   ].filter(Boolean);
   const [adding, setAdding] = useState<{ count: number; type: PortType; face: "front" | "rear"; prefix: string }>({ count: 1, type: "rj45", face: "front", prefix: "" });
   const [saving, setSaving] = useState(false);
@@ -794,7 +794,7 @@ function DeviceForm({ board, item, t }: { board: BoardApi; item: WhiteboardItem;
             ))}
           </Select>
         </label>
-        <NumberField label={t("Höhe", "Height")} suffix={t("HE", "U")} min={1} max={RACK_MAX_U} value={device.height} onChange={(height) => height && setDevice({ height: Math.round(height) })} />
+        <NumberField label={t("HÃ¶he", "Height")} suffix={t("HE", "U")} min={1} max={RACK_MAX_U} value={device.height} onChange={(height) => height && setDevice({ height: Math.round(height) })} />
       </div>
       <RoleField roles={device.roles || []} onChange={(roles) => setDevice({ roles })} t={t} />
       <div className="wb-rack-row">
@@ -851,7 +851,7 @@ function DeviceForm({ board, item, t }: { board: BoardApi; item: WhiteboardItem;
           {t("In", "In")} <button type="button" className="link" onClick={() => board.select([rack.id])}>{rack.text || "Rack"}</button>
           {board.editable && (
             <>
-              {" · "}
+              {" Â· "}
               <button
                 type="button"
                 className="link"
@@ -885,7 +885,7 @@ function DeviceForm({ board, item, t }: { board: BoardApi; item: WhiteboardItem;
       <PortList board={board} item={item} device={device} setDevice={setDevice} focus={focus?.device === item.id ? focus.port : null} t={t} />
       {board.editable && (
         <details className="wb-rack-add-ports">
-          <summary>{t("Ports hinzufügen", "Add ports")}</summary>
+          <summary>{t("Ports hinzufÃ¼gen", "Add ports")}</summary>
           <div className="wb-rack-row">
             <NumberField label={t("Anzahl", "Count")} min={1} max={96} value={adding.count} onChange={(count) => count && setAdding({ ...adding, count: Math.round(count) })} />
             <label className="wb-rack-field">
@@ -907,7 +907,7 @@ function DeviceForm({ board, item, t }: { board: BoardApi; item: WhiteboardItem;
                 <option value="rear">{t("Hinten", "Rear")}</option>
               </Select>
             </label>
-            <TextField label={t("Präfix", "Prefix")} value={adding.prefix} onChange={(prefix) => setAdding({ ...adding, prefix })} max={20} placeholder="Gi1/0/" />
+            <TextField label={t("PrÃ¤fix", "Prefix")} value={adding.prefix} onChange={(prefix) => setAdding({ ...adding, prefix })} max={20} placeholder="Gi1/0/" />
           </div>
           <button
             type="button"
@@ -917,7 +917,7 @@ function DeviceForm({ board, item, t }: { board: BoardApi; item: WhiteboardItem;
               setDevice({ ports: addPorts(device.ports, adding.count, adding.type, adding.face, adding.prefix, start) });
             }}
           >
-            <Plus size={14} aria-hidden="true" /> {t(`${adding.count} Ports hinzufügen`, `Add ${adding.count} ports`)}
+            <Plus size={14} aria-hidden="true" /> {t(`${adding.count} Ports hinzufÃ¼gen`, `Add ${adding.count} ports`)}
           </button>
         </details>
       )}
@@ -927,13 +927,13 @@ function DeviceForm({ board, item, t }: { board: BoardApi; item: WhiteboardItem;
           className="button"
           disabled={saving}
           onClick={async () => {
-            const name = prompt(t("Name des eigenen Geräts in der Bibliothek:", "Name of the own device in the library:"), item.text || kindName(device.kind, t));
+            const name = prompt(t("Name des eigenen GerÃ¤ts in der Bibliothek:", "Name of the own device in the library:"), item.text || kindName(device.kind, t));
             if (!name?.trim()) return;
             setSaving(true);
             try {
               await api(`/api/whiteboards/${board.pageId}/rack-templates`, { action: "save", name: name.trim(), device, ...(item.fill && /^#[0-9a-f]{6}$/i.test(item.fill) ? { fill: item.fill } : {}) });
-              window.dispatchEvent(new Event("flowplan-rack-templates"));
-              showToast({ text: t("In der Gerätebibliothek gespeichert", "Saved to the device library") });
+              window.dispatchEvent(new Event("UNPAUSE-rack-templates"));
+              showToast({ text: t("In der GerÃ¤tebibliothek gespeichert", "Saved to the device library") });
             } catch (error) {
               board.onError(serverMessage((error as Error).message));
             } finally {
@@ -941,7 +941,7 @@ function DeviceForm({ board, item, t }: { board: BoardApi; item: WhiteboardItem;
             }
           }}
         >
-          <FloppyDisk size={14} aria-hidden="true" /> {t("Als eigenes Gerät speichern", "Save as own device")}
+          <FloppyDisk size={14} aria-hidden="true" /> {t("Als eigenes GerÃ¤t speichern", "Save as own device")}
         </button>
       )}
     </fieldset>
@@ -973,7 +973,7 @@ function PortList({ board, item, device, setDevice, focus, t }: { board: BoardAp
       }),
     });
   };
-  if (!device.ports.length) return <p className="muted">{t("Dieses Gerät hat keine Ports.", "This device has no ports.")}</p>;
+  if (!device.ports.length) return <p className="muted">{t("Dieses GerÃ¤t hat keine Ports.", "This device has no ports.")}</p>;
   return (
     <div className="wb-rack-field">
       <span>
@@ -1061,13 +1061,13 @@ function PortList({ board, item, device, setDevice, focus, t }: { board: BoardAp
                 {cable ? (
                   <>
                     <button type="button" className="link" onClick={() => board.select([cable.item.id])}>
-                      → {other ? `${other.device.text || kindName(deviceOf(other.device)!.kind, t)}${other.port ? ` · ${other.port.name}` : ""}` : t("offenes Ende", "loose end")}
+                      â†’ {other ? `${other.device.text || kindName(deviceOf(other.device)!.kind, t)}${other.port ? ` Â· ${other.port.name}` : ""}` : t("offenes Ende", "loose end")}
                     </button>
                     {ids.length > 1 && <span className="over"> {t(`(${ids.length} Kabel!)`, `(${ids.length} cables!)`)}</span>}
                   </>
                 ) : board.editable ? (
                   <button type="button" className="link" onClick={() => setConnecting(connecting === port.id ? null : port.id)}>
-                    {t("Verbinden …", "Connect …")}
+                    {t("Verbinden â€¦", "Connect â€¦")}
                   </button>
                 ) : (
                   <span className="muted">{t("frei", "free")}</span>
@@ -1092,10 +1092,10 @@ function ConnectPort({ board, item, port, onDone, t }: { board: BoardApi; item: 
   const choices = compatible.length ? compatible : free;
   const [targetPort, setTargetPort] = useState("");
   const chosen = choices.find((p) => p.id === targetPort) || choices[0];
-  if (!devices.length) return <p className="muted">{t("Es gibt kein anderes Gerät auf dem Board.", "There is no other device on the board.")}</p>;
+  if (!devices.length) return <p className="muted">{t("Es gibt kein anderes GerÃ¤t auf dem Board.", "There is no other device on the board.")}</p>;
   return (
     <div className="wb-rack-connect">
-      <Select aria-label={t("Gerät", "Device")} value={target} onChange={(e) => (setTarget(e.target.value), setTargetPort(""))}>
+      <Select aria-label={t("GerÃ¤t", "Device")} value={target} onChange={(e) => (setTarget(e.target.value), setTargetPort(""))}>
         {devices.map((d) => (
           <option key={d.id} value={d.id}>
             {d.text || kindName(deviceOf(d)!.kind, t)}
@@ -1105,7 +1105,7 @@ function ConnectPort({ board, item, port, onDone, t }: { board: BoardApi; item: 
       <Select aria-label="Port" value={chosen?.id || ""} onChange={(e) => setTargetPort(e.target.value)}>
         {choices.map((p) => (
           <option key={p.id} value={p.id}>
-            {p.name} · {portTypeNames[p.type]}
+            {p.name} Â· {portTypeNames[p.type]}
           </option>
         ))}
       </Select>
@@ -1144,7 +1144,7 @@ function CableForm({ board, item, t }: { board: BoardApi; item: WhiteboardItem; 
   const resolved = resolveCables([item, ...board.items.filter((i) => i.type === "device")])[0];
   const issues = cableIssues(board.items);
   const doubled = issues.doubled.some((d) => d.ids.includes(item.id));
-  const endText = (end: typeof resolved.a) => (end ? `${end.device.text || kindName(deviceOf(end.device)!.kind, t)}${end.port ? ` · ${end.port.name} (${portTypeNames[end.port.type]})` : ""}` : t("offenes Ende", "loose end"));
+  const endText = (end: typeof resolved.a) => (end ? `${end.device.text || kindName(deviceOf(end.device)!.kind, t)}${end.port ? ` Â· ${end.port.name} (${portTypeNames[end.port.type]})` : ""}` : t("offenes Ende", "loose end"));
   return (
     <fieldset disabled={ro}>
       <dl className="wb-rack-ends">
@@ -1187,7 +1187,7 @@ function CableForm({ board, item, t }: { board: BoardApi; item: WhiteboardItem; 
       <Swatches label={t("Farbe", "Colour")} colors={cableColors} value={cable.color} onChange={(color) => setCable({ color })} t={t} reset />
       <div className="wb-rack-row">
         <TextField label={t("Beschriftung", "Label")} value={cable.label} onChange={(label) => setCable({ label })} max={80} placeholder="K-0001" />
-        <NumberField label={t("Länge", "Length")} suffix="m" step={0.1} value={cable.length} onChange={(length) => setCable({ length })} />
+        <NumberField label={t("LÃ¤nge", "Length")} suffix="m" step={0.1} value={cable.length} onChange={(length) => setCable({ length })} />
       </div>
       <TextField label="VLAN" value={cable.vlan} onChange={(vlan) => setCable({ vlan })} max={40} />
       <TextField label={t("Notizen", "Notes")} value={cable.notes} onChange={(notes) => setCable({ notes })} max={2000} multiline />
@@ -1226,8 +1226,8 @@ export function RackStyleControls({ board, selected }: { board: BoardApi; select
       {face && (
         <button
           className="wb-rack-flip"
-          aria-label={face === "front" ? t("Rückseite zeigen", "Show the rear") : t("Vorderseite zeigen", "Show the front")}
-          title={face === "front" ? t("Rückseite zeigen", "Show the rear") : t("Vorderseite zeigen", "Show the front")}
+          aria-label={face === "front" ? t("RÃ¼ckseite zeigen", "Show the rear") : t("Vorderseite zeigen", "Show the front")}
+          title={face === "front" ? t("RÃ¼ckseite zeigen", "Show the rear") : t("Vorderseite zeigen", "Show the front")}
           onClick={() => setAll(racks, (r) => ({ rack: { ...rackOf(r)!, face: face === "front" ? "rear" : "front" } }))}
         >
           <ArrowsDownUp size={16} style={{ transform: "rotate(90deg)" }} /> {face === "front" ? t("Vorne", "Front") : t("Hinten", "Rear")}
@@ -1268,7 +1268,7 @@ export function PortsAndCables({ board, onClose, title, tab: initial = "ports" }
     <th aria-sort={sort.key === key ? (sort.desc ? "descending" : "ascending") : "none"}>
       <button type="button" onClick={() => setSort({ key, desc: sort.key === key ? !sort.desc : false })}>
         {label}
-        {sort.key === key ? (sort.desc ? " ↓" : " ↑") : ""}
+        {sort.key === key ? (sort.desc ? " â†“" : " â†‘") : ""}
       </button>
     </th>
   );
@@ -1282,7 +1282,7 @@ export function PortsAndCables({ board, onClose, title, tab: initial = "ports" }
   };
   const csv = () => {
     const text = tab === "ports" ? portsCsv(shownPorts, t) : cablesCsv(shownCables, t);
-    saveFile(new Blob(["﻿" + text], { type: "text/csv;charset=utf-8" }), exportFileName(`${title} – ${tab === "ports" ? t("Ports", "Ports") : t("Kabel", "Cables")}`, "csv"));
+    saveFile(new Blob(["ï»¿" + text], { type: "text/csv;charset=utf-8" }), exportFileName(`${title} â€“ ${tab === "ports" ? t("Ports", "Ports") : t("Kabel", "Cables")}`, "csv"));
   };
   return (
     <Modal open onClose={onClose} title={t("Ports und Kabel", "Ports & cables")} wide sheet className="wb-rack-table-dialog">
@@ -1297,7 +1297,7 @@ export function PortsAndCables({ board, onClose, title, tab: initial = "ports" }
       <div className="wb-rack-filters">
         <div className="wb-lib-search">
           <MagnifyingGlass size={16} aria-hidden="true" />
-          <input type="search" aria-label={t("Filtern", "Filter")} placeholder={t("Gerät, Port, VLAN, IP, MAC, Beschriftung …", "Device, port, VLAN, IP, MAC, label …")} value={query} onChange={(e) => setQuery(e.target.value)} />
+          <input type="search" aria-label={t("Filtern", "Filter")} placeholder={t("GerÃ¤t, Port, VLAN, IP, MAC, Beschriftung â€¦", "Device, port, VLAN, IP, MAC, label â€¦")} value={query} onChange={(e) => setQuery(e.target.value)} />
         </div>
         <Select aria-label={t("Kategorie", "Category")} value={category} onChange={(e) => setCategory(e.target.value as PortCategory | "")}>
           <option value="">{t("Alle Kategorien", "All categories")}</option>
@@ -1320,7 +1320,7 @@ export function PortsAndCables({ board, onClose, title, tab: initial = "ports" }
               <thead>
                 <tr>
                   {head("rack", "Rack")}
-                  {head("device", t("Gerät", "Device"))}
+                  {head("device", t("GerÃ¤t", "Device"))}
                   {head("port", "Port")}
                   {head("type", t("Typ", "Type"))}
                   {head("connectedTo", t("Verbunden mit", "Connected to"))}
@@ -1335,16 +1335,16 @@ export function PortsAndCables({ board, onClose, title, tab: initial = "ports" }
                     <td>{p.device}</td>
                     <td>
                       {p.port}
-                      {p.label && <small> · {p.label}</small>}
+                      {p.label && <small> Â· {p.label}</small>}
                       {(p.ip || p.mac) && (
                         <small className="wb-rack-table-net">
-                          <bdi dir="ltr">{[p.ip, p.mac].filter(Boolean).join(" · ")}</bdi>
+                          <bdi dir="ltr">{[p.ip, p.mac].filter(Boolean).join(" Â· ")}</bdi>
                         </small>
                       )}
                     </td>
                     <td>
                       <span className={`wb-rack-port-dot ${p.category}`} aria-hidden="true" /> {portTypeNames[p.type]}
-                      <small> · {p.face === "front" ? t("vorne", "front") : t("hinten", "rear")}</small>
+                      <small> Â· {p.face === "front" ? t("vorne", "front") : t("hinten", "rear")}</small>
                     </td>
                     <td>{p.connectedTo || <span className="muted">{t("frei", "free")}</span>}</td>
                     <td>{p.cable}</td>
@@ -1354,7 +1354,7 @@ export function PortsAndCables({ board, onClose, title, tab: initial = "ports" }
               </tbody>
             </table>
           ) : (
-            <p className="muted">{ports.length ? t("Keine passenden Ports.", "No matching ports.") : t("Auf diesem Board gibt es noch keine Geräte mit Ports.", "There are no devices with ports on this board yet.")}</p>
+            <p className="muted">{ports.length ? t("Keine passenden Ports.", "No matching ports.") : t("Auf diesem Board gibt es noch keine GerÃ¤te mit Ports.", "There are no devices with ports on this board yet.")}</p>
           )
         ) : shownCables.length ? (
           <table className="wb-rack-table">
@@ -1364,7 +1364,7 @@ export function PortsAndCables({ board, onClose, title, tab: initial = "ports" }
                 <th>{t("Typ", "Type")}</th>
                 <th>{t("Von", "From")}</th>
                 <th>{t("Nach", "To")}</th>
-                <th>{t("Länge", "Length")}</th>
+                <th>{t("LÃ¤nge", "Length")}</th>
                 <th>VLAN</th>
               </tr>
             </thead>
@@ -1372,7 +1372,7 @@ export function PortsAndCables({ board, onClose, title, tab: initial = "ports" }
               {shownCables.map((c) => (
                 <tr key={c.id} tabIndex={0} onClick={() => go(c.id)} onKeyDown={(e) => e.key === "Enter" && go(c.id)}>
                   <td>
-                    <span className="wb-rack-cable-chip" style={{ background: c.color }} aria-hidden="true" /> {c.label || <span className="muted">–</span>}
+                    <span className="wb-rack-cable-chip" style={{ background: c.color }} aria-hidden="true" /> {c.label || <span className="muted">â€“</span>}
                   </td>
                   <td>{c.type === "power" ? t("Strom", "Power") : c.type === "other" ? t("Sonstiges", "Other") : cableTypeNames[c.type]}</td>
                   <td>{c.from}</td>
@@ -1403,7 +1403,7 @@ export function PortsAndCables({ board, onClose, title, tab: initial = "ports" }
 
 // ---- NetBox ----
 
-const NETBOX_KEY = (workspace: string) => `flowplan-netbox:${workspace}`;
+const NETBOX_KEY = (workspace: string) => `UNPAUSE-netbox:${workspace}`;
 export function NetboxDialog({ board, onClose }: { board: BoardApi; onClose: () => void }) {
   const workspaceKey = board.pageId;
   const t = useT();
@@ -1448,8 +1448,8 @@ export function NetboxDialog({ board, onClose }: { board: BoardApi; onClose: () 
       >
         <p className="muted">
           {t(
-            "Flowplan fragt NetBox einmal ab und legt Racks, Geräte, Schnittstellen, Strom-Ports und Kabel auf dieses Board. Adresse und Token werden nur für diese Abfrage verwendet und auf dem Server nicht gespeichert.",
-            "Flowplan queries NetBox once and places racks, devices, interfaces, power ports and cables on this board. The address and token are used for this request only and are not stored on the server.",
+            "UNPAUSE fragt NetBox einmal ab und legt Racks, GerÃ¤te, Schnittstellen, Strom-Ports und Kabel auf dieses Board. Adresse und Token werden nur fÃ¼r diese Abfrage verwendet und auf dem Server nicht gespeichert.",
+            "UNPAUSE queries NetBox once and places racks, devices, interfaces, power ports and cables on this board. The address and token are used for this request only and are not stored on the server.",
           )}
         </p>
         <label>
@@ -1457,7 +1457,7 @@ export function NetboxDialog({ board, onClose }: { board: BoardApi; onClose: () 
           <input type="url" required value={url} onChange={(e) => setUrl(e.target.value)} placeholder="https://netbox.example.com" autoComplete="url" />
         </label>
         <label>
-          {t("API-Token (nur lesen genügt)", "API token (read-only is enough)")}
+          {t("API-Token (nur lesen genÃ¼gt)", "API token (read-only is enough)")}
           <input type="password" required minLength={8} value={token} onChange={(e) => setToken(e.target.value)} autoComplete="off" />
         </label>
         <div className="wb-rack-row">
@@ -1484,7 +1484,7 @@ export function NetboxDialog({ board, onClose }: { board: BoardApi; onClose: () 
             {t("Abbrechen", "Cancel")}
           </button>
           <button type="submit" className="button primary" disabled={busy}>
-            {busy ? t("Wird importiert …", "Importing …") : t("Importieren", "Import")}
+            {busy ? t("Wird importiert â€¦", "Importing â€¦") : t("Importieren", "Import")}
           </button>
         </div>
       </form>

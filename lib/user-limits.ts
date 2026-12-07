@@ -13,7 +13,7 @@
 //
 // Add-ons (storage only): a group's storage can be marked "additional"
 // (`storageMode: "add"` in group_limits.limits, e.g. the billing service's
-// "Flowplan +50 GB"). Such values do not compete for "most generous"; they
+// "Unpause +50 GB"). Such values do not compete for "most generous"; they
 // are added on top of the base – the most generous normal group value,
 // else the default. Several add-ons sum up. An unlimited base (0) stays
 // unlimited. With an own value the administrator set an explicit number

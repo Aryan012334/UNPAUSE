@@ -236,7 +236,7 @@ export function JournalView({
   const offlineToday = !todayId && unrolled && !!onToday;
   const [layout, setLayout] = useState<"list" | "calendar">(() => {
     try {
-      return localStorage.getItem("flowplan:journal-layout") === "calendar" ? "calendar" : "list";
+      return localStorage.getItem("unpause:journal-layout") === "calendar" ? "calendar" : "list";
     } catch {
       return "list";
     }
@@ -244,7 +244,7 @@ export function JournalView({
   const chooseLayout = (next: "list" | "calendar") => {
     setLayout(next);
     try {
-      localStorage.setItem("flowplan:journal-layout", next);
+      localStorage.setItem("unpause:journal-layout", next);
     } catch {}
   };
   const [review, setReview] = useState(false);

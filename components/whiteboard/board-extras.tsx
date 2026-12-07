@@ -145,7 +145,7 @@ export function useBoardExtras(api: BoardApi) {
   const ref = useRef(api);
   ref.current = api;
   const [entered, setEntered] = useState<string | null>(null),
-    [minimap, setMinimap] = useState(() => stored("flowplan-board-minimap")),
+    [minimap, setMinimap] = useState(() => stored("unpause-board-minimap")),
     [searchOpen, setSearchOpen] = useState(false),
     [query, setQuery] = useState(""),
     [hit, setHit] = useState(0),
@@ -811,7 +811,7 @@ export function useBoardExtras(api: BoardApi) {
       keepOpen: true,
       run: () =>
         setMinimap((v) => {
-          store("flowplan-board-minimap", !v);
+          store("unpause-board-minimap", !v);
           return !v;
         }),
     },

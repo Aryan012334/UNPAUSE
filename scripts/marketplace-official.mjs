@@ -1,11 +1,11 @@
 #!/usr/bin/env node
-// The templates that come with Flowplan as Flowplan Marketplace packages
-// (lib/marketplace-official.ts): one `<kind>-<id>.flowplan-template` per
+// The templates that come with Unpause as Unpause Marketplace packages
+// (lib/marketplace-official.ts): one `<kind>-<id>.unpause-template` per
 // document and database template, whiteboard and workflow gallery template.
 //
 //   npm run marketplace-official -- <target-dir> [--previews <dir>]
 //
-// <target-dir>, e.g. ../flowplan-marketplace/seed/official. `--previews`: a
+// <target-dir>, e.g. ../unpause-marketplace/seed/official. `--previews`: a
 // folder with `<kind>-<id>.png` pictures (≤ 1 MB) that go in as
 // preview/1.png. The output is deterministic: a file is only written when
 // its content changed, files of templates that no longer exist are listed
@@ -23,7 +23,7 @@ if (!target) {
 }
 const previewDir = args.includes("--previews") ? resolve(args[args.indexOf("--previews") + 1]) : null;
 // The libraries open a database on first use: never the real one.
-process.env.FLOWPLAN_DATA_DIR = mkdtempSync(join(tmpdir(), "flowplan-official-"));
+process.env.UNPAUSE_DATA_DIR = mkdtempSync(join(tmpdir(), "unpause-official-"));
 const root = new URL("..", import.meta.url).pathname;
 const { version } = JSON.parse(readFileSync(join(root, "package.json"), "utf8"));
 const { officialPackages } = await import("../lib/marketplace-official.ts");
@@ -52,7 +52,7 @@ for (const pkg of packages) {
   written++;
 }
 const known = new Set(packages.map((p) => p.file));
-const stale = readdirSync(out).filter((n) => n.endsWith(".flowplan-template") && !known.has(n));
+const stale = readdirSync(out).filter((n) => n.endsWith(".unpause-template") && !known.has(n));
 console.log(`${packages.length} packages (${Object.entries(counts).map(([k, n]) => `${k} ${n}`).join(", ")}), ${written} written, ${packages.length - written} unchanged → ${out}`);
-if (stale.length) console.log(`not from Flowplan any more: ${stale.join(", ")}`);
+if (stale.length) console.log(`not from Unpause any more: ${stale.join(", ")}`);
 process.exit(0);

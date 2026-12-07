@@ -175,7 +175,7 @@ function withProperties(doc: PMNode, properties: Property[]) {
 }
 
 const recordAddress = /^(.*#page=)([0-9a-f-]{36})&row=([0-9a-f-]{36})((?:&thread=[0-9a-f-]{36}|&block=[\w-]{1,64})?)$/i;
-const uploadsDir = () => resolve(process.env.FLOWPLAN_DATA_DIR || "./data", "uploads");
+const uploadsDir = () => resolve(process.env.UNPAUSE_DATA_DIR || "./data", "uploads");
 
 // The page gets its own copies of the database's files the record refers
 // to (new rows, copies of the uploads; the S3 mirror follows the new rows).

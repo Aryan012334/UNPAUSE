@@ -1,8 +1,7 @@
 // Background music for the workshop timer: three short loops synthesized
 // in the browser with the Web Audio API. There are no audio files and
-// nothing is streamed – the notes below and this code are Flowplan's own
-// (AGPL-3.0 like the rest of Flowplan; the patterns may also be used under
-// CC0). Volume and mute are per person (localStorage); the music only
+// nothing is streamed – the notes below and this code are Unpause's own
+// (the patterns may also be used under CC0). Volume and mute are per person (localStorage); the music only
 // starts once the browser allows sound (a click or key press on the page),
 // otherwise the timer offers "Ton an".
 
@@ -16,7 +15,7 @@ export type MusicTrack = (typeof MUSIC_TRACKS)[number][0];
 export const isMusicTrack = (value: unknown): value is MusicTrack => MUSIC_TRACKS.some(([id]) => id === value);
 
 export type MusicSettings = { volume: number; muted: boolean };
-const KEY = "flowplan-board-music";
+const KEY = "unpause-board-music";
 export function musicSettings(): MusicSettings {
   try {
     const saved = JSON.parse(localStorage.getItem(KEY) || "null");

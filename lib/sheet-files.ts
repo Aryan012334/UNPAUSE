@@ -3,7 +3,7 @@
 // file (.xls) only gets a note and its download. Shared by the browser and
 // the server (lib/sheet-preview.ts); nothing here reads a file.
 
-// Larger files are only downloaded. The default; FLOWPLAN_SHEET_PREVIEW_MB
+// Larger files are only downloaded. The default; UNPAUSE_SHEET_PREVIEW_MB
 // changes it on the server (lib/sheet-preview.ts sheetPreviewLimit()).
 export const SHEET_PREVIEW_LIMIT = 20 * 1024 * 1024;
 // What one answer of the preview holds at most: the first rows and columns

@@ -50,7 +50,7 @@ test("service worker carries only validated internal targets through push and no
     URL,
     URLSearchParams,
     self: {
-      location: { origin: "https://flowplan.test" },
+      location: { origin: "https://unpause.test" },
       addEventListener: (name: string, fn: any) => (handlers[name] = fn),
       registration: {
         showNotification: async (_: string, options: any) =>
@@ -61,7 +61,7 @@ test("service worker carries only validated internal targets through push and no
           existing
             ? [
                 {
-                  url: "https://flowplan.test/#home",
+                  url: "https://unpause.test/#home",
                   navigate: async (url: string) => navigated.push(url),
                   focus: async () => {},
                 },
@@ -95,7 +95,7 @@ test("service worker carries only validated internal targets through push and no
       waitUntil: (p: Promise<unknown>) => (pending = p),
     });
     await pending;
-    assert.equal(navigated.at(-1), `https://flowplan.test${expected}`);
+    assert.equal(navigated.at(-1), `https://unpause.test${expected}`);
   }
   existing = false;
   let pending: Promise<unknown> = Promise.resolve();
@@ -104,7 +104,7 @@ test("service worker carries only validated internal targets through push and no
     waitUntil: (p: Promise<unknown>) => (pending = p),
   });
   await pending;
-  assert.deepEqual(opened, [`https://flowplan.test${valid}`]);
+  assert.deepEqual(opened, [`https://unpause.test${valid}`]);
 });
 
 test("login return targets preserve exact internal discussions without open redirects", () => {
@@ -142,7 +142,7 @@ test("read-only documents open only this app's page links in the same window (#2
   assert.equal(inAppPageHash(`/#page=${pageId}&row=${rowId}`, base), `#page=${pageId}&row=${rowId}`);
   assert.equal(inAppPageHash(`/#page=${pageId}&block=b1`, base), `#page=${pageId}&block=b1`);
   for (const href of [
-    // Another Flowplan instance, another path (published pages), queries.
+    // Another Unpause instance, another path (published pages), queries.
     `https://other.example/#page=${pageId}`,
     `//other.example/#page=${pageId}`,
     `/s/token#page=${pageId}`,
@@ -162,7 +162,7 @@ test("a link to a view starts its study session (#340): view and study only toge
   assert.equal(pageLocationHash({ pageId, viewId: "v1", study: true }), `#page=${pageId}&view=v1&study=1`);
   // Through the sign-in and as an in-app link the view stays.
   assert.equal(loginReturnPath(`/#page=${pageId}&view=v1&study=1`), `/#page=${pageId}&view=v1&study=1`);
-  assert.equal(inAppPageHash(`/#page=${pageId}&view=v1&study=1`, "https://flowplan.test/"), `#page=${pageId}&view=v1&study=1`);
+  assert.equal(inAppPageHash(`/#page=${pageId}&view=v1&study=1`, "https://unpause.test/"), `#page=${pageId}&view=v1&study=1`);
   for (const hash of [
     `#page=${pageId}&study=1`,
     `#page=${pageId}&view=v1&study=yes`,

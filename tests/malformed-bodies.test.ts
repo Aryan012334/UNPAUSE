@@ -11,8 +11,8 @@ import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
-process.env.FLOWPLAN_DATA_DIR = mkdtempSync(join(tmpdir(), "flowplan-malformed-bodies-"));
-process.env.APP_URL = "https://flowplan.example.test";
+process.env.UNPAUSE_DATA_DIR = mkdtempSync(join(tmpdir(), "unpause-malformed-bodies-"));
+process.env.APP_URL = "https://unpause.example.test";
 const { inRequestScope } = await import("./helpers/next-request");
 const { run, id, one, all } = await import("../lib/db");
 const { createSession, cookieName, hash, HttpError } = await import("../lib/auth");
@@ -22,7 +22,7 @@ const { readFormData, limitedRequest } = await import("../lib/request-body");
 const general = await import("../app/api/[...path]/handler");
 const capture = await import("../app/api/mobile/capture/[action]/handler");
 
-const APP = "https://flowplan.example.test";
+const APP = "https://unpause.example.test";
 const uid = id();
 await run("INSERT INTO users(id,subject,name,email) VALUES(?,?,?,?)", uid, uid, "body", "body@example.test");
 const user = { id: uid, name: "body", email: "body@example.test", groups: [], isAdmin: false, disabled: 0, created_at: "" } as never;

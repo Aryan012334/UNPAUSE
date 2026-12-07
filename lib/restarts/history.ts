@@ -279,7 +279,7 @@ export async function restartsForAdmin(user: Identity, restartId?: string | null
 
 /* ---------- Worker ---------- */
 
-const runtime = globalThis as unknown as { flowplanRestartTimer?: ReturnType<typeof setInterval>; flowplanRestartSwept?: number };
+const runtime = globalThis as unknown as { unpauseRestartTimer?: ReturnType<typeof setInterval>; unpauseRestartSwept?: number };
 async function recordTakenRuns(runs: PreviousRun[]) {
   if (!runs.length) return;
   await recordPreviousRuns(runs).catch((error) => console.error("Restart history failed", (error as Error)?.message));
@@ -288,15 +288,15 @@ async function recordTakenRuns(runs: PreviousRun[]) {
 // over at the start, then every five minutes runs of other containers on
 // the same data folder that went stale since.
 export async function startRestartWorker() {
-  if (runtime.flowplanRestartTimer) return;
+  if (runtime.unpauseRestartTimer) return;
   await recordTakenRuns(takePreviousRuns());
-  runtime.flowplanRestartTimer = setInterval(() => {
+  runtime.unpauseRestartTimer = setInterval(() => {
     void recordTakenRuns(claimPreviousRuns());
     // This data folder's old log files (each instance may have its own).
-    if (Date.now() - (runtime.flowplanRestartSwept ?? 0) >= DAY) {
-      runtime.flowplanRestartSwept = Date.now();
+    if (Date.now() - (runtime.unpauseRestartSwept ?? 0) >= DAY) {
+      runtime.unpauseRestartSwept = Date.now();
       sweepLogFiles(Date.now(), RESTARTS_KEEP_DAYS * DAY);
     }
   }, 5 * 60_000);
-  runtime.flowplanRestartTimer.unref?.();
+  runtime.unpauseRestartTimer.unref?.();
 }

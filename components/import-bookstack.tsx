@@ -168,8 +168,8 @@ export function ImportBookStack({
       <p className="import-sources-hint">
         <span>
           {t(
-            "Läuft BookStack in deinem lokalen Netz (etwa http://192.168.…), muss die Administration von Flowplan das mit FLOWPLAN_IMPORT_ALLOW_PRIVATE=true erlauben.",
-            "If BookStack runs in your local network (such as http://192.168.…), the administration of Flowplan has to allow it with FLOWPLAN_IMPORT_ALLOW_PRIVATE=true.",
+            "Läuft BookStack in deinem lokalen Netz (etwa http://192.168.…), muss die Administration von Unpause das mit UNPAUSE_IMPORT_ALLOW_PRIVATE=true erlauben.",
+            "If BookStack runs in your local network (such as http://192.168.…), the administration of Unpause has to allow it with UNPAUSE_IMPORT_ALLOW_PRIVATE=true.",
           )}
         </span>
       </p>

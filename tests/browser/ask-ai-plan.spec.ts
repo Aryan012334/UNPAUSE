@@ -32,7 +32,7 @@ async function startMock(): Promise<Mock> {
       mock.systems.push(system.slice(0, 40));
       const handle = (title: string) => new RegExp(`(p\\d+) \\w+ „${title}[^“]*“`).exec(prompt)?.[1] || "";
       let answer = "Dazu habe ich nichts gefunden.";
-      if (system.startsWith("You plan changes in Flowplan")) {
+      if (system.startsWith("You plan changes in Unpause")) {
         round = prompt.includes('<daten tool="read_page"') ? 2 : 1;
         answer =
           round === 1
@@ -87,7 +87,7 @@ async function setup(page: Page, mock: Mock, tag: string) {
 }
 
 test("An instruction becomes a plan: deselect a step, run it, undo all", async ({ page }, info) => {
-  test.skip(!process.env.FLOWPLAN_DATA_DIR, "Needs the isolated test data directory");
+  test.skip(!process.env.UNPAUSE_DATA_DIR, "Needs the isolated test data directory");
   const phone = info.project.name === "mobile";
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
@@ -166,7 +166,7 @@ test("An instruction becomes a plan: deselect a step, run it, undo all", async (
 });
 
 test("“Only answer” sends an instruction as a question", async ({ page }, info) => {
-  test.skip(!process.env.FLOWPLAN_DATA_DIR, "Needs the isolated test data directory");
+  test.skip(!process.env.UNPAUSE_DATA_DIR, "Needs the isolated test data directory");
   test.skip(info.project.name === "mobile", "Desktop run");
   const mock = await startMock();
   try {

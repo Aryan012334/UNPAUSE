@@ -11,10 +11,10 @@ import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { Identity } from "../lib/types";
-process.env.FLOWPLAN_DATA_DIR = mkdtempSync(join(tmpdir(), "flowplan-deadman-"));
-process.env.APP_URL = "https://flowplan.example.test";
+process.env.UNPAUSE_DATA_DIR = mkdtempSync(join(tmpdir(), "unpause-deadman-"));
+process.env.APP_URL = "https://unpause.example.test";
 process.env.SMTP_HOST = "smtp.example.test";
-process.env.SMTP_FROM = "Flowplan <noreply@flowplan.example.test>";
+process.env.SMTP_FROM = "Unpause <noreply@unpause.example.test>";
 const { id, run, one, all } = await import("../lib/db");
 const { command } = await import("../lib/api");
 const { createWorkspace } = await import("../lib/seed");
@@ -128,7 +128,7 @@ test("warnings 7, 3 and 1 day before, once each, with an “Ich bin da” link; 
     ],
   );
   for (const m of warnings) {
-    assert.match(m.text, /Ich bin da: https:\/\/flowplan\.example\.test\/api\/deadman\/here\?token=/);
+    assert.match(m.text, /Ich bin da: https:\/\/unpause\.example\.test\/api\/deadman\/here\?token=/);
     assert.match(m.text, /kim@family\.example, lou@family\.example/);
   }
   const inApp = (await notes(alice)).filter((n) => /^Erinnerung: Deine Nachricht bei Inaktivität für „Zuhause“/.test(n.body));
@@ -143,7 +143,7 @@ test("warnings 7, 3 and 1 day before, once each, with an “Ich bin da” link; 
     const mails = await mailsTo(to);
     assert.equal(mails.length, 1, to);
     const [m] = mails;
-    assert.equal(m.from_name, `${alice.name} via Flowplan (flowplan.example.test)`);
+    assert.equal(m.from_name, `${alice.name} via Unpause (unpause.example.test)`);
     assert.equal(m.subject, `Eine Nachricht von ${alice.name}`);
     assert.ok(m.text.startsWith(NOTE));
     assert.match(m.text, /90 Tage lang nicht genutzt/);
@@ -169,7 +169,7 @@ test("warnings 7, 3 and 1 day before, once each, with an “Ich bin da” link; 
   } finally {
     setMailSender(undefined);
   }
-  assert.deepEqual(sent.find((m) => m.to === "kim@family.example")!.from, { name: `${alice.name} via Flowplan (flowplan.example.test)`, address: "noreply@flowplan.example.test" });
+  assert.deepEqual(sent.find((m) => m.to === "kim@family.example")!.from, { name: `${alice.name} via Unpause (unpause.example.test)`, address: "noreply@unpause.example.test" });
   await securityWritesSettled();
   const fired = await one<{ severity: string; actor_id: string }>("SELECT severity,actor_id FROM security_events WHERE kind='deadman.fired' AND detail LIKE ?", `${switchId}%`);
   assert.equal(fired?.severity, "warn");
@@ -383,12 +383,12 @@ test("without mail delivery, or switched off by the administration, it is unavai
   } finally {
     await saveInstanceSettings({ deadManSwitch: true });
   }
-  process.env.FLOWPLAN_DEAD_MAN_SWITCH = "off";
+  process.env.UNPAUSE_DEAD_MAN_SWITCH = "off";
   try {
     assert.equal((await dm.deadmanOverview(alice)).forcedOff, true);
     assert.equal(await dm.processDeadman(s0 + 200 * DAY), 0);
   } finally {
-    delete process.env.FLOWPLAN_DEAD_MAN_SWITCH;
+    delete process.env.UNPAUSE_DEAD_MAN_SWITCH;
   }
   assert.equal((await row(switchId)).state, "armed");
   assert.equal((await mailsTo("kim@family.example")).length, 0);
@@ -441,7 +441,7 @@ test("the preview renders the e-mail without sending anything", async () => {
   const wid = await createWorkspace(alice.id, "Zuhause");
   const before = Number((await one<{ n: number }>("SELECT COUNT(*) n FROM mail_queue"))!.n);
   const preview = (await act(alice, { action: "deadman.preview", workspaceId: wid, periodDays: 60, note: NOTE, recipients: ["kim@family.example"] })) as unknown as import("../lib/dead-man-kinds").DeadmanPreview;
-  assert.equal(preview.from, `${alice.name} via Flowplan (flowplan.example.test)`);
+  assert.equal(preview.from, `${alice.name} via Unpause (unpause.example.test)`);
   assert.deepEqual(preview.to, ["kim@family.example"]);
   assert.equal(preview.subject, `Eine Nachricht von ${alice.name}`);
   assert.ok(preview.text.startsWith(NOTE));

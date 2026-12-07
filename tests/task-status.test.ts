@@ -8,7 +8,7 @@ import { EditorState, TextSelection, type Transaction } from "@tiptap/pm/state";
 import type { Node } from "@tiptap/pm/model";
 import * as Y from "yjs";
 import { prosemirrorJSONToYDoc, yDocToProsemirrorJSON } from "y-prosemirror";
-process.env.FLOWPLAN_DATA_DIR = mkdtempSync(join(tmpdir(), "flowplan-task-status-"));
+process.env.UNPAUSE_DATA_DIR = mkdtempSync(join(tmpdir(), "unpause-task-status-"));
 const { documentSchema } = await import("../lib/document-schema");
 const { cycleTaskStatus, setTaskStatus, tidyTaskStatus } = await import("../lib/task-status-commands");
 const { checkSubtasks } = await import("../lib/task-subtasks");

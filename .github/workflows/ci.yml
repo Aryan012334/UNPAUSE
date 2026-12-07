@@ -124,9 +124,9 @@ jobs:
         env:
           QUALITY_OPTIONAL: ${{ runner.environment == 'github-hosted' && '0' || '1' }}
 
-  # The AI help (lib/ai/help-docs.json) is generated from flowplan-docs
+  # The AI help (lib/ai/help-docs.json) is generated from unpause-docs
   # (scripts/help-docs.mjs) and easily forgotten after a docs change. This
-  # regenerates it from flowplan-docs main and compares. The docs change on
+  # regenerates it from unpause-docs main and compares. The docs change on
   # their own schedule, so on a pull request a difference is only a warning
   # (an unrelated PR stays green); on a push to main it fails, which keeps a
   # release (only from a green main) from shipping stale help. Cheap: no
@@ -140,25 +140,25 @@ jobs:
           persist-credentials: false
       - uses: actions/checkout@v7
         with:
-          repository: yannicschuller/flowplan-docs
+          repository: Aryan012334/UNPAUSE-docs
           ref: main
-          path: .flowplan-docs
+          path: .unpause-docs
           persist-credentials: false
       - uses: actions/setup-node@v7
         with:
           node-version: 26
-      - name: Compare with flowplan-docs main
+      - name: Compare with unpause-docs main
         env:
-          FLOWPLAN_DOCS_DIR: ${{ github.workspace }}/.flowplan-docs
+          UNPAUSE_DOCS_DIR: ${{ github.workspace }}/.unpause-docs
           EVENT: ${{ github.event_name }}
         run: |
           node scripts/help-docs.mjs
           if git diff --quiet -- lib/ai/help-docs.json; then
-            echo "lib/ai/help-docs.json matches flowplan-docs main ($(git -C .flowplan-docs rev-parse --short HEAD))."
+            echo "lib/ai/help-docs.json matches unpause-docs main ($(git -C .unpause-docs rev-parse --short HEAD))."
             exit 0
           fi
           git diff --stat -- lib/ai/help-docs.json
-          msg="lib/ai/help-docs.json is out of date with flowplan-docs main ($(git -C .flowplan-docs rev-parse --short HEAD)). With flowplan-docs main checked out, run: FLOWPLAN_DOCS_DIR=/path/to/flowplan-docs npm run help-docs – then commit lib/ai/help-docs.json."
+          msg="lib/ai/help-docs.json is out of date with unpause-docs main ($(git -C .unpause-docs rev-parse --short HEAD)). With unpause-docs main checked out, run: UNPAUSE_DOCS_DIR=/path/to/unpause-docs npm run help-docs – then commit lib/ai/help-docs.json."
           if [ "$EVENT" = push ]; then
             echo "::error file=lib/ai/help-docs.json::$msg"
             exit 1
@@ -199,7 +199,7 @@ jobs:
         image: pgvector/pgvector:0.8.0-pg16
         env:
           POSTGRES_PASSWORD: postgres
-          POSTGRES_DB: flowplan_test
+          POSTGRES_DB: unpause_test
         ports:
           - 5432:5432
         options: >-
@@ -218,8 +218,8 @@ jobs:
           --health-timeout 5s
           --health-retries 20
     env:
-      DATABASE_URL: postgres://postgres:postgres@localhost:5432/flowplan_test
-      FLOWPLAN_TEST_REDIS_URL: redis://localhost:6379/0
+      DATABASE_URL: postgres://postgres:postgres@localhost:5432/unpause_test
+      UNPAUSE_TEST_REDIS_URL: redis://localhost:6379/0
     steps:
       - uses: actions/checkout@v7
         with:
@@ -264,7 +264,7 @@ jobs:
         image: pgvector/pgvector:0.8.0-pg16
         env:
           POSTGRES_PASSWORD: postgres
-          POSTGRES_DB: flowplan_test
+          POSTGRES_DB: unpause_test
         ports:
           - 5432:5432
         options: >-
@@ -273,7 +273,7 @@ jobs:
           --health-timeout 5s
           --health-retries 20
     env:
-      DATABASE_URL: postgres://postgres:postgres@localhost:5432/flowplan_test
+      DATABASE_URL: postgres://postgres:postgres@localhost:5432/unpause_test
     steps:
       - uses: actions/checkout@v7
         with:

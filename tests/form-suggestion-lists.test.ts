@@ -8,8 +8,8 @@ import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
-process.env.FLOWPLAN_DATA_DIR = mkdtempSync(join(tmpdir(), "flowplan-form-lists-"));
-process.env.APP_URL = "https://flowplan.example.test";
+process.env.UNPAUSE_DATA_DIR = mkdtempSync(join(tmpdir(), "unpause-form-lists-"));
+process.env.APP_URL = "https://unpause.example.test";
 const { id, run } = await import("../lib/db");
 const { command, bootstrap, database } = await import("../lib/api");
 const { createWorkspace } = await import("../lib/seed");
@@ -126,6 +126,6 @@ test("a public anonymous form gets the lists of the questions it asks, but no ea
   await act({ action: "form.update", pageId, config: { questionStyles: { city: "long" }, suggestionLists: { city: ["Kiel"] } } });
   assert.deepEqual((await getForm(token, null)).config.suggestionLists, {});
   // The endpoint for earlier answers is unchanged: nothing for this form.
-  const response = await route.GET(new Request(`https://flowplan.example.test/api/forms/${token}/suggestions?field=city&q=ki`), { params: Promise.resolve({ token }) });
+  const response = await route.GET(new Request(`https://unpause.example.test/api/forms/${token}/suggestions?field=city&q=ki`), { params: Promise.resolve({ token }) });
   assert.equal(response.status, 401);
 });

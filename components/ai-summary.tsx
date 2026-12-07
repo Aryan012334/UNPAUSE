@@ -3,7 +3,7 @@
 // a record or the records of a database view. The content is loaded and
 // checked on the server (lib/ai/summarize.ts); the answer streams in here
 // and can be copied or – into an open document – inserted as a callout at
-// the top or its tasks as a checklist. In the Flowplan apps on Apple
+// the top or its tasks as a checklist. In the Unpause apps on Apple
 // devices an open page or record is summarised on the device where it can
 // (lib/ai/device.ts: its text from the open editor, open tasks by guided
 // generation), the server taking over where the person may use it – in
@@ -102,10 +102,10 @@ function AiSummaryBody({ target }: { target: AiSummaryTarget }) {
                   return value === null ? undefined : Number(value);
                 };
                 setInfo({
-                  included: number("X-Flowplan-AI-Included"),
-                  total: number("X-Flowplan-AI-Total"),
-                  parts: number("X-Flowplan-AI-Parts") || 1,
-                  truncated: response.headers.get("X-Flowplan-AI-Truncated") === "1",
+                  included: number("X-Unpause-AI-Included"),
+                  total: number("X-Unpause-AI-Total"),
+                  parts: number("X-Unpause-AI-Parts") || 1,
+                  truncated: response.headers.get("X-Unpause-AI-Truncated") === "1",
                 });
               },
             },

@@ -20,8 +20,8 @@ const N = nIndex > 0 ? Number(process.argv[nIndex + 1]) : 20_000;
 const USERS = 10_000;
 const ROUNDS = 3;
 
-const dir = mkdtempSync(join(tmpdir(), "flowplan-bench-"));
-process.env.FLOWPLAN_DATA_DIR = dir;
+const dir = mkdtempSync(join(tmpdir(), "unpause-bench-"));
+process.env.UNPAUSE_DATA_DIR = dir;
 delete process.env.DATABASE_URL;
 const legacy = await import("../lib/db.ts");
 const { createSqliteDb } = await import("../lib/db-driver/sqlite.ts");
@@ -78,7 +78,7 @@ if (url) {
   const { createPostgresDb } = await import("../lib/db-driver/postgres.ts");
   const { ensurePostgresSchema } = await import("../lib/db-driver/pg-schema.ts");
   const { readFileSync } = await import("node:fs");
-  const schemaName = `flowplan_bench_${process.pid}`;
+  const schemaName = `unpause_bench_${process.pid}`;
   const setup = createPostgresDb(url, { max: 1 });
   await setup.exec(`DROP SCHEMA IF EXISTS ${schemaName} CASCADE; CREATE SCHEMA ${schemaName}`);
   await setup.close();

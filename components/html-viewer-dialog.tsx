@@ -7,7 +7,7 @@
 // (lib/html-preview.ts) adds a policy that loads nothing from anywhere –
 // external pictures, styles and fonts stay away, which the note says. No
 // verdict on the file: it is shown inert, not judged. Larger files than
-// the server's preview limit (FLOWPLAN_HTML_PREVIEW_MB) are only downloaded.
+// the server's preview limit (UNPAUSE_HTML_PREVIEW_MB) are only downloaded.
 //
 // "Run scripts" (for this opening only, unless remembered – see below): the frame is
 // replaced by one with sandbox="allow-scripts" – never the same origin,
@@ -15,14 +15,14 @@
 // ?scripts=1, whose policy runs the file's inline scripts and still loads
 // nothing from anywhere. The page's origin stays opaque: no access to the
 // app, the session or its data. "Stop scripts" loads it inert again. The
-// button is there only if the server allows it (FLOWPLAN_HTML_PREVIEW_SCRIPTS,
-// told by the HEAD request's X-Flowplan-Preview-Scripts).
+// button is there only if the server allows it (UNPAUSE_HTML_PREVIEW_SCRIPTS,
+// told by the HEAD request's X-Unpause-Preview-Scripts).
 //
 // "Bei dieser Datei immer zulassen" (#425, lib/html-scripts-trust.ts): the
 // person's own files (/api/files/<id>, never shared links or published
 // pages) can be remembered in their account – the viewer then starts with
 // scripts running on all their devices, isolated just the same. The HEAD
-// request says whether it is (X-Flowplan-Preview-Remembered, "yes"/"no";
+// request says whether it is (X-Unpause-Preview-Remembered, "yes"/"no";
 // the header is missing where the box is not offered or scripts are off).
 // The server keys it to the file's content: a changed file asks again.
 // Unticking forgets it (scripts keep running for this opening).
@@ -59,9 +59,9 @@ export default function HtmlViewerDialog({ src, title, onClose }: { src: string;
     const controller = new AbortController();
     fetch(preview, { method: "HEAD", credentials: "same-origin", signal: controller.signal })
       .then((response) => {
-        const allowed = response.ok && response.headers.get("X-Flowplan-Preview-Scripts") === "allowed";
+        const allowed = response.ok && response.headers.get("X-Unpause-Preview-Scripts") === "allowed";
         setScriptsAllowed(allowed);
-        const remembered = response.headers.get("X-Flowplan-Preview-Remembered");
+        const remembered = response.headers.get("X-Unpause-Preview-Remembered");
         const offered = allowed && !!fileId && (remembered === "yes" || remembered === "no");
         setAlways(offered ? remembered === "yes" : null);
         // Remembered with this content: scripts from the start.
@@ -156,8 +156,8 @@ export default function HtmlViewerDialog({ src, title, onClose }: { src: string;
             <span className="html-viewer-note-more">
               {" "}
               {t(
-                "Für diese Datei immer zugelassen, auf all deinen Geräten – ändert sich die Datei, fragt Flowplan erneut.",
-                "Always allowed for this file, on all your devices – if the file changes, Flowplan asks again.",
+                "Für diese Datei immer zugelassen, auf all deinen Geräten – ändert sich die Datei, fragt Unpause erneut.",
+                "Always allowed for this file, on all your devices – if the file changes, Unpause asks again.",
               )}
             </span>
           )}
@@ -165,8 +165,8 @@ export default function HtmlViewerDialog({ src, title, onClose }: { src: string;
             <span className="html-viewer-note-more">
               {" "}
               {t(
-                "Skripte ausführen lässt sie abgeschottet laufen: ohne Zugriff auf Flowplan, deine Sitzung oder Daten, ohne Netzwerk, Pop-ups oder Weiterleitungen.",
-                "Run scripts lets them run isolated: no access to Flowplan, your session or data, no network, no pop-ups or redirects.",
+                "Skripte ausführen lässt sie abgeschottet laufen: ohne Zugriff auf Unpause, deine Sitzung oder Daten, ohne Netzwerk, Pop-ups oder Weiterleitungen.",
+                "Run scripts lets them run isolated: no access to Unpause, your session or data, no network, no pop-ups or redirects.",
               )}
             </span>
           )}
@@ -182,7 +182,7 @@ export default function HtmlViewerDialog({ src, title, onClose }: { src: string;
           </span>
         )}
         {always !== null && scriptsAllowed && state === "ready" && (
-          <label className="html-viewer-remember" title={t("Nur für dich; ändert sich die Datei, fragt Flowplan erneut.", "Only for you; if the file changes, Flowplan asks again.")}>
+          <label className="html-viewer-remember" title={t("Nur für dich; ändert sich die Datei, fragt Unpause erneut.", "Only for you; if the file changes, Unpause asks again.")}>
             <input type="checkbox" checked={always} disabled={saving} onChange={(event) => void remember(event.target.checked)} />
             {t("Bei dieser Datei immer zulassen", "Always allow for this file")}
           </label>

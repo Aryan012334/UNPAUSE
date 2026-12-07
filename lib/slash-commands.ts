@@ -110,7 +110,7 @@ export function slashSections<T extends SlashCommand>(
 
 // Recently used blocks, kept in this browser.
 export const MAX_RECENTS = 5;
-const RECENTS_KEY = "flowplan.slash-recents";
+const RECENTS_KEY = "unpause.slash-recents";
 export function readSlashRecents(): string[] {
   try {
     const stored = JSON.parse(localStorage.getItem(RECENTS_KEY) || "[]");

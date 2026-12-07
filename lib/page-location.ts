@@ -11,7 +11,7 @@ export type PageLocation = {
   // dialog over its database (#231): "&full=1". Only with a record.
   full?: boolean;
   // A view of a database ("&view=<id>") and, with a study view, its focus
-  // mode started ("&study=1", #340: "In Flowplan lernen" on a public deck).
+  // mode started ("&study=1", #340: "In Unpause lernen" on a public deck).
   // Not with a record.
   viewId?: string;
   study?: boolean;

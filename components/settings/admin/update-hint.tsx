@@ -1,5 +1,5 @@
 "use client";
-// The hint "Flowplan X.Y.Z ist verfügbar" for instance administrators
+// The hint "Unpause X.Y.Z ist verfügbar" for instance administrators
 // (lib/update-check.ts): which version, the running one, the release
 // notes, the security lines of the release with a badge, the update command
 // to copy and the docs page on updating. On the instance's overview
@@ -29,7 +29,7 @@ export default function UpdateHintCard({ hint, onLater }: { hint: UpdateHint; on
         <h3 id="update-hint-title">
           {hint.beta
             ? t(`Du nutzt eine Beta (Basis ${hint.current}); ${hint.latest} ist als stabile Version erschienen`, `You run a beta (based on ${hint.current}); ${hint.latest} is out as a stable version`)
-            : t(`Flowplan ${hint.latest} ist verfügbar (du hast ${hint.current})`, `Flowplan ${hint.latest} is available (you have ${hint.current})`)}
+            : t(`Unpause ${hint.latest} ist verfügbar (du hast ${hint.current})`, `Unpause ${hint.latest} is available (you have ${hint.current})`)}
         </h3>
         <span className="update-hint-badges">
           {security && <StatusBadge tone="warn">{t("Sicherheitsupdate", "Security update")}</StatusBadge>}

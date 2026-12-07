@@ -127,7 +127,7 @@ async function requestHash(req: Request, max = BUFFERED_HASH_BODY): Promise<stri
     }
     body = Buffer.concat(chunks);
     const boundary = multipartBoundaryOf(req);
-    if (boundary) body = replaceAll(body, Buffer.from(`--${boundary}`), Buffer.from("--flowplan-boundary"));
+    if (boundary) body = replaceAll(body, Buffer.from(`--${boundary}`), Buffer.from("--unpause-boundary"));
   }
   return sha256(`${req.method.toUpperCase()}\n${hashTarget(req)}\n${sha256(body)}`);
 }
@@ -150,7 +150,7 @@ const streamsBody = (req: Request) => {
 export function streamedHash(req: Request) {
   const boundary = multipartBoundaryOf(req);
   const needle = boundary ? Buffer.from(`--${boundary}`) : null;
-  const replacement = Buffer.from("--flowplan-boundary");
+  const replacement = Buffer.from("--unpause-boundary");
   const inner = createHash("sha256");
   let carry: Buffer = Buffer.alloc(0);
   let complete = false;

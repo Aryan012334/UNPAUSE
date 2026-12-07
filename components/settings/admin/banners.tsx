@@ -64,7 +64,7 @@ export function BannersSection() {
         ...EMPTY,
         tone: "promo",
         surface: "browser",
-        title: t("Flowplan als App", "UNPAUSE as an app"),
+        title: t("Unpause als App", "UNPAUSE as an app"),
         message: t("Für iPhone, iPad, Android und den Computer – mit Widgets, Mitteilungen und Schnellerfassung.", "For iPhone, iPad, Android and your computer – with widgets, notifications and quick capture."),
         linkUrl: "https://github.com/Aryan012334/UNPAUSE",
         linkLabel: t("Apps ansehen", "See the apps"),
@@ -76,7 +76,7 @@ export function BannersSection() {
         ...EMPTY,
         tone: "promo",
         title: t("Komm in die Community", "Join the community"),
-        message: t("Fragen, Ideen und Neuigkeiten rund um Flowplan auf unserem Discord-Server.", "Questions, ideas and news about UNPAUSE on our Discord server."),
+        message: t("Fragen, Ideen und Neuigkeiten rund um Unpause auf unserem Discord-Server.", "Questions, ideas and news about UNPAUSE on our Discord server."),
         linkUrl: "https://discord.gg/bCEdB6MPrR",
         linkLabel: t("Zum Discord", "Open Discord"),
       },
@@ -118,7 +118,7 @@ export function BannersSection() {
       id="banners"
       title={t("Banner zum Wegklicken", "Banners to click away")}
       description={t(
-        "Jede Person sieht den Banner beim nächsten Öffnen von Flowplan, bis sie ihn schließt oder dem Link folgt – danach nie wieder, auf keinem Gerät. Gut für Neuigkeiten wie die Apps oder eine Community.",
+        "Jede Person sieht den Banner beim nächsten Öffnen von Unpause, bis sie ihn schließt oder dem Link folgt – danach nie wieder, auf keinem Gerät. Gut für Neuigkeiten wie die Apps oder eine Community.",
         "Everyone sees the banner the next time they open UNPAUSE until they close it or follow its link – then never again, on no device. Good for news like the apps or a community.",
       )}
       actions={
@@ -289,7 +289,7 @@ export function BannersSection() {
                     className="text-button"
                     title={t("Auch wer ihn schon geschlossen hat, sieht ihn wieder.", "Also those who closed it see it again.")}
                     onClick={() => {
-                      if (confirm(t(`Allen wieder anzeigen? ${b.closed} Personen haben ihn geschlossen; sie sehen ihn beim nächsten Öffnen wieder.`, `Show to everyone again? ${b.closed} people closed it; they see it again the next time they open Flowplan.`)))
+                      if (confirm(t(`Allen wieder anzeigen? ${b.closed} Personen haben ihn geschlossen; sie sehen ihn beim nächsten Öffnen wieder.`, `Show to everyone again? ${b.closed} people closed it; they see it again the next time they open Unpause.`)))
                         void act({ action: "banners.reset", id: b.id });
                     }}
                   >

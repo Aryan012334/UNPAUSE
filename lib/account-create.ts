@@ -2,7 +2,7 @@
 // creates an account with e-mail and password for someone else.
 //
 // - Only instance administrators, only while password sign-in is on
-//   (FLOWPLAN_LOCAL_LOGIN), whether or not self sign-up is open. The same
+//   (UNPAUSE_LOCAL_LOGIN), whether or not self sign-up is open. The same
 //   checks of name and address as at sign-up; an address that already
 //   belongs to an account (any way of signing in, any case) is refused.
 // - The account starts without a password. The person sets one with a
@@ -41,7 +41,7 @@ const KINDS = ["welcome", "welcome-link"] as const;
 type Kind = (typeof KINDS)[number];
 // Registrations and changes of an address take turns (register(),
 // lib/email-change.ts): never one address on two accounts.
-const ADDRESS_LOCK = "flowplan:first-account";
+const ADDRESS_LOCK = "unpause:first-account";
 
 const createSchema = z.object({
   name: z.string().trim().min(1).max(80),
@@ -68,10 +68,10 @@ async function sendWelcome(user: Pick<User, "id" | "name" | "email">, inviter: s
   const url = linkOf(await issue(user.id, "welcome"));
   await queueLinkMail({
     to: user.email,
-    subject: t("Dein Flowplan-Konto wurde angelegt", "Your Flowplan account was created"),
-    title: t("Willkommen bei Flowplan", "Welcome to Flowplan"),
+    subject: t("Dein Unpause-Konto wurde angelegt", "Your Unpause account was created"),
+    title: t("Willkommen bei Unpause", "Welcome to Unpause"),
     lines: [
-      t(`Hallo ${user.name}, ${inviter} hat dir ein Konto bei Flowplan angelegt.`, `Hello ${user.name}, ${inviter} created a Flowplan account for you.`),
+      t(`Hallo ${user.name}, ${inviter} hat dir ein Konto bei Unpause angelegt.`, `Hello ${user.name}, ${inviter} created a Unpause account for you.`),
       t(
         `Mit diesem Link legst du dein Passwort fest und meldest dich an. Er gilt ${WELCOME_DAYS} Tage und nur einmal.`,
         `This link lets you set your password and sign in. It is valid for ${WELCOME_DAYS} days and only once.`,
@@ -101,8 +101,8 @@ export async function adminCreateAccount(admin: Identity, input: unknown, locale
     throw new HttpError(
       409,
       t(
-        "Anmeldung mit Passwort ist auf dieser Instanz ausgeschaltet (FLOWPLAN_LOCAL_LOGIN=false) – Konten kommen über SSO.",
-        "Password sign-in is turned off on this instance (FLOWPLAN_LOCAL_LOGIN=false) – accounts come through SSO.",
+        "Anmeldung mit Passwort ist auf dieser Instanz ausgeschaltet (UNPAUSE_LOCAL_LOGIN=false) – Konten kommen über SSO.",
+        "Password sign-in is turned off on this instance (UNPAUSE_LOCAL_LOGIN=false) – accounts come through SSO.",
       ),
     );
   const parsed = createSchema.safeParse(input);

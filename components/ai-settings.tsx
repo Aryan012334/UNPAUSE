@@ -668,7 +668,7 @@ export function AdminAi({ onError, onChange }: { onError: (message: string) => v
         {view.env.provider && (
           <SettingRow
             label={t("Aus der Umgebung", "From the environment")}
-            description={t("FLOWPLAN_AI_PROVIDER / OLLAMA_URL geben die Voreinstellung vor; gespeicherte Werte haben Vorrang. Ein Schlüssel aus FLOWPLAN_AI_API_KEY gilt nur für genau diesen Anbieter und diese Adresse.", "FLOWPLAN_AI_PROVIDER / OLLAMA_URL set the defaults; saved values take precedence. A key from FLOWPLAN_AI_API_KEY only applies to exactly this provider and address.")}
+            description={t("UNPAUSE_AI_PROVIDER / OLLAMA_URL geben die Voreinstellung vor; gespeicherte Werte haben Vorrang. Ein Schlüssel aus UNPAUSE_AI_API_KEY gilt nur für genau diesen Anbieter und diese Adresse.", "UNPAUSE_AI_PROVIDER / OLLAMA_URL set the defaults; saved values take precedence. A key from UNPAUSE_AI_API_KEY only applies to exactly this provider and address.")}
           >
             <span className="setting-value">
               {t(AI_PROVIDER_NAMES[view.env.provider.kind], AI_PROVIDER_NAMES_EN[view.env.provider.kind])} · {view.env.provider.baseUrl}
@@ -777,8 +777,8 @@ export function AdminAi({ onError, onChange }: { onError: (message: string) => v
               "Keys are stored encrypted with AES-256-GCM, using a key in secrets.key in the data folder. This file is not part of the instance backup: after restoring on another server the API keys have to be entered again.",
             )
           : t(
-              "Schlüssel werden mit AES-256-GCM verschlüsselt gespeichert, abgeleitet aus dem Schlüssel in der Umgebung (FLOWPLAN_ENCRYPTION_KEY bzw. FLOWPLAN_SECRETS_KEY).",
-              "Keys are stored encrypted with AES-256-GCM, derived from the key in the environment (FLOWPLAN_ENCRYPTION_KEY or FLOWPLAN_SECRETS_KEY).",
+              "Schlüssel werden mit AES-256-GCM verschlüsselt gespeichert, abgeleitet aus dem Schlüssel in der Umgebung (UNPAUSE_ENCRYPTION_KEY bzw. UNPAUSE_SECRETS_KEY).",
+              "Keys are stored encrypted with AES-256-GCM, derived from the key in the environment (UNPAUSE_ENCRYPTION_KEY or UNPAUSE_SECRETS_KEY).",
             )}
       </p>
       <SaveBar

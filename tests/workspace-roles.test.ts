@@ -12,7 +12,7 @@ import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { Identity, Page } from "../lib/types";
-process.env.FLOWPLAN_DATA_DIR = mkdtempSync(join(tmpdir(), "flowplan-workspace-roles-"));
+process.env.UNPAUSE_DATA_DIR = mkdtempSync(join(tmpdir(), "unpause-workspace-roles-"));
 const { id, run, all, one } = await import("../lib/db");
 const { pageRole, workspaceRoles } = await import("../lib/permissions");
 const { withReadMemo } = await import("../lib/read-memo");

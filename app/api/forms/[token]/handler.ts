@@ -126,7 +126,7 @@ async function handlePOST(
       for (const files of buffers.values()) for (const { data } of files) bytes += data.length;
       if (bytes && user) await enforceUserStorage(user, bytes);
       if (bytes && (!user || form.anonymous)) await takeAnonymousBudget(`form:${token}`, bytes);
-      const dir = resolve(process.env.FLOWPLAN_DATA_DIR || "./data", "uploads");
+      const dir = resolve(process.env.UNPAUSE_DATA_DIR || "./data", "uploads");
       if (buffers.size) mkdirSync(dir, { recursive: true });
       for (const [fieldId, files] of buffers) {
         cells[fieldId] = await mapAsync(files, async ({ file, data: raw }) => {

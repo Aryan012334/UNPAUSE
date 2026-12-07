@@ -42,7 +42,7 @@ test("the base holds the shown values of the changed properties", () => {
 });
 
 test("row.update: answers with the version, applies an untouched patch, refuses a real conflict", async () => {
-  process.env.FLOWPLAN_DATA_DIR = mkdtempSync(join(tmpdir(), "flowplan-row-patch-"));
+  process.env.UNPAUSE_DATA_DIR = mkdtempSync(join(tmpdir(), "unpause-row-patch-"));
   const { id, run } = await import("../lib/db");
   const { bootstrap, command, pageData } = await import("../lib/api");
   const { createWorkspace } = await import("../lib/seed");

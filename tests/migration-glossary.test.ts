@@ -49,7 +49,7 @@ test("glossary entries are well-formed and honest about what is missing", () => 
   assert.equal(SHARED_HABITS.length, 3);
 });
 
-test("Flowplan's names are the interface's: each one is a translated text of the app", () => {
+test("Unpause's names are the interface's: each one is a translated text of the app", () => {
   const en = catalog("en"),
     fr = catalog("fr"),
     zh = catalog("zh");

@@ -1,8 +1,8 @@
-// The Flowplan help as a source for "Ask AI" (lib/ai/ask.ts): the sections
-// of docs.flowplan.org that come with the app (lib/ai/help-docs.json, made
-// by `npm run help-docs`). Questions about using Flowplan ("How do I …",
-// "Where do I set …") find their answer there; the sources link to the
-// section on docs.flowplan.org.
+﻿// The Unpause help as a source for "Ask AI" (lib/ai/ask.ts): the sections
+// of github.com/Aryan012334/UNPAUSE that come with the app (lib/ai/help-docs.json, made
+// by `npm run help-docs`). Questions about using Unpause ("How do I â€¦",
+// "Where do I set â€¦") find their answer there; the sources link to the
+// section on github.com/Aryan012334/UNPAUSE.
 import type { Locale } from "../i18n";
 import { fold } from "./chunks";
 import docs from "./help-docs.json" with { type: "json" };
@@ -23,16 +23,16 @@ type Indexed = HelpSection & {
   length: number;
 };
 
-export const HELP_URL = "https://docs.flowplan.org";
+export const HELP_URL = "https://github.com/Aryan012334/UNPAUSE/wiki";
 const helpLocale = (locale: Locale): "de" | "en" =>
   locale === "de" ? "de" : "en";
 
 const runtime = globalThis as unknown as {
-  flowplanHelp?: Partial<Record<"de" | "en", Indexed[]>>;
+  unpauseHelp?: Partial<Record<"de" | "en", Indexed[]>>;
 };
 function sections(locale: Locale): Indexed[] {
   const lang = helpLocale(locale);
-  const cache = (runtime.flowplanHelp ||= {});
+  const cache = (runtime.unpauseHelp ||= {});
   return (cache[lang] ||= (docs as Record<"de" | "en", HelpSection[]>)[
     lang
   ].map((s) => {
@@ -55,10 +55,10 @@ function sections(locale: Locale): Indexed[] {
 }
 
 // Word stems, roughly: folded, without the common German and English
-// endings ("exportieren", "exportiere", "Exports" → "export").
+// endings ("exportieren", "exportiere", "Exports" â†’ "export").
 const ENDINGS =
   /(ungen|ung|heiten|heit|keiten|keit|ieren|iert|ierst|iere|ing|ern|em|en|er|es|et|st|e|n|s|t)$/;
-// Five-letter words too, as long as four letters stay ("teile" → "teil",
+// Five-letter words too, as long as four letters stay ("teile" â†’ "teil",
 // like "teilen"), so a question's short verb forms find the help's infinitives.
 export const stem = (word: string) => {
   if (word.length < 5) return word;
@@ -82,8 +82,8 @@ export const helpTitle = (s: Pick<HelpSection, "page" | "heading">) =>
 // Words of how a question is asked, not what it is about.
 const HOW_WORDS = new Set(
   stems(
-    "an auf aus bei im in mit für fur zu zum zur von vom der die das den dem des und oder ist sind " +
-      "wie was wo wann warum kann konnen könnte muss mache machen lege legen richte richten erstelle erstellen funktioniert funktionieren nutze nutzen benutze benutzen stelle stellen finde finden gibt geht gehen bekomme bekommen ein eins eine einen mein meine meinen meinem meiner dein deine ich du man bitte etwas dort hier " +
+    "an auf aus bei im in mit fÃ¼r fur zu zum zur von vom der die das den dem des und oder ist sind " +
+      "wie was wo wann warum kann konnen kÃ¶nnte muss mache machen lege legen richte richten erstelle erstellen funktioniert funktionieren nutze nutzen benutze benutzen stelle stellen finde finden gibt geht gehen bekomme bekommen ein eins eine einen mein meine meinen meinem meiner dein deine ich du man bitte etwas dort hier " +
       "the to of on in at for with and or is are an " +
       "how what where when why can could does do make create set setting setup use using find get work works there here please my your one",
   ),
@@ -102,13 +102,13 @@ const SYNONYMS: Record<string, string[]> = {
   sicherung: ["backup"],
 };
 
-// "How do I create …": the question's verb says nothing about the topic, but
-// the answer is in the sections that start things – "Erste Schritte",
+// "How do I create â€¦": the question's verb says nothing about the topic, but
+// the answer is in the sections that start things â€“ "Erste Schritte",
 // "Datenbank anlegen", "Wie ein Workflow beginnt". Their words count half,
 // and only in headings.
 const CREATE_WORDS = new Set(
   stems(
-    "erstelle erstellen erstellt anlegen anlege lege neu neue neuen hinzufügen hinzufuegen create creating new add adding start",
+    "erstelle erstellen erstellt anlegen anlege lege neu neue neuen hinzufÃ¼gen hinzufuegen create creating new add adding start",
   ),
 );
 const START_WORDS = stems(
@@ -117,7 +117,7 @@ const START_WORDS = stems(
 
 // The best sections for the question (BM25 over the stems): rare words
 // weigh more, a word in the heading most; long sections do not win just by
-// being long. Words that are in most sections ("Flowplan", "wie") hardly
+// being long. Words that are in most sections ("Unpause", "wie") hardly
 // count. A topic word in the page title ("Workflows") leads to that page
 // rather than to the "Workflows" paragraph of every other page.
 export function helpCandidates(

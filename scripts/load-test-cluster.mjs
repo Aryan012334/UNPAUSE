@@ -2,7 +2,7 @@
 // database.md §15): how many concurrent active people 1 and 2 instances
 // serve against one PostgreSQL, with Redis between them. For each instance
 // count it starts a fresh schema, the instances (the standalone build,
-// FLOWPLAN_CLUSTER=1), a round-robin balancer in front
+// UNPAUSE_CLUSTER=1), a round-robin balancer in front
 // (scripts/loadtest/balancer.mjs), an S3 stand-in, seeds through the
 // balancer (scripts/loadtest/seed.mjs --database), ramps virtual users with
 // scripts/loadtest/run.mjs and reports the knee (read p95 > 500 ms, write
@@ -13,7 +13,7 @@
 //     --instances 1,2 --steps 10,20,30,40,50,60,80 --duration 45 --out /tmp/lt-cluster.json
 //
 // Never against a database or Redis with real data: it creates and drops
-// its own schema (flowplan_lt_*), and uses its own Redis key prefix.
+// its own schema (unpause_lt_*), and uses its own Redis key prefix.
 import { spawn } from "node:child_process";
 import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import http from "node:http";
@@ -37,7 +37,7 @@ const { values: opt } = parseArgs({
     workers: { type: "string", default: "2" },
     port: { type: "string", default: "3600" },
     out: { type: "string", default: "load-test-cluster.json" },
-    work: { type: "string", default: join(tmpdir(), "flowplan-lt-cluster") },
+    work: { type: "string", default: join(tmpdir(), "unpause-lt-cluster") },
     "keep-going": { type: "boolean", default: false },
     // CPUs to pin the instances to, one per instance (taskset), e.g. "0,1":
     // each instance gets one core of its own, so the instance count is what
@@ -122,12 +122,12 @@ async function waitReady(url, ms = 120_000) {
 }
 
 async function measure(count, s3) {
-  const schema = `flowplan_lt_${count}_${process.pid}`;
+  const schema = `unpause_lt_${count}_${process.pid}`;
   const admin = new pg.Client({ connectionString: databaseUrl });
   await admin.connect();
   await admin.query(`DROP SCHEMA IF EXISTS ${schema} CASCADE`);
   await admin.query(`CREATE SCHEMA ${schema}`);
-  await run(process.execPath, ["scripts/db-schema.mjs"], { FLOWPLAN_PG_SCHEMA: schema });
+  await run(process.execPath, ["scripts/db-schema.mjs"], { UNPAUSE_PG_SCHEMA: schema });
   const work = resolve(opt.work);
   const port = Number(opt.port);
   const origin = `http://127.0.0.1:${port}`;
@@ -136,21 +136,21 @@ async function measure(count, s3) {
     NEXT_TELEMETRY_DISABLED: "1",
     HOSTNAME: "127.0.0.1",
     APP_URL: origin,
-    FLOWPLAN_CLUSTER: "1",
-    FLOWPLAN_PG_SCHEMA: schema,
-    FLOWPLAN_PG_POOL: opt.pool,
-    FLOWPLAN_PG_SCHEMA_AUTO: "off",
+    UNPAUSE_CLUSTER: "1",
+    UNPAUSE_PG_SCHEMA: schema,
+    UNPAUSE_PG_POOL: opt.pool,
+    UNPAUSE_PG_SCHEMA_AUTO: "off",
     REDIS_URL: redisUrl,
-    FLOWPLAN_REDIS_PREFIX: `flowplan-lt-${process.pid}-${count}:`,
+    UNPAUSE_REDIS_PREFIX: `unpause-lt-${process.pid}-${count}:`,
     S3_ENDPOINT: s3.url,
     S3_BUCKET: "loadtest",
     S3_ACCESS_KEY_ID: "loadtest",
     S3_SECRET_ACCESS_KEY: "loadtest",
-    FLOWPLAN_METRICS_TOKEN: metricsToken,
-    FLOWPLAN_METRICS_LOOP: "1",
-    FLOWPLAN_TRUSTED_PROXIES: "1",
+    UNPAUSE_METRICS_TOKEN: metricsToken,
+    UNPAUSE_METRICS_LOOP: "1",
+    UNPAUSE_TRUSTED_PROXIES: "1",
     // The keys every instance shares (lib/cluster/config.ts).
-    FLOWPLAN_SECRETS_KEY: sharedKeys.secrets,
+    UNPAUSE_SECRETS_KEY: sharedKeys.secrets,
     WEB_PUSH_PUBLIC_KEY: sharedKeys.push.publicKey,
     WEB_PUSH_PRIVATE_KEY: sharedKeys.push.privateKey,
   };
@@ -160,7 +160,7 @@ async function measure(count, s3) {
     const cpu = opt.pin ? opt.pin.split(",")[(i - 1) % opt.pin.split(",").length] : null;
     const child = spawn(cpu !== null ? "taskset" : process.execPath, cpu !== null ? ["-c", cpu, process.execPath, "server.js"] : ["server.js"], {
       cwd: dir,
-      env: { ...process.env, ...env, PORT: String(port + i), FLOWPLAN_DATA_DIR: join(work, `data-${count}-${i}`), FLOWPLAN_INSTANCE_ID: `lt-${i}` },
+      env: { ...process.env, ...env, PORT: String(port + i), UNPAUSE_DATA_DIR: join(work, `data-${count}-${i}`), UNPAUSE_INSTANCE_ID: `lt-${i}` },
       stdio: ["ignore", "ignore", "inherit"],
     });
     children.add(child);

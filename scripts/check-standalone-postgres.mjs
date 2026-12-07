@@ -22,7 +22,7 @@ if (!existsSync(join(root, ".next/standalone/server.js"))) {
   console.error("No standalone build: run `npm run build` first.");
   process.exit(2);
 }
-const schemaName = `flowplan_standalone_${process.pid}`;
+const schemaName = `unpause_standalone_${process.pid}`;
 const client = new pg.Client({ connectionString: url, options: `-c search_path=${schemaName}` });
 await client.connect();
 await client.query(`CREATE SCHEMA ${quoteIdent(schemaName)}`);
@@ -41,7 +41,7 @@ await ensurePostgresSchema(
   schema,
 );
 
-const work = mkdtempSync(join(tmpdir(), "flowplan-standalone-pg-"));
+const work = mkdtempSync(join(tmpdir(), "unpause-standalone-pg-"));
 const app = join(work, "app");
 cpSync(join(root, ".next/standalone"), app, { recursive: true });
 cpSync(join(root, ".next/static"), join(app, ".next/static"), { recursive: true });
@@ -57,10 +57,10 @@ const server = spawn(process.execPath, ["server.js"], {
     HOSTNAME: "127.0.0.1",
     NODE_ENV: "production",
     APP_URL: origin,
-    FLOWPLAN_DATA_DIR: join(work, "data"),
-    FLOWPLAN_PG_SCHEMA: schemaName,
-    FLOWPLAN_METRICS_TOKEN: metricsToken,
-    FLOWPLAN_LOCAL_LOGIN: "true",
+    UNPAUSE_DATA_DIR: join(work, "data"),
+    UNPAUSE_PG_SCHEMA: schemaName,
+    UNPAUSE_METRICS_TOKEN: metricsToken,
+    UNPAUSE_LOCAL_LOGIN: "true",
   },
   stdio: ["ignore", "pipe", "pipe"],
 });
@@ -108,7 +108,7 @@ try {
   // (lib/pg-backup.ts), else the portable SQLite copy.
   const backup = await fetch(`${origin}/api/admin/backup-run`, { method: "POST", headers: { cookie, origin, "content-type": "application/json" }, body: "{}" });
   const made = backup.ok ? await backup.json() : null;
-  check("a backup", !!made && made.error === null && /^flowplan-[\d-]+\.(dump|sqlite)$/.test(made.name), `${backup.status} ${JSON.stringify(made)}`);
+  check("a backup", !!made && made.error === null && /^unpause-[\d-]+\.(dump|sqlite)$/.test(made.name), `${backup.status} ${JSON.stringify(made)}`);
   if (made?.name) console.log(`     (${made.name}, ${made.bytes} bytes)`);
 } finally {
   server.kill();

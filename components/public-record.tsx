@@ -1,5 +1,5 @@
-// A single shared or published record (#231, lib/record-share.ts): its
-// cover, icon, title, the properties chosen for visitors and its document –
+﻿// A single shared or published record (#231, lib/record-share.ts): its
+// cover, icon, title, the properties chosen for visitors and its document â€“
 // no database, no views, no other records. The path above starts at the
 // record itself; links inside its document to other pages and records are
 // removed (publishedHtml with the share's pages, none yet).
@@ -77,7 +77,7 @@ export async function renderPublicRecord(scope: RecordScope) {
       {children.map((p) => (
         <a key={p.id} href={`/share/${token}/${p.id}`}>
           <PageIcon name={linkPages.find((l) => l.id === p.id)?.icon || "file"} /> {p.title}
-          <span>→</span>
+          <span>â†’</span>
         </a>
       ))}
     </nav>
@@ -110,9 +110,9 @@ export async function renderPublicRecord(scope: RecordScope) {
       <PersonalFontStyle font={look.font} />
       <header className="public-header">
         <a href="/" className="public-brand">
-          flowplan{" "}
+          UNPAUSE{" "}
           <span className="muted">
-            / {scope.publication ? t("Veröffentlichter Eintrag", "Published record") : t("Geteilter Eintrag", "Shared record")}
+            / {scope.publication ? t("VerÃ¶ffentlichter Eintrag", "Published record") : t("Geteilter Eintrag", "Shared record")}
           </span>
         </a>
         <PublicThemeToggle />
@@ -120,8 +120,8 @@ export async function renderPublicRecord(scope: RecordScope) {
       {scope.publication && (
         <div className="publication-meta">
           <span className="muted">
-            {t(`Veröffentlicht am ${date(scope.share.created_at)} · `, `Published on ${date(scope.share.created_at)} · `)}
-            {t("Zuletzt geändert am", "Last changed on")} {date(row.updated_at)}
+            {t(`VerÃ¶ffentlicht am ${date(scope.share.created_at)} Â· `, `Published on ${date(scope.share.created_at)} Â· `)}
+            {t("Zuletzt geÃ¤ndert am", "Last changed on")} {date(row.updated_at)}
           </span>
         </div>
       )}
@@ -186,7 +186,7 @@ export async function renderPublicRecord(scope: RecordScope) {
       {subPagesPlace === "bottom" && subPages}
       {/* A publication only reads: no permission line, no guest comments. */}
       {!scope.publication && <SharedInteractions key={row.id} token={token} initial={await sharedContent(token, page.id, row.id)} />}
-      <footer className="home-footnote">{t("Mit Flowplan geteilt", "Shared with Flowplan")}</footer>
+      <footer className="home-footnote">{t("Mit Unpause geteilt", "Shared with Unpause")}</footer>
     </main>
   );
 }

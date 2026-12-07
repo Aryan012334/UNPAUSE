@@ -115,9 +115,9 @@ export async function processPageReviews(now = Date.now()) {
   return sent;
 }
 
-const runtime = globalThis as typeof globalThis & { flowplanReviewTimer?: ReturnType<typeof setInterval> };
+const runtime = globalThis as typeof globalThis & { unpauseReviewTimer?: ReturnType<typeof setInterval> };
 export function startReviewWorker(onSent: () => void) {
-  if (runtime.flowplanReviewTimer) return;
+  if (runtime.unpauseReviewTimer) return;
   const tick = () => leaderDuty("page-reviews", async () => {
     // Cluster mode: the leader only (lib/cluster/leader.ts).
     if (await workersPaused()) return;
@@ -127,7 +127,7 @@ export function startReviewWorker(onSent: () => void) {
       console.error("Page reviews failed", error);
     }
   });
-  runtime.flowplanReviewTimer = setInterval(tick, 60 * 60_000);
-  runtime.flowplanReviewTimer.unref();
+  runtime.unpauseReviewTimer = setInterval(tick, 60 * 60_000);
+  runtime.unpauseReviewTimer.unref();
   setTimeout(tick, 30_000).unref();
 }

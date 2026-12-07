@@ -656,7 +656,7 @@ export function newIcsEvent(event: IcsContent, extra: { uid?: string; link: stri
   const lines = [
     "BEGIN:VCALENDAR",
     "VERSION:2.0",
-    "PRODID:-//Flowplan//Calendar sync//EN",
+    "PRODID:-//Unpause//Calendar sync//EN",
     "BEGIN:VEVENT",
     `UID:${extra.uid || randomUUID()}`,
     `DTSTAMP:${stamp}`,
@@ -665,7 +665,7 @@ export function newIcsEvent(event: IcsContent, extra: { uid?: string; link: stri
     `SUMMARY:${icsText(event.title)}`,
     `DESCRIPTION:${icsText(event.description)}`,
     `URL:${extra.link}`,
-    `X-FLOWPLAN-ROW:${extra.rowId}`,
+    `X-UNPAUSE-ROW:${extra.rowId}`,
     "END:VEVENT",
     "END:VCALENDAR",
   ];

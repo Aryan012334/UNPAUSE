@@ -11,19 +11,19 @@ import { join } from "node:path";
 // checks again (the change in words), is refused a secret's value, applies
 // the file, and the name is stored.
 test("settings file: export, check, apply", async ({ browser }, info) => {
-  test.skip(!process.env.FLOWPLAN_DATA_DIR, "FLOWPLAN_DATA_DIR of the test server is required.");
+  test.skip(!process.env.UNPAUSE_DATA_DIR, "UNPAUSE_DATA_DIR of the test server is required.");
   test.setTimeout(120_000);
   const errors: string[] = [];
   const origin = process.env.TEST_BASE_URL || "http://127.0.0.1:3000";
-  const db = new DatabaseSync(join(process.env.FLOWPLAN_DATA_DIR!, "flowplan.sqlite"));
+  const db = new DatabaseSync(join(process.env.UNPAUSE_DATA_DIR!, "unpause.sqlite"));
   db.exec("PRAGMA busy_timeout=5000;");
   const uid = randomUUID(),
     token = randomBytes(32).toString("hex");
   db.prepare("INSERT INTO users(id,subject,name,email,onboarded_at) VALUES(?,?,?,?,?)").run(uid, `settings-file:${uid}`, "Admin", `${uid}@example.test`, Date.now());
-  db.prepare("INSERT INTO sessions(token,user_id,groups_json,expires) VALUES(?,?,?,?)").run(createHash("sha256").update(token).digest("hex"), uid, JSON.stringify(["flowplan-admins"]), Date.now() + 600000);
+  db.prepare("INSERT INTO sessions(token,user_id,groups_json,expires) VALUES(?,?,?,?)").run(createHash("sha256").update(token).digest("hex"), uid, JSON.stringify(["unpause-admins"]), Date.now() + 600000);
   const mobile = info.project.name === "mobile" ? { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true } : {};
   const context = await browser.newContext({ ...mobile, locale: "de-DE", acceptDownloads: true });
-  await context.addCookies([{ name: "flowplan_session", value: token, url: origin, httpOnly: true, sameSite: "Lax" }]);
+  await context.addCookies([{ name: "unpause_session", value: token, url: origin, httpOnly: true, sameSite: "Lax" }]);
   const page = await context.newPage();
   page.on("pageerror", (e) => errors.push(e.message));
   // The name goes back afterwards.
@@ -37,9 +37,9 @@ test("settings file: export, check, apply", async ({ browser }, info) => {
     // Export: a download, and the same file in the field.
     const [download] = await Promise.all([page.waitForEvent("download"), section.getByRole("button", { name: "Exportieren" }).click()]);
     const host = new URL(origin).host.replace(/[^A-Za-z0-9.-]+/g, "-");
-    expect(download.suggestedFilename()).toBe(`flowplan-settings-${host}-${new Date().toISOString().slice(0, 10)}.json`);
+    expect(download.suggestedFilename()).toBe(`unpause-settings-${host}-${new Date().toISOString().slice(0, 10)}.json`);
     const file = JSON.parse(readFileSync((await download.path())!, "utf8"));
-    expect(file.format).toBe("flowplan-settings");
+    expect(file.format).toBe("unpause-settings");
     expect(file.version).toBe(1);
     expect(Object.keys(file)).toEqual(expect.arrayContaining(["instance", "ai", "limits"]));
     expect(file.ai.apiKey).toEqual({ set: expect.any(Boolean) });

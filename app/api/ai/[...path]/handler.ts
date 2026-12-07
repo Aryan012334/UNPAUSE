@@ -213,7 +213,7 @@ async function handlePOST(req: Request, { params }: { params: Promise<{ path: st
       const sources = Buffer.from(JSON.stringify(prepared.sources)).toString("base64");
       if (prepared.nothing)
         return new Response(ct(NOTHING_FOUND[0], NOTHING_FOUND[1]), {
-          headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store", "X-Flowplan-Sources": sources, "X-Content-Type-Options": "nosniff" },
+          headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store", "X-Unpause-Sources": sources, "X-Content-Type-Options": "nosniff" },
         });
       const response = await aiStreamResponse(
         user,
@@ -221,10 +221,10 @@ async function handlePOST(req: Request, { params }: { params: Promise<{ path: st
         { system: prepared.system, messages: prepared.messages, maxTokens: prepared.maxTokens, temperature: 0.2 },
         { workspaceId: b.workspaceId, signal: req.signal, charged: true },
       );
-      response.headers.set("X-Flowplan-Sources", sources);
-      if (prepared.semantic) response.headers.set("X-Flowplan-Semantic", "1");
+      response.headers.set("X-Unpause-Sources", sources);
+      if (prepared.semantic) response.headers.set("X-Unpause-Semantic", "1");
       // "Diese Seite" went along – in full, or cut to fit the model.
-      if (prepared.page) response.headers.set("X-Flowplan-Page", prepared.page.truncated ? "truncated" : "full");
+      if (prepared.page) response.headers.set("X-Unpause-Page", prepared.page.truncated ? "truncated" : "full");
       return response;
     }
     // The conversation about the open page as suggested changes in it

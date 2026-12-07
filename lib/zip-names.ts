@@ -10,7 +10,7 @@
 //
 // macOS also writes names decomposed (NFD: "a" + combining acute) while the
 // text of notes is composed (NFC). Every name is normalised to NFC – for
-// Flowplan's own archives (ASCII or NFC UTF-8 names) that changes nothing –
+// Unpause's own archives (ASCII or NFC UTF-8 names) that changes nothing –
 // and importers compare the names in links through `nameKey`.
 import { getFileNameLowLevel, validateFileName, type Entry } from "yauzl";
 

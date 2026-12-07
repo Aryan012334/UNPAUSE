@@ -176,7 +176,7 @@ const OLDEST_OCCURRENCE_MS = 366 * 86400000;
 const reminderKey = (r: Pick<Due, "user_id" | "row_id" | "field_id">) =>
   `${r.user_id}\u0000${r.row_id}\u0000${r.field_id}`;
 const cursor = globalThis as typeof globalThis & {
-  flowplanReminderCursor?: string | null;
+  unpauseReminderCursor?: string | null;
 };
 
 // Returns the number of created inbox notifications. Inserting a notification
@@ -194,8 +194,8 @@ export async function processDateReminders(
   )).map((r) => ({ ...r, key: reminderKey(r) }))
     .sort((a, b) => (a.key < b.key ? -1 : a.key > b.key ? 1 : 0));
   // Go on after the reminder where the last round ran out of time.
-  const after = cursor.flowplanReminderCursor;
-  cursor.flowplanReminderCursor = null;
+  const after = cursor.unpauseReminderCursor;
+  cursor.unpauseReminderCursor = null;
   if (after) {
     const at = reminders.findIndex((r) => r.key > after);
     if (at > 0) reminders.push(...reminders.splice(0, at));
@@ -205,7 +205,7 @@ export async function processDateReminders(
   const hiddenFor = new Map<string, Set<string>>();
   for (const [index, reminder] of reminders.entries()) {
     if (index && performance.now() - started > budgetMs) {
-      cursor.flowplanReminderCursor = reminders[index - 1].key;
+      cursor.unpauseReminderCursor = reminders[index - 1].key;
       break;
     }
     if (!fields.has(reminder.page_id)) {
@@ -325,30 +325,30 @@ export async function processDateReminders(
 }
 
 const runtime = globalThis as typeof globalThis & {
-  flowplanReminderTimer?: ReturnType<typeof setInterval>;
-  flowplanReminderRound?: boolean;
+  unpauseReminderTimer?: ReturnType<typeof setInterval>;
+  unpauseReminderRound?: boolean;
 };
 // One worker round; false when it was left out because the previous one
 // still runs. In cluster mode leaderDuty already leaves such a tick out;
 // outside it this keeps rounds from piling up (#492).
 export async function dateReminderRound(onFired: () => void = () => {}) {
-  if (runtime.flowplanReminderRound) return false;
-  runtime.flowplanReminderRound = true;
+  if (runtime.unpauseReminderRound) return false;
+  runtime.unpauseReminderRound = true;
   try {
     if (await workersPaused()) return true;
     if (await processDateReminders()) onFired();
   } catch (error) {
     console.error("Date reminders failed", error);
   } finally {
-    runtime.flowplanReminderRound = false;
+    runtime.unpauseReminderRound = false;
   }
   return true;
 }
 export async function startReminderWorker(onFired: () => void) {
-  if (runtime.flowplanReminderTimer) return;
+  if (runtime.unpauseReminderTimer) return;
   // Cluster mode: the leader only (lib/cluster/leader.ts).
   const tick = () => leaderDuty("date-reminders", () => dateReminderRound(onFired));
-  runtime.flowplanReminderTimer = setInterval(tick, 30000);
-  runtime.flowplanReminderTimer.unref();
+  runtime.unpauseReminderTimer = setInterval(tick, 30000);
+  runtime.unpauseReminderTimer.unref();
   await tick();
 }

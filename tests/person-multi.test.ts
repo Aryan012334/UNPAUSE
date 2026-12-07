@@ -11,7 +11,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { Field, Identity } from "../lib/types";
 
-process.env.FLOWPLAN_DATA_DIR = mkdtempSync(join(tmpdir(), "flowplan-person-multi-"));
+process.env.UNPAUSE_DATA_DIR = mkdtempSync(join(tmpdir(), "unpause-person-multi-"));
 const { id, run, one, all } = await import("../lib/db");
 const { command, database, bootstrap, rows } = await import("../lib/api");
 const { createWorkspace } = await import("../lib/seed");

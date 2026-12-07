@@ -4,8 +4,8 @@
 // copied into another row does not decrypt.
 //
 // The master key, in this order:
-//   FLOWPLAN_ENCRYPTION_KEY / _FILE   the instance's encryption key (lib/encryption.ts)
-//   FLOWPLAN_SECRETS_KEY / _FILE      a key just for stored secrets
+//   UNPAUSE_ENCRYPTION_KEY / _FILE   the instance's encryption key (lib/encryption.ts)
+//   UNPAUSE_SECRETS_KEY / _FILE      a key just for stored secrets
 //   <data dir>/secrets.key            generated on first use (32 random bytes, mode 0600)
 // The secret key is derived from it with HKDF, so it is never the same as
 // the key that encrypts backups. Every configured key can decrypt (by key
@@ -24,12 +24,12 @@ const ID_BYTES = 8,
   TAG_BYTES = 16;
 type Key = { id: Buffer; secret: Buffer };
 
-const dataDir = () => resolve(/* turbopackIgnore: true */ process.env.FLOWPLAN_DATA_DIR || "./data");
+const dataDir = () => resolve(/* turbopackIgnore: true */ process.env.UNPAUSE_DATA_DIR || "./data");
 export const secretsKeyFile = () => resolve(dataDir(), "secrets.key");
 
 function derive(master: Buffer): Key {
-  const secret = Buffer.from(hkdfSync("sha256", master, Buffer.alloc(0), "flowplan-secrets-v1", 32));
-  return { id: createHash("sha256").update("flowplan-secret-key-id\0").update(secret).digest().subarray(0, ID_BYTES), secret };
+  const secret = Buffer.from(hkdfSync("sha256", master, Buffer.alloc(0), "unpause-secrets-v1", 32));
+  return { id: createHash("sha256").update("unpause-secret-key-id\0").update(secret).digest().subarray(0, ID_BYTES), secret };
 }
 function parseMaster(text: string, name: string) {
   const value = text.trim();
@@ -38,16 +38,16 @@ function parseMaster(text: string, name: string) {
   return bytes;
 }
 function envSecretsKey(): Buffer | null {
-  let text = process.env.FLOWPLAN_SECRETS_KEY?.trim() || "";
-  const file = process.env.FLOWPLAN_SECRETS_KEY_FILE?.trim();
+  let text = process.env.UNPAUSE_SECRETS_KEY?.trim() || "";
+  const file = process.env.UNPAUSE_SECRETS_KEY_FILE?.trim();
   if (!text && file) {
     try {
       text = readFileSync(file, "utf8").trim();
     } catch {
-      throw new Error(`FLOWPLAN_SECRETS_KEY_FILE kann nicht gelesen werden: ${file}`);
+      throw new Error(`UNPAUSE_SECRETS_KEY_FILE kann nicht gelesen werden: ${file}`);
     }
   }
-  return text ? parseMaster(text, "FLOWPLAN_SECRETS_KEY") : null;
+  return text ? parseMaster(text, "UNPAUSE_SECRETS_KEY") : null;
 }
 function fileKey(create: boolean): Buffer | null {
   const path = secretsKeyFile();
@@ -127,7 +127,7 @@ export function openSecret(sealed: string, aad: string): string {
 export function signingKey(purpose: string): Buffer {
   const key = keys(true)[0];
   if (!key) throw new Error("Kein Schlüssel für gespeicherte Geheimnisse.");
-  return Buffer.from(hkdfSync("sha256", key.secret, Buffer.alloc(0), `flowplan-sign:${purpose}`, 32));
+  return Buffer.from(hkdfSync("sha256", key.secret, Buffer.alloc(0), `unpause-sign:${purpose}`, 32));
 }
 
 // "…abcd": the only part of a key that is ever shown again.

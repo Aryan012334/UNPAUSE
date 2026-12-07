@@ -1,13 +1,11 @@
 "use client";
-// The frame of the pages before signing in (sign-in, registration, password
-// reset, second factor, linking an account): on wide screens split in two –
-// on the left a panel in Flowplan's colours with the logo and one line, on
-// the right the page's own column. Phones and narrow windows show only the
-// column (app/globals.css, "Sign-in: split layout").
+// The frame of the pages before signing in: on wide screens split in two —
+// on the left a panel with the UNPAUSE brand, on the right the page's column.
+// Phones and narrow windows show only the column (app/globals.css, "Sign-in: split layout").
 import type { ReactNode } from "react";
 import { BrandMark } from "./brand-mark";
+import { AuthScene } from "./auth-scene";
 import { useT } from "./i18n";
-
 export function AuthLayout({
   children,
   instanceName = "",
@@ -25,15 +23,16 @@ export function AuthLayout({
   return (
     <main className={`login auth-split${className ? ` ${className}` : ""}`} data-signed-out={signedOut ? "" : undefined}>
       <div className="auth-panel">
+        <AuthScene />
         <div className="auth-panel-brand">
           <BrandMark size={34} />
-          flowplan
+          UNPAUSE
           {instanceName && <span className="auth-panel-instance"> · {instanceName}</span>}
         </div>
         <p className="auth-panel-line">
-          {t("Raum für deine", "Room for your")}
+          {t("Speichere deinen Kontext.", "Save your context.")}
           <br />
-          {t("nächste große Idee.", "next big idea.")}
+          {t("Setze nahtlos fort.", "Resume seamlessly.")}
         </p>
       </div>
       <div className="auth-side">{children}</div>

@@ -6,7 +6,7 @@ import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
-process.env.FLOWPLAN_DATA_DIR = mkdtempSync(join(tmpdir(), "flowplan-ai-providers-"));
+process.env.UNPAUSE_DATA_DIR = mkdtempSync(join(tmpdir(), "unpause-ai-providers-"));
 const { streamChat, complete, embed, listModels, testConnection, pullModel } = await import("../lib/ai/providers");
 const { redactSecrets } = await import("../lib/ai/redact");
 const { checkAiUrl } = await import("../lib/ai/transport");

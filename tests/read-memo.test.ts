@@ -6,7 +6,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import type { Identity, Page } from "../lib/types";
-process.env.FLOWPLAN_DATA_DIR = mkdtempSync(join(tmpdir(), "flowplan-read-memo-"));
+process.env.UNPAUSE_DATA_DIR = mkdtempSync(join(tmpdir(), "unpause-read-memo-"));
 const { one, run, id, transaction, writeGeneration } = await import("../lib/db");
 const { createWorkspace } = await import("../lib/seed");
 const { command, bootstrap } = await import("../lib/api");
@@ -82,7 +82,7 @@ test("a rolled back change of rights is forgotten too", async () => {
 test("scopes do not share what they remember", { skip: sqliteOnly }, async () => {
   // Another connection (a script on the same file) takes the membership away
   // while a scope has looked it up: the next request sees the change.
-  const other = new DatabaseSync(join(process.env.FLOWPLAN_DATA_DIR!, "flowplan.sqlite"));
+  const other = new DatabaseSync(join(process.env.UNPAUSE_DATA_DIR!, "unpause.sqlite"));
   try {
     await withReadMemo(async () => {
       assert.equal(await pageRole(member, await page(pageId)), "editor");

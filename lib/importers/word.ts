@@ -1,8 +1,8 @@
-// Microsoft Word (#122): a single .docx or a ZIP of them – every document
+﻿// Microsoft Word (#122): a single .docx or a ZIP of them â€“ every document
 // becomes a page titled by its file name, folders become parent pages. The
 // conversion is lib/importers/docx.ts, the tree the one of the Google Docs
 // import (documentPages, resolveDocx).
-// Formats Flowplan cannot read are recognised by extension and first bytes
+// Formats UNPAUSE cannot read are recognised by extension and first bytes
 // and refused with what to do instead: older Word files (.doc, an OLE2
 // compound file) and OneNote (.one/.onetoc2 with their own file GUID,
 // .onepkg a CAB archive). In a ZIP they are skipped and named in the
@@ -14,15 +14,15 @@ import { warningList, type ImportFile, type ImportTree } from "./types";
 
 export type LegacyOffice = "doc" | "onenote";
 
-export const DOC_REFUSAL = "Ältere Word-Dateien (.doc) kann Flowplan nicht lesen. Öffne die Datei in Word, LibreOffice oder Pages und speichere sie als .docx.";
+export const DOC_REFUSAL = "Ã„ltere Word-Dateien (.doc) kann UNPAUSE nicht lesen. Ã–ffne die Datei in Word, LibreOffice oder Pages und speichere sie als .docx.";
 export const ONENOTE_REFUSAL =
-  "OneNote-Dateien (.one, .onetoc2, .onepkg) kann Flowplan nicht lesen. Exportiere in OneNote die Seite oder den Abschnitt als Word-Dokument (.docx) – unter Windows über Datei → Exportieren – und importiere es über „Microsoft Word“. Bietet deine OneNote-Version nur PDF an, lade das PDF als Datei hoch.";
+  "OneNote-Dateien (.one, .onetoc2, .onepkg) kann UNPAUSE nicht lesen. Exportiere in OneNote die Seite oder den Abschnitt als Word-Dokument (.docx) â€“ unter Windows Ã¼ber Datei â†’ Exportieren â€“ und importiere es Ã¼ber â€žMicrosoft Wordâ€œ. Bietet deine OneNote-Version nur PDF an, lade das PDF als Datei hoch.";
 export const legacyRefusal = (kind: LegacyOffice) => (kind === "doc" ? DOC_REFUSAL : ONENOTE_REFUSAL);
 // A skipped file inside a ZIP.
 export const legacySkipped = (name: string, kind: LegacyOffice) =>
   kind === "doc"
-    ? `${name}: ältere Word-Datei (.doc) übersprungen – bitte in Word, LibreOffice oder Pages als .docx speichern.`
-    : `${name}: OneNote-Datei übersprungen – bitte in OneNote als Word-Dokument (.docx) exportieren.`;
+    ? `${name}: Ã¤ltere Word-Datei (.doc) Ã¼bersprungen â€“ bitte in Word, LibreOffice oder Pages als .docx speichern.`
+    : `${name}: OneNote-Datei Ã¼bersprungen â€“ bitte in OneNote als Word-Dokument (.docx) exportieren.`;
 
 const OLE2 = Buffer.from([0xd0, 0xcf, 0x11, 0xe0, 0xa1, 0xb1, 0x1a, 0xe1]);
 const CAB = Buffer.from("MSCF", "latin1");
@@ -78,7 +78,7 @@ export function parseWord(entries: Map<string, Buffer>, name = "Microsoft Word")
       refused ??= kind;
     } else if (/\.docx$/i.test(path)) docs.push(path);
   }
-  // Nothing but files Flowplan cannot read: say what to do instead.
+  // Nothing but files UNPAUSE cannot read: say what to do instead.
   if (!docs.length && refused) throw new HttpError(400, legacyRefusal(refused));
   if (!docs.length) warnings.add("Keine Word-Dokumente (.docx) gefunden.");
   const pages = documentPages(entries, docs, (n) => n, files);

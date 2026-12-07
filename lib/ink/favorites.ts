@@ -4,7 +4,7 @@
 // device (localStorage, like the other ink choices in presets.ts; there is
 // no per-person store for ink settings on the server).
 //
-// The three favourite pens of earlier versions (key "flowplan-ink-presets",
+// The three favourite pens of earlier versions (key "unpause-ink-presets",
 // always exactly three pen/highlighter entries that followed colour and
 // width changes) become the first favourites once; that key is left as it
 // was, so an older version of the app still finds its three pens.
@@ -17,8 +17,8 @@ export type InkFavorite = { type: InkFavoriteType; color: string; width: number;
 export const MAX_FAVORITES = 8;
 export const DEFAULT_FAVORITES: InkFavorite[] = DEFAULT_PRESETS.map((p) => ({ ...p }));
 
-const KEY = "flowplan-ink-favorites";
-const LEGACY_KEY = "flowplan-ink-presets";
+const KEY = "unpause-ink-favorites";
+const LEGACY_KEY = "unpause-ink-presets";
 const COLOR = /^#[0-9a-f]{6}$/i;
 
 export function cleanFavorite(raw: unknown): InkFavorite | null {

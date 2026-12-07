@@ -1,7 +1,7 @@
 // The BookStack import through its REST API (#329, lib/importers/bookstack-api.ts)
 // against a mock of BookStack's API on a local port: the sandbox reaches no
 // BookStack, and the address is the person's own – a local one only with
-// FLOWPLAN_IMPORT_ALLOW_PRIVATE=true (set here, unset in the policy test).
+// UNPAUSE_IMPORT_ALLOW_PRIVATE=true (set here, unset in the policy test).
 import { after, test } from "node:test";
 import assert from "node:assert/strict";
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
@@ -10,8 +10,8 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { AddressInfo } from "node:net";
 import type { Identity } from "../lib/types";
-process.env.FLOWPLAN_DATA_DIR = mkdtempSync(join(tmpdir(), "flowplan-bookstack-"));
-process.env.FLOWPLAN_IMPORT_ALLOW_PRIVATE = "true";
+process.env.UNPAUSE_DATA_DIR = mkdtempSync(join(tmpdir(), "unpause-bookstack-"));
+process.env.UNPAUSE_IMPORT_ALLOW_PRIVATE = "true";
 const { all, one, run, id } = await import("../lib/db");
 const { createWorkspace } = await import("../lib/seed");
 const { bootstrap } = await import("../lib/api");
@@ -154,19 +154,19 @@ const owner = await account("bookstack-owner");
 const wid = await createWorkspace(owner.id, "BookStack");
 const space = (await bootstrap(owner, wid)).spaces[0].id;
 
-test("the address and the token are checked; internal addresses only with FLOWPLAN_IMPORT_ALLOW_PRIVATE", () => {
+test("the address and the token are checked; internal addresses only with UNPAUSE_IMPORT_ALLOW_PRIVATE", () => {
   assert.equal(bookStackBase("https://wiki.example.org/api/"), "https://wiki.example.org");
   assert.equal(bookStackBase("wiki.example.org/docs/"), "https://wiki.example.org/docs");
   assert.throws(() => bookStackBase(""), /Adresse/);
   assert.throws(() => bookStackBase("https://user:pw@wiki.example.org"), /ungültig/);
   assert.throws(() => bookStackCredentials({ url: "https://wiki.example.org", tokenId: "abc", tokenSecret: TOKEN_SECRET }), /Token-ID/);
-  delete process.env.FLOWPLAN_IMPORT_ALLOW_PRIVATE;
+  delete process.env.UNPAUSE_IMPORT_ALLOW_PRIVATE;
   try {
     assert.throws(() => bookStackBase(B), /https:\/\//);
     for (const address of ["https://127.0.0.1", "https://10.0.0.5/wiki", "https://[::1]", "https://localhost", "https://192.168.1.20"])
       assert.throws(() => bookStackBase(address), (e: Error) => e.message === BOOKSTACK_PRIVATE, address);
   } finally {
-    process.env.FLOWPLAN_IMPORT_ALLOW_PRIVATE = "true";
+    process.env.UNPAUSE_IMPORT_ALLOW_PRIVATE = "true";
   }
   assert.equal(bookStackBase(B), B);
 });
@@ -222,20 +222,20 @@ test("the preview counts without downloading anything; with everything chosen it
   assert.ok(!seen.slice(from).some((r) => r.path.includes("/uploads/") || /\/api\/attachments\/\d+$/.test(r.path) || r.path.includes("image-gallery")));
   assert.equal((await one<{ n: number }>("SELECT count(*) n FROM pages WHERE workspace_id=? AND title='Start'", wid))!.n, 0);
 
-  process.env.FLOWPLAN_IMPORT_MAX_DOCS = "100";
+  process.env.UNPAUSE_IMPORT_MAX_DOCS = "100";
   try {
     const start = seen.length;
     const all = await importBookStack(owner, wid, space, input, { ...test0, dryRun: true });
     assert.equal(all.tooMany, true);
     assert.equal(all.pages, 605);
-    assert.match(all.warnings[0], /FLOWPLAN_IMPORT_MAX_DOCS/);
+    assert.match(all.warnings[0], /UNPAUSE_IMPORT_MAX_DOCS/);
     // The pages list in two answers of 500; no page was read.
     const offsets = seen.slice(start).filter((r) => r.path === "/wiki/api/pages").map((r) => [r.query.get("offset"), r.query.get("count")]);
     assert.deepEqual(offsets, [["0", "500"], ["500", "500"]]);
     assert.ok(!seen.slice(start).some((r) => /\/api\/pages\/\d+$/.test(r.path)));
-    await assert.rejects(importBookStack(owner, wid, space, input, test0), (e: Error & { status?: number }) => e.status === 413 && /FLOWPLAN_IMPORT_MAX_DOCS/.test(e.message));
+    await assert.rejects(importBookStack(owner, wid, space, input, test0), (e: Error & { status?: number }) => e.status === 413 && /UNPAUSE_IMPORT_MAX_DOCS/.test(e.message));
   } finally {
-    delete process.env.FLOWPLAN_IMPORT_MAX_DOCS;
+    delete process.env.UNPAUSE_IMPORT_MAX_DOCS;
   }
 });
 
@@ -366,12 +366,12 @@ test("as background jobs, done or failed: the token is nowhere in the outcome, t
     const content = JSON.stringify(await all(`SELECT * FROM "${name}"`), (_, v) => (Buffer.isBuffer(v) || v instanceof Uint8Array ? Buffer.from(v).toString("latin1") : v));
     assert.ok(!content.includes(TOKEN_SECRET) && !content.includes(TOKEN_ID), `token in table ${name}`);
   }
-  for (const path of filesBelow(process.env.FLOWPLAN_DATA_DIR!)) {
+  for (const path of filesBelow(process.env.UNPAUSE_DATA_DIR!)) {
     const data = readFileSync(path);
     assert.ok(!data.includes(TOKEN_SECRET) && !data.includes(TOKEN_ID), `token in ${path}`);
   }
   // The downloaded files' temporary folder is gone.
-  assert.ok(!filesBelow(process.env.FLOWPLAN_DATA_DIR!).some((p) => /bookstack-[0-9a-f-]{36}/.test(p)));
+  assert.ok(!filesBelow(process.env.UNPAUSE_DATA_DIR!).some((p) => /bookstack-[0-9a-f-]{36}/.test(p)));
 });
 
 test("an editor of the target space only; demo guests and an empty choice are refused", async () => {

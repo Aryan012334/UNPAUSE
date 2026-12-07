@@ -16,7 +16,7 @@ import {
 } from "@/lib/sidebar-folds";
 
 const SAVE_DELAY = 800;
-const cacheKey = (workspaceId: string) => `flowplan-sidebar:${workspaceId}`;
+const cacheKey = (workspaceId: string) => `unpause-sidebar:${workspaceId}`;
 function readCache(workspaceId: string): StoredSidebar {
   try {
     const value = JSON.parse(localStorage.getItem(cacheKey(workspaceId)) || "null");

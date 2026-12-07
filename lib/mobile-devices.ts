@@ -1,4 +1,4 @@
-// The apps for iPhone, iPad and Android (flowplan-app). After signing in, the
+// The apps for iPhone, iPad and Android (unpause-app). After signing in, the
 // app registers its installation from inside its web view (same origin, the
 // session cookie). The entry is bound to that session: signing out, ending
 // the session in the settings or a deleted account removes it; the device
@@ -56,7 +56,7 @@ const liveTokens = z
   .object({ focus: relayTokenSchema.nullable().optional(), timer: relayTokenSchema.nullable().optional() })
   .strict();
 
-// The app's own texts for its Live Activity views (flowplan-app
+// The app's own texts for its Live Activity views (unpause-app
 // src/activities.ts → liveActivityLabels): ActivityKit replaces the whole
 // content state on a push, so the instance must send every prop the views
 // read – in the app's language and time zone, which only the app knows.

@@ -40,7 +40,7 @@ const SetupRestore = lazy(() => import("./setup-restore").then((m) => ({ default
 // SSO and the app's hand-offs leave the page: the way is noted when they
 // start, and the one before it comes back when the sign-in returns with an
 // error (or the app could not open it).
-const BEFORE_KEY = "flowplan:sign-in-before";
+const BEFORE_KEY = "unpause:sign-in-before";
 // The WebAuthn library loads only when a passkey is used: the sign-in page
 // stays within its JavaScript budget (scripts/quality-check.mjs). This is
 // the same test as its browserSupportsWebAuthn().
@@ -72,7 +72,7 @@ type Props = Partial<LoginOptions> & {
   mode?: Mode;
   // Legal notice and privacy policy of the instance (when set).
   legal?: LegalLinks;
-  // The source of the running code (FLOWPLAN_SOURCE_URL, lib/about.ts).
+  // The source of the running code (UNPAUSE_SOURCE_URL, lib/about.ts).
   sourceUrl?: string;
 };
 
@@ -208,8 +208,8 @@ export default function Login({
     const request = new URLSearchParams(location.search).get("desktop") || "";
     const desktopReturn = /^[A-Za-z0-9_-]{43}$/.test(request) ? `/api/auth/desktop?challenge=${request}` : "";
     setDesktopRequest(desktopReturn);
-    setDesktopApp(/Flowplan(Desktop|Mobile)\//.test(navigator.userAgent));
-    setAppKey(/Flowplan(Desktop|Mobile)\//.test(navigator.userAgent) && !!appDeviceKey());
+    setDesktopApp(/Unpause(Desktop|Mobile)\//.test(navigator.userAgent));
+    setAppKey(/Unpause(Desktop|Mobile)\//.test(navigator.userAgent) && !!appDeviceKey());
     const update = () => {
       // Through an invitation link for several people, SSO comes back to it.
       const join = new URLSearchParams(location.search).get("join");
@@ -523,7 +523,7 @@ export default function Login({
   );
   const way = (which: SignInWay | null) => (which === "proxy" ? proxyWay : which === "sso" ? ssoWay : which === "passkey" ? passkeyWay : null);
   // In the app, password managers offer nothing: iOS AutoFill only matches
-  // the app's own domains, never a self-hosted instance (flowplan-app#5).
+  // the app's own domains, never a self-hosted instance (unpause-app#5).
   // The system browser's sign-in sheet shows this page with password and
   // code, where they fill in both.
   const browserLink = (
@@ -793,7 +793,7 @@ export default function Login({
                     "Die Anmeldung wird über deinen OIDC-Anbieter eingerichtet. Wie das geht, steht in der Dokumentation unter „Anmeldung mit OIDC“.",
                     "Sign-in is set up with your OIDC provider. The documentation explains how under “Sign-in with OIDC”.",
                   )}{" "}
-                  <a href="https://docs.flowplan.org/sign-in">docs.flowplan.org/sign-in</a>
+                  <a href="https://github.com/Aryan012334/UNPAUSE">github.com/Aryan012334/UNPAUSE/sign-in</a>
                 </div>
               )}
               {demo && (

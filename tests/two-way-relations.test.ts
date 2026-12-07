@@ -5,8 +5,8 @@ import { join } from "node:path";
 import { tmpdir } from "node:os";
 import type { Field, Identity } from "../lib/types";
 import { mapAsync } from "../lib/each-async";
-process.env.FLOWPLAN_DATA_DIR = mkdtempSync(
-  join(tmpdir(), "flowplan-two-way-"),
+process.env.UNPAUSE_DATA_DIR = mkdtempSync(
+  join(tmpdir(), "unpause-two-way-"),
 );
 const { id, run, all, one } = await import("../lib/db");
 const { command, database, rows, bootstrap, pageData } =
@@ -459,10 +459,10 @@ test("archives preserve pairs and remap version/template references, rejecting a
   await checkGraph([instance.id]);
   assert.equal((await relationPairs(instance.id)).length, 1);
   const zip = await readZip(bytes),
-    manifest = JSON.parse(zip.get("flowplan.json")!.toString());
+    manifest = JSON.parse(zip.get("unpause.json")!.toString());
   const graph = manifest.pages.find((p: any) => p.id === target).database;
   graph.rows.find((r: any) => r.id === b).cells[inverse] = [];
-  zip.set("flowplan.json", Buffer.from(JSON.stringify(manifest)));
+  zip.set("unpause.json", Buffer.from(JSON.stringify(manifest)));
   const count = (await one(
     "SELECT count(*) n FROM pages WHERE workspace_id=?",
     dest,
@@ -478,14 +478,14 @@ test("archives preserve pairs and remap version/template references, rejecting a
   );
   const duplicateZip = await readZip(bytes),
     duplicateManifest = JSON.parse(
-      duplicateZip.get("flowplan.json")!.toString(),
+      duplicateZip.get("unpause.json")!.toString(),
     );
   duplicateManifest.relationPairs.push({
     ...duplicateManifest.relationPairs[0],
     id: id(),
   });
   duplicateZip.set(
-    "flowplan.json",
+    "unpause.json",
     Buffer.from(JSON.stringify(duplicateManifest)),
   );
   const duplicateBytes = await writeZip(duplicateZip);

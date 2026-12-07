@@ -5,7 +5,7 @@ import { useSyncExternalStore } from "react";
 // backlinks and Unlinked mentions. On by default; turned off they are not
 // shown and not loaded. For this person on this device (like "Always show
 // block handles"); other tabs follow. Only the choice "off" is stored.
-const KEY = "flowplan.discovery-panels-hidden";
+const KEY = "unpause.discovery-panels-hidden";
 const listeners = new Set<() => void>();
 let cached: boolean | null = null;
 

@@ -66,7 +66,7 @@ test("the toolbar copies the selected image as PNG", async ({ page }) => {
 test("pinch-to-zoom is off in the app and stays on in the browser", async ({ page, browser }) => {
   await page.goto("/");
   await expect(page.locator('meta[name="viewport"]')).not.toHaveAttribute("content", /user-scalable=no/);
-  const context = await browser.newContext({ userAgent: "Mozilla/5.0 FlowplanMobile/1.0" });
+  const context = await browser.newContext({ userAgent: "Mozilla/5.0 UnpauseMobile/1.0" });
   const app = await context.newPage();
   await app.goto("/");
   await expect(app.locator('meta[name="viewport"]')).toHaveAttribute("content", /maximum-scale=1, user-scalable=no/);

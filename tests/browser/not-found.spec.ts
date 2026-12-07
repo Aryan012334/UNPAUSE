@@ -1,6 +1,6 @@
 import { test, expect } from "@playwright/test";
 
-// Unknown addresses and pages that are no longer public get Flowplan's own
+// Unknown addresses and pages that are no longer public get Unpause's own
 // 404 page instead of the framework's.
 test("own 404 page for unknown addresses and withdrawn public pages", async ({ page }, info) => {
   const errors: string[] = [];

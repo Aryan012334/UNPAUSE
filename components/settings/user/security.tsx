@@ -73,8 +73,8 @@ function HtmlScripts({ data, act, busy }: { data: MySecurity; act: Act; busy: bo
       id="html-scripts"
       title={t("HTML-Dateien mit Skripten", "HTML files with scripts")}
       description={t(
-        "Bei diesen Dateien hast du im Viewer „Bei dieser Datei immer zulassen“ gewählt: Ihre Skripte laufen beim Öffnen abgeschottet, auf all deinen Geräten. Ändert sich eine Datei, fragt Flowplan erneut.",
-        "For these files you chose “Always allow for this file” in the viewer: their scripts run isolated when opened, on all your devices. If a file changes, Flowplan asks again.",
+        "Bei diesen Dateien hast du im Viewer „Bei dieser Datei immer zulassen“ gewählt: Ihre Skripte laufen beim Öffnen abgeschottet, auf all deinen Geräten. Ändert sich eine Datei, fragt Unpause erneut.",
+        "For these files you chose “Always allow for this file” in the viewer: their scripts run isolated when opened, on all your devices. If a file changes, Unpause asks again.",
       )}
       actions={
         !!files.length && (
@@ -399,12 +399,12 @@ function Tips({ data }: { data: MySecurity }) {
   const t = useT();
   const tips: ReactNode[] = [];
   if (data.account.kind === "local")
-    tips.push(t("Nutze einen Passwortmanager und für Flowplan ein Passwort, das du nirgends sonst verwendest.", "Use a password manager and a password for Flowplan that you use nowhere else."));
+    tips.push(t("Nutze einen Passwortmanager und für Unpause ein Passwort, das du nirgends sonst verwendest.", "Use a password manager and a password for Unpause that you use nowhere else."));
   tips.push(t("Teile Seiten lieber mit einzelnen Personen als per Link – dann siehst du, wer Zugriff hat, und kannst ihn gezielt entziehen.", "Prefer sharing pages with people over links – you see who has access and can remove it one by one."));
   tips.push(t("Gib Links zum Bearbeiten immer ein Passwort oder ein Ablaufdatum.", "Always give edit links a password or an end date."));
   if (data.tokens.length) tips.push(t("Gib API-Tokens nur so viel Recht wie nötig (Lesen statt Schreiben) und ein Ablaufdatum.", "Give API tokens only the rights they need (read instead of write) and an end date."));
   tips.push(t("Melde dich auf fremden oder geteilten Geräten ab und lass „Angemeldet bleiben“ dort aus.", "Sign out on other people's or shared devices and leave “Stay signed in” off there."));
-  tips.push(t("Flowplan fragt nie per E-Mail oder Chat nach deinem Passwort oder Codes. Gib sie nur auf dieser Seite ein.", "Flowplan never asks for your password or codes by e-mail or chat. Only enter them on this site."));
+  tips.push(t("Unpause fragt nie per E-Mail oder Chat nach deinem Passwort oder Codes. Gib sie nur auf dieser Seite ein.", "Unpause never asks for your password or codes by e-mail or chat. Only enter them on this site."));
   return (
     <SettingGroup id="tips" title={t("Tipps", "Tips")}>
       <ul className="my-security-tips">

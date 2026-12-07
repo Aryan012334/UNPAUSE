@@ -10,7 +10,7 @@ import { join } from "node:path";
 const origin = process.env.TEST_BASE_URL || "http://127.0.0.1:3000";
 const sha = (value: string) => createHash("sha256").update(value).digest("hex");
 const database = () => {
-  const db = new DatabaseSync(join(process.env.FLOWPLAN_DATA_DIR!, "flowplan.sqlite"));
+  const db = new DatabaseSync(join(process.env.UNPAUSE_DATA_DIR!, "unpause.sqlite"));
   db.exec("PRAGMA busy_timeout=5000;");
   return db;
 };
@@ -21,15 +21,15 @@ async function signedInAdmin(page: Page) {
     token = randomBytes(32).toString("hex");
   try {
     db.prepare("INSERT INTO users(id,subject,name,email,email_verified,onboarded_at) VALUES(?,?,?,?,1,?)").run(uid, `local:${uid}`, "Admin Anlegen", `${uid.slice(0, 8)}@example.test`, Date.now());
-    db.prepare("INSERT INTO sessions(token,user_id,groups_json,expires) VALUES(?,?,?,?)").run(sha(token), uid, JSON.stringify(["flowplan-admins"]), Date.now() + 600000);
+    db.prepare("INSERT INTO sessions(token,user_id,groups_json,expires) VALUES(?,?,?,?)").run(sha(token), uid, JSON.stringify(["unpause-admins"]), Date.now() + 600000);
   } finally {
     db.close();
   }
-  await page.context().addCookies([{ name: "flowplan_session", value: token, url: origin, httpOnly: true, sameSite: "Lax" }]);
+  await page.context().addCookies([{ name: "unpause_session", value: token, url: origin, httpOnly: true, sameSite: "Lax" }]);
 }
 
 test("an administrator creates an account, hands over the link, and the person sets a password and lands in the workspace", async ({ browser }, info) => {
-  test.skip(!process.env.FLOWPLAN_DATA_DIR, "FLOWPLAN_DATA_DIR of the test server is required.");
+  test.skip(!process.env.UNPAUSE_DATA_DIR, "UNPAUSE_DATA_DIR of the test server is required.");
   test.skip(info.project.name !== "desktop", "Once is enough.");
   test.setTimeout(120_000);
   const admin = await browser.newContext({ locale: "de-DE", permissions: ["clipboard-read", "clipboard-write"] });

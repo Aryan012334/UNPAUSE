@@ -6,7 +6,7 @@ import { mkdtempSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, relative } from "node:path";
 import type { Identity } from "../lib/types";
-process.env.FLOWPLAN_DATA_DIR = mkdtempSync(join(tmpdir(), "flowplan-word-import-"));
+process.env.UNPAUSE_DATA_DIR = mkdtempSync(join(tmpdir(), "unpause-word-import-"));
 const { one, run, id } = await import("../lib/db");
 const { createWorkspace } = await import("../lib/seed");
 const { bootstrap } = await import("../lib/api");
@@ -106,8 +106,8 @@ test(".doc, .one, .onetoc2 and .onepkg are refused with what to do instead", asy
   await assert.rejects(parseImport("Alt.zip", zip), (e: Error) => e.message === DOC_REFUSAL);
   await assert.rejects(parseImport("Notizen.zip", await writeZip(new Map([["Notizen.one", ONE]])), "word"), (e: Error) => e.message === ONENOTE_REFUSAL);
   // In English.
-  assert.match(englishMessage(DOC_REFUSAL), /^Flowplan cannot read older Word files \(\.doc\)\. Open the file in Word, LibreOffice or Pages and save it as \.docx\.$/);
-  assert.match(englishMessage(ONENOTE_REFUSAL), /^Flowplan cannot read OneNote files .*File → Export.*“Microsoft Word”/);
+  assert.match(englishMessage(DOC_REFUSAL), /^Unpause cannot read older Word files \(\.doc\)\. Open the file in Word, LibreOffice or Pages and save it as \.docx\.$/);
+  assert.match(englishMessage(ONENOTE_REFUSAL), /^Unpause cannot read OneNote files .*File → Export.*“Microsoft Word”/);
   // Other Word input is not a ZIP: a short hint instead of a broken page.
   await assert.rejects(parseImport("text.txt", Buffer.from("Hallo"), "word"), /Word-Datei \(\.docx\) oder ein ZIP/);
 });

@@ -77,7 +77,7 @@ export const DEFAULT_KEYMAP: Keymap = {
 // At most this many combinations per action.
 export const MAX_COMBOS = 3;
 
-// Shortcuts of the editor (TipTap and Flowplan's own), listed read-only and
+// Shortcuts of the editor (TipTap and Unpause's own), listed read-only and
 // checked for conflicts with the global ones.
 export const EDITOR_SHORTCUTS: { combo: string; id: string }[] = [
   { combo: "Mod+B", id: "bold" },

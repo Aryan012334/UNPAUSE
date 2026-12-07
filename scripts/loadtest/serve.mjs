@@ -4,7 +4,7 @@
 //
 //   node scripts/loadtest/serve.mjs --work /tmp/lt --port 3497 [--cpu-prof] [--processes 4]
 //
-// --processes n (or "auto"): n processes behind the port (FLOWPLAN_PROCESSES,
+// --processes n (or "auto"): n processes behind the port (UNPAUSE_PROCESSES,
 // scripts/processes.mjs, #383 wave 5); server.pid is then the supervisor's
 // pid and run.mjs --pid counts its child processes too.
 // --data-from <dir>: the data directory starts as a copy of <dir> (a seeded
@@ -66,12 +66,12 @@ const child = spawn(process.execPath, args, {
     NEXT_TELEMETRY_DISABLED: "1",
     PORT: opt.port,
     HOSTNAME: "127.0.0.1",
-    FLOWPLAN_DATA_DIR: data,
+    UNPAUSE_DATA_DIR: data,
     APP_URL: origin,
-    FLOWPLAN_METRICS_TOKEN: opt["metrics-token"],
-    FLOWPLAN_METRICS_LOOP: "1",
-    ...(several ? { FLOWPLAN_PROCESSES: opt.processes } : {}),
-    ...(opt.balance ? { FLOWPLAN_PROCESS_BALANCE: opt.balance } : {}),
+    UNPAUSE_METRICS_TOKEN: opt["metrics-token"],
+    UNPAUSE_METRICS_LOOP: "1",
+    ...(several ? { UNPAUSE_PROCESSES: opt.processes } : {}),
+    ...(opt.balance ? { UNPAUSE_PROCESS_BALANCE: opt.balance } : {}),
   },
   stdio: ["ignore", "inherit", "inherit"],
 });

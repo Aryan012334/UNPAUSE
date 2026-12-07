@@ -3,7 +3,7 @@
 import { useSyncExternalStore, type ReactNode } from "react";
 import { ArrowCircleUp, ArrowSquareOut, Gift, Heart } from "@phosphor-icons/react";
 import { openWhatsNew } from "@/lib/update-notes-client";
-import { ISSUES_URL, LICENSE_URL, SPONSOR_URL, hideSponsorInPage } from "@/lib/about";
+import { GITHUB_URL, ISSUES_URL, SPONSOR_URL, hideSponsorInPage } from "@/lib/about";
 import { LOCALE_TAG } from "@/lib/locale-tag";
 import { useT } from "../../i18n";
 import { SettingGroup, SettingRow, StatusBadge } from "../../settings-ui";
@@ -119,19 +119,16 @@ export default function AboutSection() {
         )}
       </SettingGroup>
 
-      <SettingGroup id="licence" title={t("Lizenz & Quellcode", "Licence & source code")}>
+      <SettingGroup id="licence" title={t("Quellcode", "Source code")}>
         <SettingRow
-          label={t(
-            "UNPAUSE ist freie Software unter der GNU AGPL‑3.0",
-            "UNPAUSE is free software under the GNU AGPL‑3.0",
-          )}
+          label={t("UNPAUSE ist freie, offene Software", "UNPAUSE is free, open-source software")}
           description={t(
-            "Du darfst UNPAUSE nutzen, verändern und weitergeben. Wer eine veränderte Fassung für andere betreibt, stellt ihnen deren Quellcode bereit.",
-            "You may use, change and share UNPAUSE. Whoever runs a changed version for others offers them its source code.",
+            "Du darfst UNPAUSE nutzen, verändern und weitergeben.",
+            "You may use, change and share UNPAUSE.",
           )}
         >
-          <External href={LICENSE_URL} label={t("Lizenztext", "Licence text")}>
-            {t("Lizenztext", "Licence text")}
+          <External href={GITHUB_URL} label={t("Quellcode", "Source code")}>
+            {t("Quellcode", "Source code")}
           </External>
         </SettingRow>
         <SettingRow

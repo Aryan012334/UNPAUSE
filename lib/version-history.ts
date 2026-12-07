@@ -200,11 +200,11 @@ export async function rowSnapshotChanges(
 
 // Retention: manual versions stay. Automatic versions are thinned to one per
 // page and day after a week and removed after the retention period
-// (FLOWPLAN_SNAPSHOT_RETENTION_DAYS, default 180, 0 keeps everything).
+// (UNPAUSE_SNAPSHOT_RETENTION_DAYS, default 180, 0 keeps everything).
 export async function retentionDays() {
   const stored = (await instanceSettings()).retentionDays;
   if (stored !== null) return stored;
-  const raw = process.env.FLOWPLAN_SNAPSHOT_RETENTION_DAYS;
+  const raw = process.env.UNPAUSE_SNAPSHOT_RETENTION_DAYS;
   const value = raw === undefined || raw === "" ? 180 : Number(raw);
   return Number.isFinite(value) && value >= 0 ? Math.floor(value) : 180;
 }
@@ -235,10 +235,10 @@ export async function pruneSnapshots(days?: number) {
   return removed;
 }
 const runtime = globalThis as typeof globalThis & {
-  flowplanRetentionTimer?: ReturnType<typeof setInterval>;
+  unpauseRetentionTimer?: ReturnType<typeof setInterval>;
 };
 export async function startRetentionWorker() {
-  if (runtime.flowplanRetentionTimer) return;
+  if (runtime.unpauseRetentionTimer) return;
   const tick = () => leaderDuty("retention", async () => {
     // Cluster mode: the leader only (lib/cluster/leader.ts).
     if (await workersPaused()) return;
@@ -256,7 +256,7 @@ export async function startRetentionWorker() {
       console.error("Snapshot retention failed", error);
     }
   });
-  runtime.flowplanRetentionTimer = setInterval(tick, 6 * 3600 * 1000);
-  runtime.flowplanRetentionTimer.unref();
+  runtime.unpauseRetentionTimer = setInterval(tick, 6 * 3600 * 1000);
+  runtime.unpauseRetentionTimer.unref();
   await tick();
 }

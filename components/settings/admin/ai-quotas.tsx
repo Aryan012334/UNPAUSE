@@ -1,8 +1,8 @@
-"use client";
-// Administration → KI → Kontingente (#382, lib/ai/quota.ts): the unit
+﻿"use client";
+// Administration â†’ KI â†’ Kontingente (#382, lib/ai/quota.ts): the unit
 // (tokens or, with prices, cost), the calendar of the periods, the warning
 // threshold and workflows; the limits per level (the whole instance, the
-// default per person, roles, workspace groups, single accounts – each per
+// default per person, roles, workspace groups, single accounts â€“ each per
 // day, week, month and year, or exempt); and the usage of a period per
 // person, group and model with each person's limit.
 import { useCallback, useEffect, useId, useMemo, useState } from "react";
@@ -27,7 +27,7 @@ type Person = AdminQuotaView["people"][number];
 
 const PERIODS = PERIOD_NAMES;
 const ROLES = ROLE_NAMES;
-// i18n-table: 1 – [German, English] pairs
+// i18n-table: 1 â€“ [German, English] pairs
 const SOURCES: Record<string, readonly [string, string]> = {
   user: ["eigene Grenze", "own limit"],
   group: ["Gruppe oder Rolle", "group or role"],
@@ -71,12 +71,12 @@ export function AiQuotasSection() {
     return (
       <SettingGroup id="quotas" title={t("Kontingente", "Quotas")}>
         <p className="settings-loading" role="status">
-          {t("Wird geladen …", "Loading …")}
+          {t("Wird geladen â€¦", "Loading â€¦")}
         </p>
       </SettingGroup>
     );
   const amount = (n: number | null) =>
-    n === null ? "–" : view.settings.unit === "cost" ? n.toLocaleString(LOCALE_TAG, { style: "currency", currency: view.currency, maximumFractionDigits: 2 }) : n.toLocaleString(LOCALE_TAG, { maximumFractionDigits: 0 });
+    n === null ? "â€“" : view.settings.unit === "cost" ? n.toLocaleString(LOCALE_TAG, { style: "currency", currency: view.currency, maximumFractionDigits: 2 }) : n.toLocaleString(LOCALE_TAG, { maximumFractionDigits: 0 });
   return (
     <>
       <QuotaSettings view={view} save={save} status={status} />
@@ -85,7 +85,7 @@ export function AiQuotasSection() {
         id="quota-usage"
         title={t("Nutzung und Grenzen", "Usage and limits")}
         description={t(
-          `Verbrauch über den Anbieter der Instanz in diesem Zeitraum (ab ${view.start}). Eigene Anbieter und die KI auf dem Gerät zählen nicht.`,
+          `Verbrauch Ã¼ber den Anbieter der Instanz in diesem Zeitraum (ab ${view.start}). Eigene Anbieter und die KI auf dem GerÃ¤t zÃ¤hlen nicht.`,
           `Usage through the instance's provider in this period (since ${view.start}). Own providers and on-device AI do not count.`,
         )}
         actions={
@@ -107,10 +107,10 @@ export function AiQuotasSection() {
             : t(`Ganze Instanz: ${amount(view.instance.used)} (ohne Obergrenze)`, `Whole instance: ${amount(view.instance.used)} (no ceiling)`)}
           {view.workflows.tokens > 0 && (
             <small className="muted">
-              {" · "}
+              {" Â· "}
               {view.settings.workflowsCountInstance
                 ? t(`davon Workflows ${view.workflows.tokens.toLocaleString(LOCALE_TAG)} Tokens`, `workflows ${view.workflows.tokens.toLocaleString(LOCALE_TAG)} tokens of it`)
-                : t(`Workflows ${view.workflows.tokens.toLocaleString(LOCALE_TAG)} Tokens (zählen nicht)`, `workflows ${view.workflows.tokens.toLocaleString(LOCALE_TAG)} tokens (not counted)`)}
+                : t(`Workflows ${view.workflows.tokens.toLocaleString(LOCALE_TAG)} Tokens (zÃ¤hlen nicht)`, `workflows ${view.workflows.tokens.toLocaleString(LOCALE_TAG)} tokens (not counted)`)}
             </small>
           )}
         </p>
@@ -158,12 +158,12 @@ export function AiQuotasSection() {
                 render: (m) => (
                   <span>
                     {m.model || t("Unbekannt", "Unknown")}
-                    {view.priced && !m.priced && <small className="muted"> · {t("kein Preis", "no price")}</small>}
+                    {view.priced && !m.priced && <small className="muted"> Â· {t("kein Preis", "no price")}</small>}
                   </span>
                 ),
               },
               { key: "tokens", header: t("Tokens", "Tokens"), align: "end", render: (m) => m.tokens.toLocaleString(LOCALE_TAG) },
-              { key: "cost", header: t("Kosten (geschätzt)", "Cost (estimated)"), align: "end", render: (m) => (m.cost === null ? "–" : m.cost.toLocaleString(LOCALE_TAG, { style: "currency", currency: view.currency, maximumFractionDigits: 2 })) },
+              { key: "cost", header: t("Kosten (geschÃ¤tzt)", "Cost (estimated)"), align: "end", render: (m) => (m.cost === null ? "â€“" : m.cost.toLocaleString(LOCALE_TAG, { style: "currency", currency: view.currency, maximumFractionDigits: 2 })) },
             ]}
           />
         </div>
@@ -183,15 +183,15 @@ function QuotaSettings({ view, save, status }: { view: AdminQuotaView; save: (pa
       id="quotas"
       title={t("Kontingente", "Quotas")}
       description={t(
-        "Grenzen für KI über den Anbieter der Instanz – je Kalendertag, -woche, -monat und -jahr. Eine Anfrage, die eine Grenze überschreiten würde, wird vorher abgelehnt; eigene Anbieter und die KI auf dem Gerät gehen weiter.",
-        "Limits for AI through the instance's provider – per calendar day, week, month and year. A request that would cross a limit is refused before it is sent; own providers and on-device AI keep working.",
+        "Grenzen fÃ¼r KI Ã¼ber den Anbieter der Instanz â€“ je Kalendertag, -woche, -monat und -jahr. Eine Anfrage, die eine Grenze Ã¼berschreiten wÃ¼rde, wird vorher abgelehnt; eigene Anbieter und die KI auf dem GerÃ¤t gehen weiter.",
+        "Limits for AI through the instance's provider â€“ per calendar day, week, month and year. A request that would cross a limit is refused before it is sent; own providers and on-device AI keep working.",
       )}
       actions={<SaveState status={status} />}
     >
       <SettingRow
         id={ids.unit}
         label={t("Einheit", "Unit")}
-        description={view.priced ? t("Kosten rechnet Flowplan aus den Preisen je Modell oben.", "Flowplan computes cost from the prices per model above.") : t("Kosten gibt es, sobald oben Preise je Modell eingetragen sind.", "Cost becomes available once prices per model are entered above.")}
+        description={view.priced ? t("Kosten rechnet UNPAUSE aus den Preisen je Modell oben.", "UNPAUSE computes cost from the prices per model above.") : t("Kosten gibt es, sobald oben Preise je Modell eingetragen sind.", "Cost becomes available once prices per model are entered above.")}
       >
         <Select
           id={ids.unit}
@@ -244,15 +244,15 @@ function QuotaSettings({ view, save, status }: { view: AdminQuotaView; save: (pa
       <SettingRow
         id={ids.warn}
         label={t("Hinweis ab", "Note from")}
-        description={t("Ab diesem Anteil sehen Personen einen Hinweis in den KI-Fenstern; für die ganze Instanz bekommen Administratoren eine Benachrichtigung (und beim Erreichen der Grenze).", "From this share people see a note in the AI panels; for the whole instance administrators get a notification (and when the limit is reached).")}
+        description={t("Ab diesem Anteil sehen Personen einen Hinweis in den KI-Fenstern; fÃ¼r die ganze Instanz bekommen Administratoren eine Benachrichtigung (und beim Erreichen der Grenze).", "From this share people see a note in the AI panels; for the whole instance administrators get a notification (and when the limit is reached).")}
       >
         <NumberInput id={ids.warn} value={view.settings.warnAt} min={1} max={99} unit="%" onCommit={(v) => v !== null && save({ settings: { warnAt: v } })} />
       </SettingRow>
       <SettingRow
-        label={t("Workflows zählen zur Instanzgrenze", "Workflows count towards the instance ceiling")}
-        description={t("Nie zur Person, als die ein Workflow läuft; jeder Workflow behält sein eigenes Tagesbudget.", "Never towards the person a workflow runs as; every workflow keeps its own daily budget.")}
+        label={t("Workflows zÃ¤hlen zur Instanzgrenze", "Workflows count towards the instance ceiling")}
+        description={t("Nie zur Person, als die ein Workflow lÃ¤uft; jeder Workflow behÃ¤lt sein eigenes Tagesbudget.", "Never towards the person a workflow runs as; every workflow keeps its own daily budget.")}
       >
-        <Switch checked={view.settings.workflowsCountInstance} label={t("Workflows zählen zur Instanzgrenze", "Workflows count towards the instance ceiling")} onChange={(on) => save({ settings: { workflowsCountInstance: on } })} />
+        <Switch checked={view.settings.workflowsCountInstance} label={t("Workflows zÃ¤hlen zur Instanzgrenze", "Workflows count towards the instance ceiling")} onChange={(on) => save({ settings: { workflowsCountInstance: on } })} />
       </SettingRow>
     </SettingGroup>
   );
@@ -267,11 +267,11 @@ function QuotaLimitsTable({ view, save, saveRule }: { view: AdminQuotaView; save
   const unit = view.settings.unit;
   const groupName = (id: string) => {
     const g = view.groups.find((x) => x.id === id);
-    return g ? groupLabel(g, t) : t("Gelöschte Gruppe", "Deleted group");
+    return g ? groupLabel(g, t) : t("GelÃ¶schte Gruppe", "Deleted group");
   };
   const personName = (id: string) => {
     const p = view.people.find((x) => x.id === id);
-    return p ? `${p.name || p.email}${p.email && p.name ? ` (${p.email})` : ""}` : t("Gelöschtes Konto", "Deleted account");
+    return p ? `${p.name || p.email}${p.email && p.name ? ` (${p.email})` : ""}` : t("GelÃ¶schtes Konto", "Deleted account");
   };
   const name = (r: Pick<QuotaRule, "scope" | "target">) =>
     r.scope === "instance"
@@ -314,8 +314,8 @@ function QuotaLimitsTable({ view, save, saveRule }: { view: AdminQuotaView; save
       id="quota-limits"
       title={t("Grenzen", "Limits")}
       description={t(
-        "Leer heißt: keine Grenze für diesen Zeitraum. Für eine Person gilt ihre eigene Grenze, sonst die höchste ihrer Gruppen und Rollen, sonst der Standard; die Grenze der ganzen Instanz gilt immer zusätzlich. „Ausgenommen“ hebt die persönlichen Grenzen auf. „Danach“: ist die Grenze erreicht, ist KI aus – oder es geht mit einem anderen Modell weiter (gezählt; mit „höchstens“ bis zu einer eigenen Grenze, danach ist KI aus bis zum Neubeginn; die Grenze der Instanz gilt weiter).",
-        "Empty means: no limit for that period. A person gets their own limit, else the highest of their groups and roles, else the default; the whole instance's ceiling always applies on top. “Exempt” lifts the personal limits. “Afterwards”: once the limit is reached, AI is off – or goes on with another model (counted; with “at most” up to a limit of its own, then AI is off until the period resets; the instance's ceiling still applies).",
+        "Leer heiÃŸt: keine Grenze fÃ¼r diesen Zeitraum. FÃ¼r eine Person gilt ihre eigene Grenze, sonst die hÃ¶chste ihrer Gruppen und Rollen, sonst der Standard; die Grenze der ganzen Instanz gilt immer zusÃ¤tzlich. â€žAusgenommenâ€œ hebt die persÃ¶nlichen Grenzen auf. â€žDanachâ€œ: ist die Grenze erreicht, ist KI aus â€“ oder es geht mit einem anderen Modell weiter (gezÃ¤hlt; mit â€žhÃ¶chstensâ€œ bis zu einer eigenen Grenze, danach ist KI aus bis zum Neubeginn; die Grenze der Instanz gilt weiter).",
+        "Empty means: no limit for that period. A person gets their own limit, else the highest of their groups and roles, else the default; the whole instance's ceiling always applies on top. â€œExemptâ€ lifts the personal limits. â€œAfterwardsâ€: once the limit is reached, AI is off â€“ or goes on with another model (counted; with â€œat mostâ€ up to a limit of its own, then AI is off until the period resets; the instance's ceiling still applies).",
       )}
       actions={<a href="#settings/instance/limits/limits-file">{t("Export / Import der Tarife", "Export / import of the plans")}</a>}
     >
@@ -327,7 +327,7 @@ function QuotaLimitsTable({ view, save, saveRule }: { view: AdminQuotaView; save
           columns={[
             {
               key: "name",
-              header: t("Für", "For"),
+              header: t("FÃ¼r", "For"),
               primary: true,
               render: (r) =>
                 r.scope === "group" && isDirectoryKey(r.target) ? (
@@ -344,7 +344,7 @@ function QuotaLimitsTable({ view, save, saveRule }: { view: AdminQuotaView; save
               header: unit === "cost" ? t(`${PERIODS[p][0]} (${view.currency})`, `${PERIODS[p][1]} (${view.currency})`) : t(`${PERIODS[p][0]} (Tokens)`, `${PERIODS[p][1]} (tokens)`),
               render: (r: LimitRow) =>
                 r.exempt ? (
-                  <span className="muted">–</span>
+                  <span className="muted">â€“</span>
                 ) : (
                   <LimitInput value={r.limits[p]} unit={unit} placeholder={r.inherit ? t("geerbt", "inherited") : undefined} label={`${name(r)}: ${t(PERIODS[p][0], PERIODS[p][1])}`} onCommit={(v) => setLimit(r, p, v)} />
                 ),
@@ -359,7 +359,7 @@ function QuotaLimitsTable({ view, save, saveRule }: { view: AdminQuotaView; save
               header: t("Danach", "Afterwards"),
               render: (r) =>
                 r.scope === "instance" || r.exempt || !view.model.provider ? (
-                  <span className="muted">–</span>
+                  <span className="muted">â€“</span>
                 ) : (
                   <span className="ai-quota-after-cell">
                     <AfterSelect
@@ -387,7 +387,7 @@ function QuotaLimitsTable({ view, save, saveRule }: { view: AdminQuotaView; save
               header: "",
               render: (r) =>
                 r.scope === "instance" || r.scope === "default" ? null : (
-                  <button type="button" className="icon-button" aria-label={t(`Grenze für ${name(r)} entfernen`, `Remove the limit for ${name(r)}`)} onClick={() => (modelOf(r) ? saveRule(r.scope, r.target, { quota: null, model: null }) : commit(rows.filter((x) => key(x) !== key(r))))}>
+                  <button type="button" className="icon-button" aria-label={t(`Grenze fÃ¼r ${name(r)} entfernen`, `Remove the limit for ${name(r)}`)} onClick={() => (modelOf(r) ? saveRule(r.scope, r.target, { quota: null, model: null }) : commit(rows.filter((x) => key(x) !== key(r))))}>
                     <Trash size={16} />
                   </button>
                 ),
@@ -397,15 +397,15 @@ function QuotaLimitsTable({ view, save, saveRule }: { view: AdminQuotaView; save
       </div>
       <p className="ai-quota-model-note muted">
         {t(
-          `Modell: Eine Person nutzt ihr eigenes Modell, sonst das leistungsfähigste ihrer Gruppen und Rollen (das teuerste laut Preisliste), sonst den Standard der Instanz (${view.model.provider?.model || "–"}). „Bis … – frei wählbar“ erlaubt auch die kleineren Modelle der Instanz: Wer mehr als ein Modell darf, wählt selbst im KI-Fenster (Standard: das leistungsfähigste; Workflows nutzen immer den Standard). Nur für den Anbieter der Instanz; eigene Anbieter und die KI auf dem Gerät wählen selbst.`,
-          `Model: a person uses their own model, else the most capable of their groups and roles (the most expensive by the price list), else the instance default (${view.model.provider?.model || "–"}). “Up to … – your choice” also allows the instance's smaller models: whoever may use more than one model picks it in the AI panel (default: the most capable; workflows always use the default). Only for the instance's provider; own providers and on-device AI choose their own.`,
+          `Modell: Eine Person nutzt ihr eigenes Modell, sonst das leistungsfÃ¤higste ihrer Gruppen und Rollen (das teuerste laut Preisliste), sonst den Standard der Instanz (${view.model.provider?.model || "â€“"}). â€žBis â€¦ â€“ frei wÃ¤hlbarâ€œ erlaubt auch die kleineren Modelle der Instanz: Wer mehr als ein Modell darf, wÃ¤hlt selbst im KI-Fenster (Standard: das leistungsfÃ¤higste; Workflows nutzen immer den Standard). Nur fÃ¼r den Anbieter der Instanz; eigene Anbieter und die KI auf dem GerÃ¤t wÃ¤hlen selbst.`,
+          `Model: a person uses their own model, else the most capable of their groups and roles (the most expensive by the price list), else the instance default (${view.model.provider?.model || "â€“"}). â€œUp to â€¦ â€“ your choiceâ€ also allows the instance's smaller models: whoever may use more than one model picks it in the AI panel (default: the most capable; workflows always use the default). Only for the instance's provider; own providers and on-device AI choose their own.`,
         )}
       </p>
       <SettingRow
         id={groupId}
-        label={t("Gruppe oder Rolle hinzufügen", "Add a group or role")}
+        label={t("Gruppe oder Rolle hinzufÃ¼gen", "Add a group or role")}
         description={t(
-          "Gruppen der Arbeitsbereiche (auch über die SSO-Zuordnungen gefüllt) und Verzeichnisgruppen aus SCIM, LDAP und SSO direkt.",
+          "Gruppen der Arbeitsbereiche (auch Ã¼ber die SSO-Zuordnungen gefÃ¼llt) und Verzeichnisgruppen aus SCIM, LDAP und SSO direkt.",
           "Workspace groups (also filled through the SSO mappings) and directory groups from SCIM, LDAP and SSO directly.",
         )}
       >
@@ -420,7 +420,7 @@ function QuotaLimitsTable({ view, save, saveRule }: { view: AdminQuotaView; save
             if (scope === "role" || scope === "group") add(scope, target);
           }}
         >
-          <option value="">{t("Auswählen …", "Choose …")}</option>
+          <option value="">{t("AuswÃ¤hlen â€¦", "Choose â€¦")}</option>
           {Object.keys(ROLES)
             .filter((r) => !free.has(`role|${r}`))
             .map((r) => (
@@ -432,9 +432,9 @@ function QuotaLimitsTable({ view, save, saveRule }: { view: AdminQuotaView; save
         </Select>
       </SettingRow>
       <DirectoryGroupInput taken={new Set([...free].filter((k) => k.startsWith("group|")).map((k) => k.slice(6)))} onAdd={(key) => add("group", key)} />
-      <SettingRow id={personId} label={t("Person hinzufügen", "Add a person")} description={t("Mehr, weniger oder ausgenommen – für einzelne Konten.", "More, less or exempt – for single accounts.")}>
+      <SettingRow id={personId} label={t("Person hinzufÃ¼gen", "Add a person")} description={t("Mehr, weniger oder ausgenommen â€“ fÃ¼r einzelne Konten.", "More, less or exempt â€“ for single accounts.")}>
         <Select id={personId} value="" onChange={(e) => add("user", e.target.value)}>
-          <option value="">{t("Auswählen …", "Choose …")}</option>
+          <option value="">{t("AuswÃ¤hlen â€¦", "Choose â€¦")}</option>
           {view.people
             .filter((p) => !free.has(`user|${p.id}`))
             .map((p) => (
@@ -479,10 +479,10 @@ function PeopleTable({ view, amount }: { view: AdminQuotaView; amount: (n: numbe
           columns={[
             { key: "name", header: t("Person", "Person"), primary: true, render: (p) => p.name || p.email },
             { key: "used", header: t("Verbraucht", "Used||quota"), align: "end", render: (p) => amount(p.used) },
-            { key: "limit", header: t("Grenze", "Limit"), align: "end", render: (p) => (p.exempt ? t("ausgenommen", "exempt") : p.limit === null ? "–" : amount(p.limit)) },
-            { key: "left", header: t("Übrig", "Left||remaining"), align: "end", render: (p) => (p.exempt || p.limit === null ? "–" : amount(Math.max(0, p.limit - p.used))) },
-            { key: "source", header: t("Woher", "From"), hideOnPhone: true, render: (p) => (p.after ? `${sourceLabel(p, t)} · ${t(`danach ${p.after}`, `then ${p.after}`)}` : sourceLabel(p, t)) },
-            { key: "model", header: t("Modell", "Model"), hideOnPhone: true, render: (p) => (p.model ? <span title={p.model.allowed ? `${modelSource(p.model, t)} · ${choiceText(p.model, t)}` : modelSource(p.model, t)}>{p.model.allowed ? upToLabel(p.model.allowed[0], t) : p.model.model}</span> : "–") },
+            { key: "limit", header: t("Grenze", "Limit"), align: "end", render: (p) => (p.exempt ? t("ausgenommen", "exempt") : p.limit === null ? "â€“" : amount(p.limit)) },
+            { key: "left", header: t("Ãœbrig", "Left||remaining"), align: "end", render: (p) => (p.exempt || p.limit === null ? "â€“" : amount(Math.max(0, p.limit - p.used))) },
+            { key: "source", header: t("Woher", "From"), hideOnPhone: true, render: (p) => (p.after ? `${sourceLabel(p, t)} Â· ${t(`danach ${p.after}`, `then ${p.after}`)}` : sourceLabel(p, t)) },
+            { key: "model", header: t("Modell", "Model"), hideOnPhone: true, render: (p) => (p.model ? <span title={p.model.allowed ? `${modelSource(p.model, t)} Â· ${choiceText(p.model, t)}` : modelSource(p.model, t)}>{p.model.allowed ? upToLabel(p.model.allowed[0], t) : p.model.model}</span> : "â€“") },
           ]}
         />
       </div>
@@ -496,15 +496,15 @@ const sourceLabel = (p: Person, t: T) => {
 
 // The model of a row of the limits table: the instance's default for the
 // instance and the default per person, a choice for roles, groups and people.
-// "Bis Opus – frei wählbar" (#538): groups and roles may also allow the
+// "Bis Opus â€“ frei wÃ¤hlbar" (#538): groups and roles may also allow the
 // instance's smaller models (view.model.ranges: what each model allows),
 // with the default below: the smallest (what a new choice starts with) or
 // the most capable.
 function ModelCell({ view, rule, label, own, onChange }: { view: AdminQuotaView; rule: QuotaRule; label: string; own?: AdminQuotaView["model"]["rules"][number]; onChange: (model: string | null, choice?: boolean, defaultModel?: ModelDefault) => void }) {
   const t = useT();
   const fallback = view.model.provider?.model || "";
-  if (rule.scope === "instance") return <span className="muted">–</span>;
-  if (rule.scope === "default" || !view.model.provider) return <span className="muted">{fallback || "–"}</span>;
+  if (rule.scope === "instance") return <span className="muted">â€“</span>;
+  if (rule.scope === "default" || !view.model.provider) return <span className="muted">{fallback || "â€“"}</span>;
   const value = !own ? "inherit" : own.model === "" ? "default" : `${own.choice ? "c" : "m"}:${own.model}`;
   const options = [...new Set([...view.model.options, ...(own?.model ? [own.model] : [])])].filter((m) => m !== fallback || own?.model === m);
   const ranges = view.model.ranges;
@@ -512,7 +512,7 @@ function ModelCell({ view, rule, label, own, onChange }: { view: AdminQuotaView;
   const select = (
     <Select
       className="ai-quota-model"
-      aria-label={t(`Modell für ${label}`, `Model for ${label}`)}
+      aria-label={t(`Modell fÃ¼r ${label}`, `Model for ${label}`)}
       value={value}
       onChange={(e) => {
         const v = e.target.value;
@@ -530,12 +530,12 @@ function ModelCell({ view, rule, label, own, onChange }: { view: AdminQuotaView;
       )}
       {options.map((m) => (
         <option key={m} value={`m:${m}`}>
-          {own?.model === m && !own.choice && !own.active ? t(`${m} (anderer Anbieter – gilt nicht)`, `${m} (other provider – does not apply)`) : m}
+          {own?.model === m && !own.choice && !own.active ? t(`${m} (anderer Anbieter â€“ gilt nicht)`, `${m} (other provider â€“ does not apply)`) : m}
         </option>
       ))}
       {choices.map((m) => (
         <option key={`c:${m}`} value={`c:${m}`} title={(ranges[m] || [m]).join(", ")}>
-          {own?.model === m && own.choice && !own.active ? t(`${upToLabel(m, t)} (anderer Anbieter – gilt nicht)`, `${upToLabel(m, t)} (other provider – does not apply)`) : upToLabel(m, t)}
+          {own?.model === m && own.choice && !own.active ? t(`${upToLabel(m, t)} (anderer Anbieter â€“ gilt nicht)`, `${upToLabel(m, t)} (other provider â€“ does not apply)`) : upToLabel(m, t)}
         </option>
       ))}
     </Select>
@@ -544,7 +544,7 @@ function ModelCell({ view, rule, label, own, onChange }: { view: AdminQuotaView;
   return (
     <span className="ai-quota-model-cell">
       {select}
-      <DefaultModelSelect className="ai-quota-model" label={t(`Standardmodell für ${label}`, `Default model for ${label}`)} value={own.defaultModel ?? "largest"} onChange={(d) => onChange(own.model, true, d)} />
+      <DefaultModelSelect className="ai-quota-model" label={t(`Standardmodell fÃ¼r ${label}`, `Default model for ${label}`)} value={own.defaultModel ?? "largest"} onChange={(d) => onChange(own.model, true, d)} />
     </span>
   );
 }

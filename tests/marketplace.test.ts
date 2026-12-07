@@ -1,4 +1,4 @@
-// The Flowplan Marketplace on the server (lib/marketplace-package.ts,
+// The Unpause Marketplace on the server (lib/marketplace-package.ts,
 // lib/marketplace-config.ts, lib/marketplace-handover.ts): packages of every
 // kind are built permission-checked and read back, imports go through each
 // kind's own import, malicious packages are refused, the hand-over messages
@@ -10,8 +10,8 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { createHash } from "node:crypto";
 import { crc32, deflateRawSync } from "node:zlib";
-process.env.FLOWPLAN_DATA_DIR = mkdtempSync(join(tmpdir(), "flowplan-marketplace-"));
-delete process.env.FLOWPLAN_MARKETPLACE_URL;
+process.env.UNPAUSE_DATA_DIR = mkdtempSync(join(tmpdir(), "unpause-marketplace-"));
+delete process.env.UNPAUSE_MARKETPLACE_URL;
 const setup = await import("./helpers/workflow-setup");
 const { owner, editor, viewer, guest, wid, space, node, chain, workflow, user, act } = setup;
 const { one, all, run } = await import("../lib/db");
@@ -77,13 +77,13 @@ function rawZip(entries: { name: string; data: Buffer; deflate?: boolean }[]) {
   return Buffer.concat([...locals, dir, end]);
 }
 const manifestOf = (kind: string, payload: string, extra: Record<string, unknown> = {}) =>
-  Buffer.from(JSON.stringify({ format: "flowplan-marketplace-1", kind, title: "Böse", summary: { de: "x" }, category: "other", tags: [], minVersion: "0.9.4", language: "de", payload, ...extra }));
+  Buffer.from(JSON.stringify({ format: "unpause-marketplace-1", kind, title: "Böse", summary: { de: "x" }, category: "other", tags: [], minVersion: "0.9.4", language: "de", payload, ...extra }));
 
 /* ---------- Configuration ---------- */
 
-test("FLOWPLAN_MARKETPLACE_URL: default, own address, off, unusable", () => {
-  assert.equal(cfg.marketplaceOrigin(undefined), "https://marketplace.flowplan.org");
-  assert.equal(cfg.marketplaceOrigin(""), "https://marketplace.flowplan.org");
+test("UNPAUSE_MARKETPLACE_URL: default, own address, off, unusable", () => {
+  assert.equal(cfg.marketplaceOrigin(undefined), "https://github.com/Aryan012334/UNPAUSE");
+  assert.equal(cfg.marketplaceOrigin(""), "https://github.com/Aryan012334/UNPAUSE");
   assert.equal(cfg.marketplaceOrigin("https://market.example.org/some/path"), "https://market.example.org");
   assert.equal(cfg.marketplaceOrigin("http://localhost:3402"), "http://localhost:3402");
   for (const off of ["off", "OFF", "false", "0", "none"]) assert.equal(cfg.marketplaceOrigin(off), null, off);
@@ -93,8 +93,8 @@ test("FLOWPLAN_MARKETPLACE_URL: default, own address, off, unusable", () => {
   assert.equal(cfg.packageMinVersion(""), "0.9.4");
 });
 
-test("the admin switch and FLOWPLAN_MARKETPLACE_URL=off switch everything off", async () => {
-  assert.equal((await bootstrap(owner, wid)).instance?.marketplace?.origin, "https://marketplace.flowplan.org");
+test("the admin switch and UNPAUSE_MARKETPLACE_URL=off switch everything off", async () => {
+  assert.equal((await bootstrap(owner, wid)).instance?.marketplace?.origin, "https://github.com/Aryan012334/UNPAUSE");
   await saveInstanceSettings({ marketplace: false });
   try {
     assert.equal((await bootstrap(owner, wid)).instance?.marketplace, null, "no buttons");
@@ -103,11 +103,11 @@ test("the admin switch and FLOWPLAN_MARKETPLACE_URL=off switch everything off", 
   } finally {
     await saveInstanceSettings({ marketplace: true });
   }
-  process.env.FLOWPLAN_MARKETPLACE_URL = "off";
+  process.env.UNPAUSE_MARKETPLACE_URL = "off";
   try {
     assert.equal(await cfg.marketplaceConfig(), null);
   } finally {
-    delete process.env.FLOWPLAN_MARKETPLACE_URL;
+    delete process.env.UNPAUSE_MARKETPLACE_URL;
   }
   assert.ok(await cfg.marketplaceConfig());
 });
@@ -122,7 +122,7 @@ test("no Cross-Origin-Opener-Policy on the pages: window.opener must survive", (
 
 test("receiver: only the configured origin and the opener, a valid message and a matching checksum", async () => {
   const opener = {};
-  const origin = "https://marketplace.flowplan.org";
+  const origin = "https://github.com/Aryan012334/UNPAUSE";
   assert.equal(hand.trustedSource({ origin, source: opener, data: null }, origin, opener), true);
   assert.equal(hand.trustedSource({ origin: "https://evil.example", source: opener, data: null }, origin, opener), false, "another origin");
   assert.equal(hand.trustedSource({ origin, source: {}, data: null }, origin, opener), false, "another window");
@@ -130,7 +130,7 @@ test("receiver: only the configured origin and the opener, a valid message and a
   assert.equal(hand.trustedSource({ origin, source: null, data: null }, origin, null), false, "no opener");
   const bytes = new TextEncoder().encode("package").buffer as ArrayBuffer;
   const sha256 = createHash("sha256").update(Buffer.from(bytes)).digest("hex");
-  const good = { type: "flowplan-marketplace-template", id: "t1", version: 2, bytes, sha256, title: "Retro", url: "javascript:alert(1)" };
+  const good = { type: "unpause-marketplace-template", id: "t1", version: 2, bytes, sha256, title: "Retro", url: "javascript:alert(1)" };
   const parsed = hand.parseTemplateMessage(good);
   assert.ok(parsed);
   assert.equal(parsed.url, undefined, "only http(s) links");
@@ -149,26 +149,26 @@ test("receiver: only the configured origin and the opener, a valid message and a
     { ...good, version: 1.5 },
   ])
     assert.equal(hand.parseTemplateMessage(bad), null, JSON.stringify(bad && typeof bad === "object" ? { ...bad, bytes: undefined } : bad));
-  assert.deepEqual(hand.instanceReady("0.9.4"), { type: "flowplan-instance-ready", version: "0.9.4" });
-  assert.equal(hand.isSubmitReady({ type: "flowplan-marketplace-ready" }), true);
-  assert.equal(hand.isSubmitReady({ type: "flowplan-marketplace-package" }), false);
+  assert.deepEqual(hand.instanceReady("0.9.4"), { type: "unpause-instance-ready", version: "0.9.4" });
+  assert.equal(hand.isSubmitReady({ type: "unpause-marketplace-ready" }), true);
+  assert.equal(hand.isSubmitReady({ type: "unpause-marketplace-package" }), false);
   assert.equal(hand.isImportHash("#marketplace-import"), true);
   assert.equal(hand.isImportHash("#marketplace-importer"), false);
   assert.equal(hand.submitAddress("https://m.example"), "https://m.example/submit?handover=1");
   assert.equal(hand.uploadAddress("https://m.example"), "https://m.example/submit", "the file way: no hand-over, no warning about a lost window");
   assert.equal(hand.uploadAddress("https://m.example", "https://f.example"), "https://m.example/submit#from=https%3A%2F%2Ff.example");
   assert.ok(hand.READY_MS >= 5000 && hand.READY_MS <= 10_000);
-  assert.equal(hand.packageFileName('Team / "Retro"'), "Team - -Retro-.flowplan-template");
+  assert.equal(hand.packageFileName('Team / "Retro"'), "Team - -Retro-.unpause-template");
 });
 
 /* ---------- Round trips per kind ---------- */
 
 async function roundTrip(kind: string, id: string | null, as = owner) {
   const built = await pkgs.buildPackage(as, { kind: kind as never, workspaceId: wid, id }, meta(`Paket ${kind}`), [PNG]);
-  assert.ok(built.name.endsWith(".flowplan-template"));
+  assert.ok(built.name.endsWith(".unpause-template"));
   const entries = await readZip(built.bytes, { foreign: true });
   const manifest = JSON.parse(entries.get("template.json")!.toString());
-  assert.equal(manifest.format, "flowplan-marketplace-1");
+  assert.equal(manifest.format, "unpause-marketplace-1");
   assert.equal(manifest.kind, kind);
   assert.equal(manifest.minVersion, "0.9.4");
   assert.ok(entries.has("preview/1.png"));
@@ -180,25 +180,25 @@ async function roundTrip(kind: string, id: string | null, as = owner) {
 }
 
 test("marketplace links carry #from=<this instance> and respect the switch", async () => {
-  const config = { origin: "https://marketplace.flowplan.org", version: "1.0.0" };
-  const here = "https://flowplan.example.org:8443";
-  assert.equal(hand.browseAddress(config, here), "https://marketplace.flowplan.org/#from=https%3A%2F%2Fflowplan.example.org%3A8443");
-  assert.equal(hand.browseAddress(config, here, "/t/weekly"), "https://marketplace.flowplan.org/t/weekly#from=https%3A%2F%2Fflowplan.example.org%3A8443");
-  assert.equal(hand.browseAddress(config, null), "https://marketplace.flowplan.org/", "while rendering on the server: no fragment");
+  const config = { origin: "https://github.com/Aryan012334/UNPAUSE", version: "1.0.0" };
+  const here = "https://unpause.example.org:8443";
+  assert.equal(hand.browseAddress(config, here), "https://github.com/Aryan012334/UNPAUSE");
+  assert.equal(hand.browseAddress(config, here, "/t/weekly"), "https://github.com/Aryan012334/UNPAUSE");
+  assert.equal(hand.browseAddress(config, null), "https://github.com/Aryan012334/UNPAUSE", "while rendering on the server: no fragment");
   assert.equal(hand.browseAddress(null, here), null, "off: no link");
   assert.equal(hand.browseAddress(undefined, here), null);
-  assert.equal(hand.submitAddress(config.origin, here), "https://marketplace.flowplan.org/submit?handover=1#from=https%3A%2F%2Fflowplan.example.org%3A8443");
-  assert.equal(hand.withFrom("https://m.example/#browse", here), "https://m.example/#browse&from=https%3A%2F%2Fflowplan.example.org%3A8443");
+  assert.equal(hand.submitAddress(config.origin, here), "https://github.com/Aryan012334/UNPAUSE");
+  assert.equal(hand.withFrom("https://m.example/#browse", here), "https://m.example/#browse&from=https%3A%2F%2Funpause.example.org%3A8443");
   // A template's url: the fragment only on the configured marketplace.
-  assert.equal(hand.marketplacePageAddress("https://marketplace.flowplan.org/t/weekly", config, here), "https://marketplace.flowplan.org/t/weekly#from=https%3A%2F%2Fflowplan.example.org%3A8443");
+  assert.equal(hand.marketplacePageAddress("https://github.com/Aryan012334/UNPAUSE", config, here), "https://github.com/Aryan012334/UNPAUSE");
   assert.equal(hand.marketplacePageAddress("https://elsewhere.example/t/weekly", config, here), "https://elsewhere.example/t/weekly");
   assert.equal(hand.marketplacePageAddress("not a url", config, here), "not a url");
-  // The switch: FLOWPLAN_MARKETPLACE_URL=off and the admin switch leave no config, so no link.
-  process.env.FLOWPLAN_MARKETPLACE_URL = "off";
+  // The switch: UNPAUSE_MARKETPLACE_URL=off and the admin switch leave no config, so no link.
+  process.env.UNPAUSE_MARKETPLACE_URL = "off";
   try {
     assert.equal(hand.browseAddress(await cfg.marketplaceConfig(), here), null);
   } finally {
-    delete process.env.FLOWPLAN_MARKETPLACE_URL;
+    delete process.env.UNPAUSE_MARKETPLACE_URL;
   }
   await saveInstanceSettings({ marketplace: false });
   try {
@@ -206,10 +206,10 @@ test("marketplace links carry #from=<this instance> and respect the switch", asy
   } finally {
     await saveInstanceSettings({ marketplace: true });
   }
-  assert.ok(hand.browseAddress(await cfg.marketplaceConfig(), here)?.startsWith("https://marketplace.flowplan.org/#from="));
+  assert.ok(hand.browseAddress(await cfg.marketplaceConfig(), here)?.startsWith("https://github.com/Aryan012334/UNPAUSE"));
 });
 
-test("document and database templates: flowplan-template-1 inside, imported into another workspace", async () => {
+test("document and database templates: unpause-template-1 inside, imported into another workspace", async () => {
   const page = (await act({ action: "page.create", workspaceId: wid, spaceId: space, title: "Protokoll" })).id;
   await run("UPDATE documents SET html=? WHERE page_id=?", "<h1>Agenda</h1><p>Punkte</p>", page);
   const doc = (await act({ action: "template.save", pageId: page, name: "Meeting-Protokoll" })).id;
@@ -239,12 +239,12 @@ test("workflows: the export without instance, people or secrets; imported as a p
   await assert.rejects(() => pkgs.buildPackage(viewer, { kind: "workflow", workspaceId: wid, id: pageId }, meta("x")), status(403));
   const { entries, parsed, preview } = await roundTrip("workflow", pageId, editor);
   const file = JSON.parse(entries.get("payload/workflow.json")!.toString());
-  assert.equal(file.format, "flowplan.workflow");
+  assert.equal(file.format, "unpause.workflow");
   assert.equal(file.source, undefined, "no instance address, no workspace");
   assert.ok(!JSON.stringify(file).includes(wid));
   // The viewer's meta: exactly the node types used, catalogue texts and symbols only.
   const metaFile = JSON.parse(entries.get("payload/workflow-meta.json")!.toString());
-  assert.equal(metaFile.format, "flowplan.workflow-meta");
+  assert.equal(metaFile.format, "unpause.workflow-meta");
   assert.deepEqual(Object.keys(metaFile.nodes), ["ai.summarize", "http.request", "trigger.manual"]);
   assert.deepEqual(metaFile.nodes["http.request"].name, { de: "HTTP-Anfrage", en: "HTTP request" });
   assert.equal(metaFile.nodes["http.request"].external, true);
@@ -280,7 +280,7 @@ test("whiteboard templates: a portable export (pictures uploaded here and record
   assert.deepEqual(draft.notes, [{ code: "images-dropped", count: 1 }]);
   const { entries, parsed, preview } = await roundTrip("whiteboard", saved.id);
   const file = JSON.parse(entries.get("payload/whiteboard.json")!.toString());
-  assert.equal(file.format, "flowplan.whiteboard-template");
+  assert.equal(file.format, "unpause.whiteboard-template");
   assert.equal(file.version, 1);
   assert.equal(file.items.length, 3);
   assert.ok(!JSON.stringify(file).includes(board), "no page ids of this workspace");
@@ -306,7 +306,7 @@ test("appearance: owners only, with the typefaces it uses; replaces the look whe
   for (const who of [editor, viewer, guest]) await assert.rejects(() => pkgs.buildPackage(who, { kind: "appearance", workspaceId: wid }, meta("x")), status(403), who.name);
   const { entries, parsed, preview } = await roundTrip("appearance", null);
   const file = JSON.parse(entries.get("payload/theme.json")!.toString());
-  assert.equal(file.format, "flowplan.workspace-look");
+  assert.equal(file.format, "unpause.workspace-look");
   assert.equal(file.theme.accent, "#2f6f5e");
   // The marketplace takes accent, background and typefaces only: the logo's
   // own colour (#591) stays in the workspace.
@@ -330,7 +330,7 @@ test("link rules: owners only; added to the rules of the target", async () => {
   for (const who of [editor, guest]) await assert.rejects(() => pkgs.buildPackage(who, { kind: "link-rules", workspaceId: wid }, meta("x")), status(403));
   const { entries, parsed, preview } = await roundTrip("link-rules", null);
   const file = JSON.parse(entries.get("payload/link-rules.json")!.toString());
-  assert.equal(file.format, "flowplan.link-rules");
+  assert.equal(file.format, "unpause.link-rules");
   assert.equal(file.rules[0].id, undefined, "no ids of this workspace");
   assert.equal(preview.creates.rules?.length, 1);
   const result = await pkgs.importPackage(other, parsed, { workspaceId: target });
@@ -373,7 +373,7 @@ test("titles: the English one is required, the German one optional; `title` is t
   let r = await manifestOf(meta("x", { titles: { de: " Wochenplan ", en: "Weekly plan" }, language: "de" }));
   assert.equal(r.manifest.title, "Wochenplan");
   assert.deepEqual(r.manifest.titles, { de: "Wochenplan", en: "Weekly plan" });
-  assert.equal(r.name, "Wochenplan.flowplan-template");
+  assert.equal(r.name, "Wochenplan.unpause-template");
   // English only: `titles` without de, `title` English – a `title` sent along is ignored.
   r = await manifestOf(meta("x", { titles: { de: "", en: "Weekly plan" }, title: "Alt", language: "de" }));
   assert.equal(r.manifest.title, "Weekly plan");
@@ -420,9 +420,9 @@ test("malicious packages are refused: zip bomb, traversal, oversized, wrong kind
   await refused(rawZip([{ name: "template.json", data: manifestOf("link-rules", "payload/link-rules.json", { pad: "x".repeat(70_000) }) }]), status(413), "template.json > 64 KB");
   // Wrong kind or format.
   await refused(rawZip([{ name: "template.json", data: manifestOf("plugin", "payload/x.json") }]), /Marketplace-Vorlage|ungültig/, "unknown kind");
-  await refused(rawZip([{ name: "template.json", data: Buffer.from(JSON.stringify({ format: "flowplan-template-1" })) }]), /Keine Marketplace-Vorlage/, "a plain template");
+  await refused(rawZip([{ name: "template.json", data: Buffer.from(JSON.stringify({ format: "unpause-template-1" })) }]), /Keine Marketplace-Vorlage/, "a plain template");
   await refused(rawZip([{ name: "template.json", data: manifestOf("workflow", "payload/link-rules.json") }, { name: "payload/link-rules.json", data: rules }]), /Workflow-Datei/, "rules declared as a workflow");
-  await refused(rawZip([{ name: "template.json", data: manifestOf("document", "payload/template.zip") }, { name: "payload/template.zip", data: rawZip([{ name: "template.json", data: Buffer.from(JSON.stringify({ format: "flowplan-template-1", kind: "database", name: "x", payload: "{}", files: [] })) }]) }]), /Art der Vorlage/, "database template declared as a document");
+  await refused(rawZip([{ name: "template.json", data: manifestOf("document", "payload/template.zip") }, { name: "payload/template.zip", data: rawZip([{ name: "template.json", data: Buffer.from(JSON.stringify({ format: "unpause-template-1", kind: "database", name: "x", payload: "{}", files: [] })) }]) }]), /Art der Vorlage/, "database template declared as a document");
   await refused(rawZip([{ name: "template.json", data: manifestOf("link-rules", "payload/link-rules.json") }]), /fehlt/, "payload missing");
   await refused(rawZip([{ name: "payload/link-rules.json", data: rules }]), /template\.json fehlt/, "no template.json");
   await refused(Buffer.from("not a zip at all"), status(400), "not a zip");
@@ -433,13 +433,13 @@ test("malicious packages are refused: zip bomb, traversal, oversized, wrong kind
   // Whiteboard items with script-like content are dropped by the item schema; only unsafe ones → empty.
   await refused(rawZip([{ name: "template.json", data: manifestOf("whiteboard", "payload/whiteboard.json") }, { name: "payload/whiteboard.json", data: Buffer.from(JSON.stringify({ items: [{ id: "x", type: "image", x: 0, y: 0, w: 1, h: 1, src: "javascript:alert(1)" }] })) }]), /leer/, "only unsafe items");
   // Unknown fields are fine (the marketplace adds license, author, marketplace).
-  const extras = await pkgs.readPackage(rawZip([{ name: "template.json", data: manifestOf("link-rules", "payload/link-rules.json", { license: "CC0-1.0", author: { name: "Ada", handle: "ada" }, marketplace: { id: "t1", slug: "x", version: 3, url: "https://marketplace.flowplan.org/t/x" }, future: { anything: true } }) }, { name: "payload/link-rules.json", data: rules }]));
+  const extras = await pkgs.readPackage(rawZip([{ name: "template.json", data: manifestOf("link-rules", "payload/link-rules.json", { license: "CC0-1.0", author: { name: "Ada", handle: "ada" }, marketplace: { id: "t1", slug: "x", version: 3, url: "https://github.com/Aryan012334/UNPAUSE" }, future: { anything: true } }) }, { name: "payload/link-rules.json", data: rules }]));
   const p = pkgs.packagePreview(extras);
-  assert.deepEqual([p.license, p.author, p.url], ["CC0-1.0", "Ada", "https://marketplace.flowplan.org/t/x"]);
+  assert.deepEqual([p.license, p.author, p.url], ["CC0-1.0", "Ada", "https://github.com/Aryan012334/UNPAUSE"]);
 });
 
 test("a nested template.zip bomb is refused before the template import", async () => {
-  const inner = rawZip([{ name: "template.json", data: Buffer.from(JSON.stringify({ format: "flowplan-template-1", kind: "document", name: "x", payload: JSON.stringify({ html: "<p/>" }), files: [] })) }, { name: "files/00000000-0000-4000-8000-000000000000", data: Buffer.alloc(150 * 1024 * 1024), deflate: true }]);
+  const inner = rawZip([{ name: "template.json", data: Buffer.from(JSON.stringify({ format: "unpause-template-1", kind: "document", name: "x", payload: JSON.stringify({ html: "<p/>" }), files: [] })) }, { name: "files/00000000-0000-4000-8000-000000000000", data: Buffer.alloc(150 * 1024 * 1024), deflate: true }]);
   await assert.rejects(() => pkgs.readPackage(rawZip([{ name: "template.json", data: manifestOf("document", "payload/template.zip") }, { name: "payload/template.zip", data: inner }])), (e) => [400, 413].includes((e as { status?: number }).status ?? 0));
 });
 
@@ -448,7 +448,7 @@ test("packages written with yazl by the builder read back identically", async ()
   assert.equal(pkgs.packagePreview(await pkgs.readPackage(bytes)).creates.rules?.length, 1);
 });
 
-/* ---------- The templates that come with Flowplan (scripts/marketplace-official.mjs) ---------- */
+/* ---------- The templates that come with Unpause (scripts/marketplace-official.mjs) ---------- */
 
 test("official packages: every built-in template, deterministic, valid, and each kind imports", async () => {
   const { officialPackages, OFFICIAL_SKIPPED } = await import("../lib/marketplace-official");
@@ -472,10 +472,10 @@ test("official packages: every built-in template, deterministic, valid, and each
   assert.equal(count("workflow"), TEMPLATE_IDS.length);
   assert.equal(new Set(first.map((p) => p.file)).size, first.length, "unique file names");
   // The marketplace takes the file name as the slug: a-z, 0-9 and -, at most 60.
-  for (const p of first) assert.match(p.file, /^[a-z0-9][a-z0-9-]{0,59}\.flowplan-template$/, p.file);
+  for (const p of first) assert.match(p.file, /^[a-z0-9][a-z0-9-]{0,59}\.unpause-template$/, p.file);
   const imported = new Set<string>();
   for (const pkg of first) {
-    assert.match(pkg.file, /^(document|database|whiteboard|workflow)-[a-z0-9-]+\.flowplan-template$/i);
+    assert.match(pkg.file, /^(document|database|whiteboard|workflow)-[a-z0-9-]+\.unpause-template$/i);
     const parsed = await pkgs.readPackage(pkg.bytes);
     const m = parsed.manifest;
     assert.equal(m.license, "CC0-1.0");
@@ -500,9 +500,9 @@ test("official packages: every built-in template, deterministic, valid, and each
   assert.deepEqual([...imported].sort(), ["database", "document", "whiteboard", "workflow"]);
   // The English titles are the English names (catalog, gallery, workflow gallery).
   const titleOf = async (file: string) => (await pkgs.readPackage(every.find((p) => p.file === file)!.bytes)).manifest.titles;
-  assert.deepEqual(await titleOf("workflow-overdue-digest.flowplan-template"), { de: "Tägliche Übersicht überfälliger Einträge", en: "Daily digest of overdue records" });
-  assert.deepEqual(await titleOf("whiteboard-swot.flowplan-template"), { de: "SWOT-Analyse", en: "SWOT analysis" });
-  assert.deepEqual(await titleOf("database-tasks.flowplan-template"), { de: "Aufgabenliste", en: "Task list" });
+  assert.deepEqual(await titleOf("workflow-overdue-digest.unpause-template"), { de: "Tägliche Übersicht überfälliger Einträge", en: "Daily digest of overdue records" });
+  assert.deepEqual(await titleOf("whiteboard-swot.unpause-template"), { de: "SWOT-Analyse", en: "SWOT analysis" });
+  assert.deepEqual(await titleOf("database-tasks.unpause-template"), { de: "Aufgabenliste", en: "Task list" });
   // The other workflows build a valid graph with their gaps cleared as well.
   for (const pkg of first.filter((p) => p.kind === "workflow")) {
     const parsed = await pkgs.readPackage(pkg.bytes);

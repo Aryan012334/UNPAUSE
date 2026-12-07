@@ -190,8 +190,8 @@ export function SftpBackup({ onError }: { onError: (message: string) => void }) 
                     "The server presents another key than before. That happens after a reinstall – or when someone intercepts the connection. Nothing is sent until you confirm.",
                   )
                 : t(
-                    "Vergleiche den Fingerabdruck mit dem des Servers (ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub). Erst nach der Bestätigung meldet sich Flowplan dort an.",
-                    "Compare the fingerprint with the server's (ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub). Flowplan signs in only after you confirm.",
+                    "Vergleiche den Fingerabdruck mit dem des Servers (ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub). Erst nach der Bestätigung meldet sich Unpause dort an.",
+                    "Compare the fingerprint with the server's (ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub). Unpause signs in only after you confirm.",
                   )}
             </p>
             <dl className="move-facts">
@@ -291,7 +291,7 @@ export function SftpBackup({ onError }: { onError: (message: string) => void }) 
         <div className="sftp-grid">
           <label>
             {t("Ordner auf dem Server", "Folder on the server")}
-            <input value={form.directory} onChange={(e) => set({ directory: e.currentTarget.value })} placeholder="flowplan-backups" spellCheck={false} />
+            <input value={form.directory} onChange={(e) => set({ directory: e.currentTarget.value })} placeholder="unpause-backups" spellCheck={false} />
           </label>
           <label className="sftp-port">
             {t("Aufbewahren", "Keep")}

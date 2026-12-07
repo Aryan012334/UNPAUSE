@@ -121,7 +121,7 @@ test("the shortcut overview writes the keys of the device's system, for the same
     await expect(page.locator("html")).toHaveAttribute("data-keyboard-hints", "on");
     // The sidebar's search hint follows the own combination.
     await expect(page.locator(".main-nav .keycap")).toHaveText(own);
-    await page.evaluate(() => window.dispatchEvent(new Event("flowplan:shortcuts")));
+    await page.evaluate(() => window.dispatchEvent(new Event("unpause:shortcuts")));
     const dialog = page.getByRole("dialog", { name: "Tastenkürzel" });
     await expect(dialog).toBeVisible();
     await expect(dialog.locator('[data-action="search"] kbd')).toHaveText([own]);
@@ -171,9 +171,9 @@ test("no shortcut hints on a phone without a keyboard – in the browser and in 
   for (const kbd of await palette.locator("kbd").all()) await expect(kbd).toBeHidden();
   if (shots) await page.screenshot({ path: `${shots}/input-mobile-search.png` });
 
-  // In the app (window.FlowplanApp), too.
+  // In the app (window.UnpauseApp), too.
   await page.addInitScript(() => {
-    (window as unknown as { FlowplanApp: unknown }).FlowplanApp = { platform: "ios", version: "1.0.0" };
+    (window as unknown as { UnpauseApp: unknown }).UnpauseApp = { platform: "ios", version: "1.0.0" };
   });
   await page.reload();
   await expect(page.locator("html")).toHaveAttribute("data-keyboard-hints", "off");

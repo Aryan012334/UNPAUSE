@@ -10,7 +10,7 @@ import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { Field, Filter, FilterGroup, FilterNode, Identity, Page, Row, View } from "../lib/types";
-process.env.FLOWPLAN_DATA_DIR = mkdtempSync(join(tmpdir(), "flowplan-database-query-"));
+process.env.UNPAUSE_DATA_DIR = mkdtempSync(join(tmpdir(), "unpause-database-query-"));
 const { id, run, one } = await import("../lib/db");
 const { bootstrap, command, rows } = await import("../lib/api");
 const { createWorkspace } = await import("../lib/seed");

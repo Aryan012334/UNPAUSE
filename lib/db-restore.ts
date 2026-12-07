@@ -24,11 +24,11 @@ type Param = string | number | null | Uint8Array;
 const ROWS_PER_INSERT = 200;
 
 export async function restorePendingIntoPostgres() {
-  const dir = resolve(/* turbopackIgnore: true */ process.env.FLOWPLAN_DATA_DIR || "./data");
+  const dir = resolve(/* turbopackIgnore: true */ process.env.UNPAUSE_DATA_DIR || "./data");
   if (!existsSync(resolve(dir, "restore-pending", "READY"))) return null;
   // A dump needs pg_dump, pg_restore and psql: without them it stays staged
   // (and is tried again at the next start) instead of being swapped in unused.
-  if (existsSync(resolve(dir, "restore-pending", "flowplan.dump")))
+  if (existsSync(resolve(dir, "restore-pending", "unpause.dump")))
     try {
       await requireTool("pg_restore");
       await requireTool("pg_dump");
@@ -39,15 +39,15 @@ export async function restorePendingIntoPostgres() {
     }
   const previous = applyPendingRestore(dir);
   if (!previous) return null;
-  const dump = resolve(dir, "flowplan.dump");
+  const dump = resolve(dir, "unpause.dump");
   if (existsSync(dump)) {
     // A pg_dump archive (a scheduled backup of a PostgreSQL instance).
     await restorePgDump(dump, previous);
     rmSync(dump, { force: true });
   } else {
     // The state before, recoverable like the database file on SQLite.
-    if (!existsSync(resolve(previous, "flowplan.sqlite"))) await snapshotDatabase(resolve(previous, "flowplan.sqlite"));
-    await loadSqliteFile(resolve(dir, "flowplan.sqlite"));
+    if (!existsSync(resolve(previous, "unpause.sqlite"))) await snapshotDatabase(resolve(previous, "unpause.sqlite"));
+    await loadSqliteFile(resolve(dir, "unpause.sqlite"));
   }
   console.log(`Instanz wiederhergestellt; vorheriger Stand in ${previous}`);
   return previous;
@@ -57,12 +57,12 @@ export async function restorePendingIntoPostgres() {
 // schema in the same transaction (lib/pg-backup.ts restoreDump: nothing
 // but the rows of the dump is run). The state before is kept as a dump in
 // `previous` and put back should the restore fail – loaded the same way,
-// without the check for objects Flowplan does not make (it is this
+// without the check for objects Unpause does not make (it is this
 // instance's own state). Then the schema gets this version's rows (seed,
 // version; the data steps follow at the opening) and the search index is
 // rebuilt.
 export async function restorePgDump(path: string, previous: string) {
-  const before = resolve(previous, "flowplan.dump");
+  const before = resolve(previous, "unpause.dump");
   if (!existsSync(before)) await dumpDatabase(before);
   try {
     await restoreDump(path, { newestVersion: SCHEMA_VERSION });
@@ -89,7 +89,7 @@ export async function loadSqliteFile(path: string) {
     await transaction(async () => {
       await untimed();
       // Cluster mode: one restore at a time, whichever instance staged it.
-      await lockFor("flowplan:restore");
+      await lockFor("unpause:restore");
       // Foreign keys go while the tables are refilled (parents and children
       // in any order) and come back checked; triggers would fire per row.
       const fks = await all<{ tbl: string; conname: string }>(

@@ -5,7 +5,7 @@ import { mkdtempSync, mkdirSync, writeFileSync, existsSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { Identity, Page } from "../lib/types";
-process.env.FLOWPLAN_DATA_DIR = mkdtempSync(join(tmpdir(), "flowplan-trash-"));
+process.env.UNPAUSE_DATA_DIR = mkdtempSync(join(tmpdir(), "unpause-trash-"));
 const { one, all, run, id } = await import("../lib/db");
 const { command, bootstrap } = await import("../lib/api");
 const { createWorkspace } = await import("../lib/seed");
@@ -34,7 +34,7 @@ async function fixture() {
 }
 async function file(pageId: string, actor: Identity) {
   const fid = id(),
-    dir = join(process.env.FLOWPLAN_DATA_DIR!, "uploads"),
+    dir = join(process.env.UNPAUSE_DATA_DIR!, "uploads"),
     path = join(dir, fid);
   mkdirSync(dir, { recursive: true });
   writeFileSync(path, "bytes " + fid);

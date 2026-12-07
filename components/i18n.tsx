@@ -33,7 +33,7 @@ export function useT() {
   }, [locale]);
 }
 // Stores the language for this address. Copies of the cookie for parent
-// domains (flowplan.org shares one with the website and the docs) are
+// domains (github.com/Aryan012334/UNPAUSE shares one with the website and the docs) are
 // removed, so the server never reads an older one.
 export function writeLocaleCookie(locale: Locale | null) {
   const parts = location.hostname.split(".");

@@ -178,7 +178,7 @@ export function withFoldedSections(
 
 type Store = Record<string, { ids: string[]; at: number }>;
 type StorageLike = Pick<Storage, "getItem" | "setItem" | "removeItem">;
-export const FOLD_STORAGE_KEY = "flowplan.folds";
+export const FOLD_STORAGE_KEY = "unpause.folds";
 // At most this many documents are remembered (the least recently changed
 // go first) and this many folded headings per document.
 export const MAX_FOLD_DOCUMENTS = 300;
@@ -220,7 +220,7 @@ export function writeFolds(storage: StorageLike | null, key: string, ids: Iterab
 
 // Asks the editor to unfold the section an element is hidden in (find on
 // the page, jumps to a block). True when it was hidden.
-export const FOLD_UNFOLD_EVENT = "flowplan-unfold";
+export const FOLD_UNFOLD_EVENT = "unpause-unfold";
 // Closed toggles around it open as well (#137; in the editor the toggle's
 // node view follows its element).
 export function unfoldElement(el: Element | null | undefined): boolean {
@@ -242,7 +242,7 @@ export const isFolded = (el: Element | null | undefined) => !!el?.closest?.(".fo
 
 // "Alle Abschnitte einklappen / ausklappen": the open document's editor
 // (the record's in an open dialog) folds or unfolds everything.
-export const FOLD_ALL_EVENT = "flowplan-fold-all";
+export const FOLD_ALL_EVENT = "unpause-fold-all";
 export function foldAllSections(fold: boolean) {
   if (typeof window === "undefined") return;
   window.dispatchEvent(new CustomEvent(FOLD_ALL_EVENT, { detail: { fold } }));

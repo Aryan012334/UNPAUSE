@@ -8,7 +8,7 @@ import { mkdtempSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { Identity } from "../lib/types";
-process.env.FLOWPLAN_DATA_DIR = mkdtempSync(join(tmpdir(), "flowplan-wb-canvas-"));
+process.env.UNPAUSE_DATA_DIR = mkdtempSync(join(tmpdir(), "unpause-wb-canvas-"));
 const { run, id, one } = await import("../lib/db");
 const { createWorkspace } = await import("../lib/seed");
 const { command, bootstrap } = await import("../lib/api");
@@ -64,7 +64,7 @@ test("each person saves the choice; the board itself is unchanged; values are va
 
   await command(anna, { action: "profile.whiteboardCanvas", whiteboardCanvas: "theme" });
   assert.equal((await bootstrap(anna, wid)).whiteboardCanvas, "theme");
-  // A value written outside Flowplan reads as the default.
+  // A value written outside Unpause reads as the default.
   await run("UPDATE users SET whiteboard_canvas=? WHERE id=?", "purple", ben.id);
   assert.equal((await bootstrap(ben, wid)).whiteboardCanvas, "theme");
 });

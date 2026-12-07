@@ -109,7 +109,7 @@ export default function MessengersSection() {
           </SettingRow>
         ))}
         {status.servicesFromEnv && (
-          <p className="messenger-form messenger-note">{t("Vorgabe aus FLOWPLAN_MESSENGERS, bis hier gespeichert wird.", "Default from FLOWPLAN_MESSENGERS until saved here.")}</p>
+          <p className="messenger-form messenger-note">{t("Vorgabe aus UNPAUSE_MESSENGERS, bis hier gespeichert wird.", "Default from UNPAUSE_MESSENGERS until saved here.")}</p>
         )}
       </SettingGroup>
 
@@ -117,8 +117,8 @@ export default function MessengersSection() {
         id="bot"
         title={t("Telegram-Bot der Instanz", "Instance Telegram bot")}
         description={t(
-          "Mit einem Bot der Instanz verbinden Personen Telegram mit einem Link und einem Einmal-Code – ohne eigenen Bot. Flowplan fragt die Nachrichten des Bots nur ab, während ein Code wartet (getUpdates); eine öffentliche Adresse ist nicht nötig. Lege den Bot bei @BotFather an.",
-          "With a bot of the instance people connect Telegram with a link and a one-time code – without an own bot. Flowplan only asks for the bot's messages while a code waits (getUpdates); no public address is needed. Create the bot with @BotFather.",
+          "Mit einem Bot der Instanz verbinden Personen Telegram mit einem Link und einem Einmal-Code – ohne eigenen Bot. Unpause fragt die Nachrichten des Bots nur ab, während ein Code wartet (getUpdates); eine öffentliche Adresse ist nicht nötig. Lege den Bot bei @BotFather an.",
+          "With a bot of the instance people connect Telegram with a link and a one-time code – without an own bot. Unpause only asks for the bot's messages while a code waits (getUpdates); no public address is needed. Create the bot with @BotFather.",
         )}
         actions={<SaveState status={botState} />}
       >
@@ -127,7 +127,7 @@ export default function MessengersSection() {
             label={t("Bot", "Bot")}
             description={
               bot.source === "env"
-                ? t("Aus FLOWPLAN_TELEGRAM_BOT_TOKEN – ein hier gespeicherter Token hat Vorrang.", "From FLOWPLAN_TELEGRAM_BOT_TOKEN – a token saved here takes precedence.")
+                ? t("Aus UNPAUSE_TELEGRAM_BOT_TOKEN – ein hier gespeicherter Token hat Vorrang.", "From UNPAUSE_TELEGRAM_BOT_TOKEN – a token saved here takes precedence.")
                 : t(`Token gespeichert (${bot.tokenHint}), verschlüsselt.`, `Token stored (${bot.tokenHint}), encrypted.`)
             }
           >
@@ -141,7 +141,7 @@ export default function MessengersSection() {
               bot.lastError === "sealed"
                 ? t("Der gespeicherte Token wurde mit einem anderen Schlüssel verschlüsselt (z. B. nach einer Wiederherstellung). Bitte neu eingeben.", "The stored token was encrypted with another key (e.g. after a restore). Please enter it again.")
                 : bot.lastError === "conflict"
-                  ? t("Telegram meldet einen Konflikt: Für den Bot ist ein Webhook gesetzt oder ein anderes Programm fragt ihn ab. Nutze einen eigenen Bot für Flowplan.", "Telegram reports a conflict: a webhook is set for the bot or another program polls it. Use a separate bot for Flowplan.")
+                  ? t("Telegram meldet einen Konflikt: Für den Bot ist ein Webhook gesetzt oder ein anderes Programm fragt ihn ab. Nutze einen eigenen Bot für Unpause.", "Telegram reports a conflict: a webhook is set for the bot or another program polls it. Use a separate bot for Unpause.")
                   : messengerErrorText(bot.lastError, t)
             }
           >
@@ -183,8 +183,8 @@ export default function MessengersSection() {
         <SettingRow
           label={t("Interne Adressen", "Internal addresses")}
           description={t(
-            "Server im eigenen Netz erlaubt FLOWPLAN_MESSENGER_ALLOW_PRIVATE=true (sonst gilt FLOWPLAN_WEBHOOK_ALLOW_PRIVATE).",
-            "FLOWPLAN_MESSENGER_ALLOW_PRIVATE=true allows servers in the own network (otherwise FLOWPLAN_WEBHOOK_ALLOW_PRIVATE applies).",
+            "Server im eigenen Netz erlaubt UNPAUSE_MESSENGER_ALLOW_PRIVATE=true (sonst gilt UNPAUSE_WEBHOOK_ALLOW_PRIVATE).",
+            "UNPAUSE_MESSENGER_ALLOW_PRIVATE=true allows servers in the own network (otherwise UNPAUSE_WEBHOOK_ALLOW_PRIVATE applies).",
           )}
         >
           <StatusBadge tone={status.allowPrivate ? "warn" : "ok"}>{status.allowPrivate ? t("erlaubt", "allowed") : t("gesperrt", "blocked")}</StatusBadge>

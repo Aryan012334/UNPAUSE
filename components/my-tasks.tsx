@@ -117,16 +117,16 @@ type Source = "all" | "documents" | "databases";
 type Person = "mine" | "all" | "own";
 type Filters = { source: Source; person: Person; range: DueRange; done: boolean };
 const DEFAULTS: Filters = { source: "all", person: "mine", range: "any", done: false };
-const FILTERS_KEY = "flowplan.myTasks.filters";
+const FILTERS_KEY = "unpause.myTasks.filters";
 // Before #314 only "Alle / Aus Dokumenten & Datenbanken / Eigene" was kept;
 // "Eigene" carries over.
-const OLD_FILTER_KEY = "flowplan.myTasks.filter";
+const OLD_FILTER_KEY = "unpause.myTasks.filter";
 // #564: which workspaces and how (kept on this device).
 type Scope = "here" | "all";
 type Layout = "list" | "board";
-const SCOPE_KEY = "flowplan.myTasks.scope";
-const LAYOUT_KEY = "flowplan.myTasks.layout";
-const WORKSPACES_KEY = "flowplan.myTasks.workspaces";
+const SCOPE_KEY = "unpause.myTasks.scope";
+const LAYOUT_KEY = "unpause.myTasks.layout";
+const WORKSPACES_KEY = "unpause.myTasks.workspaces";
 type WorkspaceChoice = { id: string; name: string; icon?: string | null };
 type AllResult = {
   workspaces: { id: string; name: string }[];

@@ -10,10 +10,10 @@ import { join } from "node:path";
 import type { Identity } from "../lib/types";
 import { startFakeLdap, type FakeEntry } from "./helpers/fake-ldap";
 
-process.env.FLOWPLAN_DATA_DIR = mkdtempSync(join(tmpdir(), "flowplan-contacts-ldap-"));
+process.env.UNPAUSE_DATA_DIR = mkdtempSync(join(tmpdir(), "unpause-contacts-ldap-"));
 const BASE = "dc=example,dc=org";
 const PEOPLE = `ou=people,${BASE}`;
-const SERVICE = `cn=flowplan,ou=services,${BASE}`;
+const SERVICE = `cn=unpause,ou=services,${BASE}`;
 const entries = new Map<string, FakeEntry>();
 const ou = (dn: string, name: string) => entries.set(dn, { attrs: { objectClass: ["top", "organizationalUnit"], ou: [name] } });
 const jpeg = Buffer.from([0xff, 0xd8, 0xff, 0xe0, 1, 2, 3, 4, 0xff, 0xd9]);
@@ -33,7 +33,7 @@ function person(dn: string, given: string, sn: string, extra: Record<string, (st
   });
 }
 entries.set(BASE, { attrs: { objectClass: ["domain"], dc: ["example"] } });
-entries.set(SERVICE, { password: "service-pw", attrs: { objectClass: ["person"], cn: ["flowplan"] } });
+entries.set(SERVICE, { password: "service-pw", attrs: { objectClass: ["person"], cn: ["unpause"] } });
 ou(PEOPLE, "people");
 ou(`ou=sales,${PEOPLE}`, "Sales");
 ou(`ou=dev,${PEOPLE}`, "Development");
@@ -180,7 +180,7 @@ test("sync: changed values, new people of a unit, renamed entries keep their rec
   assert.equal(result.created, 1);
   assert.equal(result.missing, 0);
   assert.equal((await cellsOf(alice)).position, "Vertriebsleitung");
-  assert.deepEqual((await cellsOf(alice)).tags, ["VIP"], "Flowplan-only values stay");
+  assert.deepEqual((await cellsOf(alice)).tags, ["VIP"], "Unpause-only values stay");
   assert.ok(await rowOf(`uid=erin,ou=sales,${PEOPLE}`));
   assert.equal(await rowOf(`uid=bob,ou=dev,${PEOPLE}`), bob);
   // Nothing changed: no new versions.

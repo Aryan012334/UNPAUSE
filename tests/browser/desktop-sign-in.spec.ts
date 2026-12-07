@@ -26,7 +26,7 @@ test("the desktop app signs in through the browser", async ({ browser }, testInf
   const challenge = createHash("sha256").update(verifier).digest("base64url");
 
   // In the app, passkeys and SSO hand over to the browser.
-  const app = await browser.newContext({ userAgent: "Mozilla/5.0 Chrome/140 Electron/38 FlowplanDesktop/1.1.0" });
+  const app = await browser.newContext({ userAgent: "Mozilla/5.0 Chrome/140 Electron/38 UnpauseDesktop/1.1.0" });
   const appPage = await app.newPage();
   await appPage.goto(origin + "/");
   await expect(appPage.getByRole("link", { name: "Mit Passkey anmelden" })).toHaveAttribute("href", "/api/auth/desktop");
@@ -38,13 +38,13 @@ test("the desktop app signs in through the browser", async ({ browser }, testInf
   await expect(page.getByRole("heading", { name: "Link ungültig" })).toBeVisible();
   await page.goto(`${origin}/api/auth/desktop?challenge=${challenge}`);
   await expect(page).toHaveURL(new RegExp(`desktop=${challenge}`));
-  await expect(page.getByText("Melde dich an, um die Flowplan-App mit deinem Konto zu verbinden.")).toBeVisible();
+  await expect(page.getByText("Melde dich an, um die Unpause-App mit deinem Konto zu verbinden.")).toBeVisible();
   await page.getByRole("button", { name: "Lokalen Arbeitsbereich öffnen" }).click();
-  await expect(page.getByRole("heading", { name: "Bei der Flowplan-App anmelden" })).toBeVisible({ timeout: 60_000 });
+  await expect(page.getByRole("heading", { name: "Bei der Unpause-App anmelden" })).toBeVisible({ timeout: 60_000 });
   await page.getByRole("button", { name: "In der App anmelden" }).click();
-  const link = await page.getByRole("link", { name: "Flowplan-App öffnen" }).getAttribute("href");
+  const link = await page.getByRole("link", { name: "Unpause-App öffnen" }).getAttribute("href");
   const handoff = new URL(String(link));
-  expect(handoff.protocol).toBe("flowplan:");
+  expect(handoff.protocol).toBe("unpause:");
   expect(handoff.searchParams.get("server")).toBe(new URL(origin).origin);
   expect(handoff.searchParams.get("challenge")).toBe(challenge);
   const code = handoff.searchParams.get("code");
@@ -57,11 +57,11 @@ test("the desktop app signs in through the browser", async ({ browser }, testInf
 
   // A fresh code with the right verifier signs the app in, once.
   // The app opens the browser again – a new tab. (In the tab that tried
-  // to open flowplan:// Chromium ignores the next click on the form.)
+  // to open unpause:// Chromium ignores the next click on the form.)
   const again = await web.newPage();
   await again.goto(`${origin}/api/auth/desktop?challenge=${challenge}`);
   await again.getByRole("button", { name: "In der App anmelden" }).click();
-  const second = new URL(String(await again.getByRole("link", { name: "Flowplan-App öffnen" }).getAttribute("href")));
+  const second = new URL(String(await again.getByRole("link", { name: "Unpause-App öffnen" }).getAttribute("href")));
   expect((await redeem({ code: second.searchParams.get("code"), verifier })).ok()).toBe(true);
   expect((await appPage.request.get(`${origin}/api/bootstrap`)).ok()).toBe(true);
   expect((await redeem({ code: second.searchParams.get("code"), verifier })).status()).toBe(400);
@@ -86,11 +86,11 @@ test("the Windows desktop app signs in with passkeys in its window", async ({ br
   test.skip(testInfo.project.name !== "desktop", "One run covers it.");
   const origin = process.env.TEST_BASE_URL || "http://127.0.0.1:3000";
   await setUp(browser, origin);
-  const agent = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0 Electron/44.9.3 Safari/537.36 FlowplanDesktop/1.3.2";
+  const agent = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0 Electron/44.9.3 Safari/537.36 UnpauseDesktop/1.3.2";
   const app = await browser.newContext({ userAgent: agent });
-  // The app's bridge (flowplan-desktop preload.js); Windows Hello cancelled.
+  // The app's bridge (unpause-desktop preload.js); Windows Hello cancelled.
   await app.addInitScript(() => {
-    Object.defineProperty(window, "FlowplanDesktop", { value: Object.freeze({ platform: "desktop", version: "1.3.2", passkeys: "window" }) });
+    Object.defineProperty(window, "UnpauseDesktop", { value: Object.freeze({ platform: "desktop", version: "1.3.2", passkeys: "window" }) });
     (window as unknown as { asked: number }).asked = 0;
     navigator.credentials.get = () => {
       (window as unknown as { asked: number }).asked++;
@@ -113,7 +113,7 @@ test("the Windows desktop app signs in with passkeys in its window", async ({ br
   // The app on macOS and Linux: the hand-off, as before.
   const other = await browser.newContext({ userAgent: agent.replace("Windows NT 10.0; Win64; x64", "Macintosh; Intel Mac OS X 10_15_7") });
   await other.addInitScript(() => {
-    Object.defineProperty(window, "FlowplanDesktop", { value: Object.freeze({ platform: "desktop", version: "1.3.2", passkeys: "browser" }) });
+    Object.defineProperty(window, "UnpauseDesktop", { value: Object.freeze({ platform: "desktop", version: "1.3.2", passkeys: "browser" }) });
   });
   const mac = await other.newPage();
   await mac.goto(origin + "/");
@@ -131,12 +131,12 @@ test("the Mac desktop app signs in with the Keychain through the browser, Touch 
   test.skip(testInfo.project.name !== "desktop", "One run covers it.");
   const origin = process.env.TEST_BASE_URL || "http://127.0.0.1:3000";
   await setUp(browser, origin);
-  const agent = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0 Electron/45.0.0 Safari/537.36 FlowplanDesktop/1.3.13";
+  const agent = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0 Electron/45.0.0 Safari/537.36 UnpauseDesktop/1.3.13";
   const app = await browser.newContext({ userAgent: agent });
-  // The app's bridge (flowplan-desktop preload.js); Touch ID answers with a
+  // The app's bridge (unpause-desktop preload.js); Touch ID answers with a
   // passkey made in the app that this instance does not know.
   await app.addInitScript(() => {
-    Object.defineProperty(window, "FlowplanDesktop", { value: Object.freeze({ platform: "desktop", version: "1.3.13", passkeys: "window", os: "darwin" }) });
+    Object.defineProperty(window, "UnpauseDesktop", { value: Object.freeze({ platform: "desktop", version: "1.3.13", passkeys: "window", os: "darwin" }) });
     (window as unknown as { asked: number }).asked = 0;
     const bytes = (text: string) => new TextEncoder().encode(text).buffer;
     navigator.credentials.get = async () => {
@@ -172,7 +172,7 @@ test("the Mac desktop app signs in with the Keychain through the browser, Touch 
   // The Mac app without Touch ID: the hand-off with its note, nothing else.
   const plain = await browser.newContext({ userAgent: agent });
   await plain.addInitScript(() => {
-    Object.defineProperty(window, "FlowplanDesktop", { value: Object.freeze({ platform: "desktop", version: "1.3.13", passkeys: "browser", os: "darwin" }) });
+    Object.defineProperty(window, "UnpauseDesktop", { value: Object.freeze({ platform: "desktop", version: "1.3.13", passkeys: "browser", os: "darwin" }) });
   });
   const mac = await plain.newPage();
   await mac.goto(origin + "/");
@@ -184,7 +184,7 @@ test("the Mac desktop app signs in with the Keychain through the browser, Touch 
   // Windows: the page's own button, no note; an unknown passkey links to the browser in the error.
   const windows = await browser.newContext({ userAgent: agent.replace("Macintosh; Intel Mac OS X 10_15_7", "Windows NT 10.0; Win64; x64") });
   await windows.addInitScript(() => {
-    Object.defineProperty(window, "FlowplanDesktop", { value: Object.freeze({ platform: "desktop", version: "1.3.13", passkeys: "window", os: "win32" }) });
+    Object.defineProperty(window, "UnpauseDesktop", { value: Object.freeze({ platform: "desktop", version: "1.3.13", passkeys: "window", os: "win32" }) });
     const bytes = (text: string) => new TextEncoder().encode(text).buffer;
     navigator.credentials.get = async () =>
       ({
@@ -208,14 +208,14 @@ test("the Mac desktop app signs in with the Keychain through the browser, Touch 
   await windows.close();
 });
 
-// The iOS and Android apps (FlowplanMobile/) hand over the same way.
+// The iOS and Android apps (UnpauseMobile/) hand over the same way.
 test("the mobile app signs in with passkeys and SSO through the browser", async ({ browser }, testInfo) => {
   test.skip(testInfo.project.name !== "mobile", "One run covers it.");
   const origin = process.env.TEST_BASE_URL || "http://127.0.0.1:3000";
   await setUp(browser, origin);
   const app = await browser.newContext({
     userAgent:
-      "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 FlowplanMobile/1.0.0",
+      "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 UnpauseMobile/1.0.0",
     viewport: { width: 390, height: 844 },
     isMobile: true,
     hasTouch: true,
@@ -223,7 +223,7 @@ test("the mobile app signs in with passkeys and SSO through the browser", async 
   const page = await app.newPage();
   await page.goto(origin + "/");
   await expect(page.getByRole("link", { name: "Mit Passkey anmelden" })).toHaveAttribute("href", "/api/auth/desktop");
-  // Password managers fill in nothing in the app's web view (flowplan-app#5):
+  // Password managers fill in nothing in the app's web view (unpause-app#5):
   // the same hand-off shows the password form in the system browser – a
   // link under the form, once "Mit E-Mail und Passwort" opened it.
   await expect(page.getByRole("link", { name: "Im Browser anmelden" })).toBeHidden();
@@ -242,18 +242,18 @@ test("the mobile app signs in with passkeys and SSO through the browser", async 
   await web.close();
 });
 
-// "Im Browser anmelden" (flowplan-app#5): in the system browser the full
+// "Im Browser anmelden" (unpause-app#5): in the system browser the full
 // sign-in with password and the code from the authenticator app – where
 // password managers fill in both – ends in the hand-off to the app.
 test("the mobile app signs in with password and two-factor code through the browser", async ({ browser }, testInfo) => {
   test.setTimeout(120_000);
-  test.skip(!process.env.FLOWPLAN_DATA_DIR, "Needs the test server data directory.");
+  test.skip(!process.env.UNPAUSE_DATA_DIR, "Needs the test server data directory.");
   test.skip(testInfo.project.name !== "mobile", "One run covers it; the instance setting is global.");
   const origin = process.env.TEST_BASE_URL || "http://127.0.0.1:3000";
   const { totpCode } = await import("../../lib/totp");
   const { DatabaseSync } = await import("node:sqlite");
   const { join } = await import("node:path");
-  const db = new DatabaseSync(join(process.env.FLOWPLAN_DATA_DIR!, "flowplan.sqlite"));
+  const db = new DatabaseSync(join(process.env.UNPAUSE_DATA_DIR!, "unpause.sqlite"));
   db.exec("PRAGMA busy_timeout=5000;");
   const signup = (on: boolean) =>
     db
@@ -308,16 +308,16 @@ test("the mobile app signs in with password and two-factor code through the brow
   await code.fill(totpCode(secret, Date.now() + 30_000));
   await page.getByRole("button", { name: "Bestätigen" }).click();
   // Back to the hand-off, not into the workspace.
-  await expect(page.getByRole("heading", { name: "Bei der Flowplan-App anmelden" })).toBeVisible({ timeout: 30_000 });
+  await expect(page.getByRole("heading", { name: "Bei der Unpause-App anmelden" })).toBeVisible({ timeout: 30_000 });
   await expect(page.getByText(account.email)).toBeVisible();
   await page.getByRole("button", { name: "In der App anmelden" }).click();
-  const handoff = new URL(String(await page.getByRole("link", { name: "Flowplan-App öffnen" }).getAttribute("href")));
+  const handoff = new URL(String(await page.getByRole("link", { name: "Unpause-App öffnen" }).getAttribute("href")));
   expect(handoff.searchParams.get("challenge")).toBe(challenge);
 
   // The app redeems the code: its web view is signed in as that account.
   const app = await browser.newContext({
     userAgent:
-      "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 FlowplanMobile/1.0.3",
+      "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 UnpauseMobile/1.0.3",
   });
   const redeemed = await app.request.post(`${origin}/api/auth/desktop-redeem`, {
     headers: { origin },

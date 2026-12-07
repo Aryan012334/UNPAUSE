@@ -17,16 +17,16 @@ test("a list item with a long run of spaces converts quickly", () => {
   assert.match(code.html, /<li><code>a +b<\/code><\/li>/);
   const lines = timed("- a" + " \n  ".repeat(30_000) + "b");
   assert.ok(lines.ms < 1500, `took ${Math.round(lines.ms)} ms`);
-  const marked = timed("- x" + " ".repeat(100_000) + "y <!-- flowplan:color red -->\n- z");
+  const marked = timed("- x" + " ".repeat(100_000) + "y <!-- unpause:color red -->\n- z");
   assert.ok(marked.ms < 1500, `took ${Math.round(marked.ms)} ms`);
   assert.match(marked.html, /<li data-block-color="red">x +y<\/li>/);
 });
 
 test("list item colours still land on their item, whitespace before the marker dropped", () => {
-  const html = markdownToRawHtml("- Rot  <!-- flowplan:color red -->\n- Normal\n  - Innen <!-- flowplan:color blue -->");
+  const html = markdownToRawHtml("- Rot  <!-- unpause:color red -->\n- Normal\n  - Innen <!-- unpause:color blue -->");
   assert.match(html, /<li data-block-color="red">Rot<\/li>/);
   assert.match(html, /<li>Normal\n?<ul>\n?<li data-block-color="blue">Innen<\/li>/);
-  assert.doesNotMatch(html, /flowplan-color/);
+  assert.doesNotMatch(html, /unpause-color/);
 });
 
 test("toggles get their block ids in linear time, existing ids kept", async () => {

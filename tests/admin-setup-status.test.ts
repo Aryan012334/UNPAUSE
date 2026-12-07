@@ -53,13 +53,13 @@ test("missing basics are red, optional ones yellow", () => {
 });
 
 test("the summary of a fresh instance carries the facts", async () => {
-  process.env.FLOWPLAN_DATA_DIR = mkdtempSync(join(tmpdir(), "flowplan-admin-setup-"));
+  process.env.UNPAUSE_DATA_DIR = mkdtempSync(join(tmpdir(), "unpause-admin-setup-"));
   const before = { APP_URL: process.env.APP_URL, SMTP_HOST: process.env.SMTP_HOST, OIDC_ISSUER: process.env.OIDC_ISSUER };
   delete process.env.SMTP_HOST;
   delete process.env.OIDC_ISSUER;
   try {
     const { adminSummary } = await import("../lib/admin-summary");
-    process.env.APP_URL = "https://flowplan.example";
+    process.env.APP_URL = "https://unpause.example";
     let summary = await adminSummary();
     assert.equal(summary.general.appUrlSet, true);
     assert.equal(summary.general.https, true);

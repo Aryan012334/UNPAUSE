@@ -1,6 +1,6 @@
 // A workspace's look on the server (#196, lib/workspace-theme.ts): reading
 // and saving it (owners), the faces its owners upload, and each person's
-// choice of Flowplan's own look or their own colours (users.plain_look,
+// choice of Unpause's own look or their own colours (users.plain_look,
 // users.personal_look, #796).
 //
 //   workspaces.theme   JSON (accent, background, fonts) or NULL
@@ -128,19 +128,19 @@ export async function saveWorkspaceTheme(user: Identity, workspaceId: string, in
 }
 
 // Whose look this person sees in every workspace (#796, lib/workspace-theme.ts
-// shownLook): users.plain_look 0 the workspace's, 1 Flowplan's own, 2 their
+// shownLook): users.plain_look 0 the workspace's, 1 Unpause's own, 2 their
 // own colours (users.personal_look, kept while another choice is active).
 export async function userLook(userId: string) {
   const row = await one<{ plain_look: number | null; personal_look: string | null }>("SELECT plain_look,personal_look FROM users WHERE id=?", userId);
   const personalLook = parsePersonalLook(row?.personal_look);
   let lookChoice = lookChoiceOf(row?.plain_look);
-  // Own colours chosen but unreadable: Flowplan's own look, not the workspace's.
-  if (lookChoice === "own" && !personalLook) lookChoice = "flowplan";
-  return { lookChoice, plainLook: lookChoice === "flowplan", personalLook };
+  // Own colours chosen but unreadable: Unpause's own look, not the workspace's.
+  if (lookChoice === "own" && !personalLook) lookChoice = "unpause";
+  return { lookChoice, plainLook: lookChoice === "unpause", personalLook };
 }
 export async function setPlainLook(user: Identity, input: unknown) {
   const plain = z.boolean().parse(input);
-  await run("UPDATE users SET plain_look=? WHERE id=?", lookChoiceValue(plain ? "flowplan" : "workspace"), user.id);
+  await run("UPDATE users SET plain_look=? WHERE id=?", lookChoiceValue(plain ? "unpause" : "workspace"), user.id);
   return { plainLook: plain };
 }
 // The person's own accent and tint, chosen at once; null forgets them (and
@@ -253,7 +253,7 @@ export async function exportLook(workspaceId: string) {
   return { theme, fonts: fonts.map((f) => ({ id: f.id, name: f.name, data: Buffer.from(f.data) })) };
 }
 // An archive's look in the workspace it is imported into: only by an owner
-// and only into a workspace that still has Flowplan's own look (an import
+// and only into a workspace that still has Unpause's own look (an import
 // never replaces a look someone chose). Checked like the settings: the
 // theme by workspaceThemeSchema, each face like an upload (a real font, at
 // most 5 MB, at most 20 per workspace, within the workspace quota and the

@@ -7,7 +7,7 @@ import { join } from "node:path";
 // refused, a person's token reaches only what they may see.
 test("MCP endpoint answers tokens with the person's rights only", async ({ page, playwright }, info) => {
   test.skip(info.project.name !== "desktop", "Same on mobile.");
-  test.skip(!process.env.FLOWPLAN_DATA_DIR, "Needs the test server's data directory.");
+  test.skip(!process.env.UNPAUSE_DATA_DIR, "Needs the test server's data directory.");
   const origin = process.env.TEST_BASE_URL || "http://127.0.0.1:3000";
   await page.request.post("/api/auth/demo", { headers: { origin } });
   // Settings levels (#294): these settings are for experts.
@@ -18,7 +18,7 @@ test("MCP endpoint answers tokens with the person's rights only", async ({ page,
   await expect(page.getByRole("heading", { name: "KI-Assistenten (MCP)" })).toBeVisible();
   await expect(page.getByLabel("MCP-Adresse")).toHaveText(`${origin}/api/mcp`);
   await page.getByRole("tab", { name: "Claude Code" }).click();
-  await expect(page.getByLabel("Beispielkonfiguration")).toContainText("claude mcp add --transport http flowplan");
+  await expect(page.getByLabel("Beispielkonfiguration")).toContainText("claude mcp add --transport http unpause");
 
   const initialize = { jsonrpc: "2.0", id: 1, method: "initialize", params: { protocolVersion: "2025-06-18", capabilities: {}, clientInfo: { name: "e2e", version: "1" } } };
   // The demo's browser session does not open MCP.
@@ -27,7 +27,7 @@ test("MCP endpoint answers tokens with the person's rights only", async ({ page,
   expect(demo.headers()["www-authenticate"]).toContain("Bearer");
 
   // A real person with a read and a write token, member of the demo workspace.
-  const db = new DatabaseSync(join(process.env.FLOWPLAN_DATA_DIR!, "flowplan.sqlite"));
+  const db = new DatabaseSync(join(process.env.UNPAUSE_DATA_DIR!, "unpause.sqlite"));
   const uid = randomUUID();
   db.prepare("INSERT INTO users(id,subject,name,email,onboarded_at) VALUES(?,?,?,?,?)").run(uid, uid, "MCP Person", `mcp-${uid}@example.test`, Date.now());
   db.prepare("INSERT INTO members VALUES(?,?,?)").run(boot.workspace.id, uid, "editor");
@@ -51,7 +51,7 @@ test("MCP endpoint answers tokens with the person's rights only", async ({ page,
     expect(res.status()).toBe(200);
     return (await res.json()).result;
   };
-  expect((await rpc(write, "initialize", initialize.params)).serverInfo.name).toBe("flowplan");
+  expect((await rpc(write, "initialize", initialize.params)).serverInfo.name).toBe("unpause");
   const notified = await bare.post("/api/mcp", {
     headers: { Authorization: `Bearer ${write}` },
     data: { jsonrpc: "2.0", method: "notifications/initialized" },

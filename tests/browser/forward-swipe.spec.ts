@@ -10,7 +10,7 @@ import { mkdirSync } from "node:fs";
 // screens among them, the current one marked – and goes to the one chosen.
 
 const IPHONE_APP_UA =
-  "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 FlowplanMobile/1.4.0";
+  "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 UnpauseMobile/1.4.0";
 const shots = process.env.FORWARD_SHOTS;
 
 // Chromium's own back and forward swipes (overscroll history navigation)
@@ -33,15 +33,15 @@ async function setUp(page: Page, edge: "back" | "drawer") {
   await page.request.post("/api/command", { headers: { origin: origin() }, data: { action: "profile.onboarded" } });
   await page.addInitScript((edge) => {
     try {
-      localStorage.setItem("flowplan-app-promo", "1");
-      if (edge === "back") localStorage.setItem("flowplan.edge-swipe", "back");
+      localStorage.setItem("unpause-app-promo", "1");
+      if (edge === "back") localStorage.setItem("unpause.edge-swipe", "back");
     } catch {}
     const w = window as unknown as Record<string, unknown>;
-    // What the page told the app (src/bridge-script.ts in flowplan-app).
+    // What the page told the app (src/bridge-script.ts in unpause-app).
     const told: { edge: string[]; forward: boolean[]; haptics: string[] } = { edge: [], forward: [], haptics: [] };
     w.__told = told;
     w.ReactNativeWebView = { postMessage: () => {} };
-    w.FlowplanApp = {
+    w.UnpauseApp = {
       platform: "ios",
       version: "1.1.11",
       refresh: () => {},
@@ -102,7 +102,7 @@ const open = async (page: Page, hash: string, expected: string) => {
 
 test("with “Zurück”, a swipe from the right edge goes forward – only with a step forward, with a chevron", async ({ page }, info) => {
   test.skip(info.project.name !== "mobile", "Touch emulation runs in the mobile project.");
-  test.skip(!process.env.FLOWPLAN_DATA_DIR, "Needs the test server.");
+  test.skip(!process.env.UNPAUSE_DATA_DIR, "Needs the test server.");
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
   const { create } = await setUp(page, "back");
@@ -155,7 +155,7 @@ test("with “Zurück”, a swipe from the right edge goes forward – only with
 
 test("with “Seitenleiste öffnen” (the default) the right edge does not go forward", async ({ page }, info) => {
   test.skip(info.project.name !== "mobile", "Touch emulation runs in the mobile project.");
-  test.skip(!process.env.FLOWPLAN_DATA_DIR, "Needs the test server.");
+  test.skip(!process.env.UNPAUSE_DATA_DIR, "Needs the test server.");
   const { create } = await setUp(page, "drawer");
   const a = await create("Rand A"),
     b = await create("Rand B");
@@ -173,7 +173,7 @@ test("with “Seitenleiste öffnen” (the default) the right edge does not go f
 
 test("over a table that still scrolls to the right the swipe scrolls the table, not forward", async ({ page }, info) => {
   test.skip(info.project.name !== "mobile", "Touch emulation runs in the mobile project.");
-  test.skip(!process.env.FLOWPLAN_DATA_DIR, "Needs the test server.");
+  test.skip(!process.env.UNPAUSE_DATA_DIR, "Needs the test server.");
   const { command, create } = await setUp(page, "back");
   const table = await create("Breite Liste", "database");
   const { database } = await (await page.request.get(`/api/pages/${table}`)).json();
@@ -229,7 +229,7 @@ async function longPress(page: Page, x: number, y: number) {
 
 test("a long press on the back arrow lists the places visited – settings too – and goes to the one chosen", async ({ page }, info) => {
   test.skip(info.project.name !== "mobile", "Touch emulation runs in the mobile project.");
-  test.skip(!process.env.FLOWPLAN_DATA_DIR, "Needs the test server.");
+  test.skip(!process.env.UNPAUSE_DATA_DIR, "Needs the test server.");
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
   const { create } = await setUp(page, "drawer");

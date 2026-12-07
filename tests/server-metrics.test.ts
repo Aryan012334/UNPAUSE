@@ -6,8 +6,8 @@ import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
-process.env.FLOWPLAN_DATA_DIR = mkdtempSync(join(tmpdir(), "flowplan-server-metrics-"));
-delete process.env.FLOWPLAN_METRICS;
+process.env.UNPAUSE_DATA_DIR = mkdtempSync(join(tmpdir(), "unpause-server-metrics-"));
+delete process.env.UNPAUSE_METRICS;
 const { run, id, one, all } = await import("../lib/db");
 const metrics = await import("../lib/metrics");
 const server = await import("../lib/server-metrics");
@@ -242,7 +242,7 @@ test("recommendations: gathered and cached, hidden while they apply, snoozed 30 
   // No SMTP in the test instance: the mail tip applies.
   const first = await data.recommendations(now, true);
   assert.ok(first.items.some((r) => r.id === "mail"));
-  assert.ok(first.items.every((r) => r.docs[0].startsWith("https://docs.flowplan.org/")));
+  assert.ok(first.items.every((r) => r.docs[0].startsWith("https://github.com/Aryan012334/UNPAUSE")));
   const input = await data.recommendationInput(now);
   assert.equal(input.database.backend, postgres() ? "postgres" : "sqlite");
   await data.applyRecommendationAction({ action: "recommendation.hide", id: "mail" }, now);

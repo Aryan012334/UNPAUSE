@@ -250,8 +250,8 @@ const sameHex = (expected: string, actual: string) => {
   return a.length === b.length && timingSafeEqual(a, b);
 };
 export type SignatureFields = { timestamp: string; token: string; signature: string };
-// With a signing key, a delivery needs either X-Flowplan-Signature
-// (sha256=HMAC of the raw body, like Flowplan's own webhooks) or Mailgun's
+// With a signing key, a delivery needs either X-Unpause-Signature
+// (sha256=HMAC of the raw body, like Unpause's own webhooks) or Mailgun's
 // signature fields (HMAC of timestamp + token, at most 15 minutes old, each
 // token once – lib/replay-guard.ts).
 export async function verifyInboundSignature(
@@ -622,7 +622,7 @@ async function storeMail(address: AddressRow, mail: InboundMail, from: string, m
   const emailField = fields.find((f) => f.type === "email");
   const owner = database ? target.id : (await createPage(target.workspace_id, target.space_id, user.id, title, "document", target.id));
   // Files go where the new content lives: the new page, or the database.
-  const dir = resolve(process.env.FLOWPLAN_DATA_DIR || "./data", "uploads");
+  const dir = resolve(process.env.UNPAUSE_DATA_DIR || "./data", "uploads");
   if (kept.length) mkdirSync(dir, { recursive: true });
   const stored = await mapAsync(kept, async (a) => {
     const fid = id(),
@@ -720,7 +720,7 @@ async function workflowMail(address: AddressRow, mail: InboundMail, from: string
     await enforceQuota(address.workspace_id, total);
     await takeAnonymousBudget(`mail:${address.token}`, total, undefined, now);
   }
-  const dir = resolve(process.env.FLOWPLAN_DATA_DIR || "./data", "uploads");
+  const dir = resolve(process.env.UNPAUSE_DATA_DIR || "./data", "uploads");
   if (kept.length) mkdirSync(dir, { recursive: true });
   const files = await mapAsync(kept, async (a) => {
     const fid = id(),
@@ -790,7 +790,7 @@ export const INBOUND_DEFER_DROPPED = "E-Mails wurden verworfen, weil diese Adres
 // Kept in memory (one mailbox, polled by the leader): the UID the last poll
 // stopped at and since when each deferred message waits. After a restart
 // the poll starts from the beginning again and the day starts anew.
-const imapState = globalThis as unknown as { flowplanInboundCursor?: number; flowplanInboundDeferred?: Map<number, number> };
+const imapState = globalThis as unknown as { unpauseInboundCursor?: number; unpauseInboundDeferred?: Map<number, number> };
 
 // One poll: every unseen message is routed by its +token. Stored,
 // duplicate, rejected and unroutable mail is marked as seen; a full hour
@@ -804,7 +804,7 @@ export async function pollInboundMailbox(options = imapOptionsFromEnv(), now: ()
   // Not while the instance moves: the mail stays unseen for the new instance.
   if (await workersPaused()) return { processed: 0 };
   const client = new ImapClient(options);
-  const deferred = (imapState.flowplanInboundDeferred ??= new Map());
+  const deferred = (imapState.unpauseInboundDeferred ??= new Map());
   let processed = 0;
   try {
     await client.connect();
@@ -814,11 +814,11 @@ export async function pollInboundMailbox(options = imapOptionsFromEnv(), now: ()
     // Mail seen elsewhere in the meantime is forgotten.
     const present = new Set(unseen);
     for (const uid of deferred.keys()) if (!present.has(uid)) deferred.delete(uid);
-    const cursor = imapState.flowplanInboundCursor ?? 0;
+    const cursor = imapState.unpauseInboundCursor ?? 0;
     const ordered = [...unseen.filter((u) => u > cursor), ...unseen.filter((u) => u <= cursor)];
     const full = new Map<string, string>(); // token → address id
     for (const uid of ordered.slice(0, IMAP_BATCH)) {
-      imapState.flowplanInboundCursor = uid;
+      imapState.unpauseInboundCursor = uid;
       const raw = await client.fetchMessage(uid);
       if (!raw || raw.length > IMAP_MESSAGE_BYTES) {
         await client.markSeen(uid);
@@ -865,23 +865,23 @@ export async function pollInboundMailbox(options = imapOptionsFromEnv(), now: ()
   return { processed };
 }
 
-const runtime = globalThis as unknown as { flowplanInboundTimer?: ReturnType<typeof setInterval>; flowplanInboundBusy?: boolean };
+const runtime = globalThis as unknown as { unpauseInboundTimer?: ReturnType<typeof setInterval>; unpauseInboundBusy?: boolean };
 export function startInboundMailWorker() {
-  if (runtime.flowplanInboundTimer || !imapOptionsFromEnv()) return;
+  if (runtime.unpauseInboundTimer || !imapOptionsFromEnv()) return;
   const tick = () => leaderDuty("inbound-mail", round);
   const round = async () => {
     // Cluster mode: the leader only (lib/cluster/leader.ts).
-    if (runtime.flowplanInboundBusy) return;
-    runtime.flowplanInboundBusy = true;
+    if (runtime.unpauseInboundBusy) return;
+    runtime.unpauseInboundBusy = true;
     try {
       await pollInboundMailbox();
     } catch (error) {
       console.error("IMAP-Abruf fehlgeschlagen:", String((error as Error)?.message || error));
     } finally {
-      runtime.flowplanInboundBusy = false;
+      runtime.unpauseInboundBusy = false;
     }
   };
-  runtime.flowplanInboundTimer = setInterval(() => void tick(), 120_000);
-  runtime.flowplanInboundTimer.unref();
+  runtime.unpauseInboundTimer = setInterval(() => void tick(), 120_000);
+  runtime.unpauseInboundTimer.unref();
   setTimeout(() => void tick(), 15_000).unref();
 }

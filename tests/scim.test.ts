@@ -6,9 +6,9 @@ import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { Identity } from "../lib/types";
-const dir = mkdtempSync(join(tmpdir(), "flowplan-scim-"));
-process.env.FLOWPLAN_DATA_DIR = dir;
-process.env.APP_URL = "https://flowplan.example.com";
+const dir = mkdtempSync(join(tmpdir(), "unpause-scim-"));
+process.env.UNPAUSE_DATA_DIR = dir;
+process.env.APP_URL = "https://unpause.example.com";
 const { run, id, one } = await import("../lib/db");
 const { createWorkspace } = await import("../lib/seed");
 const { command } = await import("../lib/api");
@@ -93,7 +93,7 @@ test("Okta creates a user; it is found by filter and paginated", async () => {
   assert.equal(created.body.active, true);
   assert.equal(created.body.emails[0].value, "bjensen@example.com");
   assert.equal(created.body.meta.resourceType, "User");
-  assert.equal(created.headers.Location, `https://flowplan.example.com/api/scim/v2/Users/${created.body.id}`);
+  assert.equal(created.headers.Location, `https://unpause.example.com/api/scim/v2/Users/${created.body.id}`);
   assert.equal(created.body.password, undefined);
   const user = (await one<{ subject: string; name: string; email: string }>("SELECT subject,name,email FROM users WHERE id=?", await userIdOf(created.body.id)))!;
   assert.equal(user.subject, "scim:00u-bjensen");
@@ -199,18 +199,18 @@ test("groups follow the SSO mappings; membership changes apply at once", async (
   const owner = { id: admin, name: "Admin", email: "admin@example.com", groups: [], isAdmin: true, disabled: 0, created_at: "" } as unknown as Identity;
   const wid = await createWorkspace(admin, "Firma");
   const sales = ((await command(owner, { action: "group.create", workspaceId: wid, name: "Sales" })) as { id: string }).id;
-  await command(owner, { action: "sso.mapping.add", workspaceId: wid, ssoGroup: "Flowplan Sales", role: "editor", groupId: sales });
+  await command(owner, { action: "sso.mapping.add", workspaceId: wid, ssoGroup: "Unpause Sales", role: "editor", groupId: sales });
   const a = (await scim("POST", "/Users", okta("anna@example.com"))).body;
   const b = (await scim("POST", "/Users", okta("ben@example.com"))).body;
   const role = async (scimId: string) => (await one<{ role: string }>("SELECT role FROM members WHERE workspace_id=? AND user_id=?", wid, await userIdOf(scimId)))?.role ?? null;
   const inSales = async (scimId: string) => !!(await one("SELECT 1 FROM group_members WHERE group_id=? AND user_id=?", sales, await userIdOf(scimId)));
-  const group = await scim("POST", "/Groups", { schemas: ["urn:ietf:params:scim:schemas:core:2.0:Group"], displayName: "Flowplan Sales", members: [{ value: a.id }] });
+  const group = await scim("POST", "/Groups", { schemas: ["urn:ietf:params:scim:schemas:core:2.0:Group"], displayName: "Unpause Sales", members: [{ value: a.id }] });
   assert.equal(group.status, 201);
   assert.equal(group.body.members.length, 1);
   assert.equal(await role(a.id), "editor");
   assert.ok(await inSales(a.id));
   assert.equal(await role(b.id), null);
-  assert.equal((await scim("GET", `/Users/${a.id}`)).body.groups[0].display, "Flowplan Sales");
+  assert.equal((await scim("GET", `/Users/${a.id}`)).body.groups[0].display, "Unpause Sales");
   // Okta adds a member.
   await scim("PATCH", `/Groups/${group.body.id}`, {
     schemas: ["urn:ietf:params:scim:api:messages:2.0:PatchOp"],
@@ -230,9 +230,9 @@ test("groups follow the SSO mappings; membership changes apply at once", async (
   });
   assert.equal(await role(b.id), null);
   // Filter and excluded members as Entra asks.
-  await scim("PUT", `/Groups/${group.body.id}`, { displayName: "Flowplan Sales", members: [{ value: a.id }, { value: b.id }] });
+  await scim("PUT", `/Groups/${group.body.id}`, { displayName: "Unpause Sales", members: [{ value: a.id }, { value: b.id }] });
   assert.equal(await role(a.id), "editor");
-  const listed = await scim("GET", `/Groups?filter=${encodeURIComponent('displayName eq "flowplan sales"')}&excludedAttributes=members`);
+  const listed = await scim("GET", `/Groups?filter=${encodeURIComponent('displayName eq "unpause sales"')}&excludedAttributes=members`);
   assert.equal(listed.body.totalResults, 1);
   assert.equal(listed.body.Resources[0].members, undefined);
   // A rename no mapping matches removes what the mapping gave.
@@ -243,7 +243,7 @@ test("groups follow the SSO mappings; membership changes apply at once", async (
   assert.equal(await role(a.id), null);
   await scim("PATCH", `/Groups/${group.body.id}`, {
     schemas: ["urn:ietf:params:scim:api:messages:2.0:PatchOp"],
-    Operations: [{ op: "replace", path: "displayName", value: "Flowplan Sales" }],
+    Operations: [{ op: "replace", path: "displayName", value: "Unpause Sales" }],
   });
   assert.equal(await role(b.id), "editor");
   // OIDC groups of a live session stay next to the SCIM groups.
@@ -252,7 +252,7 @@ test("groups follow the SSO mappings; membership changes apply at once", async (
   await session(await userIdOf(c.id), ["oidc-viewers"]);
   await command(owner, { action: "sso.mapping.delete", workspaceId: wid, id: "none" });
   assert.equal(await role(c.id), "viewer");
-  assert.equal((await scim("POST", "/Groups", { displayName: "FLOWPLAN SALES" })).status, 409);
+  assert.equal((await scim("POST", "/Groups", { displayName: "UNPAUSE SALES" })).status, 409);
   assert.equal((await scim("DELETE", `/Groups/${group.body.id}`)).status, 204);
   assert.equal(await role(a.id), null);
   assert.equal(await role(b.id), null);
@@ -329,7 +329,7 @@ test("filters: logic, value paths and case rules (RFC 7644 §3.4.2.2)", () => {
 
 test("the administration sees the last requests", async () => {
   const overview = await scimOverview();
-  assert.equal(overview.baseUrl, "https://flowplan.example.com/api/scim/v2");
+  assert.equal(overview.baseUrl, "https://unpause.example.com/api/scim/v2");
   assert.ok(await one("SELECT 1 FROM scim_requests WHERE status=401 AND token_id IS NULL"));
   assert.ok(overview.requests.length <= 25);
   assert.ok(await one("SELECT 1 FROM scim_requests WHERE method='POST' AND path='/Users' AND status=201"));

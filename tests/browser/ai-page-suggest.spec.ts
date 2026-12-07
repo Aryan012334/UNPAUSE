@@ -16,7 +16,7 @@ const origin = process.env.TEST_BASE_URL || "http://127.0.0.1:3000";
 const shots = process.env.AI_SUGGEST_SCREENSHOTS || "";
 test.setTimeout(180_000);
 
-const COMPOSE = "services:\n  db:\n    image: postgres:15\n  app:\n    image: flowplan";
+const COMPOSE = "services:\n  db:\n    image: postgres:15\n  app:\n    image: unpause";
 const NEW_COMPOSE = COMPOSE.replace("postgres:15", "postgres:16");
 
 type Mock = { base: string; prompts: { system: string; user: string }[]; close: () => Promise<void> };

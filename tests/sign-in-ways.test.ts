@@ -17,7 +17,7 @@ test("only the ways the instance offers are shown", () => {
   assert.deepEqual(availableSignInWays(all), ["sso", "passkey", "password"]);
   // No OIDC (OIDC_ISSUER unset).
   assert.deepEqual(availableSignInWays({ ...all, sso: false }), ["passkey", "password"]);
-  // FLOWPLAN_LOCAL_LOGIN=false: no passkeys and no password form, only SSO.
+  // UNPAUSE_LOCAL_LOGIN=false: no passkeys and no password form, only SSO.
   assert.deepEqual(availableSignInWays({ sso: true, passkey: false, password: false }), ["sso"]);
   // LDAP without local accounts: the password form, no passkeys.
   assert.deepEqual(availableSignInWays({ sso: false, passkey: false, password: true }), ["password"]);

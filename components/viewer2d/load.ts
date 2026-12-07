@@ -7,7 +7,7 @@ import { dwgVersion } from "@/lib/drawing-model";
 import type { DrawingScene } from "@/lib/drawing-scene";
 import type { DrawingJob, DrawingResult } from "./drawing-data";
 
-// The DWG reader (LibreDWG), served by Flowplan itself (app/libredwg).
+// The DWG reader (LibreDWG), served by Unpause itself (app/libredwg).
 export const DWG_READER = "/libredwg/dist/libredwg-web.js";
 
 export type DrawingProblem =

@@ -6,10 +6,10 @@ import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
-process.env.FLOWPLAN_DATA_DIR = mkdtempSync(join(tmpdir(), "flowplan-ai-database-"));
-process.env.APP_URL = "https://flowplan.example.test";
-process.env.FLOWPLAN_AI_REQUESTS_PER_HOUR = "100000";
-delete process.env.FLOWPLAN_AI;
+process.env.UNPAUSE_DATA_DIR = mkdtempSync(join(tmpdir(), "unpause-ai-database-"));
+process.env.APP_URL = "https://unpause.example.test";
+process.env.UNPAUSE_AI_REQUESTS_PER_HOUR = "100000";
+delete process.env.UNPAUSE_AI;
 const { run, one, id } = await import("../lib/db");
 const { createWorkspace, createPage } = await import("../lib/seed");
 const { identityFromToken } = await import("../lib/auth");
@@ -275,7 +275,7 @@ test("over the rate limit, queued values wait instead of failing", async () => {
   await run("INSERT INTO members VALUES(?,?,?)", wid, limited.id, "editor");
   const r = await row({ title: "Warten", desc: "Text" });
   await queueAiCells(limited, { pageId: books, fieldId: "summary", rowIds: [r], mode: "compute" });
-  process.env.FLOWPLAN_AI_REQUESTS_PER_HOUR = "1";
+  process.env.UNPAUSE_AI_REQUESTS_PER_HOUR = "1";
   const { limitAi } = await import("../lib/action-limits");
   try {
     limitAi(limited.id);
@@ -283,7 +283,7 @@ test("over the rate limit, queued values wait instead of failing", async () => {
   await work();
   const job = await one<{ next_at: number }>("SELECT next_at FROM ai_cell_jobs WHERE row_id=?", r);
   assert.ok(job && job.next_at > Date.now() + 30_000, "postponed by a minute");
-  process.env.FLOWPLAN_AI_REQUESTS_PER_HOUR = "100000";
+  process.env.UNPAUSE_AI_REQUESTS_PER_HOUR = "100000";
 });
 
 test("automatic updates: debounced, only when inputs change, stop when the person loses access", async (t) => {

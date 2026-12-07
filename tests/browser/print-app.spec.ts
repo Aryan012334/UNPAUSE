@@ -2,7 +2,7 @@ import { test, expect } from "@playwright/test";
 
 // The iPhone/iPad and Android app (#424): their web views ignore
 // window.print(), so "Print / PDF" hands the lean copy – styles and pictures
-// inside – to FlowplanApp.print, which opens the system's print dialog.
+// inside – to UnpauseApp.print, which opens the system's print dialog.
 // The bridge is stubbed here as the app puts it into the page.
 test("print in the app hands the lean copy to the app", async ({ page }) => {
   test.setTimeout(90_000);
@@ -17,11 +17,11 @@ test("print in the app hands the lean copy to the app", async ({ page }) => {
   const pageId = (await created.json()).id;
   type Request = { html: string; title: string; paper: string | null };
   await page.addInitScript(() => {
-    const w = window as unknown as { requests: Request[]; printed: number; FlowplanApp: unknown };
+    const w = window as unknown as { requests: Request[]; printed: number; UnpauseApp: unknown };
     w.requests = [];
     w.printed = 0;
     window.print = () => void w.printed++;
-    w.FlowplanApp = Object.freeze({ platform: "android", version: "1.2.0", print: (request: Request) => void w.requests.push(request) });
+    w.UnpauseApp = Object.freeze({ platform: "android", version: "1.2.0", print: (request: Request) => void w.requests.push(request) });
   });
   await page.goto(`/#page=${pageId}`);
   const editor = page.getByLabel("Dokumentinhalt", { exact: true });

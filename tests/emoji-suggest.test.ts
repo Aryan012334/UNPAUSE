@@ -39,7 +39,7 @@ test("one letter, a space after the colon, times, URLs and words with a colon op
   assert.equal(emojiQuery("Hallo :smi "), null, "a space ends the trigger");
   assert.equal(emojiQuery("um 12:30"), null);
   assert.equal(emojiQuery("um 12:ab"), null);
-  assert.equal(emojiQuery("https://flowplan.org"), null);
+  assert.equal(emojiQuery("https://github.com/Aryan012334/UNPAUSE"), null);
   assert.equal(emojiQuery("siehe https:ab"), null);
   assert.equal(emojiQuery("Hinweis:ab"), null);
   assert.equal(emojiQuery("a :12"), null);

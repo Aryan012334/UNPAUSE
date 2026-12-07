@@ -326,14 +326,14 @@ function TargetSide({ status, act, load, onChange, onError }: { status: Status; 
           }}
         >
           <label htmlFor="move-url">{t("Adresse der alten Instanz", "Address of the old instance")}</label>
-          <input id="move-url" type="url" inputMode="url" placeholder="https://flowplan.example.org" value={url} onChange={(e) => setUrl(e.currentTarget.value)} required />
+          <input id="move-url" type="url" inputMode="url" placeholder="https://unpause.example.org" value={url} onChange={(e) => setUrl(e.currentTarget.value)} required />
           <label htmlFor="move-token">{t("Umzugstoken", "Move token")}</label>
           <input id="move-token" type="password" autoComplete="off" spellCheck={false} placeholder="fpmove_…" value={token} onChange={(e) => setToken(e.currentTarget.value)} required />
           {!target.allowPrivate && (
             <small>
               {t(
-                "Adressen im eigenen Netz (LAN, VPN, z. B. 192.168.… oder 10.…) und http:// sind nur mit FLOWPLAN_MOVE_ALLOW_PRIVATE=true auf dieser Instanz erlaubt.",
-                "Addresses in your own network (LAN, VPN, e.g. 192.168.… or 10.…) and http:// are only allowed with FLOWPLAN_MOVE_ALLOW_PRIVATE=true on this instance.",
+                "Adressen im eigenen Netz (LAN, VPN, z. B. 192.168.… oder 10.…) und http:// sind nur mit UNPAUSE_MOVE_ALLOW_PRIVATE=true auf dieser Instanz erlaubt.",
+                "Addresses in your own network (LAN, VPN, e.g. 192.168.… or 10.…) and http:// are only allowed with UNPAUSE_MOVE_ALLOW_PRIVATE=true on this instance.",
               )}
             </small>
           )}
@@ -498,22 +498,22 @@ function PreflightList({ items }: { items: PreflightItem[] }) {
       case "schema.older":
         return [t("Version", "Version"), t(`Diese Instanz ist älter als die Quelle (Schema ${target} statt ${source}). Zuerst diese Instanz auf dieselbe oder eine neuere Version bringen.`, `This instance is older than the source (schema ${target} instead of ${source}). Update this instance to the same or a newer version first.`)];
       case "encryption.none":
-        return ["FLOWPLAN_ENCRYPTION_KEY", t("Auf beiden Instanzen nicht gesetzt.", "Not set on either instance.")];
+        return ["UNPAUSE_ENCRYPTION_KEY", t("Auf beiden Instanzen nicht gesetzt.", "Not set on either instance.")];
       case "encryption.same":
-        return ["FLOWPLAN_ENCRYPTION_KEY", t("Gleicher Schlüssel.", "Same key.")];
+        return ["UNPAUSE_ENCRYPTION_KEY", t("Gleicher Schlüssel.", "Same key.")];
       case "encryption.previous":
-        return ["FLOWPLAN_ENCRYPTION_KEY", t("Der Schlüssel der Quelle steht hier in FLOWPLAN_ENCRYPTION_KEY_PREVIOUS – alles bleibt lesbar.", "The source's key is in FLOWPLAN_ENCRYPTION_KEY_PREVIOUS here – everything stays readable.")];
+        return ["UNPAUSE_ENCRYPTION_KEY", t("Der Schlüssel der Quelle steht hier in UNPAUSE_ENCRYPTION_KEY_PREVIOUS – alles bleibt lesbar.", "The source's key is in UNPAUSE_ENCRYPTION_KEY_PREVIOUS here – everything stays readable.")];
       case "encryption.missing":
       case "encryption.differs":
         return [
-          "FLOWPLAN_ENCRYPTION_KEY",
+          "UNPAUSE_ENCRYPTION_KEY",
           `${item.code === "encryption.missing" ? t("Fehlt auf dieser Instanz.", "Missing on this instance.") : t("Ein anderer Schlüssel als auf der Quelle.", "A different key than on the source.")} ${t(
             "Dann sind verschlüsselte Sicherungen (.enc und im Bucket), die verschlüsselten Dateien im S3-Speicher, gespeicherte Tokens und Kalenderverbindungen unlesbar. Den Schlüssel der Quelle hier setzen (einen neuen höchstens zusätzlich, die alten in …_PREVIOUS).",
             "Encrypted backups (.enc and in the bucket), the encrypted files in S3 storage, stored tokens and calendar connections then become unreadable. Set the source's key here (a new one only in addition, the old ones in …_PREVIOUS).",
           )}`,
         ];
       case "encryption.added":
-        return ["FLOWPLAN_ENCRYPTION_KEY", t("Nur diese Instanz hat einen Schlüssel: Neue Sicherungen werden verschlüsselt. Gespeicherte Geheimnisse der Quelle prüft die nächste Zeile.", "Only this instance has a key: new backups are encrypted. The next line checks the source's stored secrets.")];
+        return ["UNPAUSE_ENCRYPTION_KEY", t("Nur diese Instanz hat einen Schlüssel: Neue Sicherungen werden verschlüsselt. Gespeicherte Geheimnisse der Quelle prüft die nächste Zeile.", "Only this instance has a key: new backups are encrypted. The next line checks the source's stored secrets.")];
       case "secrets.same":
         return [t("Gespeicherte Geheimnisse", "Stored secrets"), t("API-Schlüssel, Kalender- und Chat-Verbindungen und Zwei-Faktor-Geheimnisse bleiben lesbar.", "API keys, calendar and chat connections and two-factor secrets stay readable.")];
       case "secrets.file":
@@ -522,8 +522,8 @@ function PreflightList({ items }: { items: PreflightItem[] }) {
         return [
           t("Gespeicherte Geheimnisse", "Stored secrets"),
           t(
-            "Der Schlüssel dafür (FLOWPLAN_SECRETS_KEY oder FLOWPLAN_ENCRYPTION_KEY der Quelle) fehlt hier. Gespeicherte Tokens, KI-Schlüssel, Kalender- und Chat-Verbindungen werden unlesbar, Konten mit Zwei-Faktor-Anmeldung kommen nicht mehr hinein. Den Schlüssel der Quelle hier setzen.",
-            "Their key (FLOWPLAN_SECRETS_KEY or FLOWPLAN_ENCRYPTION_KEY of the source) is missing here. Stored tokens, AI keys, calendar and chat connections become unreadable, and accounts with two-factor sign-in can no longer get in. Set the source's key here.",
+            "Der Schlüssel dafür (UNPAUSE_SECRETS_KEY oder UNPAUSE_ENCRYPTION_KEY der Quelle) fehlt hier. Gespeicherte Tokens, KI-Schlüssel, Kalender- und Chat-Verbindungen werden unlesbar, Konten mit Zwei-Faktor-Anmeldung kommen nicht mehr hinein. Den Schlüssel der Quelle hier setzen.",
+            "Their key (UNPAUSE_SECRETS_KEY or UNPAUSE_ENCRYPTION_KEY of the source) is missing here. Stored tokens, AI keys, calendar and chat connections become unreadable, and accounts with two-factor sign-in can no longer get in. Set the source's key here.",
           ),
         ];
       case "url.same":

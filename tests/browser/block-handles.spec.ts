@@ -84,7 +84,7 @@ test("block handles show at the hovered block and with keyboard focus – or alw
   await page.mouse.move(5, 5);
   await expect.poll(() => handles.count()).toBeGreaterThanOrEqual(4);
   await expect.poll(() => opacity(page, "Absatz · Charlie")).toBeCloseTo(0.25, 2);
-  await page.evaluate(() => localStorage.removeItem("flowplan.block-handles-always"));
+  await page.evaluate(() => localStorage.removeItem("unpause.block-handles-always"));
   // Reading mode: no handles at all.
   await page.getByRole("button", { name: "Lesemodus", exact: true }).click();
   await expect(handles).toHaveCount(0);
@@ -146,7 +146,7 @@ test("the handle's dots are centred on the first text line of paragraphs, headin
   // first: an address changed after the start page's load event but before
   // the app has hydrated is put back by the router, and the page would
   // never open.
-  await page.addInitScript(() => localStorage.setItem("flowplan.block-handles-always", "true"));
+  await page.addInitScript(() => localStorage.setItem("unpause.block-handles-always", "true"));
   for (const font of ["sans", "serif", "mono"]) {
     await f.command({ action: "page.update", pageId: f.host.id, patch: { font } });
     // Loaded at the page's address (first from about:blank, then the same
@@ -179,7 +179,7 @@ test("the handle's dots are centred on the first text line of paragraphs, headin
     expect(offsets).toHaveLength(texts.length);
     for (const { label, offset } of offsets) expect(Math.abs(offset), `${font}: ${label} (${offset} px)`).toBeLessThanOrEqual(1);
   }
-  await page.evaluate(() => localStorage.removeItem("flowplan.block-handles-always"));
+  await page.evaluate(() => localStorage.removeItem("unpause.block-handles-always"));
   await page.goto("/#home");
   await f.command({ action: "page.delete", pageId: f.host.id });
 });

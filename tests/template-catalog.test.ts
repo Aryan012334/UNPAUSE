@@ -6,7 +6,7 @@ import { join } from "node:path";
 import { createHash, randomBytes } from "node:crypto";
 import * as Y from "yjs";
 
-process.env.FLOWPLAN_DATA_DIR = mkdtempSync(join(tmpdir(), "flowplan-catalog-"));
+process.env.UNPAUSE_DATA_DIR = mkdtempSync(join(tmpdir(), "unpause-catalog-"));
 const { run, one, all, id } = await import("../lib/db");
 const { createWorkspace } = await import("../lib/seed");
 const { identityFromToken } = await import("../lib/auth");
@@ -105,7 +105,7 @@ test("the diagram page: full width, one empty draw.io diagram that opens right a
   assert.equal((await one<{ full_width: number }>("SELECT full_width FROM pages WHERE id=?", other))!.full_width, 0);
 });
 
-test("the demo workspace shows every part of Flowplan", async () => {
+test("the demo workspace shows every part of Unpause", async () => {
   await saveInstanceSettings({ publicDemo: true });
   const demo = await startDemo("10.9.9.9");
   const pages = await all<{ id: string; title: string; kind: string }>(

@@ -77,7 +77,7 @@ test("the pen draws with pressure; then fingers move the board; the eraser and P
 
   // Pencil double-tap set to "switch to eraser" (iPad settings), from the app.
   const tap = (preferred: string) =>
-    page.evaluate((p) => window.dispatchEvent(new CustomEvent("flowplan:pencil", { detail: { gesture: "tap", preferred: p } })), preferred);
+    page.evaluate((p) => window.dispatchEvent(new CustomEvent("unpause:pencil", { detail: { gesture: "tap", preferred: p } })), preferred);
   await tap("switchEraser");
   await expect(wb.getByRole("button", { name: "Radierer", exact: true })).toHaveAttribute("aria-pressed", "true");
   // Erasing across the stroke removes it.

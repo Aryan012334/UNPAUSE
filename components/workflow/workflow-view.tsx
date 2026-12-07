@@ -711,7 +711,7 @@ async function downloadExport(pageId: string, onError: (e: unknown) => void) {
     const blob = new Blob([JSON.stringify(file, null, 2)], { type: "application/json" });
     const a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
-    a.download = `${(file.title || "workflow").replace(/[\\/:*?"<>|]+/g, "-").slice(0, 80)}.flowplan-workflow.json`;
+    a.download = `${(file.title || "workflow").replace(/[\\/:*?"<>|]+/g, "-").slice(0, 80)}.unpause-workflow.json`;
     a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   } catch (e) {

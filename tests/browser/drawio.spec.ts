@@ -200,7 +200,7 @@ test("draw.io editor: maximize and restore, remembered on the device, changes ke
   expect((await box()).x).toBeLessThanOrEqual(0.5);
   expect(opened.length).toBe(1);
   await expect(frame.locator("#loaded")).toHaveText("neu");
-  expect(await page.evaluate(() => localStorage.getItem("flowplan.drawio-maximized"))).toBe("1");
+  expect(await page.evaluate(() => localStorage.getItem("unpause.drawio-maximized"))).toBe("1");
   // Esc still asks before throwing the changes away (the themed question,
   // #696); Escape there cancels, and staying keeps them.
   await restore.focus();
@@ -226,7 +226,7 @@ test("draw.io editor: maximize and restore, remembered on the device, changes ke
   await restore.click();
   await expect(toggle).toHaveAttribute("aria-pressed", "false");
   await expect.poll(async () => (await box()).width).toBeLessThan(viewport.width - 20);
-  expect(await page.evaluate(() => localStorage.getItem("flowplan.drawio-maximized"))).toBeNull();
+  expect(await page.evaluate(() => localStorage.getItem("unpause.drawio-maximized"))).toBeNull();
   await frame.getByRole("button", { name: "Beenden", exact: true }).click();
   await expect(dialog).toHaveCount(0);
   expect(errors).toEqual([]);

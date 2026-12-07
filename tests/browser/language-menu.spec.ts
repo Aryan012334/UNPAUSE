@@ -21,7 +21,7 @@ test("the language menu on the sign-in page switches the language", async ({ pag
   await menu.getByRole("menuitemradio", { name: "Français" }).click();
   await expect(page.locator("html")).toHaveAttribute("lang", "fr", { timeout: 30_000 });
   await expect(page.getByRole("button", { name: "Langue: Français" })).toBeVisible();
-  expect((await context.cookies(origin)).find((c) => c.name === "flowplan-lang")?.value).toBe("fr");
+  expect((await context.cookies(origin)).find((c) => c.name === "unpause-lang")?.value).toBe("fr");
 
   // Keyboard: open with Enter, move with the arrows, choose with Enter.
   if (info.project.name === "desktop") {

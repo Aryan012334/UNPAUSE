@@ -4,7 +4,7 @@ import { mkdtempSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, relative } from "node:path";
 import type { Identity } from "../lib/types";
-process.env.FLOWPLAN_DATA_DIR = mkdtempSync(join(tmpdir(), "flowplan-importers-"));
+process.env.UNPAUSE_DATA_DIR = mkdtempSync(join(tmpdir(), "unpause-importers-"));
 const { all, one, run, id } = await import("../lib/db");
 const { createWorkspace } = await import("../lib/seed");
 const { bootstrap } = await import("../lib/api");
@@ -207,16 +207,16 @@ test("rights, page limit and quota are checked before anything is written", asyn
   const bytes = readFileSync(join(fixtures, "evernote/Notizbuch.enex"));
   await assert.rejects(importFromSource(viewer, wid, space, { name: "n.enex", bytes }), /Rechte|Schreibrechte|editor|Keine/);
   const pages = Number((await one<{ n: number }>("SELECT COUNT(*) n FROM pages"))!.n);
-  // The page limit is the instance's (FLOWPLAN_IMPORT_MAX_DOCS, #82).
+  // The page limit is the instance's (UNPAUSE_IMPORT_MAX_DOCS, #82).
   const many = `<en-export>${"<note><title>x</title><content><![CDATA[<en-note><div>x</div></en-note>]]></content></note>".repeat(21)}</en-export>`;
-  process.env.FLOWPLAN_IMPORT_MAX_DOCS = "20";
+  process.env.UNPAUSE_IMPORT_MAX_DOCS = "20";
   try {
     const preview = await importFromSource(owner, wid, space, { name: "viele.enex", bytes: Buffer.from(many) }, { dryRun: true });
-    assert.ok(preview.warnings.some((w) => /21 Seiten.*höchstens 20 .*FLOWPLAN_IMPORT_MAX_DOCS/.test(w)));
+    assert.ok(preview.warnings.some((w) => /21 Seiten.*höchstens 20 .*UNPAUSE_IMPORT_MAX_DOCS/.test(w)));
     assert.equal(preview.tooMany, true);
     await assert.rejects(importFromSource(owner, wid, space, { name: "viele.enex", bytes: Buffer.from(many) }), /höchstens 20/);
   } finally {
-    delete process.env.FLOWPLAN_IMPORT_MAX_DOCS;
+    delete process.env.UNPAUSE_IMPORT_MAX_DOCS;
   }
   // A full workspace: 1 MB allowed, 1 MB used (quota_mb is an integer column).
   const filler = id();

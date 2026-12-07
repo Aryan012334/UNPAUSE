@@ -12,7 +12,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import type { Identity } from "../lib/types";
-process.env.FLOWPLAN_DATA_DIR = mkdtempSync(join(tmpdir(), "flowplan-kept-answers-"));
+process.env.UNPAUSE_DATA_DIR = mkdtempSync(join(tmpdir(), "unpause-kept-answers-"));
 const { id, run, one, all, db, tableClockNow, tablesUnchangedSince, notificationParamIndex } = await import("../lib/db");
 const { database } = await import("../lib/db-driver");
 const { bootstrap, command, pageData } = await import("../lib/api");
@@ -181,7 +181,7 @@ test("another connection's commit, the age and a reopened database end a kept an
   const first = await getBootstrap(viewer, null);
   assert.equal((await getBootstrap(viewer, first.tag)).kept, true);
   // A script writing the same file (another connection).
-  const other = new DatabaseSync(join(process.env.FLOWPLAN_DATA_DIR!, "flowplan.sqlite"));
+  const other = new DatabaseSync(join(process.env.UNPAUSE_DATA_DIR!, "unpause.sqlite"));
   other.exec("PRAGMA busy_timeout=5000");
   other.prepare("UPDATE workspaces SET name=? WHERE id=?").run("Renamed outside", wid);
   other.close();

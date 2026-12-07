@@ -27,7 +27,7 @@
 // A run without a heartbeat (the first start, or heartbeats unwritable)
 // classifies as nothing.
 //
-// Files are named per container or pod (fileKey: FLOWPLAN_INSTANCE_ID or
+// Files are named per container or pod (fileKey: UNPAUSE_INSTANCE_ID or
 // the host name), so instances sharing one data folder keep apart. A run
 // of another key is only taken over once it ended (its exit marker) or its
 // heartbeat is older than STALE_MS – it may still be running elsewhere.
@@ -167,8 +167,8 @@ type State = {
   snapshot: PreviousRun[];
   secrets: string[];
 };
-const holder = globalThis as unknown as { flowplanRestartTracker?: State };
-const state = () => holder.flowplanRestartTracker;
+const holder = globalThis as unknown as { unpauseRestartTracker?: State };
+const state = () => holder.unpauseRestartTracker;
 
 export function heartbeat(s: State, now = Date.now(), read: Read = readText): Heartbeat {
   const m = process.memoryUsage();
@@ -408,7 +408,7 @@ export function startRestartTracker(options: { instance?: string; version?: stri
     snapshot: [],
     secrets: logSecrets(),
   };
-  holder.flowplanRestartTracker = s;
+  holder.unpauseRestartTracker = s;
   try {
     if (!existsSync(logsDir())) mkdirSync(logsDir(), { recursive: true, mode: 0o700 });
     s.snapshot = claimPreviousRuns(now, { ownKey: s.key, ownRun: runId() });
@@ -442,5 +442,5 @@ export function resetTrackerForTests() {
   if (s?.timer) clearInterval(s.timer);
   process.off("uncaughtExceptionMonitor", recordUncaught);
   process.off("exit", recordExit);
-  holder.flowplanRestartTracker = undefined;
+  holder.unpauseRestartTracker = undefined;
 }

@@ -11,7 +11,7 @@ import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
-process.env.FLOWPLAN_DATA_DIR = mkdtempSync(join(tmpdir(), "flowplan-wf-logic-"));
+process.env.UNPAUSE_DATA_DIR = mkdtempSync(join(tmpdir(), "unpause-wf-logic-"));
 const { run, one, all } = await import("../lib/db");
 const { drainWorkflows, claimSteps } = await import("../lib/workflows/queue");
 const { executeStep } = await import("../lib/workflows/engine");

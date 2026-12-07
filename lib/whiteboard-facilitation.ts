@@ -98,12 +98,12 @@ export type FacilitationState = {
 };
 
 const GATHER_MS = 60_000;
-const hub = globalThis as unknown as { flowplanGathers?: Map<string, Gather>; flowplanGatherBus?: boolean };
-const gathers = (hub.flowplanGathers ??= new Map());
+const hub = globalThis as unknown as { unpauseGathers?: Map<string, Gather>; unpauseGatherBus?: boolean };
+const gathers = (hub.unpauseGathers ??= new Map());
 // Cluster mode: a gather started on another instance arrives as its board
 // signal (lib/whiteboard-presence.ts); late joiners here see it too.
-if (!hub.flowplanGatherBus) {
-  hub.flowplanGatherBus = true;
+if (!hub.unpauseGatherBus) {
+  hub.unpauseGatherBus = true;
   onBus("board", (payload) => {
     const message = payload as { k?: string; pageId?: string; payload?: Gather };
     if (message.k === "signal" && message.payload?.type === "gather" && typeof message.pageId === "string") gathers.set(message.pageId, message.payload);

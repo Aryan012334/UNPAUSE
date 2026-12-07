@@ -1,4 +1,4 @@
-// The official templates that exist only in the Flowplan Marketplace
+// The official templates that exist only in the Unpause Marketplace
 // (lib/marketplace-official-extra/, packaged by lib/marketplace-official.ts):
 // every one is read back by the server's package reader and imported
 // through its kind's own import, workflows check without errors once their
@@ -12,8 +12,8 @@ import { mkdtempSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, relative } from "node:path";
 import * as Y from "yjs";
-process.env.FLOWPLAN_DATA_DIR = mkdtempSync(join(tmpdir(), "flowplan-official-extra-"));
-delete process.env.FLOWPLAN_MARKETPLACE_URL;
+process.env.UNPAUSE_DATA_DIR = mkdtempSync(join(tmpdir(), "unpause-official-extra-"));
+delete process.env.UNPAUSE_MARKETPLACE_URL;
 const setup = await import("./helpers/workflow-setup");
 const { owner, wid, space, act, makeDatabase } = setup;
 const { one, all } = await import("../lib/db");
@@ -57,9 +57,9 @@ test("every category ends up with 10–20 official templates; slugs are unique a
   }
   assert.equal(new Set(all1.map((p) => p.file)).size, all1.length, "unique file names");
   // The marketplace takes the file name as the slug: a-z, 0-9 and -, at most 60.
-  for (const p of all1) assert.match(p.file, /^[a-z0-9][a-z0-9-]{0,59}\.flowplan-template$/, p.file);
+  for (const p of all1) assert.match(p.file, /^[a-z0-9][a-z0-9-]{0,59}\.unpause-template$/, p.file);
   for (const x of extraOfficial) assert.match(x.id, /^[a-z0-9]+(?:-[a-z0-9]+)*$/, `${x.id}: kebab case`);
-  for (const p of extras) assert.match(p.file, /^(document|database|whiteboard|workflow|appearance|link-rules)-[a-z0-9-]+\.flowplan-template$/, p.file);
+  for (const p of extras) assert.match(p.file, /^(document|database|whiteboard|workflow|appearance|link-rules)-[a-z0-9-]+\.unpause-template$/, p.file);
   // Every kind has official templates now, appearance and link rules included.
   assert.deepEqual([...new Set(all1.map((p) => p.kind))].sort(), ["appearance", "database", "document", "link-rules", "whiteboard", "workflow"]);
 });
@@ -69,7 +69,7 @@ test("the manifests: both languages, CC0, a description, a fitting language", as
     const p = extras.find((e) => e.kind === x.kind && e.id === x.id)!;
     const m = (await pkgs.readPackage(p.bytes)).manifest;
     assert.equal(m.license, "CC0-1.0");
-    assert.equal(m.author?.handle, "flowplan");
+    assert.equal(m.author?.handle, "unpause");
     assert.equal(m.category, x.category);
     assert.equal(m.language, x.language ?? "de");
     assert.ok(m.summary.de && m.summary.en && m.summary.de.length <= 300 && m.summary.en.length <= 300, `${p.file}: summaries`);

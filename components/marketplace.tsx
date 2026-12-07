@@ -1,5 +1,5 @@
 "use client";
-// The Flowplan Marketplace in the app (docs: Marketplace,
+// The Unpause Marketplace in the app (docs: Marketplace,
 // lib/marketplace-handover.ts, lib/marketplace-package.ts):
 //
 //   PublishButton / PublishDialog  "Im Marketplace veröffentlichen …": the
@@ -9,7 +9,7 @@
 //     marketplace window that opened this page, takes the template it sends
 //     (only from the configured origin and the opener, only with a matching
 //     checksum), keeps it in IndexedDB until the person is signed in, and
-//     shows what an import would create; also for `.flowplan-template`
+//     shows what an import would create; also for `.unpause-template`
 //     files (openTemplateFile).
 //
 // The instance never contacts the marketplace: everything goes through
@@ -448,7 +448,7 @@ export function PublishDialog({ config, source, onClose }: { config: Marketplace
             </div>
             <p className="muted">
               {source.kind === "document" || source.kind === "database"
-                ? t("Flowplan erstellt kein Bild der Vorlage – füge am besten selbst ein Bildschirmfoto hinzu (PNG, JPEG oder WebP, je höchstens 1 MB).", "Flowplan doesn't create a picture of the template – best add a screenshot yourself (PNG, JPEG or WebP, 1 MB each at most).")
+                ? t("Unpause erstellt kein Bild der Vorlage – füge am besten selbst ein Bildschirmfoto hinzu (PNG, JPEG oder WebP, je höchstens 1 MB).", "Unpause doesn't create a picture of the template – best add a screenshot yourself (PNG, JPEG or WebP, 1 MB each at most).")
                 : t("PNG, JPEG oder WebP, je höchstens 1 MB.", "PNG, JPEG or WebP, 1 MB each at most.")}
             </p>
             {pictureError && <p className="marketplace-error">{pictureError}</p>}
@@ -471,12 +471,12 @@ export function PublishDialog({ config, source, onClose }: { config: Marketplace
           {sending.step === "file" && (
             <p className="marketplace-status ok" role="status">
               {sending.reason === "desktop"
-                ? t("Die Desktop-App öffnet den Marketplace im Browser. Die Datei wurde gespeichert – lade sie dort unter „Datei hochladen“ hoch.", 'The desktop app opens the marketplace in the browser. The file has been saved – upload it there under "Upload a .flowplan-template file".')
+                ? t("Die Desktop-App öffnet den Marketplace im Browser. Die Datei wurde gespeichert – lade sie dort unter „Datei hochladen“ hoch.", 'The desktop app opens the marketplace in the browser. The file has been saved – upload it there under "Upload a .unpause-template file".')
                 : sending.reason === "app"
-                  ? t("Die App öffnet den Marketplace im Browser. Sichere die Datei und lade sie dort unter „Datei hochladen“ hoch.", 'The app opens the marketplace in the browser. Save the file and upload it there under "Upload a .flowplan-template file".')
+                  ? t("Die App öffnet den Marketplace im Browser. Sichere die Datei und lade sie dort unter „Datei hochladen“ hoch.", 'The app opens the marketplace in the browser. Save the file and upload it there under "Upload a .unpause-template file".')
                   : sending.reason === "blocked"
-                    ? t("Dein Browser hat das neue Fenster blockiert. Die Datei wurde gespeichert – öffne den Marketplace und lade sie dort unter „Datei hochladen“ hoch.", 'Your browser blocked the new window. The file has been saved – open the marketplace and upload it there under "Upload a .flowplan-template file".')
-                    : t("Der Marketplace hat sich nicht gemeldet. Die Datei wurde gespeichert – lade sie dort unter „Datei hochladen“ hoch.", 'The marketplace didn\'t answer. The file has been saved – upload it there under "Upload a .flowplan-template file".')}{" "}
+                    ? t("Dein Browser hat das neue Fenster blockiert. Die Datei wurde gespeichert – öffne den Marketplace und lade sie dort unter „Datei hochladen“ hoch.", 'Your browser blocked the new window. The file has been saved – open the marketplace and upload it there under "Upload a .unpause-template file".')
+                    : t("Der Marketplace hat sich nicht gemeldet. Die Datei wurde gespeichert – lade sie dort unter „Datei hochladen“ hoch.", 'The marketplace didn\'t answer. The file has been saved – upload it there under "Upload a .unpause-template file".')}{" "}
               <a href={uploadAddress(config.origin, location.origin)} target="_blank" rel="noopener noreferrer">
                 {t("Marketplace öffnen", "Open the marketplace")}
               </a>
@@ -504,7 +504,7 @@ export function PublishDialog({ config, source, onClose }: { config: Marketplace
 /* ---------- Importing ---------- */
 
 // Kept across the sign-in (and a reload) in this browser only.
-const DB = "flowplan-marketplace";
+const DB = "unpause-marketplace";
 const STORE = "pending";
 const PENDING_KEY = "template";
 const PENDING_MS = 24 * 60 * 60 * 1000;
@@ -544,9 +544,9 @@ async function loadPending() {
   return p;
 }
 
-// "Vorlage aus Datei importieren": hands a `.flowplan-template` file to the
+// "Vorlage aus Datei importieren": hands a `.unpause-template` file to the
 // receiver of the open app.
-const FILE_EVENT = "flowplan:marketplace-file";
+const FILE_EVENT = "unpause:marketplace-file";
 export function openTemplateFile(file: File) {
   window.dispatchEvent(new CustomEvent(FILE_EVENT, { detail: file }));
 }
@@ -558,7 +558,7 @@ export function TemplateFileButton({ config, className = "button compact" }: { c
       {t("Vorlage aus Datei importieren …", "Import template from file …")}
       <input
         type="file"
-        accept=".flowplan-template,application/zip"
+        accept=".unpause-template,application/zip"
         hidden
         onChange={(e) => {
           const file = e.target.files?.[0];
@@ -637,7 +637,7 @@ export function MarketplaceReceiver({ config, boot, onSwitchWorkspace, onImporte
         setRejected(t("Die empfangene Vorlage stimmt nicht mit ihrer Prüfsumme überein – nicht übernommen.", "The template received does not match its checksum – not taken over."));
         return;
       }
-      const entry: Pending = { bytes: message.bytes, name: `${message.slug || "vorlage"}.flowplan-template`, at: Date.now(), title: message.title, kind: message.kind, author: message.author };
+      const entry: Pending = { bytes: message.bytes, name: `${message.slug || "vorlage"}.unpause-template`, at: Date.now(), title: message.title, kind: message.kind, author: message.author };
       await savePending(entry);
       window.history.replaceState(null, "", `${location.pathname}${location.search}${signedIn ? "#home" : ""}`);
       setReceived(message.title || "");
@@ -742,7 +742,7 @@ function ImportDialog({
     [spaceId, setSpaceId] = useState(""),
     [parentId, setParentId] = useState(""),
     [mine, setMine] = useState(false);
-  const file = useCallback(() => new File([pending.bytes], pending.name || "vorlage.flowplan-template", { type: "application/zip" }), [pending]);
+  const file = useCallback(() => new File([pending.bytes], pending.name || "vorlage.unpause-template", { type: "application/zip" }), [pending]);
   useEffect(() => {
     let live = true;
     const body = new FormData();
@@ -875,7 +875,7 @@ function ImportDialog({
             {preview.kind === "appearance" && (
               <p className="marketplace-look">
                 {c?.accent && <span className="marketplace-swatch" style={{ background: c.accent }} aria-hidden />}
-                {c?.accent ? t(`Akzentfarbe ${c.accent}`, `Accent colour ${c.accent}`) : t("Flowplans Akzentfarbe", "Flowplan's accent colour")}
+                {c?.accent ? t(`Akzentfarbe ${c.accent}`, `Accent colour ${c.accent}`) : t("Unpauses Akzentfarbe", "Unpause's accent colour")}
                 {c?.fonts?.length ? ` · ${t(`Schriften: ${c.fonts.join(", ")}`, `Typefaces: ${c.fonts.join(", ")}`)}` : ""}
               </p>
             )}

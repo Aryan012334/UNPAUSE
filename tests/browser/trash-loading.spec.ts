@@ -14,7 +14,7 @@ test.use({ serviceWorkers: "block" });
 // server's database: the shared demo account's trash holds the pages,
 // spaces, records and files other specs deleted, so its notice never shows.
 async function ownWorkspace(page: Page) {
-  const db = new DatabaseSync(join(process.env.FLOWPLAN_DATA_DIR!, "flowplan.sqlite"));
+  const db = new DatabaseSync(join(process.env.UNPAUSE_DATA_DIR!, "unpause.sqlite"));
   db.exec("PRAGMA foreign_keys=ON; PRAGMA busy_timeout=5000;");
   const uid = randomUUID(),
     token = randomBytes(32).toString("hex");
@@ -26,10 +26,10 @@ async function ownWorkspace(page: Page) {
     Date.now() + 300000,
   );
   db.close();
-  await page.context().addCookies([{ name: "flowplan_session", value: token, url: origin, httpOnly: true, sameSite: "Lax" }]);
+  await page.context().addCookies([{ name: "unpause_session", value: token, url: origin, httpOnly: true, sameSite: "Lax" }]);
   await page.addInitScript(() => {
     try {
-      localStorage.setItem("flowplan-app-promo", "1");
+      localStorage.setItem("unpause-app-promo", "1");
     } catch {}
   });
   const response = await page.request.post("/api/command", { headers: { origin }, data: { action: "workspace.create", name: "Papierkorb" } });
@@ -57,7 +57,7 @@ async function open(page: Page, rows: unknown[]) {
 }
 
 test("the empty trash notice does not flash before records and files load", async ({ page }) => {
-  test.skip(!process.env.FLOWPLAN_DATA_DIR, "FLOWPLAN_DATA_DIR of the test server is required.");
+  test.skip(!process.env.UNPAUSE_DATA_DIR, "UNPAUSE_DATA_DIR of the test server is required.");
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
   // Notes whether the notice ever appeared.

@@ -2,10 +2,10 @@ import { copyFileSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import type { Manifest } from "./compare";
 
-// The gallery's page: index.html (a static shell), gallery.css (Flowplan's
+// The gallery's page: index.html (a static shell), gallery.css (Unpause's
 // own colour, radius and type tokens, read from app/globals.css at write
 // time, plus the page's styles), gallery.js and manifest.json – the same
-// files for a local run and the nightly site (gallery.flowplan.org). No
+// files for a local run and the nightly site (github.com/Aryan012334/UNPAUSE). No
 // inline scripts or styles, nothing from other hosts. Opened as a local
 // file the page cannot fetch manifest.json, so the same data is also in
 // manifest.js, which only a file:// page loads.
@@ -53,7 +53,7 @@ export function themeCss(globals: string) {
       .join("\n");
   // Dark overrides only what it redefines (radius and type stay).
   const darkBlock = lines(dark);
-  return `/* Flowplan's tokens, from app/globals.css. */
+  return `/* Unpause's tokens, from app/globals.css. */
 :root {
 ${lines(light)}
   color-scheme: light;

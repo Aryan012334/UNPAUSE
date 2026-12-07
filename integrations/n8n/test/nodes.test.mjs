@@ -5,10 +5,10 @@ import { createHmac } from 'node:crypto';
 import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
-const { cellsToIds, cellsToNames, coerceValue, plainSnippet } = require('../dist/nodes/Flowplan/cells.js');
-const { validSignature, FlowplanTrigger } = require('../dist/nodes/FlowplanTrigger/FlowplanTrigger.node.js');
-const { Flowplan } = require('../dist/nodes/Flowplan/Flowplan.node.js');
-const { FlowplanApi } = require('../dist/credentials/FlowplanApi.credentials.js');
+const { cellsToIds, cellsToNames, coerceValue, plainSnippet } = require('../dist/nodes/Unpause/cells.js');
+const { validSignature, UnpauseTrigger } = require('../dist/nodes/UnpauseTrigger/UnpauseTrigger.node.js');
+const { Unpause } = require('../dist/nodes/Unpause/Unpause.node.js');
+const { UnpauseApi } = require('../dist/credentials/UnpauseApi.credentials.js');
 const pkg = require('../package.json');
 
 const fields = [
@@ -38,7 +38,7 @@ test('text values are converted to the property type', () => {
 	assert.equal(plainSnippet('\u0002Hit\u0003 here'), 'Hit here');
 });
 
-test('webhook signatures are checked like Flowplan signs them', () => {
+test('webhook signatures are checked like Unpause signs them', () => {
 	const body = JSON.stringify({ event: 'row.created', data: { rowId: 'x' } });
 	const sig = 'sha256=' + createHmac('sha256', 'secret').update(body).digest('hex');
 	assert.equal(validSignature('secret', body, sig), true);
@@ -50,8 +50,8 @@ test('webhook signatures are checked like Flowplan signs them', () => {
 
 test('package lists the built nodes and credentials', () => {
 	assert.ok(pkg.keywords.includes('n8n-community-node-package'));
-	assert.equal(new Flowplan().description.name, 'flowplan');
-	assert.equal(new FlowplanTrigger().description.webhooks[0].httpMethod, 'POST');
-	assert.equal(new FlowplanApi().name, 'flowplanApi');
+	assert.equal(new Unpause().description.name, 'unpause');
+	assert.equal(new UnpauseTrigger().description.webhooks[0].httpMethod, 'POST');
+	assert.equal(new UnpauseApi().name, 'unpauseApi');
 	for (const file of [...pkg.n8n.nodes, ...pkg.n8n.credentials]) assert.doesNotThrow(() => require(`../${file}`));
 });

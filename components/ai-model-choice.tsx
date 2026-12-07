@@ -34,7 +34,7 @@ export const upToLabel = (model: string, t: T) => {
 };
 
 // Tell the workspace to load the AI status again (components/workspace-app.tsx).
-export const announceAiChange = () => window.dispatchEvent(new Event("flowplan:ai-changed"));
+export const announceAiChange = () => window.dispatchEvent(new Event("unpause:ai-changed"));
 
 // Stores the choice ('' = the default) and announces it.
 async function storeChoice(model: string, choice: AiModelChoiceInfo) {

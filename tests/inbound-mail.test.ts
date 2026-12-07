@@ -10,10 +10,10 @@ import { createServer, type Socket } from "node:net";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 
-process.env.FLOWPLAN_DATA_DIR = mkdtempSync(join(tmpdir(), "flowplan-inbound-mail-"));
-process.env.APP_URL = "https://flowplan.example.test";
+process.env.UNPAUSE_DATA_DIR = mkdtempSync(join(tmpdir(), "unpause-inbound-mail-"));
+process.env.APP_URL = "https://unpause.example.test";
 process.env.INBOUND_MAIL_DOMAIN = "mail.example.test";
-delete process.env.FLOWPLAN_ANONYMOUS_UPLOAD_MB;
+delete process.env.UNPAUSE_ANONYMOUS_UPLOAD_MB;
 const { run, one, all, id } = await import("../lib/db");
 const { createWorkspace, createPage } = await import("../lib/seed");
 const { identityFromToken } = await import("../lib/auth");
@@ -82,7 +82,7 @@ test("owners create addresses with a 32-character token, allowed senders and a p
   assert.match(token, /^[a-z2-7]{32}$/);
   const listed = (await inbound.listInboundAddresses(ana, wid)).addresses.find((a) => a.id === addressId)!;
   assert.deepEqual(listed.senders, ["example.org", "boss@partner.test"]);
-  assert.equal(listed.webhookUrl, `https://flowplan.example.test/api/inbound-mail/${token}`);
+  assert.equal(listed.webhookUrl, `https://unpause.example.test/api/inbound-mail/${token}`);
   assert.equal(listed.email, `inbox+${token}@mail.example.test`);
   assert.equal(listed.target.title, "Posteingang");
   await assert.rejects(async () => await inbound.listInboundAddresses(ben, wid), /Nur Eigentümer/);
@@ -145,7 +145,7 @@ test("a page target: a new page per mail, cleaned HTML, inline images and attach
   const logo = files.find((f) => f.name === "logo.png")!;
   assert.match(html.html, new RegExp(`<img src="/api/files/${logo.id}"`));
   for (const f of files) {
-    assert.ok(existsSync(resolve(process.env.FLOWPLAN_DATA_DIR!, "uploads", f.id)));
+    assert.ok(existsSync(resolve(process.env.UNPAUSE_DATA_DIR!, "uploads", f.id)));
     assert.match(html.html, new RegExp(`/api/files/${f.id}`), `${f.name} is linked from the page`);
   }
   assert.equal(result.files, 3);
@@ -204,7 +204,7 @@ test("attachments: size limits, the daily budget per address and the workspace q
     assert.match((await one<{ html: string }>("SELECT html FROM documents WHERE page_id=?", result.pageId))!.html, /riesig\.bin/);
   }
   // The instance-wide anonymous budget is shared with forms and links.
-  process.env.FLOWPLAN_ANONYMOUS_UPLOAD_MB = "1";
+  process.env.UNPAUSE_ANONYMOUS_UPLOAD_MB = "1";
   try {
     const before = Number((await one<{ n: number }>("SELECT COUNT(*) n FROM pages WHERE parent_id=?", inboxPage))!.n);
     await assert.rejects(
@@ -218,7 +218,7 @@ test("attachments: size limits, the daily budget per address and the workspace q
     assert.equal(Number((await one<{ n: number }>("SELECT COUNT(*) n FROM pages WHERE parent_id=?", inboxPage))!.n), before, "nothing stored");
     assert.match((await one<{ last_error: string }>("SELECT last_error FROM inbound_addresses WHERE id=?", addressId))!.last_error, /anonymen Uploads/);
   } finally {
-    delete process.env.FLOWPLAN_ANONYMOUS_UPLOAD_MB;
+    delete process.env.UNPAUSE_ANONYMOUS_UPLOAD_MB;
   }
   await run("UPDATE workspaces SET quota_mb=? WHERE id=?", 1, wid);
   try {
@@ -390,18 +390,18 @@ test("POST /api/inbound-mail/<token>: stores, checks the signing key, refuses un
   assert.equal((await inbound.listInboundAddresses(ana, wid)).addresses.find((a) => a.id === addressId)!.signed, true);
   const body = JSON.stringify({ from: "ada@example.org", subject: "Per Webhook", text: "Hallo", messageId: "wh-1@example.org" });
   const post = (headers: Record<string, string>, data: string = body, t = token) =>
-    POST(new Request(`https://flowplan.example.test/api/inbound-mail/${t}`, { method: "POST", headers: { "content-type": "application/json", ...headers }, body: data }), {
+    POST(new Request(`https://unpause.example.test/api/inbound-mail/${t}`, { method: "POST", headers: { "content-type": "application/json", ...headers }, body: data }), {
       params: Promise.resolve({ token: t }),
     });
   assert.equal((await post({})).status, 401);
-  assert.equal((await post({ "x-flowplan-signature": "sha256=" + "0".repeat(64) })).status, 401);
+  assert.equal((await post({ "x-unpause-signature": "sha256=" + "0".repeat(64) })).status, 401);
   const signature = "sha256=" + createHmac("sha256", "s3cret-key").update(body).digest("hex");
-  const ok = await post({ "x-flowplan-signature": signature });
+  const ok = await post({ "x-unpause-signature": signature });
   assert.equal(ok.status, 200);
   const answer = await ok.json();
   assert.equal(answer.status, "stored");
   assert.equal((await one<{ title: string }>("SELECT title FROM pages WHERE id=?", answer.pageId))!.title, "Per Webhook");
-  assert.equal((await (await post({ "x-flowplan-signature": signature })).json()).status, "duplicate");
+  assert.equal((await (await post({ "x-unpause-signature": signature })).json()).status, "duplicate");
   // Mailgun's own signature (timestamp + token) also counts.
   const ts = String(Math.floor(Date.now() / 1000));
   const form = new FormData();
@@ -414,7 +414,7 @@ test("POST /api/inbound-mail/<token>: stores, checks the signing key, refuses un
   form.set("signature", createHmac("sha256", "s3cret-key").update(ts + "tok123").digest("hex"));
   const encoded = await encode(form);
   const signed = await POST(
-    new Request(`https://flowplan.example.test/api/inbound-mail/${token}`, { method: "POST", headers: { "content-type": encoded.type }, body: encoded.body }),
+    new Request(`https://unpause.example.test/api/inbound-mail/${token}`, { method: "POST", headers: { "content-type": encoded.type }, body: encoded.body }),
     { params: Promise.resolve({ token }) },
   );
   assert.equal(signed.status, 200);
@@ -428,13 +428,13 @@ test("POST /api/inbound-mail/<token>: stores, checks the signing key, refuses un
   forged.set("body-plain", "Bitte überweisen");
   const forgedBody = await encode(forged);
   const replay = await POST(
-    new Request(`https://flowplan.example.test/api/inbound-mail/${token}`, { method: "POST", headers: { "content-type": forgedBody.type }, body: forgedBody.body }),
+    new Request(`https://unpause.example.test/api/inbound-mail/${token}`, { method: "POST", headers: { "content-type": forgedBody.type }, body: forgedBody.body }),
     { params: Promise.resolve({ token }) },
   );
   assert.equal(replay.status, 401);
   assert.equal(await one("SELECT 1 x FROM pages WHERE title=?", "Untergeschoben"), undefined);
   const retried = await POST(
-    new Request(`https://flowplan.example.test/api/inbound-mail/${token}`, { method: "POST", headers: { "content-type": encoded.type }, body: encoded.body }),
+    new Request(`https://unpause.example.test/api/inbound-mail/${token}`, { method: "POST", headers: { "content-type": encoded.type }, body: encoded.body }),
     { params: Promise.resolve({ token }) },
   );
   assert.equal(retried.status, 200);

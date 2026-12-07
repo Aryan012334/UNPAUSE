@@ -48,7 +48,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ token: 
     if (!address) throw new HttpError(404, "E-Mail-Eingang nicht gefunden.");
     const body = await limitedBody(req);
     const payload = await parseInboundPayload(req.headers.get("content-type") || "", body);
-    await verifyInboundSignature(address, body, req.headers.get("x-flowplan-signature"), payload.signature);
+    await verifyInboundSignature(address, body, req.headers.get("x-unpause-signature"), payload.signature);
     const result = await receiveInboundMail(token, payload.mail);
     return NextResponse.json({ ok: true, provider: payload.provider, ...result });
   } catch (e) {

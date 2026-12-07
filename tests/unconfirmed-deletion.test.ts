@@ -12,11 +12,11 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { Identity } from "../lib/types";
 
-process.env.FLOWPLAN_DATA_DIR = mkdtempSync(join(tmpdir(), "flowplan-unconfirmed-"));
-process.env.APP_URL = "https://flowplan.example.test";
+process.env.UNPAUSE_DATA_DIR = mkdtempSync(join(tmpdir(), "unpause-unconfirmed-"));
+process.env.APP_URL = "https://unpause.example.test";
 delete process.env.SMTP_HOST;
 delete process.env.OIDC_ISSUER;
-delete process.env.FLOWPLAN_LOCAL_LOGIN;
+delete process.env.UNPAUSE_LOCAL_LOGIN;
 const { id, one, all, run } = await import("../lib/db");
 const { command } = await import("../lib/api");
 const { identityFromToken, HttpError } = await import("../lib/auth");
@@ -27,7 +27,7 @@ const { saveInstanceSettings } = await import("../lib/instance-settings");
 const DAY = 86_400_000;
 const withMail = () => {
   process.env.SMTP_HOST = "smtp.example.test";
-  process.env.SMTP_FROM = "Flowplan <flowplan@example.test>";
+  process.env.SMTP_FROM = "Unpause <unpause@example.test>";
 };
 const withoutMail = () => delete process.env.SMTP_HOST;
 

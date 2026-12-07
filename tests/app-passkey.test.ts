@@ -3,8 +3,8 @@ import assert from "node:assert/strict";
 import { mkdtempSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-process.env.FLOWPLAN_DATA_DIR = mkdtempSync(join(tmpdir(), "flowplan-app-passkey-"));
-process.env.APP_URL = "https://flowplan.example.test";
+process.env.UNPAUSE_DATA_DIR = mkdtempSync(join(tmpdir(), "unpause-app-passkey-"));
+process.env.APP_URL = "https://unpause.example.test";
 const { one, run, id } = await import("../lib/db");
 const { hash } = await import("../lib/auth");
 const auth = await import("../lib/local-auth");
@@ -50,7 +50,7 @@ test("the link is used once: looking at it keeps it, the ceremony uses it up", a
   assert.ok(await auth.appPasskeyTokenAccount(token));
   assert.ok(await auth.appPasskeyTokenAccount(token), "looking does not use it");
   const { options, token: ceremony } = await auth.appPasskeyRegistrationOptions(token, "de");
-  assert.equal(options.rp.id, "flowplan.example.test");
+  assert.equal(options.rp.id, "unpause.example.test");
   assert.equal(new TextDecoder().decode(Buffer.from(options.user.id, "base64url")), ben.id, "the ceremony is the token's account's");
   await assert.rejects(auth.appPasskeyRegistrationOptions(token, "de"), /abgelaufen oder wurde schon benutzt/);
   assert.equal(await auth.appPasskeyTokenAccount(token), null);
@@ -191,27 +191,27 @@ test("the desktop window waits for the new passkey, the link's end, a cancel or 
 });
 
 test("the callback: only the app's own scheme, host and state", () => {
-  const ok = "flowplan://passkey?state=abcdefghijklmnop0123";
+  const ok = "unpause://passkey?state=abcdefghijklmnop0123";
   assert.equal(app.isAppPasskeyReturn(ok), true);
   for (const bad of [
     "https://evil.example/passkey?state=abcdefghijklmnop0123",
-    "flowplan://sign-in?state=abcdefghijklmnop0123",
-    "flowplan://passkey",
-    "flowplan://passkey?state=short",
-    "flowplan://passkey?state=abcdefghijklmnop0123&next=https://evil.example",
-    "flowplan://passkey?state=abcdefghijklmnop0123#x",
-    "FLOWPLAN://passkey?state=abcdefghijklmnop0123",
-    "flowplan://passkey.evil.example?state=abcdefghijklmnop0123",
-    "javascript:alert(1)//flowplan://passkey?state=abcdefghijklmnop0123",
-    "flowplan://passkey?state=abcdefghijklmnop0123\n",
-    "flowplan://passkey?state=" + "a".repeat(129),
+    "unpause://sign-in?state=abcdefghijklmnop0123",
+    "unpause://passkey",
+    "unpause://passkey?state=short",
+    "unpause://passkey?state=abcdefghijklmnop0123&next=https://evil.example",
+    "unpause://passkey?state=abcdefghijklmnop0123#x",
+    "UNPAUSE://passkey?state=abcdefghijklmnop0123",
+    "unpause://passkey.evil.example?state=abcdefghijklmnop0123",
+    "javascript:alert(1)//unpause://passkey?state=abcdefghijklmnop0123",
+    "unpause://passkey?state=abcdefghijklmnop0123\n",
+    "unpause://passkey?state=" + "a".repeat(129),
     undefined,
     42,
   ])
     assert.equal(app.isAppPasskeyReturn(bad), false, String(bad));
   assert.equal(app.appPasskeyCallback(ok, "added"), `${ok}&status=added`);
   assert.throws(() => app.appPasskeyCallback("https://evil.example/?state=abcdefghijklmnop0123", "added"));
-  assert.equal(app.appPasskeyLink("https://flowplan.example.test/", "tok_en-1"), "https://flowplan.example.test/passkey-add?token=tok_en-1");
+  assert.equal(app.appPasskeyLink("https://unpause.example.test/", "tok_en-1"), "https://unpause.example.test/passkey-add?token=tok_en-1");
 });
 
 test("the passkey's name and the app's answer", async () => {
@@ -232,8 +232,8 @@ test("the passkey's name and the app's answer", async () => {
   let started = 0;
   const waiting = app.waitForAppPasskey(target as never, () => {
     started++;
-    target.dispatchEvent(new CustomEvent("flowplan:passkey", { detail: { status: "nonsense" } }));
-    target.dispatchEvent(new CustomEvent("flowplan:passkey", { detail: { status: "cancelled" } }));
+    target.dispatchEvent(new CustomEvent("unpause:passkey", { detail: { status: "nonsense" } }));
+    target.dispatchEvent(new CustomEvent("unpause:passkey", { detail: { status: "cancelled" } }));
   });
   assert.equal(await waiting, "cancelled");
   assert.equal(started, 1);

@@ -12,8 +12,8 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { startFakeS3 } from "./helpers/fake-s3";
 
-const dir = mkdtempSync(join(tmpdir(), "flowplan-upload-streaming-"));
-process.env.FLOWPLAN_DATA_DIR = dir;
+const dir = mkdtempSync(join(tmpdir(), "unpause-upload-streaming-"));
+process.env.UNPAUSE_DATA_DIR = dir;
 const s3 = await startFakeS3();
 process.env.S3_ENDPOINT = s3.endpoint;
 process.env.S3_BUCKET = "bucket";
@@ -31,7 +31,7 @@ const { userLimitsSchema } = await import("../lib/user-limits");
 const { importLimitMb } = await import("../lib/importers/upload");
 
 const uploads = join(dir, "uploads");
-const boundary = "----flowplanTestBoundary7MA4YWxkTrZu0gW";
+const boundary = "----unpauseTestBoundary7MA4YWxkTrZu0gW";
 const enc = (s: string) => Buffer.from(s, "utf8");
 
 // A body cut into chunks of the given sizes (cycled), as a web stream.
@@ -177,7 +177,7 @@ test("a large upload streams to disk with flat memory", async () => {
 test("idempotency hashes a large body on the way, equal to the buffered hash", async () => {
   const content = randomBytes(150_000);
   const body = form([{ name: "pageId", value: "x" }, { name: "file", filename: "f", data: content }]);
-  const replaced = Buffer.from(body.toString("latin1").split(`--${boundary}`).join("--flowplan-boundary"), "latin1");
+  const replaced = Buffer.from(body.toString("latin1").split(`--${boundary}`).join("--unpause-boundary"), "latin1");
   const sha = (v: string | Buffer) => createHash("sha256").update(v).digest("hex");
   const expected = sha(`POST\n/api/upload\n${sha(replaced)}`);
   for (const sizes of [[1, 2, 3], [17], [4096], [body.length]]) {
@@ -210,7 +210,7 @@ test("idempotency: an upload above the buffered limit is applied once, its retry
     const body = form([{ name: "file", filename: "f", data }]);
     return new Request("http://localhost/api/upload", {
       method: "POST",
-      headers: { cookie: `flowplan_session=${cookie}`, "Idempotency-Key": "large-upload-1", "content-type": contentType, "content-length": String(body.length) },
+      headers: { cookie: `unpause_session=${cookie}`, "Idempotency-Key": "large-upload-1", "content-type": contentType, "content-length": String(body.length) },
       body: chunked(body, [65536]),
       duplex: "half",
     } as RequestInit);
@@ -278,8 +278,8 @@ test("photos on disk lose their location exactly as in memory; others stay untou
 test("large files go into the bucket in parts and come back streamed (plain and encrypted)", async () => {
   const config = storageConfig()!;
   for (const key of [null, randomBytes(32).toString("base64")]) {
-    if (key) process.env.FLOWPLAN_ENCRYPTION_KEY = key;
-    else delete process.env.FLOWPLAN_ENCRYPTION_KEY;
+    if (key) process.env.UNPAUSE_ENCRYPTION_KEY = key;
+    else delete process.env.UNPAUSE_ENCRYPTION_KEY;
     const name = `large${key ? "Enc" : "Plain"}`;
     const content = randomBytes(2 * PART_BYTES + 12345);
     const path = join(dir, `${name}.src`);
@@ -288,7 +288,7 @@ test("large files go into the bucket in parts and come back streamed (plain and 
     const before = s3.requests.length;
     let progress = 0;
     await putObject(config, name, path, async () => void progress++);
-    const object = s3.objects.get(`/bucket/flowplan/uploads/${name}`)!.body;
+    const object = s3.objects.get(`/bucket/unpause/uploads/${name}`)!.body;
     assert.equal(progress, 3, "three parts");
     assert.ok(s3.requests.slice(before).some((r) => r.startsWith("POST") && r.includes("?uploads")));
     assert.ok(s3.largestBody.value <= PART_BYTES, "no request carries more than a part");
@@ -306,9 +306,9 @@ test("large files go into the bucket in parts and come back streamed (plain and 
   const small = join(dir, "small.src");
   writeFileSync(small, randomBytes(1000));
   await putObject(config, "smallOne", small);
-  assert.equal(s3.objects.get("/bucket/flowplan/uploads/smallOne")!.body.length, 1000 + 40);
+  assert.equal(s3.objects.get("/bucket/unpause/uploads/smallOne")!.body.length, 1000 + 40);
   assert.ok(SINGLE_PUT_BYTES >= 5 * 1024 * 1024);
-  delete process.env.FLOWPLAN_ENCRYPTION_KEY;
+  delete process.env.UNPAUSE_ENCRYPTION_KEY;
 });
 
 test("a failed part aborts the multipart upload", async () => {
@@ -318,7 +318,7 @@ test("a failed part aborts the multipart upload", async () => {
   s3.failing.add("partNumber=2");
   await assert.rejects(putObject(config, "failingOne", path));
   s3.failing.clear();
-  assert.equal(s3.objects.has("/bucket/flowplan/uploads/failingOne"), false);
+  assert.equal(s3.objects.has("/bucket/unpause/uploads/failingOne"), false);
   assert.equal(s3.multipart.size, 0, "aborted");
 });
 

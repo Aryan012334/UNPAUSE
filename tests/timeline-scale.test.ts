@@ -225,9 +225,9 @@ test("the scroll position is remembered per view and survives broken storage", (
   writeScrollDay(store, "p:v", 20500.123);
   assert.equal(readScrollDay(store, "p:v"), 20500.12);
   assert.equal(readScrollDay(store, "p:other"), null);
-  map.set("flowplan:timeline-scroll:p:v", "{broken");
+  map.set("unpause:timeline-scroll:p:v", "{broken");
   assert.equal(readScrollDay(store, "p:v"), null);
-  map.set("flowplan:timeline-scroll:p:v", JSON.stringify({ day: 1e12 }));
+  map.set("unpause:timeline-scroll:p:v", JSON.stringify({ day: 1e12 }));
   assert.equal(readScrollDay(store, "p:v"), null);
   const throwing = {
     getItem: () => {

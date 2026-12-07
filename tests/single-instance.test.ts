@@ -10,8 +10,8 @@ import { join } from "node:path";
 import pg from "pg";
 import { onPostgres } from "./helpers/backend";
 
-process.env.FLOWPLAN_DATA_DIR = mkdtempSync(join(tmpdir(), "flowplan-single-instance-"));
-process.env.FLOWPLAN_INSTANCE_ID = "second-one";
+process.env.UNPAUSE_DATA_DIR = mkdtempSync(join(tmpdir(), "unpause-single-instance-"));
+process.env.UNPAUSE_INSTANCE_ID = "second-one";
 const guard = await import("../lib/cluster/single-instance");
 const { systemOverview } = await import("../lib/cluster/system");
 const { postgresSessionUrl } = await import("../lib/db-driver/context");
@@ -30,9 +30,9 @@ test("SQLite, or cluster mode: no lock, no warning", { skip: onPostgres && "Post
 
 test("PostgreSQL without cluster mode: the second instance warns until the first one stops", { skip: !onPostgres && "needs PostgreSQL" }, async () => {
   assert.equal(guard.singleInstanceGuarded(), true);
-  process.env.FLOWPLAN_CLUSTER = "1";
+  process.env.UNPAUSE_CLUSTER = "1";
   assert.equal(guard.singleInstanceGuarded(), false, "cluster mode has its leader instead");
-  delete process.env.FLOWPLAN_CLUSTER;
+  delete process.env.UNPAUSE_CLUSTER;
   // The first instance: another session holding the lock.
   const first = new pg.Client({ connectionString: postgresSessionUrl()! });
   await first.connect();
@@ -48,8 +48,8 @@ test("PostgreSQL without cluster mode: the second instance warns until the first
       console.error = error;
     }
     assert.equal(held, false);
-    assert.match(errors.join("\n"), /ANOTHER FLOWPLAN INSTANCE IS RUNNING AGAINST THIS DATABASE WITHOUT CLUSTER MODE/);
-    assert.match(errors.join("\n"), /FLOWPLAN_CLUSTER=1/);
+    assert.match(errors.join("\n"), /ANOTHER UNPAUSE INSTANCE IS RUNNING AGAINST THIS DATABASE WITHOUT CLUSTER MODE/);
+    assert.match(errors.join("\n"), /UNPAUSE_CLUSTER=1/);
     // Every instance sees it: the record is in the database.
     const seen = await guard.secondInstances();
     assert.equal(seen.length, 1);

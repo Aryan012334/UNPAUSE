@@ -8,7 +8,7 @@ import { mkdtempSync, writeFileSync, mkdirSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { Identity } from "../lib/types";
-process.env.FLOWPLAN_DATA_DIR = mkdtempSync(join(tmpdir(), "flowplan-nb-organize-"));
+process.env.UNPAUSE_DATA_DIR = mkdtempSync(join(tmpdir(), "unpause-nb-organize-"));
 const { run, id, one } = await import("../lib/db");
 const { createWorkspace } = await import("../lib/seed");
 const { command, bootstrap, pageData } = await import("../lib/api");
@@ -254,14 +254,14 @@ test("copy and move sheets into another notebook: rights on both, ink, paper as 
   });
   // A PDF background on the third sheet.
   const file = id();
-  mkdirSync(join(process.env.FLOWPLAN_DATA_DIR!, "uploads"), { recursive: true });
-  writeFileSync(join(process.env.FLOWPLAN_DATA_DIR!, "uploads", file), "%PDF-1.4 test");
+  mkdirSync(join(process.env.UNPAUSE_DATA_DIR!, "uploads"), { recursive: true });
+  writeFileSync(join(process.env.UNPAUSE_DATA_DIR!, "uploads", file), "%PDF-1.4 test");
   await run("INSERT INTO files(id,page_id,name,mime,size,created_by) VALUES(?,?,?,?,?,?)", file, from, "a.pdf", "application/pdf", 13, owner.id);
   await run("UPDATE notebook_sheets SET background=? WHERE id=?", JSON.stringify({ file, page: 2, width: 595, height: 842 }), ids[2]);
   // A picture on the second sheet, an own paper template on it too.
   const [picture, paperFile] = [id(), id()];
   for (const f of [picture, paperFile]) {
-    writeFileSync(join(process.env.FLOWPLAN_DATA_DIR!, "uploads", f), "png");
+    writeFileSync(join(process.env.UNPAUSE_DATA_DIR!, "uploads", f), "png");
     await run("INSERT INTO files(id,page_id,name,mime,size,created_by,width,height) VALUES(?,?,?,?,?,?,?,?)", f, from, "a.png", "image/png", 3, owner.id, 2, 2);
   }
   await store.writeSurface(from, ids[1], on(ids[1], pen(3), { id: "pic", type: "image", file: picture, x: 10, y: 10, w: 50, h: 50 }), "", owner.id);

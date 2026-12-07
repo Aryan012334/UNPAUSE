@@ -21,7 +21,7 @@ test("one series in the first colour takes the accent; several series and chosen
   assert.equal(seriesColor(9, 0, 2), SERIES[SERIES.length - 1], "out of range: the neutral colour");
 });
 
-test("--chart-accent is the look's accent, else Flowplan's --chart-1; the palette itself stays", () => {
+test("--chart-accent is the look's accent, else Unpause's --chart-1; the palette itself stays", () => {
   const css = readFileSync("app/globals.css", "utf8");
   assert.match(css, /--chart-accent: var\(--accent, var\(--chart-1\)\);/);
   assert.match(css, /:root \{\n  --chart-accent[^}]*--chart-1: #3b3fd8;\n  --chart-2: #eb6834;\n  --chart-3: #1baf7a;\n  --chart-4: #eda100;\n  --chart-5: #e87ba4;/);

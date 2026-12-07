@@ -216,7 +216,7 @@ export function selectionText(doc: ProseMirrorNode, from: number, to: number) {
 // The inserted blocks light up briefly (a soft accent background fading
 // out, app/globals.css .ai-inserted) so the eye finds them. Decorations only:
 // nothing is stored in the document, collaborators and undo see nothing.
-const insertedKey = new PluginKey<DecorationSet>("flowplanAiInserted");
+const insertedKey = new PluginKey<DecorationSet>("unpauseAiInserted");
 export const AI_INSERTED_MS = 1200;
 function insertedDecorations(doc: ProseMirrorNode, from: number, to: number) {
   const marks: Decoration[] = [];

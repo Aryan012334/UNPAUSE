@@ -236,14 +236,14 @@ export async function errorDigestIfDue(now = Date.now()) {
   return await runErrorDigest(now);
 }
 
-const runtime = globalThis as unknown as { flowplanErrorDigestTimer?: ReturnType<typeof setInterval> };
+const runtime = globalThis as unknown as { unpauseErrorDigestTimer?: ReturnType<typeof setInterval> };
 // Every ten minutes, the leader's duty (lib/cluster/leader.ts).
 export function startErrorDigestWorker() {
-  if (runtime.flowplanErrorDigestTimer) return;
+  if (runtime.unpauseErrorDigestTimer) return;
   const tick = () => void leaderDuty("error-digest", () => errorDigestIfDue().catch((error) => console.error("Error digest failed", error)));
   setTimeout(tick, 180_000).unref?.();
-  runtime.flowplanErrorDigestTimer = setInterval(tick, 10 * 60_000);
-  runtime.flowplanErrorDigestTimer.unref?.();
+  runtime.unpauseErrorDigestTimer = setInterval(tick, 10 * 60_000);
+  runtime.unpauseErrorDigestTimer.unref?.();
 }
 
 /* ---------- The administrator's view and actions ---------- */

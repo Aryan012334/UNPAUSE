@@ -2,7 +2,7 @@
 // pages, exports (PDF print view, EPUB, Markdown). Drawn like the ink
 // layer (components/ink/ink-layer.tsx): highlighter under the ink at 40 %,
 // multiplied; pen strokes with pressure as filled outlines. Text names its
-// face (lib/ink/fonts.ts) with fallbacks: inside Flowplan's pages the face
+// face (lib/ink/fonts.ts) with fallbacks: inside Unpause's pages the face
 // itself shows, an SVG opened elsewhere uses the fallback; bold, italic,
 // underline, alignment and line height of the box (lib/ink/text-style.ts).
 import { lineWidth, strokePath } from "./geometry";

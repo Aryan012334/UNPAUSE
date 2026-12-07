@@ -18,7 +18,7 @@ import { onPostgres } from "./helpers/backend";
 import { startFakeRedis } from "./helpers/fake-redis";
 import type { Identity } from "../lib/types";
 
-process.env.FLOWPLAN_DATA_DIR = mkdtempSync(join(tmpdir(), "flowplan-wfcluster-"));
+process.env.UNPAUSE_DATA_DIR = mkdtempSync(join(tmpdir(), "unpause-wfcluster-"));
 const needsPostgres = !onPostgres && "needs DATABASE_URL=postgres://… (cluster mode)";
 
 type Instance = { child: ChildProcessWithoutNullStreams; messages: Record<string, unknown>[]; send: (c: Record<string, unknown>) => Promise<Record<string, unknown>>; waitFor: (p: (m: Record<string, unknown>) => boolean, ms?: number) => Promise<Record<string, unknown>> };
@@ -33,14 +33,14 @@ function startInstance(name: string, redisUrl: string, prefix: string, env: Reco
   const child = spawn(process.execPath, ["--import", "tsx", "tests/helpers/workflow-instance.ts"], {
     env: {
       ...process.env,
-      FLOWPLAN_CLUSTER: "1",
+      UNPAUSE_CLUSTER: "1",
       REDIS_URL: redisUrl,
-      FLOWPLAN_REDIS_PREFIX: prefix,
-      FLOWPLAN_INSTANCE_ID: name,
-      FLOWPLAN_LEADER_INTERVAL: "300",
-      FLOWPLAN_WORKFLOW_LEASE_MS: "3000",
-      FLOWPLAN_WORKFLOW_SWEEP_MS: "500",
-      FLOWPLAN_WORKFLOW_POLL_MS: "300",
+      UNPAUSE_REDIS_PREFIX: prefix,
+      UNPAUSE_INSTANCE_ID: name,
+      UNPAUSE_LEADER_INTERVAL: "300",
+      UNPAUSE_WORKFLOW_LEASE_MS: "3000",
+      UNPAUSE_WORKFLOW_SWEEP_MS: "500",
+      UNPAUSE_WORKFLOW_POLL_MS: "300",
       ...env,
     },
     stdio: ["pipe", "pipe", "pipe"],
@@ -85,9 +85,9 @@ function startInstance(name: string, redisUrl: string, prefix: string, env: Reco
 const settle = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 test("three instances, one killed hard: every run ends, every effect exactly once; bus wake-ups; one schedule event", { skip: needsPostgres, timeout: 240_000 }, async () => {
-  fake = process.env.FLOWPLAN_TEST_REDIS_URL ? null : await startFakeRedis();
-  const redisUrl = process.env.FLOWPLAN_TEST_REDIS_URL || fake!.url;
-  const prefix = `flowplan-wftest-${randomBytes(4).toString("hex")}:`;
+  fake = process.env.UNPAUSE_TEST_REDIS_URL ? null : await startFakeRedis();
+  const redisUrl = process.env.UNPAUSE_TEST_REDIS_URL || fake!.url;
+  const prefix = `unpause-wftest-${randomBytes(4).toString("hex")}:`;
   const { id, run, one, all, transaction } = await import("../lib/db");
   const { command, bootstrap } = await import("../lib/api");
   const { createWorkspace } = await import("../lib/seed");
@@ -144,9 +144,9 @@ test("three instances, one killed hard: every run ends, every effect exactly onc
   // A run started on an instance without a worker: the others hear of it on the bus
   // (they poll only every 10 minutes here).
   for (const i of [b, c]) await i.send({ op: "stop" });
-  const quietB = startInstance("wf-b2", redisUrl, prefix, { FLOWPLAN_WORKFLOW_POLL_MS: "600000" }),
-    quietC = startInstance("wf-c2", redisUrl, prefix, { FLOWPLAN_WORKFLOW_POLL_MS: "600000" }),
-    starter = startInstance("wf-starter", redisUrl, prefix, { WF_NO_WORKER: "1", FLOWPLAN_WORKFLOW_POLL_MS: "600000" });
+  const quietB = startInstance("wf-b2", redisUrl, prefix, { UNPAUSE_WORKFLOW_POLL_MS: "600000" }),
+    quietC = startInstance("wf-c2", redisUrl, prefix, { UNPAUSE_WORKFLOW_POLL_MS: "600000" }),
+    starter = startInstance("wf-starter", redisUrl, prefix, { WF_NO_WORKER: "1", UNPAUSE_WORKFLOW_POLL_MS: "600000" });
   await Promise.all([quietB, quietC, starter].map((i) => i.waitFor((m) => m.ready === true)));
   await settle(1500);
   const started = Date.now();

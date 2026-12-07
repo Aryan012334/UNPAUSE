@@ -947,7 +947,7 @@ export async function metaFrontmatter(pageId: string, people: (id: string) => st
       value = storedValue(v.value);
     if (isEmptyValue(value)) continue;
     // Our own keys keep their meaning; a property named like them gets its id.
-    const key = ["tags", "tag", "aliases", "alias", "flowplan"].includes(foldName(def.name)) || def.name in out ? `${def.name} (${def.id})` : def.name;
+    const key = ["tags", "tag", "aliases", "alias", "unpause"].includes(foldName(def.name)) || def.name in out ? `${def.name} (${def.id})` : def.name;
     if (def.type === "multiselect" && Array.isArray(value)) out[key] = value.map(String);
     else if (def.type === "checkbox") out[key] = !!value;
     else if (def.type === "number" && typeof value === "number") out[key] = value;
@@ -960,13 +960,13 @@ export async function metaFrontmatter(pageId: string, people: (id: string) => st
 }
 
 // Keys a Markdown import never turns into properties: the page's own
-// (aliases, tags, Flowplan's) and what publishing tools keep there.
+// (aliases, tags, Unpause's) and what publishing tools keep there.
 export const NOT_PROPERTIES = new Set([
   "aliases",
   "alias",
   "tags",
   "tag",
-  "flowplan",
+  "unpause",
   "title",
   "cssclass",
   "cssclasses",

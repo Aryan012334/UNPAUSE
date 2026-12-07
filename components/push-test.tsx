@@ -71,8 +71,8 @@ export function statusText(t: Translate, target: PushTestTarget, report: PushTes
     case "relay-signature": {
       const origin = report.relay.instance || (typeof window === "undefined" ? "" : window.location.origin);
       return t(
-        `Das Relay konnte diese Instanz nicht verifizieren – ist ${origin}/.well-known/flowplan-push erreichbar?`,
-        `The relay could not verify this instance – is ${origin}/.well-known/flowplan-push reachable?`,
+        `Das Relay konnte diese Instanz nicht verifizieren – ist ${origin}/.well-known/unpause-push erreichbar?`,
+        `The relay could not verify this instance – is ${origin}/.well-known/unpause-push reachable?`,
       );
     }
     case "relay-blocked":
@@ -86,8 +86,8 @@ export function statusText(t: Translate, target: PushTestTarget, report: PushTes
     case "relay-keys": {
       const origin = report.relay.instance || (typeof window === "undefined" ? "" : window.location.origin);
       return t(
-        `Das Relay konnte die Schlüssel dieser Instanz nicht abrufen. ${origin}/.well-known/flowplan-push muss aus dem Internet erreichbar sein – nicht nur im eigenen Netz, ohne Anmeldung, Zugriffsschutz oder Bot-Prüfung davor.`,
-        `The relay could not fetch this instance's keys. ${origin}/.well-known/flowplan-push must be reachable from the internet – not only on your own network, and without a login, access restriction or bot check in front of it.`,
+        `Das Relay konnte die Schlüssel dieser Instanz nicht abrufen. ${origin}/.well-known/unpause-push muss aus dem Internet erreichbar sein – nicht nur im eigenen Netz, ohne Anmeldung, Zugriffsschutz oder Bot-Prüfung davor.`,
+        `The relay could not fetch this instance's keys. ${origin}/.well-known/unpause-push must be reachable from the internet – not only on your own network, and without a login, access restriction or bot check in front of it.`,
       );
     }
     case "relay-rate-limited":
@@ -118,7 +118,7 @@ function noteText(t: Translate, target: PushTestTarget) {
 }
 
 function targetName(t: Translate, target: PushTestTarget) {
-  const name = target.name || (target.kind === "app" ? (target.platform === "android" ? t("Android-App", "Android app") : t("Flowplan-App", "Flowplan app")) : t("Browser", "Browser"));
+  const name = target.name || (target.kind === "app" ? (target.platform === "android" ? t("Android-App", "Android app") : t("Unpause-App", "Unpause app")) : t("Browser", "Browser"));
   return target.current ? `${name} (${t("dieser Browser", "this browser")})` : name;
 }
 
@@ -170,8 +170,8 @@ export default function PushTest({ thisBrowser = null, actions }: { thisBrowser?
               {report.targets.length
                 ? t(`${delivered} von ${report.targets.length} zugestellt`, `${delivered} of ${report.targets.length} delivered`)
                 : t(
-                    "Keine Geräte für Push registriert. Öffne die Flowplan-App und erlaube Benachrichtigungen oder aktiviere Push oben in diesem Browser.",
-                    "No devices registered for push. Open the Flowplan app and allow notifications, or enable push above in this browser.",
+                    "Keine Geräte für Push registriert. Öffne die Unpause-App und erlaube Benachrichtigungen oder aktiviere Push oben in diesem Browser.",
+                    "No devices registered for push. Open the Unpause app and allow notifications, or enable push above in this browser.",
                   )}
             </p>
             {report.targets.length > 0 && (
@@ -212,7 +212,7 @@ export default function PushTest({ thisBrowser = null, actions }: { thisBrowser?
             {report.diagnostics && (
               <p className="push-test-diagnostics">
                 {t("Diagnose (Administration):", "Diagnostics (administrators):")} {t("Relay", "Relay")} <code>{report.diagnostics.relayUrl || "–"}</code>
-                {report.relay.enabled ? "" : ` (${t("aus", "off")}${report.relay.reason ? `: ${relayReason(t, report.relay.reason)}` : ""})`} · /.well-known/flowplan-push{" "}
+                {report.relay.enabled ? "" : ` (${t("aus", "off")}${report.relay.reason ? `: ${relayReason(t, report.relay.reason)}` : ""})`} · /.well-known/unpause-push{" "}
                 {report.diagnostics.wellKnown ? t("aktiv", "enabled") : t("nicht aktiv", "not enabled")} · {t("Instanz (APP_URL)", "Instance (APP_URL)")} <code>{report.diagnostics.instance || "–"}</code>
                 {report.diagnostics.mobilePush ? "" : " · MOBILE_PUSH=off"}
               </p>

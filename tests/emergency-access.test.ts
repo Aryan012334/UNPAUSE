@@ -11,7 +11,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import * as Y from "yjs";
 import type { Identity } from "../lib/types";
-process.env.FLOWPLAN_DATA_DIR = mkdtempSync(join(tmpdir(), "flowplan-emergency-"));
+process.env.UNPAUSE_DATA_DIR = mkdtempSync(join(tmpdir(), "unpause-emergency-"));
 const { id, run, one, all } = await import("../lib/db");
 const { command, pageData, bootstrap } = await import("../lib/api");
 const { createWorkspace } = await import("../lib/seed");
@@ -249,7 +249,7 @@ test("revoking ends the access at once; an expiry ends it too", async () => {
   assert.ok((await auditOf(linkId)).includes("emergency.expire"));
 });
 
-test("the administration's switch suspends granted access; FLOWPLAN_EMERGENCY_ACCESS=off wins", async () => {
+test("the administration's switch suspends granted access; UNPAUSE_EMERGENCY_ACCESS=off wins", async () => {
   const w = await world();
   const linkId = await granted(w);
   await em.emergencyContent(w.bob, linkId);
@@ -263,13 +263,13 @@ test("the administration's switch suspends granted access; FLOWPLAN_EMERGENCY_AC
     await saveInstanceSettings({ emergencyAccess: true });
   }
   assert.ok((await em.emergencyContent(w.bob, linkId)).pages.length);
-  process.env.FLOWPLAN_EMERGENCY_ACCESS = "off";
+  process.env.UNPAUSE_EMERGENCY_ACCESS = "off";
   try {
     await assert.rejects(em.emergencyContent(w.bob, linkId), /ausgeschaltet/);
     assert.equal((await em.emergencyOverview(w.bob)).forcedOff, true);
     await act(w.alice, { action: "emergency.revoke", linkId });
   } finally {
-    delete process.env.FLOWPLAN_EMERGENCY_ACCESS;
+    delete process.env.UNPAUSE_EMERGENCY_ACCESS;
   }
   assert.equal(await status(linkId), "accepted");
 });

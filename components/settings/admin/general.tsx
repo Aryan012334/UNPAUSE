@@ -74,7 +74,7 @@ export default function GeneralSection() {
           maxLength={60}
           label={t("Name der Instanz", "Instance name")}
           description={t("Erscheint bei der Anmeldung und im Browser-Tab.", "Shown when signing in and in the browser tab.")}
-          placeholder={t("z. B. Flowplan der Muster GmbH", "e.g. Flowplan of Example Ltd")}
+          placeholder={t("z. B. Unpause der Muster GmbH", "e.g. Unpause of Example Ltd")}
         />
         <InstanceSwitch
           field="publicDemo"
@@ -111,7 +111,7 @@ export default function GeneralSection() {
         {data.updateCheckForcedOff ? (
           <SettingRow
             label={t("Nach neuen Versionen suchen", "Check for new versions")}
-            description={t("Über FLOWPLAN_UPDATE_CHECK=off in der Umgebung ausgeschaltet.", "Switched off through FLOWPLAN_UPDATE_CHECK=off in the environment.")}
+            description={t("Über UNPAUSE_UPDATE_CHECK=off in der Umgebung ausgeschaltet.", "Switched off through UNPAUSE_UPDATE_CHECK=off in the environment.")}
           >
             <StatusBadge tone="off">{t("Aus", "Off")}</StatusBadge>
           </SettingRow>
@@ -136,7 +136,7 @@ export default function GeneralSection() {
           field="updateNotesDefault"
           label={t("Neuigkeiten nach Updates für neue Konten", "What’s new after updates for new accounts")}
           description={t(
-            "Ob neue Konten nach einem Update einmal „Neu in Flowplan“ sehen. Jede Person kann es unter Darstellung & Sprache ändern, pro Person legst du es unter Benutzer fest; bestehende Konten behalten ihre Einstellung, Konten auf „Instanz-Standard“ folgen dieser hier.",
+            "Ob neue Konten nach einem Update einmal „Neu in Unpause“ sehen. Jede Person kann es unter Darstellung & Sprache ändern, pro Person legst du es unter Benutzer fest; bestehende Konten behalten ihre Einstellung, Konten auf „Instanz-Standard“ folgen dieser hier.",
             'Whether new accounts see “What’s new” once after an update. Everyone can change it under Appearance & language, and you set it per person under Users; existing accounts keep their setting, accounts on “Instance default” follow this one.',
           )}
           options={[

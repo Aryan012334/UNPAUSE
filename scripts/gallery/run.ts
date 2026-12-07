@@ -6,7 +6,7 @@
 //   npm run gallery -- --only dialogs       scenes whose id, title or group contains "dialogs"
 //   npm run gallery -- --phone --dark       one variant
 //   npm run gallery -- --url http://127.0.0.1:3000   a running (dev) server instead
-//   npm run gallery -- --webp --compare https://gallery.flowplan.org --cname gallery.flowplan.org
+//   npm run gallery -- --webp --compare https://github.com/Aryan012334/UNPAUSE --cname github.com/Aryan012334/UNPAUSE
 //                                           the nightly site (.github/workflows/gallery.yml)
 //
 // See CONTRIBUTING.md ("UI gallery") for all flags.
@@ -94,7 +94,7 @@ const HELP = `npm run gallery -- [options]
   --serve             only start the server and seed it, write <out>/session.json and wait (Ctrl-C ends it)
   --session <file>    reuse such a session: no server start, no seeding – quick runs while writing a scene
   --webp              full screenshots as WebP instead of PNG (the published site; thumbnails are always WebP)
-  --compare <src>     compare with a previous run: its site (https://gallery.flowplan.org) or output directory;
+  --compare <src>     compare with a previous run: its site (https://github.com/Aryan012334/UNPAUSE) or output directory;
                       the "Changed" view lists what differs
   --cname <domain>    write CNAME and a robots.txt that keeps search engines out (GitHub Pages)`;
 
@@ -115,7 +115,7 @@ const SCENE_TIMEOUT = 45_000;
 
 // The gallery is recorded in English only (#438) – the interface and the
 // seeded example content (seed.ts): it is read by people who do not speak
-// German (vote.flowplan.org). German is checked by hand where it matters
+// German (vote.github.com/Aryan012334/UNPAUSE). German is checked by hand where it matters
 // (the design-review skill). The scenes click by the English texts of the
 // t("Deutsch", "English") pairs.
 const LANGUAGE = {

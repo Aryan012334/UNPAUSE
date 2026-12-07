@@ -1,7 +1,7 @@
-// The device of a session or a sign-in from its user agent: the Flowplan
+// The device of a session or a sign-in from its user agent: the Unpause
 // app, the browser and the system (lib/my-sessions.ts, lib/security-events.ts).
 export function deviceName(agent: string) {
-  const app = /FlowplanMobile\//.test(agent) ? "Flowplan app" : /FlowplanDesktop\/|Electron\//.test(agent) ? "Flowplan desktop" : "";
+  const app = /UnpauseMobile\//.test(agent) ? "Unpause app" : /UnpauseDesktop\/|Electron\//.test(agent) ? "Unpause desktop" : "";
   const browser = /Edg\//.test(agent)
     ? "Edge"
     : /Firefox\//.test(agent)
@@ -27,7 +27,7 @@ export function deviceName(agent: string) {
   return { app, browser, system };
 }
 
-// One line: "Chrome · macOS", "Flowplan app · iPhone".
+// One line: "Chrome · macOS", "Unpause app · iPhone".
 export function deviceLabel(agent: string) {
   const d = deviceName(agent);
   return [d.app || d.browser, d.system].filter(Boolean).join(" · ");

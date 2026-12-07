@@ -1,7 +1,7 @@
-// "Als Änderungsvorschlag einfügen" in "KI fragen" (#135): the model turns
+﻿// "Als Ã„nderungsvorschlag einfÃ¼gen" in "KI fragen" (#135): the model turns
 // the conversation about the open page into edits of that page, and they
 // go into the stored document as suggested changes (lib/ai/page-edits.ts,
-// lib/suggestions.ts) – merged into its Yjs state and sent to every open
+// lib/suggestions.ts) â€“ merged into its Yjs state and sent to every open
 // editor like an edit by the person (lib/document-rewrite.ts). Nothing is
 // overwritten: each edit is accepted or rejected in the document.
 //
@@ -44,8 +44,8 @@ export const pageEditInput = z.object({
     .max(40),
 });
 
-export const PAGE_EDIT_SYSTEM = `You propose changes to a page in Flowplan, a workspace for documents and notes.
-The page is given between <page> tags as numbered blocks: each paragraph, heading, list item, table cell and code block starts with its handle in square brackets, e.g. [B3], then its content (headings with #, list items with -, code blocks fenced with \`\`\`). Lines without a handle (images, dividers) cannot be changed. ⟨…⟩ stands for a mention or formula inside the text: keep it where it is.
+export const PAGE_EDIT_SYSTEM = `You propose changes to a page in UNPAUSE, a workspace for documents and notes.
+The page is given between <page> tags as numbered blocks: each paragraph, heading, list item, table cell and code block starts with its handle in square brackets, e.g. [B3], then its content (headings with #, list items with -, code blocks fenced with \`\`\`). Lines without a handle (images, dividers) cannot be changed. âŸ¨â€¦âŸ© stands for a mention or formula inside the text: keep it where it is.
 The conversation between <conversation> tags says what should change: the person's request, and the assistant's answer, which may already contain the new text or code.
 
 Answer ONLY with edit tags, nothing before or after them:
@@ -74,7 +74,7 @@ export function pageEditPrompt(input: { title: string; outline: string; truncate
   const conversation = turns
     .map((m, i) => {
       const limit = i === turns.length - 1 ? PAGE_EDIT_LIMITS.answerChars : PAGE_EDIT_LIMITS.historyChars;
-      const text = m.content.length > limit ? m.content.slice(0, limit) + " …" : m.content;
+      const text = m.content.length > limit ? m.content.slice(0, limit) + " â€¦" : m.content;
       return `${m.role === "user" ? "Person" : "Assistant"}:\n${text}`;
     })
     .join("\n\n");
@@ -104,7 +104,7 @@ export async function storedDocument(pageId: string) {
     ydoc.destroy();
   }
 }
-// Markdown of an edit → blocks of the document schema.
+// Markdown of an edit â†’ blocks of the document schema.
 export const parseMarkdown = (markdown: string) =>
   PMNode.fromJSON(rewriteSchema(), htmlJson(cleanHtml(aiMarkdownToHtml(markdown, null, { raw: true })) || "<p></p>")).content;
 
@@ -122,7 +122,7 @@ export async function suggestPageEdits(user: Identity, raw: unknown, signal?: Ab
   // Edit rights first: people who may only read get the answer, no changes.
   const page = await requirePage(user, input.pageId, true);
   if (page.workspace_id !== input.workspaceId) throw new HttpError(404, "Seite nicht gefunden.");
-  if (page.kind !== "document") throw new HttpError(400, "Änderungsvorschläge gibt es nur für Dokumente.");
+  if (page.kind !== "document") throw new HttpError(400, "Ã„nderungsvorschlÃ¤ge gibt es nur fÃ¼r Dokumente.");
   if (page.locked) throw new HttpError(403, "Die Seite ist gesperrt.");
   const resolved = await requireAi(user, "ask", { workspaceId: page.workspace_id, pageId: page.id });
   const local = resolved.config.kind === "ollama" || isLocalProvider(resolved.config);

@@ -1,4 +1,4 @@
-// Excalidraw and draw.io files as Flowplan whiteboard items. Client-safe and
+// Excalidraw and draw.io files as Unpause whiteboard items. Client-safe and
 // free of Node APIs: the server (lib/whiteboard-import-server.ts, the ZIP
 // import) uses it, tests use it directly. Nothing is fetched: images only
 // come along when the file carries them as data URLs, external ones become

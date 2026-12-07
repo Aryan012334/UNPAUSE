@@ -136,13 +136,13 @@ test("the template “Lernkarten-Datenbank” is a deck at once", async ({ page 
 });
 
 test("a reader studies with their own state but cannot set up the cards", async ({ page, browser }, info) => {
-  test.skip(!process.env.FLOWPLAN_DATA_DIR, "FLOWPLAN_DATA_DIR of the test server is required.");
+  test.skip(!process.env.UNPAUSE_DATA_DIR, "UNPAUSE_DATA_DIR of the test server is required.");
   test.setTimeout(120_000);
   const { boot, command } = await signedIn(page);
   const created = await command({ action: "page.create", workspaceId: boot.workspace.id, spaceId: boot.spaces[0].id, title: `Lesend ${info.project.name} ${Date.now()}`, kind: "database", databaseKind: "flashcards" });
   const pageId = created.id as string;
   await command({ action: "row.create", pageId, cells: { title: "uno", back: "eins" } });
-  const db = new DatabaseSync(join(process.env.FLOWPLAN_DATA_DIR!, "flowplan.sqlite"));
+  const db = new DatabaseSync(join(process.env.UNPAUSE_DATA_DIR!, "unpause.sqlite"));
   db.exec("PRAGMA busy_timeout=5000;");
   const reader = randomUUID();
   db.prepare("INSERT INTO users(id,subject,name,email,onboarded_at) VALUES(?,?,?,?,?)").run(reader, `self:${reader}`, "Lea Lesend", `${reader}@example.test`, Date.now());
@@ -155,9 +155,9 @@ test("a reader studies with their own state but cannot set up the cards", async 
     viewport: page.viewportSize()!,
     isMobile: info.project.name === "mobile",
     hasTouch: info.project.name === "mobile",
-    storageState: { cookies: [], origins: [{ origin: new URL(origin).origin, localStorage: [{ name: "flowplan-offline-offer", value: "never" }] }] },
+    storageState: { cookies: [], origins: [{ origin: new URL(origin).origin, localStorage: [{ name: "unpause-offline-offer", value: "never" }] }] },
   });
-  await context.addCookies([{ name: "flowplan_session", value: token, url: origin, httpOnly: true, sameSite: "Lax" }]);
+  await context.addCookies([{ name: "unpause_session", value: token, url: origin, httpOnly: true, sameSite: "Lax" }]);
   const errors: string[] = [];
   try {
     const other = await context.newPage();

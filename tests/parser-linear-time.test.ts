@@ -6,7 +6,7 @@ import assert from "node:assert/strict";
 import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-process.env.FLOWPLAN_DATA_DIR = mkdtempSync(join(tmpdir(), "flowplan-linear-"));
+process.env.UNPAUSE_DATA_DIR = mkdtempSync(join(tmpdir(), "unpause-linear-"));
 const { writeZip } = await import("../lib/archive");
 const { officeText } = await import("../lib/office-text");
 const { sharedStrings, sheetRows, dateStyles, isDateFormat } = await import("../lib/sheet-xlsx");

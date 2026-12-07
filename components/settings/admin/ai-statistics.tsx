@@ -1,7 +1,7 @@
-"use client";
-// Administration → KI → Statistik (#settings/instance/ai/ai-statistics): AI use per day,
+﻿"use client";
+// Administration â†’ KI â†’ Statistik (#settings/instance/ai/ai-statistics): AI use per day,
 // model (with the estimated cost from the prices in the AI settings),
-// feature, workspace and person – requests, tokens, errors, timeouts and
+// feature, workspace and person â€“ requests, tokens, errors, timeouts and
 // response times. Counts only, never a prompt or an answer; the
 // per-person table is part of the administration only
 // (/api/admin/monitoring?view=ai).
@@ -32,14 +32,14 @@ export function AiStatisticsSection() {
   // Refreshed every minute while visible (the counts are written per minute).
   const live = useLive<AiStatistics>(`/api/admin/monitoring?view=ai&days=${days}`, 60_000);
   const s = live.data;
-  const money = (n: number | null) => (n === null ? "–" : n.toLocaleString(undefined, { style: "currency", currency: s?.currency || "EUR", maximumFractionDigits: n < 10 ? 2 : 0 }));
-  const failed = (r: Row) => (r.errors || r.timeouts ? t(`${num(r.errors)} Fehler · ${num(r.timeouts)} Zeitüberschr.`, `${num(r.errors)} errors · ${num(r.timeouts)} timeouts`) : "–");
-  const share = (r: Row) => (r.requests ? percent((r.errors + r.timeouts) / r.requests) : "–");
+  const money = (n: number | null) => (n === null ? "â€“" : n.toLocaleString(undefined, { style: "currency", currency: s?.currency || "EUR", maximumFractionDigits: n < 10 ? 2 : 0 }));
+  const failed = (r: Row) => (r.errors || r.timeouts ? t(`${num(r.errors)} Fehler Â· ${num(r.timeouts)} ZeitÃ¼berschr.`, `${num(r.errors)} errors Â· ${num(r.timeouts)} timeouts`) : "â€“");
+  const share = (r: Row) => (r.requests ? percent((r.errors + r.timeouts) / r.requests) : "â€“");
   const common = (label: (r: Row & { key: string }) => ReactNode) => [
     { key: "name", header: t("Name", "Name"), primary: true, render: label },
     { key: "n", header: t("Anfragen", "Requests"), align: "end" as const, render: (r: Row) => num(r.requests) },
     { key: "tokens", header: t("Tokens (ein/aus)", "Tokens (in/out)"), align: "end" as const, render: (r: Row) => `${compact(r.tokensIn)} / ${compact(r.tokensOut)}` },
-    { key: "cost", header: t("Kosten (geschätzt)", "Cost (estimated)"), align: "end" as const, render: (r: Row) => money(r.cost) },
+    { key: "cost", header: t("Kosten (geschÃ¤tzt)", "Cost (estimated)"), align: "end" as const, render: (r: Row) => money(r.cost) },
     { key: "failed", header: t("Fehlgeschlagen", "Failed"), align: "end" as const, hideOnPhone: true, render: (r: Row) => failed(r) },
     { key: "p95", header: t("Antwort (p95)", "Answer (p95)"), align: "end" as const, hideOnPhone: true, render: (r: Row) => ms(r.p95) },
   ];
@@ -48,8 +48,8 @@ export function AiStatisticsSection() {
       id="ai-statistics"
       title={t("Statistik", "Statistics")}
       description={t(
-        "KI-Anfragen je Modell, Funktion, Arbeitsbereich und Person – nur Zahlen, nie Texte. Kosten sind geschätzt aus den Preisen oben; Tokens schätzt Flowplan, wo der Anbieter keine Zahl meldet.",
-        "AI requests per model, feature, workspace and person – numbers only, never text. Costs are estimated from the prices above; Flowplan estimates tokens where the provider reports none.",
+        "KI-Anfragen je Modell, Funktion, Arbeitsbereich und Person â€“ nur Zahlen, nie Texte. Kosten sind geschÃ¤tzt aus den Preisen oben; Tokens schÃ¤tzt Unpause, wo der Anbieter keine Zahl meldet.",
+        "AI requests per model, feature, workspace and person â€“ numbers only, never text. Costs are estimated from the prices above; UNPAUSE estimates tokens where the provider reports none.",
       )}
       actions={
         <label className="mon-range">
@@ -64,18 +64,18 @@ export function AiStatisticsSection() {
     >
       {!s ? (
         <p className="settings-loading" role="status">
-          {live.state === "error" ? live.error : t("Wird geladen …", "Loading …")}
+          {live.state === "error" ? live.error : t("Wird geladen â€¦", "Loading â€¦")}
         </p>
       ) : !s.total.requests ? (
-        <EmptyState icon={<Sparkle size={20} />} title={t("Noch keine KI-Anfragen gezählt.", "No AI requests counted yet.")}>
-          {t("Sobald jemand die KI nutzt, erscheinen hier Tokens, Kosten und Antwortzeiten (mit eingeschalteter Statistik unter Überwachung).", "As soon as someone uses AI, tokens, costs and response times appear here (with statistics on under Monitoring).")}
+        <EmptyState icon={<Sparkle size={20} />} title={t("Noch keine KI-Anfragen gezÃ¤hlt.", "No AI requests counted yet.")}>
+          {t("Sobald jemand die KI nutzt, erscheinen hier Tokens, Kosten und Antwortzeiten (mit eingeschalteter Statistik unter Ãœberwachung).", "As soon as someone uses AI, tokens, costs and response times appear here (with statistics on under Monitoring).")}
         </EmptyState>
       ) : (
         <div className="ai-stats">
           <div className="ai-stats-totals">
             <Kpi label={t("Anfragen", "Requests")} value={num(s.total.requests)} />
-            <Kpi label={t("Tokens", "Tokens")} value={compact(s.total.tokensIn + s.total.tokensOut)} note={t(`${compact(s.total.tokensIn)} ein · ${compact(s.total.tokensOut)} aus`, `${compact(s.total.tokensIn)} in · ${compact(s.total.tokensOut)} out`)} />
-            <Kpi label={t("Kosten (geschätzt)", "Cost (estimated)")} value={money(s.total.cost)} note={s.total.cost === null ? t("Keine Preise eingetragen", "No prices entered") : undefined} />
+            <Kpi label={t("Tokens", "Tokens")} value={compact(s.total.tokensIn + s.total.tokensOut)} note={t(`${compact(s.total.tokensIn)} ein Â· ${compact(s.total.tokensOut)} aus`, `${compact(s.total.tokensIn)} in Â· ${compact(s.total.tokensOut)} out`)} />
+            <Kpi label={t("Kosten (geschÃ¤tzt)", "Cost (estimated)")} value={money(s.total.cost)} note={s.total.cost === null ? t("Keine Preise eingetragen", "No prices entered") : undefined} />
             <Kpi label={t("Fehlgeschlagen", "Failed")} value={share(s.total)} note={failed(s.total)} />
             <Kpi label={t("Antwortzeit (p95)", "Response time (p95)")} value={ms(s.total.p95)} note={s.total.avgMs !== null ? t(`Mittel ${ms(s.total.avgMs)}`, `average ${ms(s.total.avgMs)}`) : undefined} />
           </div>
@@ -89,7 +89,7 @@ export function AiStatisticsSection() {
             title={t("KI-Tokens je Tag", "AI tokens per day")}
             description={t(`Eingabe- und Ausgabe-Tokens je Tag, ${s.days} Tage.`, `Input and output tokens per day, ${s.days} days.`)}
             labels={s.perDay.map((d) => shortDay(d.day))}
-            tips={s.perDay.map((d) => `${longDay(d.day)}${d.cost !== null ? ` · ${money(d.cost)}` : ""}`)}
+            tips={s.perDay.map((d) => `${longDay(d.day)}${d.cost !== null ? ` Â· ${money(d.cost)}` : ""}`)}
             series={[
               { key: "in", label: t("Eingabe", "Input"), values: s.perDay.map((d) => d.tokensIn), color: 0 },
               { key: "out", label: t("Ausgabe", "Output"), values: s.perDay.map((d) => d.tokensOut), color: 2 },
@@ -111,9 +111,9 @@ export function AiStatisticsSection() {
                 const m = r as (typeof s.models)[number] & { key: string };
                 return (
                   <span>
-                    {m.model || t("Unbekannt (vor dieser Version gezählt)", "Unknown (counted before this version)")}
-                    {m.source === "user" && <small className="muted"> · {t("eigener Anbieter", "own provider")}</small>}
-                    {m.model && !m.priced && <small className="muted"> · {t("kein Preis", "no price")}</small>}
+                    {m.model || t("Unbekannt (vor dieser Version gezÃ¤hlt)", "Unknown (counted before this version)")}
+                    {m.source === "user" && <small className="muted"> Â· {t("eigener Anbieter", "own provider")}</small>}
+                    {m.model && !m.priced && <small className="muted"> Â· {t("kein Preis", "no price")}</small>}
                   </span>
                 );
               })}
@@ -131,25 +131,25 @@ export function AiStatisticsSection() {
               rowKey={(r) => r.key || "-"}
               columns={common((r) => {
                 const w = r as (typeof s.workspaces)[number] & { key: string };
-                return w.id ? (w.name ?? t("Gelöschter Arbeitsbereich", "Deleted workspace")) : t("Ohne Arbeitsbereich (Suchindex, früher gezählt)", "No workspace (search index, counted earlier)");
+                return w.id ? (w.name ?? t("GelÃ¶schter Arbeitsbereich", "Deleted workspace")) : t("Ohne Arbeitsbereich (Suchindex, frÃ¼her gezÃ¤hlt)", "No workspace (search index, counted earlier)");
               })}
             />
           </div>
           <p className="muted mon-small">
             {s.limits.workflowTokensPerDay !== null
               ? t(
-                  `Grenzen: höchstens ${num(s.limits.requestsPerPersonHour)} KI-Anfragen je Person und Stunde, ${compact(s.limits.workflowTokensPerDay)} Tokens je Workflow und Tag. Eine Grenze je Arbeitsbereich gibt es nicht.`,
+                  `Grenzen: hÃ¶chstens ${num(s.limits.requestsPerPersonHour)} KI-Anfragen je Person und Stunde, ${compact(s.limits.workflowTokensPerDay)} Tokens je Workflow und Tag. Eine Grenze je Arbeitsbereich gibt es nicht.`,
                   `Limits: at most ${num(s.limits.requestsPerPersonHour)} AI requests per person and hour, ${compact(s.limits.workflowTokensPerDay)} tokens per workflow and day. There is no limit per workspace.`,
                 )
               : t(
-                  `Grenzen: höchstens ${num(s.limits.requestsPerPersonHour)} KI-Anfragen je Person und Stunde. Eine Grenze je Arbeitsbereich gibt es nicht.`,
+                  `Grenzen: hÃ¶chstens ${num(s.limits.requestsPerPersonHour)} KI-Anfragen je Person und Stunde. Eine Grenze je Arbeitsbereich gibt es nicht.`,
                   `Limits: at most ${num(s.limits.requestsPerPersonHour)} AI requests per person and hour. There is no limit per workspace.`,
                 )}
           </p>
           <QuotaLines quota={s.limits.quota} money={money} />
           {s.people && (
             <>
-              <h3 className="mon-subhead">{t("Nach Person (nur für Administratoren)", "By person (administrators only)")}</h3>
+              <h3 className="mon-subhead">{t("Nach Person (nur fÃ¼r Administratoren)", "By person (administrators only)")}</h3>
               <div className="mon-table">
                 <ResponsiveTable
                   label={t("Nach Person", "By person")}
@@ -157,7 +157,7 @@ export function AiStatisticsSection() {
                   rowKey={(r) => r.key || "-"}
                   columns={common((r) => {
                     const p = r as NonNullable<typeof s.people>[number] & { key: string };
-                    return p.id ? (p.name ?? t("Gelöschtes Konto", "Deleted account")) : t("Ohne Person (Suchindex, früher gezählt)", "No person (search index, counted earlier)");
+                    return p.id ? (p.name ?? t("GelÃ¶schtes Konto", "Deleted account")) : t("Ohne Person (Suchindex, frÃ¼her gezÃ¤hlt)", "No person (search index, counted earlier)");
                   })}
                 />
               </div>
@@ -169,7 +169,7 @@ export function AiStatisticsSection() {
   );
 }
 
-// i18n-table: 1 – [German, English] pairs
+// i18n-table: 1 â€“ [German, English] pairs
 const PER_PERIOD: Record<string, readonly [string, string]> = {
   day: ["je Tag", "per day"],
   week: ["je Woche", "per week"],
@@ -190,7 +190,7 @@ function QuotaLines({ quota, money }: { quota: AiStatistics["limits"]["quota"]; 
     person = list(quota.person);
   return (
     <p className="muted mon-small">
-      {instance ? t(`Kontingent der ganzen Instanz: ${instance}.`, `Quota of the whole instance: ${instance}.`) : t("Kein Kontingent für die ganze Instanz.", "No quota for the whole instance.")}{" "}
+      {instance ? t(`Kontingent der ganzen Instanz: ${instance}.`, `Quota of the whole instance: ${instance}.`) : t("Kein Kontingent fÃ¼r die ganze Instanz.", "No quota for the whole instance.")}{" "}
       {person ? t(`Standard je Person: ${person}.`, `Default per person: ${person}.`) : t("Kein Standard je Person.", "No default per person.")}{" "}
       <a href="#settings/instance/ai/quotas">{t("Kontingente bearbeiten", "Edit quotas")}</a>
     </p>

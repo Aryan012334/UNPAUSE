@@ -10,16 +10,16 @@ import { doneRule } from "./database-settings-schema";
 import type { Field } from "./types";
 
 // The categories the app registers with their buttons
-// (src/native/notification-actions.ts in flowplan-app); the ids must stay.
+// (src/native/notification-actions.ts in unpause-app); the ids must stay.
 export const NOTIFICATION_CATEGORIES = {
   // "Done", "Tomorrow"
-  task: "flowplan.task",
+  task: "unpause.task",
   // "Reply", "Mark as read"
-  comment: "flowplan.comment",
+  comment: "unpause.comment",
   // "Mark as read"
-  read: "flowplan.read",
+  read: "unpause.read",
   // "Approve", "Reject" on an open workflow approval (docs/specs/workflows.md §11.8)
-  workflowApproval: "flowplan.workflow-approval",
+  workflowApproval: "unpause.workflow-approval",
 } as const;
 export type NotificationCategory = (typeof NOTIFICATION_CATEGORIES)[keyof typeof NOTIFICATION_CATEGORIES];
 

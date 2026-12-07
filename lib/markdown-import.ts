@@ -28,7 +28,7 @@ export function markdownToHtmlAsync(
   return withLookups<Lookups, string>({ ...options, resolve } as Awaitable<Lookups>, ({ resolve: sync, ...rest }) => markdownToHtml(markdown, sync, rest));
 }
 
-// Block ids from markers (#88), as Obsidian writes them and Flowplan's
+// Block ids from markers (#88), as Obsidian writes them and Unpause's
 // export does (lib/markdown.ts): " ^id" at the end of a paragraph, heading
 // or list item, or a line "^id" of its own right after any other block
 // (table, code, quote, list …). The marker goes; the block keeps the id.

@@ -364,9 +364,9 @@ let modules: {
   devices: typeof import("../../lib/mobile-devices");
 } | null = null;
 
-export const APP_URL = "https://flowplan.example.test";
+export const APP_URL = "https://unpause.example.test";
 
-// FLOWPLAN_DATA_DIR and APP_URL must be set before this is called.
+// UNPAUSE_DATA_DIR and APP_URL must be set before this is called.
 export async function createWorld(root: string): Promise<World> {
   blockNetwork();
   const db = await import("../../lib/db");
@@ -434,7 +434,7 @@ export async function createWorld(root: string): Promise<World> {
   }
   // One stored file per workspace.
   const { mkdirSync, writeFileSync } = await import("node:fs");
-  const dir = process.env.FLOWPLAN_DATA_DIR!;
+  const dir = process.env.UNPAUSE_DATA_DIR!;
   mkdirSync(join(dir, "uploads"), { recursive: true });
   const fileA = id(),
     fileB = id();
@@ -617,7 +617,7 @@ async function timed(run: () => Promise<Response>, timeoutMs: number): Promise<A
 }
 
 function sessionRequest(actor: Actor, path: string, body: BodyInit, contentType: string | null, extra: Record<string, string> = {}) {
-  const headers: Record<string, string> = { origin: APP_URL, cookie: `flowplan_session=${actor.token}`, ...extra };
+  const headers: Record<string, string> = { origin: APP_URL, cookie: `unpause_session=${actor.token}`, ...extra };
   if (contentType !== null) headers["content-type"] = contentType;
   return new Request(`${APP_URL}/api/${path}`, { method: "POST", body, headers });
 }
@@ -1196,7 +1196,7 @@ export async function fuzzForms(world: World, options: { seed: number; count: nu
     }
     const signedIn = r.chance(0.3) ? r.pick(Object.values(world.actors)) : null;
     const headers: Record<string, string> = { origin: APP_URL, ...lengthHeader(r, body), ...(contentType ? { "content-type": contentType } : {}) };
-    if (signedIn) headers.cookie = `flowplan_session=${signedIn.token}`;
+    if (signedIn) headers.cookie = `unpause_session=${signedIn.token}`;
     const label = `${multipartBody ? "multipart" : "json"} ${signedIn ? signedIn.role : "anonymous"} ${short(payload, 400)} (${body.length} bytes)`;
     const before = await records();
     const req = new Request(`${APP_URL}/api/forms/${token}`, { method: "POST", body: new Uint8Array(body), headers });

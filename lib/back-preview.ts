@@ -1,5 +1,5 @@
-// Android's predictive back (flowplan-app forwards the gesture's progress,
-// FlowplanNavigation.backProgress in lib/app-back.ts): while the finger
+// Android's predictive back (unpause-app forwards the gesture's progress,
+// UnpauseNavigation.backProgress in lib/app-back.ts): while the finger
 // swipes from the edge, what back would close shows it – the top sheet
 // sinks and shrinks a little, a dialog or the navigation drawer moves
 // towards the edge, the page slides aside. Letting go goes back (the app

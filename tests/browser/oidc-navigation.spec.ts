@@ -12,7 +12,7 @@ test("OIDC callback preserves an internal row thread and rejects external return
   page,
 }) => {
   test.skip(
-    process.env.FLOWPLAN_TEST_OIDC !== "true",
+    process.env.UNPAUSE_TEST_OIDC !== "true",
     "Requires the local oidc-navigation-provider fixture and its configured dev server.",
   );
   const errors: string[] = [];

@@ -1,19 +1,19 @@
-# Flowplan Python client
+# Unpause Python client
 
-A thin client for the Flowplan HTTP API in one file, using only the standard library (`urllib`), typed with `TypedDict`s from the instance's OpenAPI document. Python 3.11 or newer.
+A thin client for the Unpause HTTP API in one file, using only the standard library (`urllib`), typed with `TypedDict`s from the instance's OpenAPI document. Python 3.11 or newer.
 
-`flowplan_client.py` is generated from `lib/openapi.ts` in the Flowplan repository (`npm run sdk`); do not edit it by hand.
+`unpause_client.py` is generated from `lib/openapi.ts` in the Unpause repository (`npm run sdk`); do not edit it by hand.
 
 ## Install
 
-Copy `flowplan_client.py` next to your script. There is nothing to install.
+Copy `unpause_client.py` next to your script. There is nothing to install.
 
 ## Use
 
 ```python
-from flowplan_client import FlowplanClient, FlowplanError
+from unpause_client import UnpauseClient, UnpauseError
 
-client = FlowplanClient("https://flowplan.example.com", token="fp_…")  # Settings → API & Webhooks
+client = UnpauseClient("https://unpause.example.com", token="fp_…")  # Settings → API & Webhooks
 
 shell = client.bootstrap()
 workspace = shell["workspace"]
@@ -36,7 +36,7 @@ client.upload_file({"pageId": page_id, "file": ("photo.png", data, "image/png")}
 
 Binary answers (`get_file`, `markdown_export`, `export_backup`) return `bytes`.
 
-Answers outside 2xx raise `FlowplanError` with `status`, the server's `message` (in the reader's language), validation `details` (400) and `retry_after` seconds (429).
+Answers outside 2xx raise `UnpauseError` with `status`, the server's `message` (in the reader's language), validation `details` (400) and `retry_after` seconds (429).
 
 Changes (`command`, uploads, imports, webhooks) carry an `Idempotency-Key`: a new UUID per call, kept when the client retries the call after a network error, 429, 502–504 or 409 while the first attempt still runs (`retries`, default 2). The server applies the change once. To repeat the same action later, pass its key yourself:
 
@@ -71,4 +71,4 @@ client.run_workflow(page_id, {"inputs": {"Title": "From the SDK"}})
 
 Anything not covered by a generated method goes through `client.request(method, path, query=…, json_body=…, form=…, raw=…)`, which returns `(status, headers, body)`.
 
-See `example.py` for a complete script, `/api/docs` on your instance for the reference and [docs.flowplan.org/api-and-webhooks](https://docs.flowplan.org/api-and-webhooks) for the guide.
+See `example.py` for a complete script, `/api/docs` on your instance for the reference and [github.com/Aryan012334/UNPAUSE/api-and-webhooks](https://github.com/Aryan012334/UNPAUSE) for the guide.

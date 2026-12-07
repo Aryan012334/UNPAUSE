@@ -216,7 +216,7 @@ test("pinch to zoom while marking up an image: the pen lands on the right spot, 
   expect(Math.abs(length(second) - (b2.x - a2.x))).toBeLessThan(1 / fit);
 
   // 7. Without pen-only drawing: one finger draws, two fingers zoom and draw nothing.
-  await page.evaluate(() => localStorage.setItem("flowplan-pen-only", "0"));
+  await page.evaluate(() => localStorage.setItem("unpause-pen-only", "0"));
   await page.waitForTimeout(700);
   await (await showBar(page, mobile)).bar.getByRole("button", { name: "Bild markieren" }).click();
   await expect(canvas).toBeVisible();

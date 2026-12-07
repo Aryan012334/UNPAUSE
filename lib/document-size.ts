@@ -1,12 +1,12 @@
 // How large a collaborative document (a page or a record's document) may
 // grow. Every sync decodes, re-encodes and renders the whole document
 // (~30 ms per MB), so one very large document slows down everyone editing
-// it and the server. FLOWPLAN_MAX_DOCUMENT_MB changes the cap (default 16).
+// it and the server. UNPAUSE_MAX_DOCUMENT_MB changes the cap (default 16).
 import { HttpError } from "./auth";
 import { ct } from "./content-locale";
 
 export function maxDocumentMb() {
-  const value = Number(process.env.FLOWPLAN_MAX_DOCUMENT_MB);
+  const value = Number(process.env.UNPAUSE_MAX_DOCUMENT_MB);
   return Number.isFinite(value) && value > 0 ? value : 16;
 }
 

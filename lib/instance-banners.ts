@@ -14,7 +14,7 @@ import type { Identity } from "./types";
 
 export const BANNER_TONES = ["info", "promo", "success", "warning"] as const;
 export const BANNER_AUDIENCES = ["all", "admins"] as const;
-// "browser": not in the Flowplan apps (desktop, iPhone, Android) – e.g. a
+// "browser": not in the Unpause apps (desktop, iPhone, Android) – e.g. a
 // banner that advertises the apps themselves.
 export const BANNER_SURFACES = ["everywhere", "browser"] as const;
 export const MAX_BANNERS = 50;

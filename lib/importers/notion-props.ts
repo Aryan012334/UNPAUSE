@@ -1,4 +1,4 @@
-// Notion database properties as Flowplan properties, for both ways in: the
+// Notion database properties as Unpause properties, for both ways in: the
 // export (CSV cells, the property types from the HTML export's table) in
 // lib/zip-import.ts, and the API (lib/importers/notion-api.ts).
 //
@@ -11,8 +11,8 @@
 // - relation → relation to the imported database whose records it names;
 //   what it names outside the import goes into the import report.
 // - rollup → rollup when the API names its relation, property and a
-//   function Flowplan has; formula → formula when its expression reads in
-//   Flowplan's formula language. Otherwise (and always from the export,
+//   function Unpause has; formula → formula when its expression reads in
+//   Unpause's formula language. Otherwise (and always from the export,
 //   which only has the computed values) the values become text and the
 //   property is listed in the report.
 import { personCell } from "../person-values";
@@ -277,7 +277,7 @@ export function notionCsvColumns(
   });
 }
 
-// Notion's rollup functions (API) → Flowplan's aggregates.
+// Notion's rollup functions (API) → Unpause's aggregates.
 export const ROLLUP_FUNCTIONS: Record<string, RollupAggregate> = {
   count: "count",
   count_all: "count",
@@ -309,10 +309,10 @@ export const ROLLUP_FUNCTIONS: Record<string, RollupAggregate> = {
   show_unique: "show_unique",
 };
 
-// A Notion formula in Flowplan's language, or null. Notion 2.0 writes
+// A Notion formula in Unpause's language, or null. Notion 2.0 writes
 // property references as {{notion:block_property:<id>:…}} (the API's
-// expression) or prop("Name"); Flowplan reads prop("Name") as well. Only
-// what compiles in Flowplan counts (its functions, its operators – not
+// expression) or prop("Name"); Unpause reads prop("Name") as well. Only
+// what compiles in Unpause counts (its functions, its operators – not
 // Notion's methods such as .length()); `names` are the database's
 // properties by Notion id.
 export function notionFormula(expression: string, names: Map<string, string>): string | null {

@@ -10,7 +10,7 @@ import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { Identity } from "../lib/types";
-process.env.FLOWPLAN_DATA_DIR = mkdtempSync(join(tmpdir(), "flowplan-sidebar-"));
+process.env.UNPAUSE_DATA_DIR = mkdtempSync(join(tmpdir(), "unpause-sidebar-"));
 const { one, run, id, SCHEMA_VERSION, tableNames } = await import("../lib/db");
 const { createWorkspace } = await import("../lib/seed");
 const { command, bootstrap } = await import("../lib/api");
@@ -43,7 +43,7 @@ const leer = await page("Leer");
 test("schema 87: the table exists", async () => {
   assert.ok((await tableNames()).includes("sidebar_state"));
   // (The SQLite migrations ran; Postgres has the translated schema.)
-  if (!onPostgres) assert.equal((globalThis as { flowplanSchema?: number }).flowplanSchema, SCHEMA_VERSION);
+  if (!onPostgres) assert.equal((globalThis as { unpauseSchema?: number }).unpauseSchema, SCHEMA_VERSION);
 });
 
 test("nothing stored yet: null in the bootstrap", async () => {

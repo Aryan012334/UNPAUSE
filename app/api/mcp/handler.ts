@@ -68,7 +68,7 @@ async function handlePOST(req: Request) {
   const user = (await blockedRequest(req.headers)) ? null : await identityFromApiToken(req.headers.get("authorization"));
   if (!user || user.demo)
     return rpcError(401, -32001, "A personal UNPAUSE API token is required (Authorization: Bearer fp_…).", {
-      "WWW-Authenticate": 'Bearer realm="flowplan"',
+      "WWW-Authenticate": 'Bearer realm="unpause"',
     });
   if (limited(user.id)) {
     recordOpsEvent("rate_limited");

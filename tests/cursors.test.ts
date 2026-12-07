@@ -11,8 +11,8 @@ import {
   HEARTBEAT_WITH_PEERS_MS,
 } from "../lib/cursor-protocol";
 import type { Identity } from "../lib/types";
-process.env.FLOWPLAN_DATA_DIR = mkdtempSync(
-  join(tmpdir(), "flowplan-cursors-"),
+process.env.UNPAUSE_DATA_DIR = mkdtempSync(
+  join(tmpdir(), "unpause-cursors-"),
 );
 const { run, one, id } = await import("../lib/db");
 const { editorPresence } = await import("../lib/editor-presence");
@@ -416,7 +416,7 @@ test("audience: each live stream hears whether anyone else is in its room", asyn
 
 test("audience: streams on other instances count (cluster bus); a stale instance is forgotten", async () => {
   const { joinAudience } = await import("../lib/live-audience");
-  const bus = (globalThis as unknown as { flowplanBus?: { handlers: Map<string, Set<(p: unknown, o: string) => void>> } }).flowplanBus;
+  const bus = (globalThis as unknown as { unpauseBus?: { handlers: Map<string, Set<(p: unknown, o: string) => void>> } }).unpauseBus;
   const deliver = (payload: unknown, origin: string) => {
     for (const handler of bus?.handlers.get("audience") ?? []) handler(payload, origin);
   };

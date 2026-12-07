@@ -8,12 +8,12 @@
 //   [data-database-page] [data-row-id]   records in database views
 // At most two requests at a time, none with the data saver on or on a 2G
 // connection, none for notebooks (their PDFs are large) and nothing larger
-// than 1.5 MB is kept. Prefetch requests say so (X-Flowplan-Prefetch): the
+// than 1.5 MB is kept. Prefetch requests say so (X-Unpause-Prefetch): the
 // server does not count them as a visit or as presence on the page.
 import { appCache, pageKey, recordCachePolicy, rowKey, type CachePolicy } from "@/lib/swr-cache";
 import { parsePageLocation } from "@/lib/page-location";
 
-export const PREFETCH_HEADER = "X-Flowplan-Prefetch";
+export const PREFETCH_HEADER = "X-Unpause-Prefetch";
 export const INTENT_DELAY = 80;
 // A copy younger than this is not loaded again.
 const FRESH_MS = 30_000;

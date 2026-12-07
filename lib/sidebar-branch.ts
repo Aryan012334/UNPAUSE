@@ -5,7 +5,7 @@
 type TreePage = { id: string; parent_id: string | null; space_id: string; deleted_at?: string | null };
 
 const MAX_DEPTH = 64;
-export const branchKey = (workspaceId: string) => `flowplan-sidebar-branch:${workspaceId}`;
+export const branchKey = (workspaceId: string) => `unpause-sidebar-branch:${workspaceId}`;
 
 // The pages from the top of the space down to `id` (both included), or []
 // when `id` is not a live page.

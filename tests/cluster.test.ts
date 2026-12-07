@@ -4,7 +4,7 @@
 // election and failover, heartbeats, live document updates between
 // instances, rate limits shared across them, fencing of leader rounds.
 //
-// Redis: FLOWPLAN_TEST_REDIS_URL (a real one; CI's postgres job has one),
+// Redis: UNPAUSE_TEST_REDIS_URL (a real one; CI's postgres job has one),
 // else an in-process double (tests/helpers/fake-redis.ts).
 import { test, after } from "node:test";
 import assert from "node:assert/strict";
@@ -18,53 +18,53 @@ import { RedisClient, encodeCommand, parseReply, parseRedisUrl } from "../lib/cl
 import { createPostgresDb, postgresPrepare, postgresTimeouts } from "../lib/db-driver/postgres";
 import { postgresSchema, postgresSessionUrl } from "../lib/db-driver/context";
 
-const fake = process.env.FLOWPLAN_TEST_REDIS_URL ? null : await startFakeRedis();
-const redisUrl = process.env.FLOWPLAN_TEST_REDIS_URL || fake!.url;
+const fake = process.env.UNPAUSE_TEST_REDIS_URL ? null : await startFakeRedis();
+const redisUrl = process.env.UNPAUSE_TEST_REDIS_URL || fake!.url;
 after(async () => {
   await fake?.close();
 });
 
 // The keys every instance must share (else each generates its own).
-const KEYS = { FLOWPLAN_SECRETS_KEY: "k", WEB_PUSH_PUBLIC_KEY: "p", WEB_PUSH_PRIVATE_KEY: "q" };
+const KEYS = { UNPAUSE_SECRETS_KEY: "k", WEB_PUSH_PUBLIC_KEY: "p", WEB_PUSH_PRIVATE_KEY: "q" };
 test("cluster mode needs PostgreSQL, Redis, S3 and shared keys – and says what is missing", () => {
   assert.equal(clusterMode({}), false);
-  assert.equal(clusterMode({ FLOWPLAN_CLUSTER: "1" }), true);
-  assert.equal(clusterMode({ FLOWPLAN_MODE: "cluster" }), true);
+  assert.equal(clusterMode({ UNPAUSE_CLUSTER: "1" }), true);
+  assert.equal(clusterMode({ UNPAUSE_MODE: "cluster" }), true);
   // Off: nothing is required (the single container as always).
   assert.equal(requireClusterConfig({ DATABASE_URL: "" }), false);
-  const problems = clusterConfigProblems({ FLOWPLAN_CLUSTER: "1", DATABASE_URL: "./data/flowplan.sqlite" });
+  const problems = clusterConfigProblems({ UNPAUSE_CLUSTER: "1", DATABASE_URL: "./data/unpause.sqlite" });
   assert.equal(problems.length, 5);
   assert.match(problems[0], /DATABASE_URL must point to PostgreSQL/);
   assert.match(problems[1], /REDIS_URL is missing/);
   assert.match(problems[2], /S3_BUCKET/);
-  assert.match(problems[3], /FLOWPLAN_ENCRYPTION_KEY or FLOWPLAN_SECRETS_KEY/);
+  assert.match(problems[3], /UNPAUSE_ENCRYPTION_KEY or UNPAUSE_SECRETS_KEY/);
   assert.match(problems[4], /WEB_PUSH_PUBLIC_KEY and WEB_PUSH_PRIVATE_KEY/);
-  assert.throws(() => requireClusterConfig({ FLOWPLAN_CLUSTER: "1", DATABASE_URL: "postgres://x/y", S3_BUCKET: "b", ...KEYS }), /cannot start:\n {2}- REDIS_URL is missing/);
-  const ready = { FLOWPLAN_CLUSTER: "1", DATABASE_URL: "postgres://x/y", REDIS_URL: "redis://r:6379", S3_BUCKET: "b" };
+  assert.throws(() => requireClusterConfig({ UNPAUSE_CLUSTER: "1", DATABASE_URL: "postgres://x/y", S3_BUCKET: "b", ...KEYS }), /cannot start:\n {2}- REDIS_URL is missing/);
+  const ready = { UNPAUSE_CLUSTER: "1", DATABASE_URL: "postgres://x/y", REDIS_URL: "redis://r:6379", S3_BUCKET: "b" };
   assert.equal(requireClusterConfig({ ...ready, ...KEYS }), true);
   assert.match(clusterConfigProblems({ ...ready, ...KEYS, REDIS_URL: "http://r" })[0], /redis:\/\//);
   // Either key for stored secrets, also as a file; both push keys.
-  assert.deepEqual(clusterConfigProblems({ ...ready, ...KEYS, FLOWPLAN_SECRETS_KEY: "", FLOWPLAN_ENCRYPTION_KEY: "e" }), []);
-  assert.deepEqual(clusterConfigProblems({ ...ready, ...KEYS, FLOWPLAN_SECRETS_KEY: "", FLOWPLAN_ENCRYPTION_KEY_FILE: "/run/secrets/key" }), []);
-  assert.deepEqual(clusterConfigProblems({ ...ready, ...KEYS, FLOWPLAN_SECRETS_KEY: "", FLOWPLAN_SECRETS_KEY_FILE: "/run/secrets/key" }), []);
-  assert.match(clusterConfigProblems({ ...ready, ...KEYS, FLOWPLAN_SECRETS_KEY: "" }).join(), /FLOWPLAN_ENCRYPTION_KEY or FLOWPLAN_SECRETS_KEY/);
+  assert.deepEqual(clusterConfigProblems({ ...ready, ...KEYS, UNPAUSE_SECRETS_KEY: "", UNPAUSE_ENCRYPTION_KEY: "e" }), []);
+  assert.deepEqual(clusterConfigProblems({ ...ready, ...KEYS, UNPAUSE_SECRETS_KEY: "", UNPAUSE_ENCRYPTION_KEY_FILE: "/run/secrets/key" }), []);
+  assert.deepEqual(clusterConfigProblems({ ...ready, ...KEYS, UNPAUSE_SECRETS_KEY: "", UNPAUSE_SECRETS_KEY_FILE: "/run/secrets/key" }), []);
+  assert.match(clusterConfigProblems({ ...ready, ...KEYS, UNPAUSE_SECRETS_KEY: "" }).join(), /UNPAUSE_ENCRYPTION_KEY or UNPAUSE_SECRETS_KEY/);
   assert.throws(() => requireClusterConfig({ ...ready, ...KEYS, WEB_PUSH_PRIVATE_KEY: "" }), /WEB_PUSH_PUBLIC_KEY and WEB_PUSH_PRIVATE_KEY are missing/);
 });
 
 test("pool limits come from the environment, with the bridge's 10 s lock timeout by default", () => {
   assert.deepEqual(postgresTimeouts({}), { statementTimeout: 120_000, lockTimeout: 10_000, idleInTransactionTimeout: 60_000, connectTimeout: 30_000 });
-  assert.equal(postgresTimeouts({ FLOWPLAN_PG_LOCK_TIMEOUT: "0" }).lockTimeout, 0);
-  assert.throws(() => postgresTimeouts({ FLOWPLAN_PG_STATEMENT_TIMEOUT: "soon" }), /milliseconds/);
+  assert.equal(postgresTimeouts({ UNPAUSE_PG_LOCK_TIMEOUT: "0" }).lockTimeout, 0);
+  assert.throws(() => postgresTimeouts({ UNPAUSE_PG_STATEMENT_TIMEOUT: "soon" }), /milliseconds/);
 });
 
-test("PgBouncer: FLOWPLAN_PG_PREPARE=off sends statements unnamed; DATABASE_SESSION_URL for the session connection", async () => {
+test("PgBouncer: UNPAUSE_PG_PREPARE=off sends statements unnamed; DATABASE_SESSION_URL for the session connection", async () => {
   assert.equal(postgresPrepare({}), true);
-  assert.equal(postgresPrepare({ FLOWPLAN_PG_PREPARE: "on" }), true);
-  for (const off of ["off", "OFF", "false", "0", "no"]) assert.equal(postgresPrepare({ FLOWPLAN_PG_PREPARE: off }), false);
-  assert.throws(() => postgresPrepare({ FLOWPLAN_PG_PREPARE: "sometimes" }), /on or off/);
+  assert.equal(postgresPrepare({ UNPAUSE_PG_PREPARE: "on" }), true);
+  for (const off of ["off", "OFF", "false", "0", "no"]) assert.equal(postgresPrepare({ UNPAUSE_PG_PREPARE: off }), false);
+  assert.throws(() => postgresPrepare({ UNPAUSE_PG_PREPARE: "sometimes" }), /on or off/);
   // The session connection (LISTEN, the leader lock, pg_dump): its own URL, else DATABASE_URL.
   assert.equal(postgresSessionUrl({}), null);
-  assert.equal(postgresSessionUrl({ DATABASE_URL: "./data/flowplan.sqlite", DATABASE_SESSION_URL: "postgres://s/db" }), null);
+  assert.equal(postgresSessionUrl({ DATABASE_URL: "./data/unpause.sqlite", DATABASE_SESSION_URL: "postgres://s/db" }), null);
   assert.equal(postgresSessionUrl({ DATABASE_URL: "postgres://bouncer:6432/db" }), "postgres://bouncer:6432/db");
   assert.equal(postgresSessionUrl({ DATABASE_URL: "postgres://bouncer:6432/db", DATABASE_SESSION_URL: "postgres://server:5432/db" }), "postgres://server:5432/db");
   assert.throws(() => postgresSessionUrl({ DATABASE_URL: "postgres://bouncer:6432/db", DATABASE_SESSION_URL: "redis://x" }), /DATABASE_SESSION_URL/);
@@ -83,17 +83,17 @@ test("PgBouncer: FLOWPLAN_PG_PREPARE=off sends statements unnamed; DATABASE_SESS
   }
 });
 
-test("liveness answers without the database; readiness checks it and turns 503 while stopping; FLOWPLAN_READY_REQUIRE", async () => {
+test("liveness answers without the database; readiness checks it and turns 503 while stopping; UNPAUSE_READY_REQUIRE", async () => {
   const { readinessRequires } = await import("../lib/cluster/health");
   assert.deepEqual([...readinessRequires({})].sort(), ["database", "objectStorage", "redis"]);
-  assert.deepEqual([...readinessRequires({ FLOWPLAN_READY_REQUIRE: "database, objectStorage" })], ["database", "objectStorage"]);
+  assert.deepEqual([...readinessRequires({ UNPAUSE_READY_REQUIRE: "database, objectStorage" })], ["database", "objectStorage"]);
   const live = await (await import("../app/api/health/live/handler")).GET();
   assert.equal(live.status, 200);
   const { GET: ready } = await import("../app/api/health/ready/handler");
   const answer = await ready(new Request("http://localhost/api/health/ready"));
   assert.equal(answer.status, 200);
   // The opening steps (schema, data steps) are done before it counts as ready.
-  assert.deepEqual(await answer.json(), { service: "flowplan", status: "ok", checks: { opening: "ok", database: "ok" } });
+  assert.deepEqual(await answer.json(), { service: "unpause", status: "ok", checks: { opening: "ok", database: "ok" } });
   // Stopping: open live streams are closed, readiness says so.
   const { onShutdown, stopInstance } = await import("../lib/cluster/runtime");
   let closed = 0;
@@ -122,7 +122,7 @@ test("the Redis client: commands, pub/sub, and a reconnect after the connection 
   const subscriber = new RedisClient(redisUrl, { subscriber: true });
   try {
     assert.equal(await client.command("PING"), "PONG");
-    const key = `flowplan-test:${randomBytes(4).toString("hex")}`;
+    const key = `unpause-test:${randomBytes(4).toString("hex")}`;
     assert.equal(await client.command("HSET", key, "a", "1"), 1);
     assert.deepEqual(await client.command("HGETALL", key), ["a", "1"]);
     await client.command("HDEL", key, "a");
@@ -164,17 +164,17 @@ const instances: Instance[] = [];
 after(() => {
   for (const i of instances) i.child.kill("SIGKILL");
 });
-const prefix = `flowplan-test-${randomBytes(4).toString("hex")}:`;
+const prefix = `unpause-test-${randomBytes(4).toString("hex")}:`;
 let requests = 0;
 function startInstance(name: string, extra: Record<string, string> = {}): Instance {
   const child = spawn(process.execPath, ["--import", "tsx", "tests/helpers/cluster-instance.ts"], {
     env: {
       ...process.env,
-      FLOWPLAN_CLUSTER: "1",
+      UNPAUSE_CLUSTER: "1",
       REDIS_URL: redisUrl,
-      FLOWPLAN_REDIS_PREFIX: prefix,
-      FLOWPLAN_INSTANCE_ID: name,
-      FLOWPLAN_LEADER_INTERVAL: "300",
+      UNPAUSE_REDIS_PREFIX: prefix,
+      UNPAUSE_INSTANCE_ID: name,
+      UNPAUSE_LEADER_INTERVAL: "300",
       ...extra,
     },
     stdio: ["pipe", "pipe", "pipe"],
@@ -312,7 +312,7 @@ test("fencing: a round of a leader that lost its connection blocks the next lead
     await first.waitFor((m) => m.dutyStarted === "probe");
     // … which then loses its session connection (the leader lock goes with
     // it); its round goes on, holding the duty's lock on the other one.
-    await admin.query("SELECT pg_terminate_backend(pid) FROM pg_stat_activity WHERE application_name=$1", [`flowplan-session:${firstName}`]);
+    await admin.query("SELECT pg_terminate_backend(pid) FROM pg_stat_activity WHERE application_name=$1", [`unpause-session:${firstName}`]);
     // A new term: whoever leads now (the other one, or the same after a
     // reconnect) has a higher one.
     let leader: Instance | null = null;

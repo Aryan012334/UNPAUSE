@@ -1,6 +1,6 @@
 // Retention of workflow data (docs/specs/workflows.md §4.2), daily on the
 // leader in batches: finished runs (with their steps and approvals) after
-// FLOWPLAN_WORKFLOW_RUN_DAYS, at most FLOWPLAN_WORKFLOW_RUNS_KEPT runs per
+// UNPAUSE_WORKFLOW_RUN_DAYS, at most UNPAUSE_WORKFLOW_RUNS_KEPT runs per
 // workflow (oldest first; open runs are never deleted), dispatched events
 // after a day, undispatched ones after seven (counted). Versions stay as
 // long as the page.

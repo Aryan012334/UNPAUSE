@@ -65,7 +65,7 @@ export type NodeResult =
   | { loop: unknown[]; warning?: string };
 export type NodeImpl = (ctx: NodeRun) => Promise<NodeResult>;
 export const dryRun = (ctx: NodeRun) => ctx.run.mode === "dry";
-// A dry run that must not reach outside Flowplan at all (see options).
+// A dry run that must not reach outside Unpause at all (see options).
 export const offlineRun = (ctx: NodeRun) => dryRun(ctx) && !!ctx.options?.offline;
 // A waiting step nobody takes up by time (a For-each, an approval without a deadline).
 export const FAR = 8_000_000_000_000_000;

@@ -225,8 +225,8 @@ const view: View = {
   filters: [],
   sorts: [],
 };
-process.env.FLOWPLAN_DATA_DIR = mkdtempSync(
-  join(tmpdir(), "flowplan-relative-"),
+process.env.UNPAUSE_DATA_DIR = mkdtempSync(
+  join(tmpdir(), "unpause-relative-"),
 );
 const { id, run, one } = await import("../lib/db");
 const { command, database, rows, bootstrap } = await import("../lib/api");
@@ -312,7 +312,7 @@ test("relative settings survive copies, templates, JSON, ZIP and snapshots with 
       workspaceId: wid,
       spaceId: boot.spaces[0].id,
       backup: {
-        format: "flowplan-1",
+        format: "unpause-1",
         pages: [
           {
             id: page,

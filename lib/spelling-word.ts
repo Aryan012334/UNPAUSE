@@ -1,5 +1,5 @@
 // The word under the pointer, for the spelling suggestions of the desktop
-// app (components/text-menu.tsx asks window.FlowplanDesktop.spelling): its
+// app (components/text-menu.tsx asks window.UnpauseDesktop.spelling): its
 // letters, with apostrophes and hyphens inside a word ("l'été",
 // "Müller-Lüdenscheidt"), and where it starts and ends in the text.
 const LETTER = /[\p{L}\p{M}]/u;

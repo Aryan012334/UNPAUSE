@@ -34,7 +34,7 @@ export type DeadmanOverview = {
   available: boolean;
   mail: boolean;
   enabled: boolean;
-  // FLOWPLAN_DEAD_MAN_SWITCH=off: the administration cannot switch it on.
+  // UNPAUSE_DEAD_MAN_SWITCH=off: the administration cannot switch it on.
   forcedOff: boolean;
   // Emergency access (#281) is on: the switch can grant it.
   emergency: boolean;

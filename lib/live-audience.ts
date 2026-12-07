@@ -29,8 +29,8 @@ type Message = { k: "join" | "here" | "leave"; room: string; ids: string[] };
 const REFRESH_MS = 20_000;
 const REMOTE_TTL_MS = 60_000;
 
-const hub = globalThis as unknown as { flowplanAudience?: Map<string, Room>; flowplanAudienceBus?: boolean; flowplanAudienceTimer?: ReturnType<typeof setInterval> };
-const rooms = (hub.flowplanAudience ??= new Map());
+const hub = globalThis as unknown as { unpauseAudience?: Map<string, Room>; unpauseAudienceBus?: boolean; unpauseAudienceTimer?: ReturnType<typeof setInterval> };
+const rooms = (hub.unpauseAudience ??= new Map());
 
 function room(name: string) {
   let r = rooms.get(name);
@@ -64,8 +64,8 @@ function update(name: string) {
   if (!r.entries.size && !r.remote.size) rooms.delete(name);
 }
 
-if (!hub.flowplanAudienceBus) {
-  hub.flowplanAudienceBus = true;
+if (!hub.unpauseAudienceBus) {
+  hub.unpauseAudienceBus = true;
   onBus("audience", (payload, origin) => {
     const m = payload as Message;
     if (!m || typeof m.room !== "string" || !Array.isArray(m.ids)) return;
@@ -83,8 +83,8 @@ if (!hub.flowplanAudienceBus) {
   });
 }
 function refreshLater() {
-  if (hub.flowplanAudienceTimer || !hasPeers()) return;
-  hub.flowplanAudienceTimer = setInterval(() => {
+  if (hub.unpauseAudienceTimer || !hasPeers()) return;
+  hub.unpauseAudienceTimer = setInterval(() => {
     let any = false;
     for (const [name, r] of rooms)
       if (r.entries.size) {
@@ -95,11 +95,11 @@ function refreshLater() {
         update(name);
       }
     if (!any) {
-      clearInterval(hub.flowplanAudienceTimer);
-      hub.flowplanAudienceTimer = undefined;
+      clearInterval(hub.unpauseAudienceTimer);
+      hub.unpauseAudienceTimer = undefined;
     }
   }, REFRESH_MS);
-  hub.flowplanAudienceTimer.unref?.();
+  hub.unpauseAudienceTimer.unref?.();
 }
 
 // A live stream joins `name` under `id`; `tell` hears at once and on every

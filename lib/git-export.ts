@@ -1,14 +1,14 @@
-// Git for the scheduled Markdown export: Flowplan keeps a working copy of a
+// Git for the scheduled Markdown export: Unpause keeps a working copy of a
 // repository (Forgejo, Gitea, GitHub, GitLab …), writes every exported page
 // into its own folder, commits and pushes. Optionally it first takes over
 // what people changed in the repository since the last run: records by
-// their flowplan.id (or new ones), documents by the id in their file name.
+// their unpause.id (or new ones), documents by the id in their file name.
 //
 // Configured by the administrator of the server, not in the interface, so
 // the access token never lands in the database or a backup:
 //   EXPORT_GIT_URL      https://git.example.org/family/notes.git
 //   EXPORT_GIT_TOKEN    a token with write access to that repository
-//   EXPORT_GIT_USERNAME the user name for the token (default "flowplan")
+//   EXPORT_GIT_USERNAME the user name for the token (default "unpause")
 //   EXPORT_GIT_BRANCH   default "main"
 //   EXPORT_GIT_IMPORT   "true": take over changes made in the repository
 //
@@ -39,19 +39,19 @@ export function gitConfig(): GitConfig | null {
   const url = process.env.EXPORT_GIT_URL?.trim();
   if (!url) return null;
   // Plain http only for tests against a local server, never in production.
-  const scheme = process.env.FLOWPLAN_GIT_ALLOW_HTTP === "1" && process.env.NODE_ENV !== "production" ? "https?" : "https";
+  const scheme = process.env.UNPAUSE_GIT_ALLOW_HTTP === "1" && process.env.NODE_ENV !== "production" ? "https?" : "https";
   if (!new RegExp(`^${scheme}:\\/\\/[^\\s/@]+(\\/[^\\s]*)?$`).test(url)) throw new Error("EXPORT_GIT_URL muss eine https-Adresse ohne Zugangsdaten sein.");
   return {
     url,
     branch: process.env.EXPORT_GIT_BRANCH?.trim() || "main",
-    username: process.env.EXPORT_GIT_USERNAME?.trim() || "flowplan",
+    username: process.env.EXPORT_GIT_USERNAME?.trim() || "unpause",
     token: process.env.EXPORT_GIT_TOKEN || "",
     importChanges: process.env.EXPORT_GIT_IMPORT === "true",
   };
 }
 
-const dir = () => resolve(process.env.FLOWPLAN_DATA_DIR || "./data", "git-export");
-const author = () => ({ name: process.env.EXPORT_GIT_AUTHOR || "Flowplan", email: process.env.EXPORT_GIT_EMAIL || "flowplan@localhost" });
+const dir = () => resolve(process.env.UNPAUSE_DATA_DIR || "./data", "git-export");
+const author = () => ({ name: process.env.EXPORT_GIT_AUTHOR || "Unpause", email: process.env.EXPORT_GIT_EMAIL || "unpause@localhost" });
 export type GitRun = { at: number; commit: string | null; pushed: boolean; imported: number; error: string | null };
 
 // Where a working copy lives and how it reaches its remote. The instance
@@ -103,7 +103,7 @@ export async function commitAndPush(target: GitTarget, options: Awaited<ReturnTy
     fs,
     dir: target.dir,
     author: author(),
-    message: `Flowplan export ${new Date(at).toISOString().slice(0, 16).replace("T", " ")}`,
+    message: `Unpause export ${new Date(at).toISOString().slice(0, 16).replace("T", " ")}`,
   });
   await git.push({ ...options, remote: "origin", ref: target.branch, remoteRef: target.branch });
   return { commit, changes };
@@ -112,7 +112,7 @@ export async function commitAndPush(target: GitTarget, options: Awaited<ReturnTy
 // Markdown files that changed in the repository between two commits, read
 // from Git's object store (never from the working copy: a symlink there
 // could point anywhere on the server). Only regular files count, and only
-// what Flowplan exported itself at `from`: existing files, or new records in
+// what Unpause exported itself at `from`: existing files, or new records in
 // a database folder that was part of the export – a repository cannot reach
 // other pages or databases by naming their ids in a path.
 async function changedFiles(from: string, to: string) {
@@ -160,7 +160,7 @@ async function readableBoard(user: Identity, id: string) {
 // A link of an exported file back to what it named (#88): other pages of
 // the export by their path (index.md of a folder, pages/<title>-<id>.md),
 // a block by its marker ("other.md#^id"). Links leaving the export stay
-// as they are when they are web addresses or Flowplan links.
+// as they are when they are web addresses or Unpause links.
 export function exportedLink(href: string, file: string, folders: Map<string, string>): string | null {
   if (/^(https?:|mailto:|\/#page=)/i.test(href)) return href;
   if (/^[a-z]+:/i.test(href) || href.startsWith("//")) return null;
@@ -231,8 +231,8 @@ export async function journalDayOf(rootId: string, inside: string, text: string)
   const match = /^(?:pages\/[^/]*-([0-9a-f-]{36})\/)?(\d{4})\/(\d{2})\/((\d{4})-(\d{2})-\d{2})\.md$/.exec(inside);
   if (!match || match[2] !== match[5] || match[3] !== match[6]) return undefined;
   const journalId = match[1] || rootId;
-  const flowplan = splitFrontmatter(text).data.flowplan;
-  const stored = flowplan && typeof flowplan === "object" && !Array.isArray(flowplan) ? String(flowplan.id || "") : "";
+  const unpause = splitFrontmatter(text).data.unpause;
+  const stored = unpause && typeof unpause === "object" && !Array.isArray(unpause) ? String(unpause.id || "") : "";
   const byId = /^[0-9a-f-]{36}$/.test(stored)
     ? (await one<{ id: string }>("SELECT id FROM pages WHERE id=? AND parent_id=? AND journal_date IS NOT NULL AND deleted_at IS NULL", stored, journalId))?.id
     : undefined;
@@ -246,7 +246,7 @@ export async function journalDayOf(rootId: string, inside: string, text: string)
   );
 }
 
-// Takes over files changed in the repository: records (by flowplan.id, or
+// Takes over files changed in the repository: records (by unpause.id, or
 // new ones) and document pages. Database tables (index.md of a database)
 // and comment and version files are read-only copies.
 async function importChanges(user: Identity, folders: Map<string, string>, from: string, to: string) {

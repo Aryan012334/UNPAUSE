@@ -1,9 +1,9 @@
-// The checklist "Erste Schritte" after the introduction
+﻿// The checklist "Erste Schritte" after the introduction
 // (components/getting-started.tsx, lib/getting-started.ts): which items a
 // person sees and in which order. Client-safe: plain data and one pure
 // function, so the server and the tests agree on the list.
 
-// What the person said they use Flowplan for (step "Womit möchtest du
+// What the person said they use UNPAUSE for (step "Womit mÃ¶chtest du
 // starten?", lib/onboarding-goals.ts) and where they come from (step
 // "Woher kommst du?", lib/migration-sources.ts).
 export const ONBOARDING_GOALS = ["personal", "team", "projects", "study", "other"] as const;
@@ -15,15 +15,15 @@ export type OnboardingSource = (typeof ONBOARDING_SOURCES)[number];
 // - page: a new document page (command page.create)
 // - task: a record in a database with a checkbox or status, or a task in
 //   My tasks (row.create, capture.record, task.add)
-// - invite: an invitation sent (member.invite) – owners only, who may invite
+// - invite: an invitation sent (member.invite) â€“ owners only, who may invite
 // - app: the app opened (the browser reports it: installed web app,
-//   desktop or phone app) – or ticked by hand
-// - search: the quick search or ⌘K opened (the browser reports it)
-// - import: anything imported (ZIP, AFFiNE, Obsidian …, Markdown files) –
+//   desktop or phone app) â€“ or ticked by hand
+// - search: the quick search or âŒ˜K opened (the browser reports it)
+// - import: anything imported (ZIP, AFFiNE, Obsidian â€¦, Markdown files) â€“
 //   left out when it happened in the introduction already
-// - shortcuts: "Lerne Flowplans Tastenkürzel" – a first flashcard rated
+// - shortcuts: "Lerne Unpauses TastenkÃ¼rzel" â€“ a first flashcard rated
 //   (study.review); offered with the deck of the template
-//   "Flowplan-Tastenkürzel", only to people who start Flowplan for studying
+//   "UNPAUSE-TastenkÃ¼rzel", only to people who start UNPAUSE for studying
 //   (goal "study") and may create pages
 export const CHECKLIST_ITEMS = ["page", "task", "invite", "app", "search", "import", "shortcuts"] as const;
 export type ChecklistItem = (typeof CHECKLIST_ITEMS)[number];

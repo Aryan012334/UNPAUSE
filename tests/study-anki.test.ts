@@ -13,7 +13,7 @@ import { randomUUID } from "node:crypto";
 import type { Identity } from "../lib/types";
 import { ankiPackage, sampleFixture, BASIC, CLOZE, OCCLUSION, REVERSED, TYPED, VOCAB, PNG } from "./helpers/anki-fixture";
 
-process.env.FLOWPLAN_DATA_DIR = mkdtempSync(join(tmpdir(), "flowplan-anki-"));
+process.env.UNPAUSE_DATA_DIR = mkdtempSync(join(tmpdir(), "unpause-anki-"));
 const { id, run, one, all } = await import("../lib/db");
 const { command, database, bootstrap } = await import("../lib/api");
 const { createWorkspace } = await import("../lib/seed");
@@ -298,7 +298,7 @@ test("image occlusion: masks, groups, pixels, the learning state and the export"
   assert.equal(out.notes, 2);
   const pkg = await readAnkiPackage(out.bytes);
   const nt = [...pkg.notetypes.values()][0];
-  assert.equal(nt.name, "Image Occlusion (Flowplan)");
+  assert.equal(nt.name, "Image Occlusion (Unpause)");
   assert.equal(ankiKind(nt), "occlusion");
   assert.deepEqual(nt.fields, ["Occlusion", "Image", "Header", "Back Extra", "Comments"]);
   const note = pkg.notes.find((n) => n.fields[2] === "Das Herz")!;

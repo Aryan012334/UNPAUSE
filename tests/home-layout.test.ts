@@ -8,7 +8,7 @@ import type { Identity } from "../lib/types";
 // The personal start page: layout schema and its migration, where a layout
 // comes from (workspace, personal default, team default, built-in), and
 // what the widgets' data shows to whom (lib/home-layout.ts, lib/home-widgets.ts).
-process.env.FLOWPLAN_DATA_DIR = mkdtempSync(join(tmpdir(), "flowplan-home-"));
+process.env.UNPAUSE_DATA_DIR = mkdtempSync(join(tmpdir(), "unpause-home-"));
 const { id, one, run } = await import("../lib/db");
 const { command, bootstrap } = await import("../lib/api");
 const { createWorkspace } = await import("../lib/seed");
@@ -82,7 +82,7 @@ test("the strict schema refuses what the editor never sends", () => {
   assert.ok(bad({ ...ok, appearance: { ...ok.appearance, header: { type: "image", value: "https://evil.example/x.png", position: 50 } } }));
   assert.ok(bad({ ...ok, appearance: { ...ok.appearance, icon: "<script>" } }));
   assert.ok(bad({ ...ok, widgets: Array.from({ length: S.MAX_HOME_WIDGETS + 1 }, (_, i) => S.makeWidget("notes", `n${i}`)) }));
-  assert.ok(!bad({ ...ok, widgets: [S.makeWidget("links", "l", { links: [{ title: "Docs", url: "https://flowplan.org" }, { title: "", url: "mailto:a@b.c" }] })] }));
+  assert.ok(!bad({ ...ok, widgets: [S.makeWidget("links", "l", { links: [{ title: "Docs", url: "https://github.com/Aryan012334/UNPAUSE" }, { title: "", url: "mailto:a@b.c" }] })] }));
 });
 
 test("layouts per workspace, a personal default, a team default; reset goes back one step", async () => {

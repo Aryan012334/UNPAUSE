@@ -1,8 +1,8 @@
-// Flowplan web clipper – the popup: connecting (instance address and API
+// Unpause web clipper – the popup: connecting (instance address and API
 // token; access to that one origin is requested only then), the target
 // picker (remembered), tags and the three ways to save.
-/* global FlowplanApi */
-const { ext, msg, connection, normalizeInstance, request, collect, save } = FlowplanApi;
+/* global UnpauseApi */
+const { ext, msg, connection, normalizeInstance, request, collect, save } = UnpauseApi;
 const $ = (id) => document.getElementById(id);
 const status = (text, link) => {
   const el = $("status");

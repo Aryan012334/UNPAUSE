@@ -1,5 +1,5 @@
 // "Schriftart" (#512, Settings → Darstellung & Sprache): the typeface one
-// person reads Flowplan in – in the browser, the iPhone/iPad and Android
+// person reads Unpause in – in the browser, the iPhone/iPad and Android
 // app and the desktop app alike. It takes the place of the interface slot
 // of the look (--font-ui, lib/workspace-theme.ts), which is also the text
 // of documents, records and comments; headings (--font-display), code
@@ -8,13 +8,13 @@
 // everyone else and to forms. Pages the person shares or publishes show
 // their visitors the same face (#526, lib/public-appearance.ts).
 // Stored per person on the server (users.ui_font: NULL = the default, the
-// workspace's interface font or Flowplan's own), delivered with the
+// workspace's interface font or Unpause's own), delivered with the
 // bootstrap and rendered with the page, so the first paint has it.
 // Pure: no React, no DOM, no database (lib/user-font.ts stores it).
 import { z } from "zod";
 import { BUNDLED_FONTS, DEFAULT_FONTS, SYSTEM_FONT, bundledFontFaces, fontStack } from "./theme-fonts";
 
-// The choices: the system's interface font, Flowplan's own interface face
+// The choices: the system's interface font, Unpause's own interface face
 // (also against a workspace's) and the bundled text faces, sans serif and
 // serif. Not the monospaced ones nor Instrument Serif (a display face with
 // a single weight): whole interfaces and long texts read badly in them.

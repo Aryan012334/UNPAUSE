@@ -1,7 +1,7 @@
 "use client";
 // Light or dark on published and shared pages (#393): one button cycling
 // Automatic (the system's) → Light → Dark, kept per device like the app's
-// setting (lib/theme.ts, localStorage "flowplan-theme" – the script in
+// setting (lib/theme.ts, localStorage "unpause-theme" – the script in
 // <head> applies it before the first paint on every page).
 import { useEffect, useState } from "react";
 import { CircleHalf, Moon, Sun } from "@phosphor-icons/react";

@@ -123,8 +123,8 @@ async function aiDetailFromTotals() {
 // has done meanwhile.
 // Steps that failed in this process (readiness, lib/cluster/health.ts: an
 // instance with one is not ready and tries it again now and then).
-const failedSteps = globalThis as unknown as { flowplanFailedDataSteps?: Map<string, string> };
-export const failedDataSteps = () => (failedSteps.flowplanFailedDataSteps ??= new Map());
+const failedSteps = globalThis as unknown as { unpauseFailedDataSteps?: Map<string, string> };
+export const failedDataSteps = () => (failedSteps.unpauseFailedDataSteps ??= new Map());
 export async function runDataSteps(only?: string[]) {
   for (const step of dataSteps()) {
     if (only && !only.includes(step.name)) continue;
@@ -440,7 +440,7 @@ async function modulesForExistingAccounts() {
 // environment or an administrator decided already; new instances have no
 // workflows and keep the default.
 async function keepDynamicMailForExistingWorkflows() {
-  if ((process.env.FLOWPLAN_WORKFLOW_EXTERNAL_MAIL_DYNAMIC || "").trim()) return;
+  if ((process.env.UNPAUSE_WORKFLOW_EXTERNAL_MAIL_DYNAMIC || "").trim()) return;
   if (!(await tableColumns("workflow_versions")).length) return;
   const { storedWorkflowLimits } = await import("./workflows/limits");
   const { mailsDynamically } = await import("./workflows/provenance");

@@ -32,7 +32,7 @@ import { shortcutLetter } from "@/lib/keymap";
 // shared link's).
 function flashcardsAvailable() {
   const probe = { available: false };
-  window.dispatchEvent(new CustomEvent("flowplan:flashcards-ai-probe", { detail: probe }));
+  window.dispatchEvent(new CustomEvent("unpause:flashcards-ai-probe", { detail: probe }));
   return probe.available;
 }
 const fileIdOf = (src: string) => /^\/api\/files\/([\w-]+)$/.exec(src)?.[1] || null;
@@ -74,7 +74,7 @@ export default function PdfViewerDialog({ src, title, page: startPage, onClose }
     if (annotating && editor.dirty && !(await save())) return;
     const pages = { from: current, to: current };
     onClose();
-    window.dispatchEvent(new CustomEvent("flowplan:flashcards-ai", { detail: { file: { id: fileId, name: title || "PDF", pages } } }));
+    window.dispatchEvent(new CustomEvent("unpause:flashcards-ai", { detail: { file: { id: fileId, name: title || "PDF", pages } } }));
   }
   useEffect(() => {
     let alive = true;

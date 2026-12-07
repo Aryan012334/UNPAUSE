@@ -4,7 +4,7 @@
 // table of lib/db-driver/postgres-schema.json, dropped when the process
 // ends. Loaded by tests/helpers/cleanup.mjs before each test file:
 //
-//   DATABASE_URL=postgres://postgres@localhost:55432/flowplan_test npm test
+//   DATABASE_URL=postgres://postgres@localhost:55432/unpause_test npm test
 //
 // Leftovers of aborted runs: node --import tsx tests/helpers/postgres-backend.ts --drop-all
 import { randomBytes } from "node:crypto";
@@ -13,7 +13,7 @@ import pg from "pg";
 import { createPostgresDb } from "../../lib/db-driver/postgres";
 import { ensurePostgresSchema, type PgSchema } from "../../lib/db-driver/pg-schema";
 
-const SCHEMA_PREFIX = "flowplan_test_";
+const SCHEMA_PREFIX = "unpause_test_";
 const created: string[] = [];
 
 export async function preparePostgres(url: string) {
@@ -22,7 +22,7 @@ export async function preparePostgres(url: string) {
   await admin.connect();
   await admin.query(`CREATE SCHEMA ${schema}`);
   await admin.end();
-  process.env.FLOWPLAN_PG_SCHEMA = schema;
+  process.env.UNPAUSE_PG_SCHEMA = schema;
   const tables = JSON.parse(readFileSync(new URL("../../lib/db-driver/postgres-schema.json", import.meta.url), "utf8")) as PgSchema;
   const setup = createPostgresDb(url, { schema, max: 1 });
   await ensurePostgresSchema(setup, tables);

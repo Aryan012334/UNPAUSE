@@ -1,6 +1,6 @@
 // On-device AI: Apple's language model through the native apps – the
-// iPhone/iPad app's window.FlowplanApp.ai and the Mac app's
-// window.FlowplanDesktop.ai, one contract for both (version 1):
+// iPhone/iPad app's window.UnpauseApp.ai and the Mac app's
+// window.UnpauseDesktop.ai, one contract for both (version 1):
 //
 //   availability() → { available, reason?, languages? }
 //   generate({ id, instructions?, prompt, schema?, temperature?, maxTokens? }) → { text } | { json }
@@ -62,7 +62,7 @@ export const DEVICE_REASON_TEXT: Record<DeviceUnavailableReason | "available" | 
   "model-not-ready": ["wird noch geladen – bitte später erneut versuchen", "still downloading – please try again later"],
   "unsupported-language": ["spricht die Sprache der Oberfläche nicht", "does not speak the interface language"],
   error: ["nicht verfügbar", "not available"],
-  "no-app": ["nur in den Flowplan-Apps auf iPhone, iPad und Mac", "only in the Flowplan apps on iPhone, iPad and Mac"],
+  "no-app": ["nur in den Unpause-Apps auf iPhone, iPad und Mac", "only in the Unpause apps on iPhone, iPad and Mac"],
 };
 
 export class DeviceAiError extends Error {
@@ -87,12 +87,12 @@ const abortError = () => new DOMException("The operation was aborted.", "AbortEr
 
 // ---- The bridge ----
 
-type Host = { FlowplanApp?: { ai?: unknown } | null; FlowplanDesktop?: { ai?: unknown } | null };
+type Host = { UnpauseApp?: { ai?: unknown } | null; UnpauseDesktop?: { ai?: unknown } | null };
 const browserHost = (): Host | undefined => (typeof window === "undefined" ? undefined : (window as unknown as Host));
 
 // The app's bridge, or null in a browser (or an app without it).
 export function deviceBridge(host: Host | undefined = browserHost()): DeviceAiBridge | null {
-  for (const candidate of [host?.FlowplanApp?.ai, host?.FlowplanDesktop?.ai]) {
+  for (const candidate of [host?.UnpauseApp?.ai, host?.UnpauseDesktop?.ai]) {
     const bridge = candidate as Partial<DeviceAiBridge> | null | undefined;
     if (
       bridge &&

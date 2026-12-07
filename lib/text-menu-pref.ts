@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 // "Menü bei Textauswahl" (#200, Settings → Appearance › Editor): whether
-// selecting text shows Flowplan's text menu above the selection.
+// selecting text shows Unpause's text menu above the selection.
 //   always   – on every selection (the behaviour before #200)
 //   computer – only for a selection made with a mouse, trackpad or keyboard
 //              (the default)

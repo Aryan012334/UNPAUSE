@@ -1,21 +1,21 @@
-// Marketplace packages (docs: Marketplace): one `*.flowplan-template` file,
+// Marketplace packages (docs: Marketplace): one `*.unpause-template` file,
 // a ZIP with
 //
-//   template.json   {format: "flowplan-marketplace-1", kind, title, titles?
+//   template.json   {format: "unpause-marketplace-1", kind, title, titles?
 //                    (always with `en` in packages built here; optional when reading),
 //                    summary, description?, category, tags, minVersion, language,
 //                    payload, license?, author?, marketplace?}  (≤ 64 KB)
 //   payload/…       the kind's own exchange format, unchanged:
-//                     document, database  payload/template.zip  (flowplan-template-1, lib/template-exchange.ts)
+//                     document, database  payload/template.zip  (unpause-template-1, lib/template-exchange.ts)
 //                                         without what is about people (lib/marketplace-public-template.ts);
 //                                         a flashcard deck + payload/study-meta.json (numbers and sample cards
 //                                           for the marketplace's preview, lib/marketplace-study-meta.ts)
-//                     workflow            payload/workflow.json (flowplan.workflow, lib/workflows/portable.ts)
+//                     workflow            payload/workflow.json (unpause.workflow, lib/workflows/portable.ts)
 //                                         + payload/workflow-meta.json (names, symbols and gaps for the
 //                                           marketplace's viewer, lib/marketplace-workflow-meta.ts)
-//                     whiteboard          payload/whiteboard.json (flowplan.whiteboard-template, lib/whiteboard-user-templates.ts)
-//                     appearance          payload/theme.json + payload/fonts/<id>.<ext> (flowplan.workspace-look)
-//                     link-rules          payload/link-rules.json (flowplan.link-rules)
+//                     whiteboard          payload/whiteboard.json (unpause.whiteboard-template, lib/whiteboard-user-templates.ts)
+//                     appearance          payload/theme.json + payload/fonts/<id>.<ext> (unpause.workspace-look)
+//                     link-rules          payload/link-rules.json (unpause.link-rules)
 //   preview/1…4     optional pictures (WebP, PNG, JPEG, ≤ 1 MB each)
 //
 // The whole file is at most 25 MB. Building is permission-checked like the
@@ -49,12 +49,12 @@ import { STUDY_META_PATH, studyMetaBytes, templateStudyMeta } from "./marketplac
 import { peopleCleaner, publicTemplateContent, type People } from "./marketplace-public-template";
 import type { Identity } from "./types";
 
-export const MARKETPLACE_FORMAT = "flowplan-marketplace-1";
+export const MARKETPLACE_FORMAT = "unpause-marketplace-1";
 export const MARKETPLACE_KINDS = ["document", "database", "workflow", "whiteboard", "appearance", "link-rules"] as const;
 export type MarketplaceKind = (typeof MARKETPLACE_KINDS)[number];
 export const MARKETPLACE_LANGUAGES = ["de", "en", "fr", "zh", "multi"] as const;
-export const LOOK_FORMAT = "flowplan.workspace-look";
-export const LINK_RULES_FORMAT = "flowplan.link-rules";
+export const LOOK_FORMAT = "unpause.workspace-look";
+export const LINK_RULES_FORMAT = "unpause.link-rules";
 export const PACKAGE_LIMITS = {
   packageBytes: MAX_PACKAGE_BYTES,
   manifestBytes: 64 * 1024,
@@ -224,7 +224,7 @@ async function payloadFor(user: Identity, source: PackageSource): Promise<Payloa
         return { id: f.id, name: f.name, file };
       });
       // The marketplace takes a theme with accent, background and typefaces
-      // only (its package check, a contract with flowplan-marketplace): the
+      // only (its package check, a contract with unpause-marketplace): the
       // mark's own colour (#591) stays in this workspace.
       const { logoColor: _logo, ...theme } = look.theme;
       void _logo;
@@ -324,7 +324,7 @@ export async function buildPackage(user: Identity, source: PackageSource, rawMet
   const manifest = {
     format: MARKETPLACE_FORMAT,
     kind: payload.kind,
-    // For readers that only know `title` (older marketplaces and Flowplans).
+    // For readers that only know `title` (older marketplaces and Unpauses).
     title,
     titles: drop(meta.titles),
     summary: drop(meta.summary),
@@ -384,7 +384,7 @@ export async function readPackage(input: Buffer): Promise<ParsedPackage> {
         return undefined;
       }
     })();
-    throw fail(format === MARKETPLACE_FORMAT ? "Die Beschreibung der Vorlage (template.json) ist ungültig." : "Keine Marketplace-Vorlage (flowplan-marketplace-1).");
+    throw fail(format === MARKETPLACE_FORMAT ? "Die Beschreibung der Vorlage (template.json) ist ungültig." : "Keine Marketplace-Vorlage (unpause-marketplace-1).");
   }
   const manifest = parsed.data;
   if (!manifest.summary.de?.trim() && !manifest.summary.en?.trim()) throw fail("Die Vorlage hat keine Kurzbeschreibung.");
@@ -410,9 +410,9 @@ async function parsePayload(manifest: PackageManifest, bytes: Buffer, entries: M
       const inner = await readZip(bytes, { foreign: true, maxEntries: 202, budget });
       for (const name of inner.keys()) if (!safeName(name)) throw fail("Unzulässiger Dateipfad in der Vorlage.");
       const t = parseJson(inner.get("template.json")) as { format?: unknown; kind?: unknown; name?: unknown; payload?: unknown; files?: unknown } | null;
-      if (!t || t.format !== TEMPLATE_FORMAT) throw fail("Der Inhalt ist keine Flowplan-Vorlage (flowplan-template-1).");
+      if (!t || t.format !== TEMPLATE_FORMAT) throw fail("Der Inhalt ist keine Unpause-Vorlage (unpause-template-1).");
       if (t.kind !== manifest.kind) throw fail("Die Art der Vorlage passt nicht zum Paket.");
-      if (typeof t.name !== "string" || !t.name.trim() || typeof t.payload !== "string") throw fail("Keine gültige Flowplan-Vorlage.");
+      if (typeof t.name !== "string" || !t.name.trim() || typeof t.payload !== "string") throw fail("Keine gültige Unpause-Vorlage.");
       let content: { database?: { fields?: unknown[]; views?: unknown[] }; rows?: unknown[]; html?: unknown } | null = null;
       try {
         content = JSON.parse(t.payload);
@@ -454,7 +454,7 @@ async function parsePayload(manifest: PackageManifest, bytes: Buffer, entries: M
       const data = parseJson(bytes) as { format?: unknown; name?: unknown; items?: unknown } | unknown[] | null;
       const items = Array.isArray(data) ? data : data && typeof data === "object" && Array.isArray(data.items) ? data.items : null;
       if (!items) throw fail("Die Whiteboard-Vorlage hat keine Elemente.");
-      if (!Array.isArray(data) && data && data.format !== undefined && data.format !== BOARD_TEMPLATE_FORMAT) throw fail("Keine Whiteboard-Vorlage (flowplan.whiteboard-template).");
+      if (!Array.isArray(data) && data && data.format !== undefined && data.format !== BOARD_TEMPLATE_FORMAT) throw fail("Keine Whiteboard-Vorlage (unpause.whiteboard-template).");
       const clean = portableTemplateItems(cleanTemplateItems(items));
       if (!clean.items.length) throw fail("Die Whiteboard-Vorlage ist leer.");
       const name = !Array.isArray(data) && data && typeof data.name === "string" && data.name.trim() ? data.name.trim().slice(0, 200) : manifest.title;

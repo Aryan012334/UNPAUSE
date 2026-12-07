@@ -34,7 +34,7 @@ type Status = {
   connections: { id: string; provider: Provider; baseUrl: string; repo: string }[];
   map: { connectionId: string; provider: Provider; repo: string; config: Config; state: MapState; links: number } | null;
 };
-const OPEN_EVENT = "flowplan:issue-sync";
+const OPEN_EVENT = "unpause:issue-sync";
 
 // One line in the "…" menu of a database.
 export function IssueSyncMenuItem({ pageId }: { pageId: string }) {

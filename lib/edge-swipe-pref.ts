@@ -7,7 +7,7 @@ import { nativeApp } from "./native-app";
 // app for iPhone, iPad and Android, whether the swipe from the left edge opens the
 // sidebar (the default) or goes back. For this device (like the block
 // handles); other tabs follow. lib/edge-swipe.ts decides who owns the edge.
-const KEY = "flowplan.edge-swipe";
+const KEY = "unpause.edge-swipe";
 const listeners = new Set<() => void>();
 let cached: EdgeSwipePref | null = null;
 
@@ -49,7 +49,7 @@ export function useEdgeSwipePref(): EdgeSwipePref {
 }
 
 // The choice only does something in the app that takes it
-// (FlowplanApp.edgeSwipe): on iPhone and iPad (apps newer than 1.0.12) the
+// (UnpauseApp.edgeSwipe): on iPhone and iPad (apps newer than 1.0.12) the
 // app's back swipe steps aside, on Android (apps newer than 1.0.13) the app
 // keeps a strip of the left edge from the system's back gesture. Elsewhere
 // Safari or the system owns its back gesture, or nothing claims the edge.

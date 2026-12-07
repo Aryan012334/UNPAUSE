@@ -27,7 +27,7 @@ import {
 import { resetText, useAiQuota } from "./ai-quota";
 import { useT } from "./i18n";
 
-const memoryKey = (userId: string) => `flowplan-limit-notices:${userId}`;
+const memoryKey = (userId: string) => `unpause-limit-notices:${userId}`;
 function readMemory(userId: string): NoticeMemory {
   try {
     return parseNoticeMemory(localStorage.getItem(memoryKey(userId)));

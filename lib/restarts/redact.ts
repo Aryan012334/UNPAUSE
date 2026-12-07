@@ -5,7 +5,7 @@
 // SECRET, PASSWORD, KEY, CREDENTIAL – S3 keys, the encryption key, OIDC and
 // SMTP passwords …), bearer tokens, credentials in URLs, key=value pairs
 // that name a secret, the known key shapes (lib/ai/redact.ts), e-mail
-// addresses and IP addresses (v4 and v6; Flowplan never stores addresses).
+// addresses and IP addresses (v4 and v6; Unpause never stores addresses).
 // docker/entrypoint.sh masks Litestream's lines the same way in awk.
 import { redactSecrets } from "../ai/redact";
 

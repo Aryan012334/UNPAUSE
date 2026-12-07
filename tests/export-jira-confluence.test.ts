@@ -7,8 +7,8 @@ import { mkdtempSync, mkdirSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { Identity } from "../lib/types";
-process.env.FLOWPLAN_DATA_DIR = mkdtempSync(join(tmpdir(), "flowplan-export-jira-"));
-process.env.APP_URL = "https://flowplan.example.test";
+process.env.UNPAUSE_DATA_DIR = mkdtempSync(join(tmpdir(), "unpause-export-jira-"));
+process.env.APP_URL = "https://unpause.example.test";
 const { run, id, all } = await import("../lib/db");
 const { createWorkspace } = await import("../lib/seed");
 const { command, database } = await import("../lib/api");
@@ -19,7 +19,7 @@ const { documentConfluence, cdata, exportConfluence } = await import("../lib/exp
 const { assertWellFormedXml } = await import("./helpers/xml-check");
 const { exportName } = await import("../lib/export-name");
 
-const BASE = "https://flowplan.example.test";
+const BASE = "https://unpause.example.test";
 // Links and pictures as the export keeps them: absolute, files of the instance.
 const context = {
   url: (raw: string) => {
@@ -225,8 +225,8 @@ const page = async (title: string, kind = "document", spaceId = space) =>
 const write = async (pageId: string, html: string) => await run("UPDATE documents SET html=?,state=? WHERE page_id=?", html, htmlState(html), pageId);
 async function file(pageId: string) {
   const fid = id();
-  mkdirSync(join(process.env.FLOWPLAN_DATA_DIR!, "uploads"), { recursive: true });
-  writeFileSync(join(process.env.FLOWPLAN_DATA_DIR!, "uploads", fid), Buffer.from("png"));
+  mkdirSync(join(process.env.UNPAUSE_DATA_DIR!, "uploads"), { recursive: true });
+  writeFileSync(join(process.env.UNPAUSE_DATA_DIR!, "uploads", fid), Buffer.from("png"));
   await run("INSERT INTO files(id,page_id,name,mime,size,created_by) VALUES(?,?,?,?,?,?)", fid, pageId, "bild.png", "image/png", 3, owner.id);
   return `/api/files/${fid}`;
 }

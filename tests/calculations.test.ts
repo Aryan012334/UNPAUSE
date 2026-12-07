@@ -280,8 +280,8 @@ test("summaries follow filtered rows and multi-valued groups without double coun
   assert.equal(columnSummary(fields[0], filtered, "sum")!.value, 8);
 });
 
-process.env.FLOWPLAN_DATA_DIR = mkdtempSync(
-  join(tmpdir(), "flowplan-calculations-"),
+process.env.UNPAUSE_DATA_DIR = mkdtempSync(
+  join(tmpdir(), "unpause-calculations-"),
 );
 const { id, run, one } = await import("../lib/db");
 const { command, database, rows, bootstrap } = await import("../lib/api");

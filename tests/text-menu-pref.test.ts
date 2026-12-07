@@ -8,7 +8,7 @@ import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { Identity } from "../lib/types";
-process.env.FLOWPLAN_DATA_DIR = mkdtempSync(join(tmpdir(), "flowplan-text-menu-"));
+process.env.UNPAUSE_DATA_DIR = mkdtempSync(join(tmpdir(), "unpause-text-menu-"));
 const { run, id, one } = await import("../lib/db");
 const { createWorkspace } = await import("../lib/seed");
 const { command, bootstrap } = await import("../lib/api");
@@ -86,7 +86,7 @@ test("each person saves their choice; it comes with the bootstrap on every devic
     await rejects(() => command(anna, { action: "profile.textMenu", textMenu: bad }), 400);
   assert.equal((await bootstrap(anna, wid)).textMenu, "always", "a rejected value changes nothing");
 
-  // A value written outside Flowplan reads as the default.
+  // A value written outside Unpause reads as the default.
   await run("UPDATE users SET text_menu=? WHERE id=?", "bogus", ben.id);
   assert.equal((await bootstrap(ben, wid)).textMenu, "computer");
 });

@@ -1,5 +1,5 @@
 name: Feature request
-description: Suggest an idea or an improvement for Flowplan
+description: Suggest an idea or an improvement for Unpause
 labels: ["enhancement", "status: triage"]
 body:
   - type: markdown
@@ -11,7 +11,7 @@ body:
     attributes:
       label: Before you start
       options:
-        - label: I searched the [existing issues](https://github.com/yannicschuller/flowplan/issues?q=is%3Aissue) (open and closed) and the [documentation](https://docs.flowplan.org/en), and this does not exist yet.
+        - label: I searched the [existing issues](https://github.com/Aryan012334/UNPAUSE/issues?q=is%3Aissue) (open and closed) and the [documentation](https://github.com/Aryan012334/UNPAUSE), and this does not exist yet.
           required: true
   - type: textarea
     id: problem
@@ -25,7 +25,7 @@ body:
     id: solution
     attributes:
       label: Your idea
-      description: How could Flowplan solve it? Mockups and examples from other tools are welcome.
+      description: How could Unpause solve it? Mockups and examples from other tools are welcome.
   - type: textarea
     id: alternatives
     attributes:
@@ -54,9 +54,9 @@ body:
   - type: dropdown
     id: hosting
     attributes:
-      label: How do you use Flowplan?
+      label: How do you use Unpause?
       options:
-        - flowplan.org (hosted)
+        - github.com/Aryan012334/UNPAUSE (hosted)
         - Self-hosted
         - Not yet – evaluating
   - type: textarea

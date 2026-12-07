@@ -1,41 +1,41 @@
-# Flowplan on one app server of a highly available setup at Hetzner Cloud:
+# Unpause on one app server of a highly available setup at Hetzner Cloud:
 # several of these servers behind the Hetzner Load Balancer, PostgreSQL and
 # Redis on their own servers (postgres.yaml, redis.yaml, or managed
 # services), files in Hetzner Object Storage. See README.md and the docs
-# page "High availability" (docs.flowplan.org/en/high-availability).
+# page "High availability" (github.com/Aryan012334/UNPAUSE/en/high-availability).
 #
 #   cp .env.example .env     # fill in; the same on every app server except
-#                            # PRIVATE_IP and FLOWPLAN_INSTANCE_ID
+#                            # PRIVATE_IP and UNPAUSE_INSTANCE_ID
 #   docker compose up -d
 #
 # Based on ../cluster/compose.yaml (one host, for trying it out); here one
-# Flowplan instance per server, reached by the load balancer through the
+# Unpause instance per server, reached by the load balancer through the
 # private network.
-name: flowplan
+name: unpause
 
 services:
-  flowplan:
-    image: ghcr.io/yannicschuller/flowplan:${FLOWPLAN_VERSION:-latest}
+  unpause:
+    image: ghcr.io/aryan012334/unpause:${UNPAUSE_VERSION:-latest}
     restart: unless-stopped
     env_file: .env
     environment:
       # "1": active/active (cluster mode, needs REDIS_URL). "off": the
-      # active/passive variant – then Flowplan may run on one server only.
-      FLOWPLAN_CLUSTER: ${FLOWPLAN_CLUSTER:-1}
-      FLOWPLAN_INSTANCE_ID: ${FLOWPLAN_INSTANCE_ID:?set FLOWPLAN_INSTANCE_ID in .env (e.g. app-1)}
+      # active/passive variant – then Unpause may run on one server only.
+      UNPAUSE_CLUSTER: ${UNPAUSE_CLUSTER:-1}
+      UNPAUSE_INSTANCE_ID: ${UNPAUSE_INSTANCE_ID:?set UNPAUSE_INSTANCE_ID in .env (e.g. app-1)}
       DATABASE_URL: ${DATABASE_URL:?set DATABASE_URL in .env (postgres://…)}
       # The keys every instance shares (cluster mode refuses to start without them).
-      FLOWPLAN_ENCRYPTION_KEY: ${FLOWPLAN_ENCRYPTION_KEY:?set FLOWPLAN_ENCRYPTION_KEY in .env (openssl rand -base64 32)}
+      UNPAUSE_ENCRYPTION_KEY: ${UNPAUSE_ENCRYPTION_KEY:?set UNPAUSE_ENCRYPTION_KEY in .env (openssl rand -base64 32)}
       WEB_PUSH_PUBLIC_KEY: ${WEB_PUSH_PUBLIC_KEY:?set WEB_PUSH_PUBLIC_KEY in .env (npx web-push generate-vapid-keys)}
       WEB_PUSH_PRIVATE_KEY: ${WEB_PUSH_PRIVATE_KEY:?set WEB_PUSH_PRIVATE_KEY in .env (npx web-push generate-vapid-keys)}
       # With S3 the local folder is only a cache of the bucket.
-      FLOWPLAN_DATA_DIR: /app/data
+      UNPAUSE_DATA_DIR: /app/data
     # Only on the private network: the load balancer reaches the server
-    # there, the public interface has no open port for Flowplan.
+    # there, the public interface has no open port for Unpause.
     ports:
       - "${PRIVATE_IP:?set PRIVATE_IP in .env (this server's address in the private network)}:3000:3000"
     volumes:
-      - flowplan-cache:/app/data
+      - unpause-cache:/app/data
     # Time to answer open requests, close live streams and hand the lead on.
     stop_grace_period: 30s
     healthcheck:
@@ -49,7 +49,7 @@ services:
   # schema up to date themselves, under a lock):
   #   docker compose run --rm schema
   schema:
-    image: ghcr.io/yannicschuller/flowplan:${FLOWPLAN_VERSION:-latest}
+    image: ghcr.io/aryan012334/unpause:${UNPAUSE_VERSION:-latest}
     profiles: ["tools"]
     env_file: .env
     environment:
@@ -59,4 +59,4 @@ services:
     restart: "no"
 
 volumes:
-  flowplan-cache:
+  unpause-cache:

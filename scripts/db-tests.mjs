@@ -2,7 +2,7 @@
 // of CI runs (ci.yml). A file counts when it imports – directly or through
 // any chain of the repository's own modules, static or `await import()` –
 // lib/db.ts, lib/db-driver/*, the test backends, node:sqlite or pg, or uses
-// the cluster tests' Redis (FLOWPLAN_TEST_REDIS_URL), or
+// the cluster tests' Redis (UNPAUSE_TEST_REDIS_URL), or
 // carries the marker comment `// db-test` (for a file that needs Postgres
 // without such an import, e.g. one that only talks to a spawned server).
 // So a new test that touches the database is picked up without a list to
@@ -12,9 +12,11 @@
 //   node scripts/db-tests.mjs            the files, one per line
 //   node scripts/db-tests.mjs --stats    how many of how many, and why not
 import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
-import { dirname, join, relative, resolve } from "node:path";
+import { dirname, join, relative, resolve, sep } from "node:path";
+import { fileURLToPath } from "node:url";
 
-const root = resolve(dirname(new URL(import.meta.url).pathname), "..");
+const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+const portable = (path) => relative(root, path).split(sep).join("/");
 const EXTENSIONS = ["", ".ts", ".tsx", ".mjs", ".js", "/index.ts", "/index.tsx", "/index.mjs", "/index.js"];
 // Where the database is: the layer itself, its drivers and the test
 // helpers that set up a Postgres schema or open SQLite directly.
@@ -43,8 +45,8 @@ function importsOf(file) {
   const found = {
     files: [],
     // SQLite or PostgreSQL directly; the cluster's real Redis, which only
-    // the PostgreSQL job has (FLOWPLAN_TEST_REDIS_URL).
-    sqlite: /["'](node:sqlite|pg)["']|FLOWPLAN_TEST_REDIS_URL/.test(text),
+    // the PostgreSQL job has (UNPAUSE_TEST_REDIS_URL).
+    sqlite: /["'](node:sqlite|pg)["']|UNPAUSE_TEST_REDIS_URL/.test(text),
     marker: /^\s*\/\/\s*db-test\b/m.test(text),
   };
   imports.set(file, found);
@@ -60,7 +62,7 @@ function reachesDatabase(file, stack = new Set()) {
   if (verdict.has(file)) return verdict.get(file);
   if (stack.has(file)) return false;
   stack.add(file);
-  const rel = relative(root, file);
+  const rel = portable(file);
   const own = importsOf(file);
   let result = DATABASE.some((re) => re.test(rel)) || own.sqlite || own.marker;
   for (const next of own.files) {
@@ -80,7 +82,7 @@ const tests = readdirSync(join(root, "tests"))
 const chosen = tests.filter((file) => reachesDatabase(file));
 if (process.argv.includes("--stats")) {
   console.log(`${chosen.length} of ${tests.length} test files reach the database.`);
-  for (const file of tests) if (!chosen.includes(file)) console.log(`  not: ${relative(root, file)}`);
+  for (const file of tests) if (!chosen.includes(file)) console.log(`  not: ${portable(file)}`);
 } else {
-  for (const file of chosen) console.log(relative(root, file));
+  for (const file of chosen) console.log(portable(file));
 }

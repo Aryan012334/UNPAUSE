@@ -181,7 +181,7 @@ export type ActivityHooks = { role: (role: ActivityRole) => void; message: (m: A
 type Room = { role: ActivityRole | null; post: ((m: ActivityRelay) => void) | null; hooks: Set<ActivityHooks> };
 const thisTab = {};
 const tabs = new WeakMap<object, Map<string, Room>>();
-const roomName = (userId: string, workspaceId: string, scope: object = thisTab) => ({ scope, name: `flowplan-live:${userId}:${workspaceId}` });
+const roomName = (userId: string, workspaceId: string, scope: object = thisTab) => ({ scope, name: `unpause-live:${userId}:${workspaceId}` });
 type RoomKey = ReturnType<typeof roomName>;
 const roomsOf = (scope: object) => {
   let rooms = tabs.get(scope);

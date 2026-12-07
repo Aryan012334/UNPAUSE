@@ -41,8 +41,8 @@ export function AlertsForm({
       id={id}
       title={t("Warnungen per Webhook", "Alerts by webhook")}
       description={t(
-        "UNPAUSE sendet eine signierte JSON-Nachricht (X-Flowplan-Signature: sha256=HMAC des Inhalts), sobald ein Ereignis eintritt – je Ereignis höchstens einmal am Tag. Leere Adresse schaltet die Warnungen aus.",
-        "UNPAUSE sends a signed JSON message (X-Flowplan-Signature: sha256=HMAC of the body) when an event occurs – at most once a day per event. An empty address turns alerts off.",
+        "UNPAUSE sendet eine signierte JSON-Nachricht (X-Unpause-Signature: sha256=HMAC des Inhalts), sobald ein Ereignis eintritt – je Ereignis höchstens einmal am Tag. Leere Adresse schaltet die Warnungen aus.",
+        "UNPAUSE sends a signed JSON message (X-Unpause-Signature: sha256=HMAC of the body) when an event occurs – at most once a day per event. An empty address turns alerts off.",
       )}
       actions={<StatusBadge tone={alerts.url ? "ok" : "off"}>{alerts.url ? t("Eingerichtet", "Set up") : t("Aus", "Off")}</StatusBadge>}
     >

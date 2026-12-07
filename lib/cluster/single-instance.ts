@@ -1,20 +1,20 @@
-// Without cluster mode Flowplan assumes it is the only process on its
-// database: timed jobs (reminders, digests, backups, workflows …) run on
+﻿// Without cluster mode UNPAUSE assumes it is the only process on its
+// database: timed jobs (reminders, digests, backups, workflows â€¦) run on
 // every instance, live updates and rate limits stay in the process. Two
-// instances against one PostgreSQL database without FLOWPLAN_CLUSTER=1
+// instances against one PostgreSQL database without UNPAUSE_CLUSTER=1
 // would run every job twice and miss each other's live updates.
 //
 // So on PostgreSQL outside cluster mode each instance takes a session-level
-// advisory lock ("flowplan:single-instance:<schema>") on its session
+// advisory lock ("UNPAUSE:single-instance:<schema>") on its session
 // connection (lib/cluster/pg-session.ts; no extra connection) and checks
 // it again every 30 s. Whoever does not get it logs a loud error and
-// records itself in flowplan_meta (`single_instance_conflict:<instance>`,
-// renewed with each check), which Administration → Überwachung shows as a
+// records itself in unpause_meta (`single_instance_conflict:<instance>`,
+// renewed with each check), which Administration â†’ Ãœberwachung shows as a
 // warning on every instance (lib/cluster/system.ts). It still starts and
 // serves: a rolling restart or a blue-green switch overlaps two instances
 // for a moment. Once it gets the lock (the other one stopped) its record is
 // removed and the warning ends. The lock goes back when the instance stops
-// (and with its connection anyway). SQLite: one file, one process – not
+// (and with its connection anyway). SQLite: one file, one process â€“ not
 // applicable.
 import { hostname } from "node:os";
 import { clusterMode, instanceId } from "./config";
@@ -25,11 +25,11 @@ export const SINGLE_INSTANCE_CHECK_MS = 30_000;
 // A record not renewed for this long is of an instance that is gone.
 export const SINGLE_INSTANCE_STALE_MS = 2 * 60_000;
 const RECORD = "single_instance_conflict:";
-export const singleInstanceLockKey = () => `flowplan:single-instance:${postgresSchema()}`;
+export const singleInstanceLockKey = () => `UNPAUSE:single-instance:${postgresSchema()}`;
 
 type State = { held: boolean; generation: number; since: number | null; logged: number; timer?: ReturnType<typeof setInterval>; running: boolean };
-const holder = globalThis as unknown as { flowplanSingleInstance?: State };
-const state = (): State => (holder.flowplanSingleInstance ??= { held: false, generation: -1, since: null, logged: 0, running: false });
+const holder = globalThis as unknown as { unpauseSingleInstance?: State };
+const state = (): State => (holder.unpauseSingleInstance ??= { held: false, generation: -1, since: null, logged: 0, running: false });
 
 export const singleInstanceGuarded = () => !clusterMode() && !!postgresUrl();
 export const singleInstanceHeld = () => state().held;
@@ -47,28 +47,28 @@ export async function checkSingleInstance(now = Date.now()): Promise<boolean> {
   if (rows[0]?.ok) {
     s.held = true;
     s.generation = sessionGeneration();
-    if (s.since !== null) console.log("Flowplan: no other instance on this database any more – the warning about a second instance ends.");
+    if (s.since !== null) console.log("UNPAUSE: no other instance on this database any more â€“ the warning about a second instance ends.");
     s.since = null;
     // This instance's record, and records of instances that are gone.
-    await sessionQuery("DELETE FROM flowplan_meta WHERE key=$1", [`${RECORD}${instanceId()}`]);
+    await sessionQuery("DELETE FROM unpause_meta WHERE key=$1", [`${RECORD}${instanceId()}`]);
     for (const record of await records())
-      if (now - record.seenAt > SINGLE_INSTANCE_STALE_MS) await sessionQuery("DELETE FROM flowplan_meta WHERE key=$1", [`${RECORD}${record.instance}`]);
+      if (now - record.seenAt > SINGLE_INSTANCE_STALE_MS) await sessionQuery("DELETE FROM unpause_meta WHERE key=$1", [`${RECORD}${record.instance}`]);
     return true;
   }
   s.since ??= now;
   const record: SecondInstance = { instance: instanceId(), host: hostname().slice(0, 80), since: s.since, seenAt: now };
   // (A new database: the opening steps may not have made it yet.)
-  await sessionQuery("CREATE TABLE IF NOT EXISTS flowplan_meta(key text PRIMARY KEY,value text NOT NULL)");
-  await sessionQuery("INSERT INTO flowplan_meta(key,value) VALUES($1,$2) ON CONFLICT(key) DO UPDATE SET value=excluded.value", [`${RECORD}${record.instance}`, JSON.stringify(record)]);
+  await sessionQuery("CREATE TABLE IF NOT EXISTS unpause_meta(key text PRIMARY KEY,value text NOT NULL)");
+  await sessionQuery("INSERT INTO unpause_meta(key,value) VALUES($1,$2) ON CONFLICT(key) DO UPDATE SET value=excluded.value", [`${RECORD}${record.instance}`, JSON.stringify(record)]);
   if (now - s.logged > 10 * 60_000) {
     s.logged = now;
     console.error(
       [
         "==========================================================================",
-        "Flowplan: ANOTHER FLOWPLAN INSTANCE IS RUNNING AGAINST THIS DATABASE WITHOUT CLUSTER MODE.",
+        "UNPAUSE: ANOTHER UNPAUSE INSTANCE IS RUNNING AGAINST THIS DATABASE WITHOUT CLUSTER MODE.",
         `  This instance (${record.instance}) did not get the lock ${singleInstanceLockKey()}.`,
         "  Timed jobs (reminders, digests, backups, workflows) then run twice and live updates",
-        "  do not reach the other instance. Either switch cluster mode on (FLOWPLAN_CLUSTER=1",
+        "  do not reach the other instance. Either switch cluster mode on (UNPAUSE_CLUSTER=1",
         "  with Redis and S3) on every instance, or stop one of them. During a rolling restart",
         "  this is expected for a moment.",
         "==========================================================================",
@@ -79,7 +79,7 @@ export async function checkSingleInstance(now = Date.now()): Promise<boolean> {
 }
 
 async function records(): Promise<SecondInstance[]> {
-  const { rows } = await sessionQuery<{ value: string }>("SELECT value FROM flowplan_meta WHERE key LIKE $1", [`${RECORD}%`]);
+  const { rows } = await sessionQuery<{ value: string }>("SELECT value FROM unpause_meta WHERE key LIKE $1", [`${RECORD}%`]);
   const out: SecondInstance[] = [];
   for (const row of rows)
     try {
@@ -112,7 +112,7 @@ export function startSingleInstanceGuard() {
     try {
       await checkSingleInstance();
     } catch (error) {
-      console.error("Flowplan: the check for a second instance failed", (error as Error)?.message || error);
+      console.error("UNPAUSE: the check for a second instance failed", (error as Error)?.message || error);
     } finally {
       s.running = false;
     }
@@ -131,7 +131,7 @@ export async function releaseSingleInstance() {
   if (!singleInstanceGuarded()) return;
   try {
     if (s.held && sessionGeneration() === s.generation) await sessionQuery("SELECT pg_advisory_unlock(hashtextextended($1,0))", [singleInstanceLockKey()]);
-    else await sessionQuery("DELETE FROM flowplan_meta WHERE key=$1", [`${RECORD}${instanceId()}`]);
+    else await sessionQuery("DELETE FROM unpause_meta WHERE key=$1", [`${RECORD}${instanceId()}`]);
   } catch {}
   s.held = false;
   s.since = null;

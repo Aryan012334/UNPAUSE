@@ -105,7 +105,7 @@ export function SettingsFile() {
       const a = document.createElement("a");
       a.href = url;
       const host = window.location.host.replace(/[^A-Za-z0-9.-]+/g, "-") || "instance";
-      a.download = `flowplan-settings-${host}-${new Date().toISOString().slice(0, 10)}.json`;
+      a.download = `unpause-settings-${host}-${new Date().toISOString().slice(0, 10)}.json`;
       a.click();
       setTimeout(() => URL.revokeObjectURL(url), 1000);
     });
@@ -170,7 +170,7 @@ export function SettingsFile() {
             spellCheck={false}
             autoComplete="off"
             value={text}
-            placeholder={'{ "format": "flowplan-settings", "version": 1, "instance": { … }, "ai": { … }, "limits": { … } }'}
+            placeholder={'{ "format": "unpause-settings", "version": 1, "instance": { … }, "ai": { … }, "limits": { … } }'}
             onChange={(e) => {
               setText(e.currentTarget.value);
               setApplied(null);

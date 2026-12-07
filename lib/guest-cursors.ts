@@ -10,11 +10,11 @@ import { followCarets, type Point } from "./motion";
 import { CURSOR_LEASE_MS, type CursorPeer } from "./cursor-protocol";
 
 type State = { peers: Peer[]; decorations: DecorationSet };
-const key = new PluginKey<State>("flowplanGuestCursors");
+const key = new PluginKey<State>("unpauseGuestCursors");
 
 export function guestCursors(scope: { token: string; pageId: string; rowId?: string; clientId: string }) {
   return Extension.create({
-    name: "flowplanGuestCursors",
+    name: "unpauseGuestCursors",
     addProseMirrorPlugins() {
       return [
         new Plugin<State>({
@@ -89,7 +89,7 @@ export function guestCursors(scope: { token: string; pageId: string; rowId?: str
             const heartbeat = setInterval(() => {
               if (!document.hidden) void send();
             }, 5000);
-            window.addEventListener("flowplan:presence", ping);
+            window.addEventListener("unpause:presence", ping);
             view.dom.addEventListener("focusin", () => schedule(0));
             view.dom.addEventListener("focusout", () => schedule(0));
             schedule(0);
@@ -111,7 +111,7 @@ export function guestCursors(scope: { token: string; pageId: string; rowId?: str
                 cancelAnimationFrame(frame);
                 clearTimeout(timer);
                 clearInterval(heartbeat);
-                window.removeEventListener("flowplan:presence", ping);
+                window.removeEventListener("unpause:presence", ping);
                 void fetch(`/api/share/${scope.token}`, {
                   method: "POST",
                   headers: { "Content-Type": "application/json" },

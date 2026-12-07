@@ -7,5 +7,5 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 export function GET() {
-  return Response.json({ service: "flowplan", status: "ok" }, { headers: { "Cache-Control": "no-store" } });
+  return Response.json({ service: "unpause", status: "ok" }, { headers: { "Cache-Control": "no-store" } });
 }

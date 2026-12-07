@@ -789,14 +789,14 @@ async function queryResults(
 }
 
 const runtime = globalThis as typeof globalThis & {
-  flowplanSearchTimer?: ReturnType<typeof setInterval>;
-  flowplanSearchDrain?: Promise<void>;
+  unpauseSearchTimer?: ReturnType<typeof setInterval>;
+  unpauseSearchDrain?: Promise<void>;
 };
 // Works through the whole backlog in batches, letting other work run in
 // between. One drain at a time; a call during a drain joins it.
 const nextTurn = () => new Promise((resolve) => setImmediate(resolve));
 export function drainSearchIndex(): Promise<void> {
-  if (runtime.flowplanSearchDrain) return runtime.flowplanSearchDrain;
+  if (runtime.unpauseSearchDrain) return runtime.unpauseSearchDrain;
   const drain = (async () => {
     await nextTurn();
     try {
@@ -806,9 +806,9 @@ export function drainSearchIndex(): Promise<void> {
       console.error("Search indexing failed", error);
     }
   })().finally(() => {
-    runtime.flowplanSearchDrain = undefined;
+    runtime.unpauseSearchDrain = undefined;
   });
-  runtime.flowplanSearchDrain = drain;
+  runtime.unpauseSearchDrain = drain;
   return drain;
 }
 // Brings the index up to date before it is read: right away for what a
@@ -829,10 +829,10 @@ export async function refreshSearchIndex() {
   void drainSearchIndex();
 }
 export function startSearchWorker() {
-  if (runtime.flowplanSearchTimer) return;
+  if (runtime.unpauseSearchTimer) return;
   // Cluster mode: the leader only (lib/cluster/leader.ts).
   const tick = () => void leaderDuty("search-index", () => drainSearchIndex());
-  runtime.flowplanSearchTimer = setInterval(tick, 5000);
-  runtime.flowplanSearchTimer.unref();
+  runtime.unpauseSearchTimer = setInterval(tick, 5000);
+  runtime.unpauseSearchTimer.unref();
   tick();
 }

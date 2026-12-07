@@ -1,8 +1,0 @@
-{
-  "mcpServers": {
-    "flowplan-docs": {
-      "type": "http",
-      "url": "https://docs.flowplan.org/mcp"
-    }
-  }
-}

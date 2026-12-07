@@ -248,7 +248,7 @@ test("schema rejects deep and oversized filter trees before recursive evaluation
   );
 });
 
-process.env.FLOWPLAN_DATA_DIR = mkdtempSync(join(tmpdir(), "flowplan-filter-"));
+process.env.UNPAUSE_DATA_DIR = mkdtempSync(join(tmpdir(), "unpause-filter-"));
 const { id, run, one } = await import("../lib/db");
 const { command, database, rows, bootstrap, pageData } =
   await import("../lib/api");
@@ -453,7 +453,7 @@ test("relation-filter values remap through copies, templates, JSON and ZIP snaps
     workspaceId: wid,
     spaceId: boot.spaces[0].id,
     backup: {
-      format: "flowplan-1",
+      format: "unpause-1",
       pages: [
         {
           id: page,

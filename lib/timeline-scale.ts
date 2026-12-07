@@ -426,7 +426,7 @@ export function arrowGeometry(
 // The scroll position of a view, remembered on this device: the first
 // visible day (survives zooming). Storage may be missing or throw.
 type Store = Pick<Storage, "getItem" | "setItem"> | undefined | null;
-export const scrollKey = (id: string) => `flowplan:timeline-scroll:${id}`;
+export const scrollKey = (id: string) => `unpause:timeline-scroll:${id}`;
 export function readScrollDay(store: Store, id: string): number | null {
   try {
     const value = JSON.parse(store?.getItem(scrollKey(id)) || "null");

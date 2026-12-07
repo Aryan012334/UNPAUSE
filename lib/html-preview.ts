@@ -13,10 +13,10 @@ import { localUpload, uploadPath } from "./storage";
 import { HTML_PREVIEW_LIMIT, isHtmlName } from "./html-files";
 import { ct } from "./content-locale";
 
-// The largest file the preview shows: FLOWPLAN_HTML_PREVIEW_MB (#398), default
+// The largest file the preview shows: UNPAUSE_HTML_PREVIEW_MB (#398), default
 // 5 MB, at most 100 MB – the whole file is read into memory for a preview.
 export const HTML_PREVIEW_MAX_MB = 100;
-export function htmlPreviewLimit(raw = process.env.FLOWPLAN_HTML_PREVIEW_MB) {
+export function htmlPreviewLimit(raw = process.env.UNPAUSE_HTML_PREVIEW_MB) {
   const mb = Number(raw);
   if (!raw || !Number.isFinite(mb) || mb <= 0) return HTML_PREVIEW_LIMIT;
   return Math.round(Math.min(mb, HTML_PREVIEW_MAX_MB) * 1024 * 1024);
@@ -37,21 +37,21 @@ export const HTML_PREVIEW_SCRIPTS_CSP =
 // The frame's sandbox tokens with scripts on – exactly this one.
 export const HTML_PREVIEW_SCRIPTS_SANDBOX = "allow-scripts";
 
-// FLOWPLAN_HTML_PREVIEW_SCRIPTS: on unless 0/false/off. Off, the viewer
-// shows no button (it learns so from X-Flowplan-Preview-Scripts on its HEAD
+// UNPAUSE_HTML_PREVIEW_SCRIPTS: on unless 0/false/off. Off, the viewer
+// shows no button (it learns so from X-Unpause-Preview-Scripts on its HEAD
 // request) and ?scripts=1 is ignored: the page comes with the scriptless
 // policy, as shown by default.
-export function htmlPreviewScriptsAllowed(raw = process.env.FLOWPLAN_HTML_PREVIEW_SCRIPTS) {
+export function htmlPreviewScriptsAllowed(raw = process.env.UNPAUSE_HTML_PREVIEW_SCRIPTS) {
   return !/^(0|false|off|no)$/i.test((raw ?? "").trim());
 }
-export const HTML_PREVIEW_SCRIPTS_HEADER = "X-Flowplan-Preview-Scripts";
+export const HTML_PREVIEW_SCRIPTS_HEADER = "X-Unpause-Preview-Scripts";
 // "Bei dieser Datei immer zulassen" (#425, lib/html-scripts-trust.ts): only
 // the signed-in route (app/api/files/[id]/html) tells, on HEAD and only
 // while scripts are allowed, whether the person remembered this file with
 // its current content ("yes") or not ("no"). Without the header (shared
 // links, published pages) the viewer offers no box: guests decide per
 // opening.
-export const HTML_PREVIEW_REMEMBERED_HEADER = "X-Flowplan-Preview-Remembered";
+export const HTML_PREVIEW_REMEMBERED_HEADER = "X-Unpause-Preview-Remembered";
 
 // The character set to declare: a byte order mark, else a <meta charset>
 // (or http-equiv Content-Type) in the first 1024 bytes the browser's

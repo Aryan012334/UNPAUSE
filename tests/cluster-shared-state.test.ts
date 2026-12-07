@@ -3,7 +3,7 @@
 // already running" (in the database, lib/background-jobs.ts), and the
 // parallel AI answers per person (Redis, lib/ai/concurrency.ts – per
 // instance when Redis is away). Print views: tests/print-snapshots.test.ts.
-// Runs on SQLite and PostgreSQL; Redis: FLOWPLAN_TEST_REDIS_URL, else the
+// Runs on SQLite and PostgreSQL; Redis: UNPAUSE_TEST_REDIS_URL, else the
 // in-process double.
 import { test, after } from "node:test";
 import assert from "node:assert/strict";
@@ -14,9 +14,9 @@ import { join } from "node:path";
 import { z } from "zod";
 import { startFakeRedis } from "./helpers/fake-redis";
 
-process.env.FLOWPLAN_DATA_DIR = mkdtempSync(join(tmpdir(), "flowplan-cluster-shared-"));
-process.env.FLOWPLAN_REDIS_PREFIX = `flowplan-test-${randomBytes(4).toString("hex")}:`;
-const fake = process.env.FLOWPLAN_TEST_REDIS_URL ? null : await startFakeRedis();
+process.env.UNPAUSE_DATA_DIR = mkdtempSync(join(tmpdir(), "unpause-cluster-shared-"));
+process.env.UNPAUSE_REDIS_PREFIX = `unpause-test-${randomBytes(4).toString("hex")}:`;
+const fake = process.env.UNPAUSE_TEST_REDIS_URL ? null : await startFakeRedis();
 const { run, one, id } = await import("../lib/db");
 const jobs = await import("../lib/background-jobs");
 const { HttpError } = await import("../lib/auth");
@@ -55,11 +55,11 @@ async function settled(user: { id: string }) {
     await new Promise((resolve) => setTimeout(resolve, 10));
 }
 const inCluster = async <T>(fn: () => Promise<T>) => {
-  process.env.FLOWPLAN_CLUSTER = "1";
+  process.env.UNPAUSE_CLUSTER = "1";
   try {
     return await fn();
   } finally {
-    delete process.env.FLOWPLAN_CLUSTER;
+    delete process.env.UNPAUSE_CLUSTER;
   }
 };
 
@@ -166,7 +166,7 @@ test("parallel AI answers per person: in memory without cluster mode", async () 
 });
 
 test("parallel AI answers per person: shared through Redis in cluster mode, slots of a crashed instance lapse", async () => {
-  process.env.REDIS_URL = process.env.FLOWPLAN_TEST_REDIS_URL || fake!.url;
+  process.env.REDIS_URL = process.env.UNPAUSE_TEST_REDIS_URL || fake!.url;
   await inCluster(async () => {
     const now = Date.now();
     const user = `ai-${randomBytes(3).toString("hex")}`;

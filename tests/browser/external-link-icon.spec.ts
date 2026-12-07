@@ -29,7 +29,7 @@ test.afterEach(async ({ page }) => {
 });
 
 test("the arrow after web links follows the setting; colour and underline stay; never printed", async ({ page }, info) => {
-  const dir = process.env.FLOWPLAN_DATA_DIR;
+  const dir = process.env.UNPAUSE_DATA_DIR;
   test.skip(!dir || dir === "./data", "Braucht einen eigenen Datenordner.");
   test.setTimeout(120_000); // Three page loads, each with its editor.
   const errors: string[] = [];
@@ -41,7 +41,7 @@ test("the arrow after web links follows the setting; colour and underline stay; 
   const html = `<p>Mehr unter <a href="https://example.com/">Extern</a> im Web.</p>`;
   // Imported here, not at the top: see playwright.config.ts.
   const { htmlState } = await import("../../lib/document-server");
-  const db = new DatabaseSync(join(dir!, "flowplan.sqlite"));
+  const db = new DatabaseSync(join(dir!, "unpause.sqlite"));
   db.prepare("UPDATE documents SET state=?,html=?,generation=? WHERE page_id=?").run(htmlState(html), html, crypto.randomUUID(), doc.id);
   db.close();
 

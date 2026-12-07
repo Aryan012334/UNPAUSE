@@ -4,7 +4,7 @@ import { metricsAuthorized, prometheusMetrics } from "@/lib/instance-ops";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-// Prometheus scrape target, enabled with FLOWPLAN_METRICS_TOKEN.
+// Prometheus scrape target, enabled with UNPAUSE_METRICS_TOKEN.
 export async function GET(request: Request) {
   const authorized = metricsAuthorized(request.headers.get("authorization"));
   if (authorized === null)

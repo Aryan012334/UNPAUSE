@@ -9,8 +9,8 @@ import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { Identity } from "../lib/types";
-process.env.FLOWPLAN_DATA_DIR = mkdtempSync(join(tmpdir(), "flowplan-page-open-"));
-process.env.FLOWPLAN_WORKERS = "2";
+process.env.UNPAUSE_DATA_DIR = mkdtempSync(join(tmpdir(), "unpause-page-open-"));
+process.env.UNPAUSE_WORKERS = "2";
 const { run, id, one } = await import("../lib/db");
 const { createWorkspace } = await import("../lib/seed");
 const { command, database, pageData } = await import("../lib/api");
@@ -134,7 +134,7 @@ test("not a database or no access: as before; without workers on the request thr
     withReadMemo(() => openDatabase(stranger, table, true)),
     (e: unknown) => e instanceof HttpError && [403, 404].includes(e.status),
   );
-  process.env.FLOWPLAN_WORKERS = "0";
+  process.env.UNPAUSE_WORKERS = "0";
   try {
     // Without workers: the same function on the request thread.
     const reader = { ...owner, apiScope: "write" } as Identity;
@@ -142,7 +142,7 @@ test("not a database or no access: as before; without workers on the request thr
     assert.equal(text((await withReadMemo(() => openDatabase(reader, table, true)))!), await here(reader));
     assert.equal(pool.workerPoolState().completed, before);
   } finally {
-    process.env.FLOWPLAN_WORKERS = "2";
+    process.env.UNPAUSE_WORKERS = "2";
   }
 });
 

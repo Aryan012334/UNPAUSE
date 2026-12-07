@@ -8,7 +8,7 @@ test("page links on a locked page open in the same window, with history", async 
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
   const origin = process.env.TEST_BASE_URL || "http://127.0.0.1:3000";
-  const dir = process.env.FLOWPLAN_DATA_DIR;
+  const dir = process.env.UNPAUSE_DATA_DIR;
   test.skip(!dir || dir === "./data", "Braucht einen eigenen Datenordner.");
   await page.request.post("/api/auth/demo", { headers: { origin } });
   await page.request.post("/api/command", { headers: { origin }, data: { action: "profile.onboarded" } });
@@ -24,7 +24,7 @@ test("page links on a locked page open in the same window, with history", async 
   // As the @-menu inserts a page mention: a link mark to "/#page=…".
   const html = `<p>Siehe <a href="/#page=${b.id}">Seite B</a> und <a href="https://example.com/">Extern</a></p>`;
   const { htmlState } = await import("../../lib/document-server");
-  const db = new DatabaseSync(join(dir!, "flowplan.sqlite"));
+  const db = new DatabaseSync(join(dir!, "unpause.sqlite"));
   db.prepare("UPDATE documents SET state=?,html=?,generation=? WHERE page_id=?").run(htmlState(html), html, crypto.randomUUID(), a.id);
   db.close();
   await command({ action: "page.update", pageId: a.id, patch: { locked: true } });

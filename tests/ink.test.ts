@@ -286,7 +286,7 @@ test("download with annotations: the original pages with the ink as vectors on t
   );
   const bytes = await flattenInk(original, doc);
   // The original bytes are untouched.
-  assert.equal(Buffer.from(original).toString("latin1").includes("FlowplanInk"), false);
+  assert.equal(Buffer.from(original).toString("latin1").includes("UnpauseInk"), false);
   const out = await PDFDocument.load(bytes);
   assert.equal(out.getPageCount(), 3);
   const pdfjs = await import("pdfjs-dist/legacy/build/pdf.mjs");

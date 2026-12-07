@@ -10,10 +10,10 @@ import { join, resolve } from "node:path";
 import { createServer } from "node:http";
 import type { AddressInfo } from "node:net";
 
-process.env.FLOWPLAN_DATA_DIR = mkdtempSync(join(tmpdir(), "flowplan-meetings-"));
-process.env.APP_URL = "https://flowplan.example.test";
-process.env.FLOWPLAN_AI_REQUESTS_PER_HOUR = "100000";
-delete process.env.FLOWPLAN_AI;
+process.env.UNPAUSE_DATA_DIR = mkdtempSync(join(tmpdir(), "unpause-meetings-"));
+process.env.APP_URL = "https://unpause.example.test";
+process.env.UNPAUSE_AI_REQUESTS_PER_HOUR = "100000";
+delete process.env.UNPAUSE_AI;
 delete process.env.WHISPER_DIARIZE;
 const { run, one, all, id } = await import("../lib/db");
 const { createWorkspace, createPage } = await import("../lib/seed");
@@ -419,7 +419,7 @@ test("two tracks: transcript with Ada and Andere, echo removed, summary with tas
   assert.deepEqual(status.pendingAssignees, [{ id: ben.id, name: "Ben" }]);
   // Audio is deleted after the transcript by default.
   assert.equal(status.audio.length, 0);
-  assert.equal(existsSync(resolve(process.env.FLOWPLAN_DATA_DIR!, "tmp", "meetings", meetingId)), false);
+  assert.equal(existsSync(resolve(process.env.UNPAUSE_DATA_DIR!, "tmp", "meetings", meetingId)), false);
 });
 
 test("tasks of the AI summary tell their people only once a person confirms; tokens cannot confirm", async () => {
@@ -715,14 +715,14 @@ test("a failed track: the error for people, its cause for administrators, the fi
 });
 
 test("the workspace glossary goes to the speech recognition; owners change it", async () => {
-  await meetings.saveMeetingSettings(ada, wid, { glossary: "Flowplan\nOKR, Ada Lovelace" });
+  await meetings.saveMeetingSettings(ada, wid, { glossary: "Unpause\nOKR, Ada Lovelace" });
   try {
-    assert.equal((await meetings.readMeetingSettings(ben, wid)).glossary, "Flowplan\nOKR, Ada Lovelace");
+    assert.equal((await meetings.readMeetingSettings(ben, wid)).glossary, "Unpause\nOKR, Ada Lovelace");
     await assert.rejects(() => meetings.saveMeetingSettings(ben, wid, { glossary: "" }), /Berechtigung/);
     const { pageId, meetingId } = await pageWithMeeting("Glossar");
     const before = whisperPrompts.length;
     await record(ada, pageId, meetingId, ["mixed"], { durationMs: 20_000 });
-    assert.deepEqual(whisperPrompts.slice(before), ["Flowplan, OKR, Ada Lovelace"]);
+    assert.deepEqual(whisperPrompts.slice(before), ["Unpause, OKR, Ada Lovelace"]);
   } finally {
     await meetings.saveMeetingSettings(ada, wid, { glossary: "" });
   }
@@ -739,8 +739,8 @@ test("the workspace's meeting languages: validated, and they choose the summary'
     await assert.rejects(() => meetings.saveMeetingSettings(ben, wid, { languages: ["es"] }), /Berechtigung/);
     assert.deepEqual((await meetings.saveMeetingSettings(ada, wid, { languages: ["fr", "es", "en", "es"] })).languages, ["en", "fr", "es"]);
     // A stored code that is no longer offered is dropped, the rest stays.
-    await run("UPDATE workspaces SET meeting_settings=? WHERE id=?", JSON.stringify({ retention: "delete", glossary: "Flowplan", languages: ["es", "xx"] }), wid);
-    assert.deepEqual(await meetings.meetingSettings(wid).then((s) => [s.languages, s.glossary]), [["es"], "Flowplan"]);
+    await run("UPDATE workspaces SET meeting_settings=? WHERE id=?", JSON.stringify({ retention: "delete", glossary: "Unpause", languages: ["es", "xx"] }), wid);
+    assert.deepEqual(await meetings.meetingSettings(wid).then((s) => [s.languages, s.glossary]), [["es"], "Unpause"]);
     await meetings.saveMeetingSettings(ada, wid, { glossary: "" });
 
     // Several: detected among them – the German transcript is none of

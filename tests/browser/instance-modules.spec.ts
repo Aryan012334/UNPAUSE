@@ -10,7 +10,7 @@ import { join } from "node:path";
 const origin = process.env.TEST_BASE_URL || "http://127.0.0.1:3000";
 
 function account(name: string, groups: string[] = []) {
-  const db = new DatabaseSync(join(process.env.FLOWPLAN_DATA_DIR!, "flowplan.sqlite"));
+  const db = new DatabaseSync(join(process.env.UNPAUSE_DATA_DIR!, "unpause.sqlite"));
   db.exec("PRAGMA foreign_keys=ON; PRAGMA busy_timeout=5000;");
   const uid = randomUUID();
   const token = randomBytes(32).toString("hex");
@@ -23,18 +23,18 @@ async function signedIn(browser: Browser, token: string) {
   const context = await browser.newContext({
     locale: "de-DE",
     extraHTTPHeaders: { "Accept-Language": "de-DE,de;q=0.9" },
-    storageState: { cookies: [], origins: [{ origin, localStorage: [{ name: "flowplan-offline-offer", value: "never" }] }] },
+    storageState: { cookies: [], origins: [{ origin, localStorage: [{ name: "unpause-offline-offer", value: "never" }] }] },
     viewport: { width: 1440, height: 1000 },
   });
-  await context.addCookies([{ name: "flowplan_session", value: token, url: origin, httpOnly: true, sameSite: "Lax" }]);
+  await context.addCookies([{ name: "unpause_session", value: token, url: origin, httpOnly: true, sameSite: "Lax" }]);
   return context;
 }
 
 test("workflows switched off for the instance: no workflow in new page, an existing one read-only with a notice", async ({ browser }, info) => {
-  test.skip(!process.env.FLOWPLAN_DATA_DIR, "Needs the test server data directory.");
+  test.skip(!process.env.UNPAUSE_DATA_DIR, "Needs the test server data directory.");
   test.skip(info.project.name !== "desktop", "Instance settings are global.");
   test.setTimeout(300_000);
-  const admin = account("Instanz Admin", ["flowplan-admins"]);
+  const admin = account("Instanz Admin", ["unpause-admins"]);
   const context = await signedIn(browser, admin.token);
   const page = await context.newPage();
   const command = (data: Record<string, unknown>) => page.request.post(`${origin}/api/command`, { headers: { origin }, data });

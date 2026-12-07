@@ -8,7 +8,7 @@ import { test, expect, type CDPSession, type Page } from "@playwright/test";
 // DevTools protocol (Input.insertText, Input.imeSetComposition).
 const origin = process.env.TEST_BASE_URL || "http://127.0.0.1:3000";
 const android =
-  "Mozilla/5.0 (Linux; Android 15; 24072PX77G) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/141.0.0.0 Mobile Safari/537.36 FlowplanMobile/1.0";
+  "Mozilla/5.0 (Linux; Android 15; 24072PX77G) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/141.0.0.0 Mobile Safari/537.36 UnpauseMobile/1.0";
 test.use({ userAgent: android });
 
 function keyboard(page: Page, cdp: CDPSession) {
@@ -43,10 +43,10 @@ test("“@”, “/” and “[] ” from an Android keyboard open the mention d
   test.skip(info.project.name !== "mobile", "Android keyboards: the mobile project");
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
-  // Not the hint that Flowplan is also an app.
+  // Not the hint that Unpause is also an app.
   await context.addInitScript(() => {
     try {
-      localStorage.setItem("flowplan-app-promo", "1");
+      localStorage.setItem("unpause-app-promo", "1");
     } catch {}
   });
   await page.request.post("/api/auth/demo", { headers: { origin } });

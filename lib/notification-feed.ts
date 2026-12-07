@@ -1,5 +1,5 @@
 // The newest inbox notifications in short, for apps that ask by themselves
-// instead of receiving push: the desktop app (flowplan-desktop) has no push
+// instead of receiving push: the desktop app (unpause-desktop) has no push
 // service in Electron and polls GET /api/notifications with the session of
 // its profile. It gets what the inbox shows – the line in the reader's
 // language, where it leads – plus whether the person wants push for that kind

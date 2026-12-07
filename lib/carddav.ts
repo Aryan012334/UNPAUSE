@@ -12,7 +12,7 @@
 // <record>.vcf per contact (vCard 3.0, which every client reads).
 //
 // Served from proxy.ts, because route handlers do not accept PROPFIND and
-// REPORT. Writing (PUT, DELETE) answers 403: changes are made in Flowplan.
+// REPORT. Writing (PUT, DELETE) answers 403: changes are made in Unpause.
 import { serverError } from "./request-context";
 import { createHash, randomBytes, randomUUID } from "node:crypto";
 import { id, one, run } from "./db";
@@ -96,26 +96,26 @@ export async function redeemCardDavProfileLink(token: string, now = Date.now()) 
   const { access, password } = await newAccess(user.id, page.id);
   const name = page.title || say("Kontakte", "Contacts");
   const account_ = `<dict>${[
-    entry("CardDAVAccountDescription", `Flowplan – ${name}`),
+    entry("CardDAVAccountDescription", `Unpause – ${name}`),
     entry("CardDAVHostName", base.hostname),
     entry("CardDAVPort", Number(base.port) || (ssl ? 443 : 80)),
     entry("CardDAVPrincipalURL", `${base.origin}${BASE}/principal/`),
     entry("CardDAVUseSSL", ssl),
     entry("CardDAVUsername", user.email || user.name),
     entry("CardDAVPassword", password),
-    entry("PayloadDescription", say("Richtet ein Flowplan-Adressbuch mit CardDAV ein.", "Sets up a Flowplan address book with CardDAV.")),
+    entry("PayloadDescription", say("Richtet ein Unpause-Adressbuch mit CardDAV ein.", "Sets up a Unpause address book with CardDAV.")),
     entry("PayloadDisplayName", name),
-    entry("PayloadIdentifier", `org.flowplan.carddav.${base.hostname}.${access}`),
+    entry("PayloadIdentifier", `org.unpause.carddav.${base.hostname}.${access}`),
     entry("PayloadType", "com.apple.carddav.account"),
     entry("PayloadUUID", randomUUID().toUpperCase()),
     entry("PayloadVersion", 1),
   ].join("")}</dict>`;
   const body = [
     `<key>PayloadContent</key><array>${account_}</array>`,
-    entry("PayloadDescription", say("Deine Flowplan-Kontakte in Apple Kontakte (nur lesen).", "Your Flowplan contacts in Apple Contacts (read-only).")),
-    entry("PayloadDisplayName", say(`Flowplan-Kontakte (${name})`, `Flowplan contacts (${name})`)),
-    entry("PayloadIdentifier", `org.flowplan.carddav.${base.hostname}.${hash(`${user.id}|${page.id}`).slice(0, 16)}`),
-    entry("PayloadOrganization", "Flowplan"),
+    entry("PayloadDescription", say("Deine Unpause-Kontakte in Apple Kontakte (nur lesen).", "Your Unpause contacts in Apple Contacts (read-only).")),
+    entry("PayloadDisplayName", say(`Unpause-Kontakte (${name})`, `Unpause contacts (${name})`)),
+    entry("PayloadIdentifier", `org.unpause.carddav.${base.hostname}.${hash(`${user.id}|${page.id}`).slice(0, 16)}`),
+    entry("PayloadOrganization", "Unpause"),
     entry("PayloadRemovalDisallowed", false),
     entry("PayloadType", "Configuration"),
     entry("PayloadUUID", randomUUID().toUpperCase()),
@@ -172,7 +172,7 @@ const principalProps = () =>
 async function bookProps(ctx: Context, rows: Row[]) {
   return (
     `<d:resourcetype><d:collection/><card:addressbook/></d:resourcetype>` +
-    `<d:displayname>${esc(ctx.page.title || "Flowplan")}</d:displayname>` +
+    `<d:displayname>${esc(ctx.page.title || "Unpause")}</d:displayname>` +
     `<card:supported-address-data><card:address-data-type content-type="text/vcard" version="3.0"/></card:supported-address-data>` +
     `<cs:getctag>${await ctag(rows)}</cs:getctag><d:sync-token>${await ctag(rows)}</d:sync-token>` +
     `<d:current-user-privilege-set><d:privilege><d:read/></d:privilege></d:current-user-privilege-set>` +
@@ -199,7 +199,7 @@ export async function handleCardDav(request: Request): Promise<Response> {
   if (!ctx)
     return new Response("Anmeldung erforderlich", {
       status: 401,
-      headers: { "WWW-Authenticate": 'Basic realm="Flowplan CardDAV", charset="UTF-8"', DAV: DAV_HEADER },
+      headers: { "WWW-Authenticate": 'Basic realm="Unpause CardDAV", charset="UTF-8"', DAV: DAV_HEADER },
     });
   const parts = url.pathname.slice(BASE.length).split("/").filter(Boolean);
   const body = ["PROPFIND", "REPORT"].includes(request.method) ? (await request.text()).slice(0, 1_000_000) : "";
@@ -238,7 +238,7 @@ export async function handleCardDav(request: Request): Promise<Response> {
         );
       }
       if (request.method === "GET" || request.method === "HEAD")
-        return new Response(request.method === "HEAD" ? null : `Flowplan: ${ctx.page.title}`, { headers: { "Content-Type": "text/plain; charset=utf-8" } });
+        return new Response(request.method === "HEAD" ? null : `Unpause: ${ctx.page.title}`, { headers: { "Content-Type": "text/plain; charset=utf-8" } });
       if (["PUT", "DELETE", "MKCOL", "PROPPATCH", "MOVE", "COPY"].includes(request.method)) return new Response("Nur lesen", { status: 403, headers: { DAV: DAV_HEADER } });
       return new Response(null, { status: 405, headers: { Allow: allow } });
     }
@@ -248,7 +248,7 @@ export async function handleCardDav(request: Request): Promise<Response> {
       if (request.method === "PROPFIND") return xml(response(`${collection}${row.id}.vcf`, `<d:getetag>${esc(etag(row))}</d:getetag><d:getcontenttype>text/vcard; charset=utf-8</d:getcontenttype>`));
       return new Response(request.method === "HEAD" ? null : (await card(ctx, row)), { headers: { "Content-Type": "text/vcard; charset=utf-8", ETag: etag(row) } });
     }
-    // Read-only address book: changes are made in Flowplan.
+    // Read-only address book: changes are made in Unpause.
     if (["PUT", "DELETE", "PROPPATCH", "MOVE", "COPY"].includes(request.method)) return new Response("Nur lesen", { status: 403, headers: { DAV: DAV_HEADER } });
     return new Response(null, { status: 405, headers: { Allow: allow } });
   } catch (e) {

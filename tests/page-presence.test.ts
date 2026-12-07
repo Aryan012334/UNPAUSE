@@ -4,7 +4,7 @@ import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { Identity, Page } from "../lib/types";
-process.env.FLOWPLAN_DATA_DIR = mkdtempSync(join(tmpdir(), "flowplan-page-presence-"));
+process.env.UNPAUSE_DATA_DIR = mkdtempSync(join(tmpdir(), "unpause-page-presence-"));
 const { id, run, one, writeGeneration, transaction } = await import("../lib/db");
 const { purgePages } = await import("../lib/workspace-lifecycle");
 const { createWorkspace } = await import("../lib/seed");
@@ -64,8 +64,8 @@ test("the window and a deleted page", async () => {
 
 test("cluster mode: the table as well, at most every 15 s", async () => {
   const pageId = await newPage("Cluster");
-  const saved = process.env.FLOWPLAN_CLUSTER;
-  process.env.FLOWPLAN_CLUSTER = "1";
+  const saved = process.env.UNPAUSE_CLUSTER;
+  process.env.UNPAUSE_CLUSTER = "1";
   try {
     const now = Date.now();
     await notePresence(pageId, member.id, now - 20_000);
@@ -79,8 +79,8 @@ test("cluster mode: the table as well, at most every 15 s", async () => {
     const ids = (await pagePresence(pageId, now)).map((p) => p.id).sort();
     assert.deepEqual(ids, [owner.id, member.id].sort());
   } finally {
-    if (saved === undefined) delete process.env.FLOWPLAN_CLUSTER;
-    else process.env.FLOWPLAN_CLUSTER = saved;
+    if (saved === undefined) delete process.env.UNPAUSE_CLUSTER;
+    else process.env.UNPAUSE_CLUSTER = saved;
   }
 });
 

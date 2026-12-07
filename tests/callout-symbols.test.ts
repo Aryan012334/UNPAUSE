@@ -4,8 +4,8 @@ import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import * as Y from "yjs";
-process.env.FLOWPLAN_DATA_DIR = mkdtempSync(join(tmpdir(), "flowplan-callout-symbols-"));
-process.env.APP_URL = "https://flowplan.example.test";
+process.env.UNPAUSE_DATA_DIR = mkdtempSync(join(tmpdir(), "unpause-callout-symbols-"));
+process.env.APP_URL = "https://unpause.example.test";
 const { calloutIcon, calloutColor, calloutFill, CALLOUT_COLOR_NAMES } = await import("../lib/callout-types");
 const { cleanHtml, htmlState, stateHtml } = await import("../lib/document-server");
 const { htmlToMarkdown } = await import("../lib/markdown");
@@ -57,7 +57,7 @@ test("symbol and colour survive the document store and the cleaning", () => {
 
 test("symbol and colour round-trip through Markdown and stay GitHub alerts", () => {
   const markdown = htmlToMarkdown('<aside data-callout="warning" data-callout-icon="🔥" data-callout-color="orange"><p>Hot <strong>stuff</strong></p><p>More</p></aside>', context);
-  assert.equal(markdown.trim(), "> [!WARNING]\n> \n> 🔥 Hot **stuff**\n> \n> More\n> \n> <!-- flowplan:callout color=orange -->");
+  assert.equal(markdown.trim(), "> [!WARNING]\n> \n> 🔥 Hot **stuff**\n> \n> More\n> \n> <!-- unpause:callout color=orange -->");
   const back = markdownToHtml(markdown);
   assert.match(back, /<aside data-callout="warning" data-callout-icon="🔥" data-callout-color="orange"><p>Hot <strong>stuff<\/strong><\/p>\s*<p>More<\/p><\/aside>/);
   // A callout starting with a list: the symbol stands on its own line.
@@ -74,9 +74,9 @@ test("symbol and colour round-trip through Markdown and stay GitHub alerts", () 
   assert.match(markdownToHtml("> [!TIP]\n> Use it 💡"), /<aside data-callout="tip"><p>Use it 💡<\/p>/);
   assert.match(markdownToHtml("> [!NOTE]\n> — dash"), /<aside data-callout="note"><p>— dash<\/p>/);
   // A wrong colour comment is no colour; outside callouts it disappears.
-  assert.doesNotMatch(markdownToHtml("> [!NOTE]\n> x\n>\n> <!-- flowplan:callout color=hotpink -->"), /data-callout-color/);
-  assert.doesNotMatch(markdownToHtml("text\n\n<!-- flowplan:callout color=red -->"), /flowplan|callout/);
-  assert.doesNotMatch(markdownToRawHtml("text\n\n<!-- flowplan:callout color=red -->"), /&lt;|data-callout/);
+  assert.doesNotMatch(markdownToHtml("> [!NOTE]\n> x\n>\n> <!-- unpause:callout color=hotpink -->"), /data-callout-color/);
+  assert.doesNotMatch(markdownToHtml("text\n\n<!-- unpause:callout color=red -->"), /unpause|callout/);
+  assert.doesNotMatch(markdownToRawHtml("text\n\n<!-- unpause:callout color=red -->"), /&lt;|data-callout/);
 });
 
 test("Notion's Markdown callouts keep their emoji", () => {

@@ -185,7 +185,7 @@ function once(url: URL, maxBytes: number, timeout: number, accept: string, allow
         method,
         timeout,
         headers: {
-          "user-agent": "Flowplan-LinkPreview/1.0",
+          "user-agent": "Unpause-LinkPreview/1.0",
           accept,
           ...extra.headers,
           ...(extra.body !== undefined ? { "content-length": String(Buffer.byteLength(extra.body)) } : {}),

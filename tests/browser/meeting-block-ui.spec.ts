@@ -34,7 +34,7 @@ async function openMeeting(page: Page, options: Options = {}) {
         events: [
           { title: "Wochentermin Produkt", start: `${date}T09:00:00`, end: `${date}T10:00:00`, timed: true, source: "Team-Kalender", pageId: "p1", rowId: "r1", calendar: true },
           { title: "Kundentermin", start: `${date}T14:30:00`, end: `${date}T15:00:00`, timed: true, source: "Kalender", uid: "u1", calendar: true },
-          { title: `${date} 08:23 — OK (Flowplan)`, start: `${date}T08:23:00`, end: `${date}T08:23:00`, timed: true, source: "Sync-Log", pageId: "p2", rowId: "r2", calendar: false },
+          { title: `${date} 08:23 — OK (Unpause)`, start: `${date}T08:23:00`, end: `${date}T08:23:00`, timed: true, source: "Sync-Log", pageId: "p2", rowId: "r2", calendar: false },
         ],
       },
     }),
@@ -48,7 +48,7 @@ async function openMeeting(page: Page, options: Options = {}) {
     })
   ).json();
   await page.goto(`/#page=${id}`);
-  const welcome = page.getByRole("dialog", { name: "Willkommen bei Flowplan" });
+  const welcome = page.getByRole("dialog", { name: "Willkommen bei Unpause" });
   await welcome.waitFor({ timeout: 3000 }).then(() => page.keyboard.press("Escape"), () => {});
   const editor = page.getByLabel("Dokumentinhalt", { exact: true });
   await editor.click();
@@ -195,14 +195,14 @@ test("the event picker lists calendar appointments, other dated rows only on req
   const picker = page.getByRole("dialog", { name: "Termin wählen" });
   await expect(picker.getByRole("option", { name: /Wochentermin Produkt/ })).toBeVisible();
   await expect(picker.getByRole("option", { name: /Kundentermin/ })).toBeVisible();
-  await expect(picker.getByText("OK (Flowplan)")).toHaveCount(0);
+  await expect(picker.getByText("OK (Unpause)")).toHaveCount(0);
   await expect(picker.getByRole("option").first()).toBeFocused();
   // Time on the left, grouped by calendar.
   await expect(picker.getByRole("listbox", { name: "Team-Kalender" }).getByRole("option")).toHaveText(/^09:00\s*Wochentermin Produkt$/);
   const more = picker.getByRole("button", { name: "Weitere Einträge dieses Tages (1)" });
   await expect(more).toHaveAttribute("aria-expanded", "false");
   await more.click();
-  await expect(picker.getByRole("option", { name: /OK \(Flowplan\)/ })).toBeVisible();
+  await expect(picker.getByRole("option", { name: /OK \(Unpause\)/ })).toBeVisible();
   await picker.getByRole("option", { name: /Wochentermin Produkt/ }).click();
   await expect(picker).toHaveCount(0);
   await expect(block.getByLabel("Titel der Besprechung")).toHaveValue("Wochentermin Produkt");

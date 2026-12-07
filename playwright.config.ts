@@ -26,7 +26,7 @@ const servers = testServers();
 const own = servers[Number(process.env.TEST_PARALLEL_INDEX)];
 if (own) {
   process.env.TEST_BASE_URL = own.origin;
-  process.env.FLOWPLAN_DATA_DIR = own.dataDir;
+  process.env.UNPAUSE_DATA_DIR = own.dataDir;
 }
 
 const baseURL = process.env.TEST_BASE_URL || "http://127.0.0.1:3000";
@@ -44,7 +44,7 @@ export default defineConfig({
   webServer: servers.map((server) => ({
     command: "node scripts/e2e-server.mjs",
     url: `${server.origin}/api/health`,
-    env: { PORT: new URL(server.origin).port, FLOWPLAN_DATA_DIR: server.dataDir, APP_URL: server.origin },
+    env: { PORT: new URL(server.origin).port, UNPAUSE_DATA_DIR: server.dataDir, APP_URL: server.origin },
     reuseExistingServer: false,
     timeout: 60_000,
     gracefulShutdown: { signal: "SIGTERM" as const, timeout: 5000 },
@@ -60,7 +60,7 @@ export default defineConfig({
     // arbeiten?" (#295, components/offline-offer.tsx) over the page. The
     // specs start with it answered; onboarding-migration.spec.ts goes
     // through the question itself.
-    storageState: { cookies: [], origins: [{ origin: new URL(baseURL).origin, localStorage: [{ name: "flowplan-offline-offer", value: "never" }] }] },
+    storageState: { cookies: [], origins: [{ origin: new URL(baseURL).origin, localStorage: [{ name: "unpause-offline-offer", value: "never" }] }] },
     headless: true,
     // The tests read German texts; English is tested explicitly. API
     // requests (request fixture, page.request) do not take the locale, so

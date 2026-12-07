@@ -7,7 +7,7 @@
 // state is { name: <the view>, props: <the view's props as a JSON string> }
 // (expo-widgets ios/Widgets/WidgetLiveActivity.swift). A push replaces the
 // whole state, so it carries every prop the view reads, exactly as the app
-// sets them itself (flowplan-app src/activities.ts → focusActivity,
+// sets them itself (unpause-app src/activities.ts → focusActivity,
 // src/summary.ts → timerProps): the texts in the app's language and time
 // zone come from the app (liveActivityLabels, lib/mobile-devices.ts).
 //
@@ -17,8 +17,8 @@
 // "Time tracking"), the link opens the app's start page. Only with
 // MOBILE_PUSH_CONTENT=on does it carry the task's title, database and link.
 //
-//   FlowplanFocus  { phase, label, title, endsAt, startedAt, untilLabel, stopLabel, url }   (ms)
-//   FlowplanTimer  { title, database, start, label, url }                                   (ms)
+//   UnpauseFocus  { phase, label, title, endsAt, startedAt, untilLabel, stopLabel, url }   (ms)
+//   UnpauseTimer  { title, database, start, label, url }                                   (ms)
 //
 // Without the app's labels (older app versions) only the end of an activity
 // is pushed – it disappears at once, so its texts do not matter.
@@ -36,9 +36,9 @@ const seconds = (ms: number) => Math.floor(ms / 1000);
 const MAX_STATE_BYTES = 1900;
 
 // The views of the app (createLiveActivity names in src/widgets/ios.tsx).
-export const LIVE_ACTIVITY_VIEWS = { focus: "FlowplanFocus", timer: "FlowplanTimer" } as const;
+export const LIVE_ACTIVITY_VIEWS = { focus: "UnpauseFocus", timer: "UnpauseTimer" } as const;
 // The app's links (src/navigation.ts → appLink).
-export const appLink = (path: string) => `flowplan://open?path=${encodeURIComponent(path)}`;
+export const appLink = (path: string) => `unpause://open?path=${encodeURIComponent(path)}`;
 const appPath = (url: unknown) => (typeof url === "string" && url.startsWith("/") && !url.startsWith("//") && !/[\\\s]/.test(url) ? url : "/");
 
 export type FocusViewProps = { phase: "focus" | "break"; label: string; title: string; endsAt: number; startedAt: number; untilLabel: string; stopLabel: string; url: string };
@@ -49,7 +49,7 @@ const clock = (ms: number, labels: LiveLabels) =>
   new Intl.DateTimeFormat(labels.locale, { hour: "2-digit", minute: "2-digit", timeZone: labels.timeZone }).format(new Date(ms));
 
 // Texts for an end without the app's labels (shown for no time at all).
-const NO_LABELS: LiveLabels = { locale: "en", timeZone: "UTC", focus: { focus: "Flowplan", break: "Flowplan", until: "{time}", stop: "End" }, timer: { label: "Flowplan" } };
+const NO_LABELS: LiveLabels = { locale: "en", timeZone: "UTC", focus: { focus: "Unpause", break: "Unpause", until: "{time}", stop: "End" }, timer: { label: "Unpause" } };
 
 export function parseLiveLabels(raw: string | null | undefined): LiveLabels | null {
   if (!raw) return null;

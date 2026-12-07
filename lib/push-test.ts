@@ -72,7 +72,7 @@ export type PushTestTarget = {
   detail: string | null;
   // The app went through Expo because the relay is off or refused it.
   note: "relay-off" | "relay-registration" | null;
-  // A Focus with a Flowplan filter is on for this device.
+  // A Focus with a Unpause filter is on for this device.
   focus: boolean;
 };
 export type PushTestReport = {

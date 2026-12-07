@@ -1,19 +1,19 @@
 "use client";
-// Push on this device: Web Push in the browser, the Flowplan app's own push
-// (flowplan-app) or the desktop app's system notifications (Electron has no
+// Push on this device: Web Push in the browser, the Unpause app's own push
+// (unpause-app) or the desktop app's system notifications (Electron has no
 // Web Push). In the settings (`group`) a card of setting rows; in the
 // introduction (components/onboarding.tsx) the plain section.
 import { useT } from "./i18n";
 import { useEffect, useState } from "react";
 import { api } from "./ui";
-import { desktopApp, inDesktopApp, nativeApp, useInFlowplanApp } from "@/lib/native-app";
+import { desktopApp, inDesktopApp, nativeApp, useInUnpauseApp } from "@/lib/native-app";
 import { SettingGroup, SettingRow, StatusBadge } from "./settings-ui";
 import PushTest, { type ThisBrowser } from "./push-test";
 export default function PushSettings({ group = false }: { group?: boolean }) {
   const t = useT();
   // Inside the apps Safari's way to the Home Screen does not apply.
-  const inApp = useInFlowplanApp();
-  // In the Flowplan app the app delivers push itself (flowplan-app).
+  const inApp = useInUnpauseApp();
+  // In the Unpause app the app delivers push itself (unpause-app).
   const [app, setApp] = useState<Awaited<ReturnType<typeof nativeApp>>>(undefined);
   // In the desktop app the app shows system notifications itself: Electron
   // has no Web Push. "old" is a desktop app from before it could.
@@ -156,8 +156,8 @@ export default function PushSettings({ group = false }: { group?: boolean }) {
           ? "denied"
           : "off";
   const iosHint = t(
-    "Auf iPhone und iPad: Flowplan in Safari über das Teilen-Menü zum Home-Bildschirm hinzufügen, von dort öffnen und Benachrichtigungen aktivieren. Benötigt iOS/iPadOS 16.4 oder neuer und HTTPS.",
-    "On iPhone and iPad: add Flowplan to the Home Screen in Safari via the share menu, open it from there and enable notifications. Requires iOS/iPadOS 16.4 or newer and HTTPS.",
+    "Auf iPhone und iPad: Unpause in Safari über das Teilen-Menü zum Home-Bildschirm hinzufügen, von dort öffnen und Benachrichtigungen aktivieren. Benötigt iOS/iPadOS 16.4 oder neuer und HTTPS.",
+    "On iPhone and iPad: add Unpause to the Home Screen in Safari via the share menu, open it from there and enable notifications. Requires iOS/iPadOS 16.4 or newer and HTTPS.",
   );
   // The introduction: the button of this device (the app's settings, or
   // switching Web Push) and the test in one row (.push-actions).
@@ -182,11 +182,11 @@ export default function PushSettings({ group = false }: { group?: boolean }) {
         description={
           desktop
             ? t("Benachrichtigungen übernimmt die Desktop-App: Sie fragt, solange sie läuft, nach neuen Benachrichtigungen und zeigt sie als Mitteilungen des Systems mit der Zahl am App-Symbol. „Nicht stören“ und „Alle Profile“ findest du im Menü der App.", "Notifications are handled by the desktop app: while it runs, it asks for new notifications and shows them as system notifications with the count on the app icon. Find “Do Not Disturb” and “All Profiles” in the app's menu.")
-            : t("Erhalte Hinweise zu neuen Kommentaren und Erwähnungen, auch wenn Flowplan geschlossen ist. Auf dem Sperrbildschirm erscheint ein allgemeiner Hinweis ohne Dokumentinhalt.", "Get notified about new comments and mentions even when Flowplan is closed. The lock screen shows a general notice without document content.")
+            : t("Erhalte Hinweise zu neuen Kommentaren und Erwähnungen, auch wenn Unpause geschlossen ist. Auf dem Sperrbildschirm erscheint ein allgemeiner Hinweis ohne Dokumentinhalt.", "Get notified about new comments and mentions even when Unpause is closed. The lock screen shows a general notice without document content.")
         }
       >
         {desktop === "old" ? (
-          <SettingRow label={t("Desktop-App", "Desktop app")} description={t("Aktualisiere die Flowplan-Desktop-App, damit sie Benachrichtigungen anzeigt.", "Update the Flowplan desktop app so it shows notifications.")}>
+          <SettingRow label={t("Desktop-App", "Desktop app")} description={t("Aktualisiere die Unpause-Desktop-App, damit sie Benachrichtigungen anzeigt.", "Update the Unpause desktop app so it shows notifications.")}>
             <StatusBadge tone="warn">{t("Veraltet", "Outdated")}</StatusBadge>
           </SettingRow>
         ) : desktop?.notifications ? (
@@ -214,8 +214,8 @@ export default function PushSettings({ group = false }: { group?: boolean }) {
           </SettingRow>
         ) : app ? (
           <SettingRow
-            label={t("Flowplan-App", "Flowplan app")}
-            description={subscribed ? t("Die Flowplan-App erhält Benachrichtigungen", "The Flowplan app receives notifications") : t("Die Flowplan-App erhält keine Benachrichtigungen", "The Flowplan app does not receive notifications")}
+            label={t("Unpause-App", "Unpause app")}
+            description={subscribed ? t("Die Unpause-App erhält Benachrichtigungen", "The Unpause app receives notifications") : t("Die Unpause-App erhält keine Benachrichtigungen", "The Unpause app does not receive notifications")}
           >
             <StatusBadge tone={subscribed ? "ok" : "off"}>{subscribed ? t("An", "On") : t("Aus", "Off")}</StatusBadge>
             {app.openSettings && (
@@ -271,25 +271,25 @@ export default function PushSettings({ group = false }: { group?: boolean }) {
       <h2>{t("Push-Benachrichtigungen", "Push notifications")}</h2>
       {!desktop && (
       <p>
-        {t("Erhalte Hinweise zu neuen Kommentaren und Erwähnungen, auch wenn Flowplan geschlossen ist. Auf dem Sperrbildschirm erscheint ein allgemeiner Hinweis ohne Dokumentinhalt.", "Get notified about new comments and mentions even when Flowplan is closed. The lock screen shows a general notice without document content.")}
+        {t("Erhalte Hinweise zu neuen Kommentaren und Erwähnungen, auch wenn Unpause geschlossen ist. Auf dem Sperrbildschirm erscheint ein allgemeiner Hinweis ohne Dokumentinhalt.", "Get notified about new comments and mentions even when Unpause is closed. The lock screen shows a general notice without document content.")}
       </p>
       )}
       {/* The iOS steps matter on iOS; elsewhere they stay behind a disclosure. */}
       {desktop || app || inApp ? null : ios ? (
         <p className="muted">
-          {t("Auf iPhone und iPad: Flowplan in Safari über das Teilen-Menü zum Home-Bildschirm hinzufügen, von dort öffnen und Benachrichtigungen aktivieren. Benötigt iOS/iPadOS 16.4 oder neuer und HTTPS.", "On iPhone and iPad: add Flowplan to the Home Screen in Safari via the share menu, open it from there and enable notifications. Requires iOS/iPadOS 16.4 or newer and HTTPS.")}
+          {t("Auf iPhone und iPad: Unpause in Safari über das Teilen-Menü zum Home-Bildschirm hinzufügen, von dort öffnen und Benachrichtigungen aktivieren. Benötigt iOS/iPadOS 16.4 oder neuer und HTTPS.", "On iPhone and iPad: add Unpause to the Home Screen in Safari via the share menu, open it from there and enable notifications. Requires iOS/iPadOS 16.4 or newer and HTTPS.")}
         </p>
       ) : (
         <details className="push-ios-hint">
           <summary>{t("Hinweis für iPhone und iPad", "Note for iPhone and iPad")}</summary>
           <p className="muted">
-            {t("Auf iPhone und iPad: Flowplan in Safari über das Teilen-Menü zum Home-Bildschirm hinzufügen, von dort öffnen und Benachrichtigungen aktivieren. Benötigt iOS/iPadOS 16.4 oder neuer und HTTPS.", "On iPhone and iPad: add Flowplan to the Home Screen in Safari via the share menu, open it from there and enable notifications. Requires iOS/iPadOS 16.4 or newer and HTTPS.")}
+            {t("Auf iPhone und iPad: Unpause in Safari über das Teilen-Menü zum Home-Bildschirm hinzufügen, von dort öffnen und Benachrichtigungen aktivieren. Benötigt iOS/iPadOS 16.4 oder neuer und HTTPS.", "On iPhone and iPad: add Unpause to the Home Screen in Safari via the share menu, open it from there and enable notifications. Requires iOS/iPadOS 16.4 or newer and HTTPS.")}
           </p>
         </details>
       )}
       {desktop === "old" ? (
         <p role="status">
-          {t("Aktualisiere die Flowplan-Desktop-App, damit sie Benachrichtigungen anzeigt.", "Update the Flowplan desktop app so it shows notifications.")}
+          {t("Aktualisiere die Unpause-Desktop-App, damit sie Benachrichtigungen anzeigt.", "Update the Unpause desktop app so it shows notifications.")}
         </p>
       ) : desktop?.notifications ? (
         <>
@@ -329,15 +329,15 @@ export default function PushSettings({ group = false }: { group?: boolean }) {
             {t("Status:", "Status:")}{" "}
             <strong>
               {subscribed
-                ? t("Die Flowplan-App erhält Benachrichtigungen", "The Flowplan app receives notifications")
-                : t("Die Flowplan-App erhält keine Benachrichtigungen", "The Flowplan app does not receive notifications")}
+                ? t("Die Unpause-App erhält Benachrichtigungen", "The Unpause app receives notifications")
+                : t("Die Unpause-App erhält keine Benachrichtigungen", "The Unpause app does not receive notifications")}
             </strong>
           </p>
           {!testShown && primary}
         </>
       ) : installRequired ? (
         <p role="status">
-          {t("Öffne Flowplan zuerst über das Symbol auf deinem Home-Bildschirm.", "Open Flowplan from the icon on your Home Screen first.")}
+          {t("Öffne Unpause zuerst über das Symbol auf deinem Home-Bildschirm.", "Open Unpause from the icon on your Home Screen first.")}
         </p>
       ) : !supported ? (
         <p role="status">

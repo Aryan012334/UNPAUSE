@@ -247,7 +247,7 @@ export function CoverPicker({
             />
           ))}
         </div>
-        {/* The file field as one of Flowplan's buttons: the input stays
+        {/* The file field as one of Unpause's buttons: the input stays
             focusable but hidden, its label is the button. */}
         <div className="file-pick">
           <input

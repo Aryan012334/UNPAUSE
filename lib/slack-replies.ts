@@ -1,4 +1,4 @@
-// Thread replies from Slack back into Flowplan: a Slack webhook with a bot
+// Thread replies from Slack back into Unpause: a Slack webhook with a bot
 // token remembers the ts of every message it posts (webhook_messages); with
 // the app's signing secret, Slack's Event Subscriptions send replies in
 // those threads to /api/webhooks/slack/<id>, and each one becomes a comment

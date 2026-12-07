@@ -5,8 +5,8 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { Identity } from "../lib/types";
 
-process.env.FLOWPLAN_DATA_DIR = mkdtempSync(join(tmpdir(), "flowplan-caldav-profile-"));
-process.env.APP_URL = "https://flowplan.test";
+process.env.UNPAUSE_DATA_DIR = mkdtempSync(join(tmpdir(), "unpause-caldav-profile-"));
+process.env.APP_URL = "https://unpause.test";
 const { id, run, one } = await import("../lib/db");
 const { command, database, bootstrap } = await import("../lib/api");
 const { createWorkspace } = await import("../lib/seed");
@@ -57,7 +57,7 @@ test("a link downloads the profile once; its accounts sign in to CalDAV", async 
   await assert.rejects(async () => await createProfileLink(outsider, { calendars: [{ pageId, viewId: "cal" }] }));
   await assert.rejects(async () => await createProfileLink(owner, { calendars: [] }));
   const link = await createProfileLink(owner, { calendars: [{ pageId, viewId: "cal" }] });
-  assert.match(link.url, /^https:\/\/flowplan\.test\/api\/calendar-profile\?token=[A-Za-z0-9_-]{32}$/);
+  assert.match(link.url, /^https:\/\/unpause\.test\/api\/calendar-profile\?token=[A-Za-z0-9_-]{32}$/);
   // Nothing is made before the download, and only the token's hash is kept.
   assert.equal(Number((await one<{ n: number }>("SELECT COUNT(*) n FROM caldav_accesses WHERE user_id=?", owner.id))!.n), 1);
   assert.equal(await one("SELECT 1 FROM caldav_profile_links WHERE token_hash=?", tokenOf(link.url)), undefined);
@@ -66,8 +66,8 @@ test("a link downloads the profile once; its accounts sign in to CalDAV", async 
   assert.ok(profile.startsWith('<?xml version="1.0" encoding="UTF-8"?>'));
   assert.match(profile, /<key>PayloadType<\/key><string>com\.apple\.caldav\.account<\/string>/);
   assert.match(profile, /<key>PayloadType<\/key><string>Configuration<\/string>/);
-  assert.deepEqual(plist(profile, "CalDAVHostName"), ["flowplan.test"]);
-  assert.deepEqual(plist(profile, "CalDAVPrincipalURL"), ["https://flowplan.test/api/caldav/principal/"]);
+  assert.deepEqual(plist(profile, "CalDAVHostName"), ["unpause.test"]);
+  assert.deepEqual(plist(profile, "CalDAVPrincipalURL"), ["https://unpause.test/api/caldav/principal/"]);
   assert.match(profile, /<key>CalDAVUseSSL<\/key><true\/>/);
   assert.match(profile, /<key>CalDAVPort<\/key><integer>443<\/integer>/);
   // Titles are escaped.
@@ -78,7 +78,7 @@ test("a link downloads the profile once; its accounts sign in to CalDAV", async 
   const [password] = plist(profile, "CalDAVPassword");
   const propfind = (name: string, secret: string) =>
     handleCalDav(
-      new Request("https://flowplan.test/api/caldav/calendars/", {
+      new Request("https://unpause.test/api/caldav/calendars/", {
         method: "PROPFIND",
         headers: { authorization: `Basic ${Buffer.from(`${name}:${secret}`).toString("base64")}`, depth: "1" },
       }),

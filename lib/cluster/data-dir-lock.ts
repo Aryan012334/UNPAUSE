@@ -1,8 +1,8 @@
 // SQLite: one container per data folder. docker/entrypoint.sh holds an
-// exclusive flock on <data>/.flowplan.lock for the container's life. A
+// exclusive flock on <data>/.unpause.lock for the container's life. A
 // second container on the same folder (a rollout with overlap, two services
 // on one volume) serves anyway but starts no Litestream until the lock is
-// free; while it waits it writes <data>/.flowplan-waiting (since, host,
+// free; while it waits it writes <data>/.unpause-waiting (since, host,
 // litestream) and rewrites it every 30 s. Administration → Überwachung
 // shows that file as a warning on both containers (lib/cluster/system.ts),
 // like the PostgreSQL conflict (lib/cluster/single-instance.ts). A file not
@@ -24,7 +24,7 @@ export type WaitingContainer = {
   self: boolean;
 };
 
-const markerPath = () => resolve(/* turbopackIgnore: true */ process.env.FLOWPLAN_DATA_DIR || "./data", ".flowplan-waiting");
+const markerPath = () => resolve(/* turbopackIgnore: true */ process.env.UNPAUSE_DATA_DIR || "./data", ".unpause-waiting");
 
 export function waitingContainer(now = Date.now()): WaitingContainer | null {
   if (postgresUrl()) return null;

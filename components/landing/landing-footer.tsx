@@ -23,21 +23,12 @@ export function LandingFooter() {
                   Source code
                 </a>
               </li>
-              <li>
-                <a href="https://www.gnu.org/licenses/agpl-3.0.html" style={linkStyle} target="_blank" rel="noopener noreferrer">
-                  AGPL-3.0 Licence
-                </a>
-              </li>
             </ul>
           </nav>
         </div>
         <div style={bottomRow}>
           <p style={provenance}>
-            UNPAUSE is a modified version of the{" "}
-            <a href="https://github.com/yannicschuller/flowplan" style={inlineLinkStyle} target="_blank" rel="noopener noreferrer">
-              Flowplan
-            </a>{" "}
-            open-source workspace (AGPL-3.0, © Yannic Schuller). The source code for
+            UNPAUSE is an open-source project (© UNPAUSE maintainers). The source code for
             this instance is available at the{" "}
             <a href="https://github.com/Aryan012334/UNPAUSE" style={inlineLinkStyle} target="_blank" rel="noopener noreferrer">
               UNPAUSE repository

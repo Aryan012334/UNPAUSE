@@ -11,7 +11,7 @@ const fakeStorage = {
   setItem: (key: string, value: string) => void store.set(key, String(value)),
   removeItem: (key: string) => void store.delete(key),
 };
-const fakeWindow = new EventTarget() as EventTarget & { FlowplanApp?: unknown };
+const fakeWindow = new EventTarget() as EventTarget & { UnpauseApp?: unknown };
 Object.assign(globalThis, { localStorage: fakeStorage, window: fakeWindow });
 const {
   BACK_EDGE,
@@ -28,7 +28,7 @@ const {
 } = await import("../lib/edge-swipe");
 const { edgeSwipeChoosable, edgeSwipePref, onEdgeSwipePref, reportEdgeSwipe, setEdgeSwipePref } = await import("../lib/edge-swipe-pref");
 const { SIDEBAR_WIDTH_KEY } = await import("../lib/layout-cookie");
-const KEY = "flowplan.edge-swipe";
+const KEY = "unpause.edge-swipe";
 
 type Env = Parameters<typeof backOwnsEdge>[0];
 const env = (extra: Partial<Env> = {}): Env => ({
@@ -99,32 +99,32 @@ test("the choice is offered and reported only to an app (iOS, Android) that take
   assert.equal(edgeSwipeChoosable(), false);
   const sent: unknown[] = [];
   // Android from 1.0.14: the app keeps a strip of the left edge from the system's back gesture.
-  fakeWindow.FlowplanApp = { platform: "android", version: "1.1.0", edgeSwipe: (mode: unknown, options: unknown) => sent.push([mode, options]) };
+  fakeWindow.UnpauseApp = { platform: "android", version: "1.1.0", edgeSwipe: (mode: unknown, options: unknown) => sent.push([mode, options]) };
   assert.equal(edgeSwipeChoosable(), true);
   reportEdgeSwipe();
   // { android: true }: the app only acts on a report that says this
   // instance offers the choice on Android (an older one reports without it).
   assert.deepEqual(sent.splice(0), [["drawer", { android: true }]]);
   // An older Android app: not offered.
-  fakeWindow.FlowplanApp = { platform: "android", version: "1.0.13" };
+  fakeWindow.UnpauseApp = { platform: "android", version: "1.0.13" };
   assert.equal(edgeSwipeChoosable(), false);
-  fakeWindow.FlowplanApp = { platform: "desktop", version: "1.1.0", edgeSwipe: (mode: unknown) => sent.push(mode) };
+  fakeWindow.UnpauseApp = { platform: "desktop", version: "1.1.0", edgeSwipe: (mode: unknown) => sent.push(mode) };
   assert.equal(edgeSwipeChoosable(), false);
-  fakeWindow.FlowplanApp = { platform: "ios", version: "1.0.12" };
+  fakeWindow.UnpauseApp = { platform: "ios", version: "1.0.12" };
   assert.equal(edgeSwipeChoosable(), false);
   // An older app: nothing to call, nothing breaks.
   reportEdgeSwipe();
-  fakeWindow.FlowplanApp = { platform: "ios", version: "1.1.0", edgeSwipe: (mode: unknown) => sent.push(mode) };
+  fakeWindow.UnpauseApp = { platform: "ios", version: "1.1.0", edgeSwipe: (mode: unknown) => sent.push(mode) };
   assert.equal(edgeSwipeChoosable(), true);
   reportEdgeSwipe();
   setEdgeSwipePref("back");
   reportEdgeSwipe();
   assert.deepEqual(sent, ["drawer", "back"]);
   // An app whose call throws does not break the page.
-  fakeWindow.FlowplanApp = { platform: "ios", version: "1.1.0", edgeSwipe: () => { throw new Error("x"); } };
+  fakeWindow.UnpauseApp = { platform: "ios", version: "1.1.0", edgeSwipe: () => { throw new Error("x"); } };
   reportEdgeSwipe();
   setEdgeSwipePref("drawer");
-  delete fakeWindow.FlowplanApp;
+  delete fakeWindow.UnpauseApp;
 });
 
 test("the overlay's width is kept per device, apart from the docked width", () => {

@@ -10,14 +10,14 @@ import { join } from "node:path";
 // carried (X-Request-Id and the JSON body). Screenshots light and dark.
 async function signInAdmin(page: Page) {
   const origin = process.env.TEST_BASE_URL || "http://127.0.0.1:3000";
-  const db = new DatabaseSync(join(process.env.FLOWPLAN_DATA_DIR!, "flowplan.sqlite"));
+  const db = new DatabaseSync(join(process.env.UNPAUSE_DATA_DIR!, "unpause.sqlite"));
   db.exec("PRAGMA busy_timeout=5000;");
   const uid = randomUUID(),
     token = randomBytes(32).toString("hex");
   db.prepare("INSERT INTO users(id,subject,name,email,onboarded_at) VALUES(?,?,?,?,?)").run(uid, `errors-admin:${uid}`, "Errors Admin", `${uid}@example.test`, Date.now());
-  db.prepare("INSERT INTO sessions(token,user_id,groups_json,expires) VALUES(?,?,?,?)").run(createHash("sha256").update(token).digest("hex"), uid, JSON.stringify(["flowplan-admins"]), Date.now() + 600000);
+  db.prepare("INSERT INTO sessions(token,user_id,groups_json,expires) VALUES(?,?,?,?)").run(createHash("sha256").update(token).digest("hex"), uid, JSON.stringify(["unpause-admins"]), Date.now() + 600000);
   db.close();
-  await page.context().addCookies([{ name: "flowplan_session", value: token, url: origin, httpOnly: true, sameSite: "Lax" }]);
+  await page.context().addCookies([{ name: "unpause_session", value: token, url: origin, httpOnly: true, sameSite: "Lax" }]);
   return origin;
 }
 
@@ -56,14 +56,14 @@ test("a 5xx shows up in the error details with its stack frames and request id",
   // The GitHub issue: a preview of exactly the public report – the
   // signature, never the request ids – and a link that opens it on GitHub.
   await expect(group).toContainText(/fp-err-v1-[0-9a-f]{16}/);
-  await expect(group.getByRole("link", { name: "Schon gemeldet?" })).toHaveAttribute("href", /^https:\/\/github\.com\/yannicschuller\/flowplan\/issues\?q=%22fp-err-v1-[0-9a-f]{16}%22$/);
+  await expect(group.getByRole("link", { name: "Schon gemeldet?" })).toHaveAttribute("href", /^https:\/\/github\.com\/aryan012334\/unpause\/issues\?q=%22fp-err-v1-[0-9a-f]{16}%22$/);
   await group.getByRole("button", { name: "GitHub-Issue öffnen" }).click();
   const preview = page.getByRole("dialog", { name: "GitHub-Issue: Vorschau" });
   await expect(preview).toContainText(/Error signature: fp-err-v1-[0-9a-f]{16}/);
   await expect(preview).not.toContainText(id);
   await expect(preview).not.toContainText(uncaughtId);
   const href = (await preview.getByRole("link", { name: "Auf GitHub öffnen" }).getAttribute("href")) || "";
-  expect(href).toMatch(/^https:\/\/github\.com\/yannicschuller\/flowplan\/issues\/new\?template=bug_report\.yml&title=/);
+  expect(href).toMatch(/^https:\/\/github\.com\/aryan012334\/unpause\/issues\/new\?template=bug_report\.yml&title=/);
   expect(href).not.toContain(id);
   expect(href.length).toBeLessThanOrEqual(6000);
   await page.keyboard.press("Escape");

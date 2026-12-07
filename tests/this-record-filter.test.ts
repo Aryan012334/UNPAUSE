@@ -17,7 +17,7 @@ import {
 } from "../lib/this-record";
 import { remapViewReferences } from "../lib/view-references";
 import type { Field, Identity, View } from "../lib/types";
-process.env.FLOWPLAN_DATA_DIR = mkdtempSync(join(tmpdir(), "flowplan-this-record-"));
+process.env.UNPAUSE_DATA_DIR = mkdtempSync(join(tmpdir(), "unpause-this-record-"));
 const { id, run, one } = await import("../lib/db");
 const { command, database, bootstrap } = await import("../lib/api");
 const { linkedDatabaseData } = await import("../lib/linked-databases");

@@ -134,7 +134,7 @@ test("clips wait under an id; links back to the PDF page", () => {
   assert.deepEqual(pdfPageLink(`/api/files/${fid}#pdf-page=12`), { src: `/api/files/${fid}`, page: 12 });
   assert.deepEqual(pdfPageLink(`/api/share/tok/files/${fid}#pdf-page=2`), { src: `/api/share/tok/files/${fid}`, page: 2 });
   assert.equal(pdfPageLink(`/api/files/${fid}#pdf-page=0`), null);
-  assert.equal(pdfPageLink(`/api/files/${fid}#page=2`), null, "#page= is an address of a Flowplan page");
+  assert.equal(pdfPageLink(`/api/files/${fid}#page=2`), null, "#page= is an address of a Unpause page");
   assert.equal(pdfPageLink(`https://example.test/a.pdf#pdf-page=2`), null);
   assert.equal(clipFileName("Vertrag.pdf", 3), "Vertrag – 3.png");
   assert.equal(clipFileName('a/b:c?.pdf', 1), "a b c – 1.png");

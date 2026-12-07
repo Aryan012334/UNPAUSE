@@ -74,13 +74,13 @@ test("clearAppCache drops the Ask-AI conversation, the history titles, the visit
     storage.setItem(`${ASK_STORAGE_PREFIX}ws-1`, JSON.stringify({ messages: [{ role: "user", text: "DUMMY-QUESTION" }] }));
     storage.setItem(HISTORY_TITLES_KEY, JSON.stringify({ a: { title: "DUMMY-TITLE" } }));
     storage.setItem(RECENT_PLACES_KEY, JSON.stringify(["settings/account"]));
-    storage.setItem("flowplan:swr:user-a:page:p1", "{}");
-    storage.setItem("flowplan-frame-tabs", "[]");
+    storage.setItem("unpause:swr:user-a:page:p1", "{}");
+    storage.setItem("unpause-frame-tabs", "[]");
     clearAppCache();
-    assert.deepEqual([...storage.map.keys()], ["flowplan-frame-tabs"]);
+    assert.deepEqual([...storage.map.keys()], ["unpause-frame-tabs"]);
     // The sign-in page clears the same keys (components/login.tsx).
     assert.match(source("components/login.tsx"), /isAccountTabKey\(key\)\) sessionStorage\.removeItem\(key\)/);
-    assert.ok(isAccountTabKey("flowplan-ask:x") && !isAccountTabKey("flowplan-offline-queue:user-a"));
+    assert.ok(isAccountTabKey("unpause-ask:x") && !isAccountTabKey("unpause-offline-queue:user-a"));
   } finally {
     delete (globalThis as { sessionStorage?: unknown }).sessionStorage;
   }

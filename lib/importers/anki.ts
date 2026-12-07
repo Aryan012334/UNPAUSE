@@ -1,11 +1,11 @@
-// The Anki import (docs/specs/flashcards.md §8.1): a package read by
+﻿// The Anki import (docs/specs/flashcards.md Â§8.1): a package read by
 // lib/importers/anki-read.ts becomes one flashcard database per top-level
-// deck, its sub-decks as the values of a select property "Deck" – or, on
+// deck, its sub-decks as the values of a select property "Deck" â€“ or, on
 // request (#341), every sub-deck a database of its own below the page of
 // the deck above it (a deck without notes of its own is a plain page).
-// - Note types → card types: Basic, Basic (and reversed card) → basic with
-//   the reverse card, Cloze → cloze (the syntax stays, in documents as the
-//   editor's cloze mark), "type in the answer" → typed; Image Occlusion →
+// - Note types â†’ card types: Basic, Basic (and reversed card) â†’ basic with
+//   the reverse card, Cloze â†’ cloze (the syntax stays, in documents as the
+//   editor's cloze mark), "type in the answer" â†’ typed; Image Occlusion â†’
 //   occlusion: the masks of its field "Occlusion" on the picture
 //   (lib/study-occlusion.ts), the header above, Back Extra after revealing
 //   (as basic on request: the picture on both sides, without masks). Own
@@ -15,12 +15,12 @@
 //   role in the preview (lib/anki-mapping.ts).
 // - Fields are foreign HTML: sanitised to basic formatting (no scripts,
 //   styles, classes or event attributes), Anki's media references become
-//   files of the import (images, `[sound:…]` as audio blocks), MathJax
-//   \(…\) / \[…\] formulas. A side without media, lists, tables or formulas
+//   files of the import (images, `[sound:â€¦]` as audio blocks), MathJax
+//   \(â€¦\) / \[â€¦\] formulas. A side without media, lists, tables or formulas
 //   stays a text property (inline Markdown); otherwise it goes into the
-//   record's document (front above the horizontal rule, back below) –
+//   record's document (front above the horizontal rule, back below) â€“
 //   decided per database and side.
-// - Tags → the multi-select "Tags", the note type's kind → "Kartentyp".
+// - Tags â†’ the multi-select "Tags", the note type's kind â†’ "Kartentyp".
 // - The learning state (opt-in, only for the person importing): Anki's
 //   review log replayed through FSRS (lib/study.ts importStudyHistory);
 //   suspended cards stay suspended, new ones as suspended new cards.
@@ -56,7 +56,7 @@ import { previewImport, requireSpace, writeImport, type ImportPreview, type Impo
 const SPECIAL = new Set(["FrontSide", "Tags", "Type", "Deck", "Subdeck", "Card", "CardFlag", "CardID"]);
 // The fields a template shows ({{Feld}}, {{text:Feld}}, {{hint:Feld}},
 // {{type:Feld}}, {{cloze:Text}}) with their filters; sections
-// ({{#Feld}} … {{/Feld}}) and comments are no output.
+// ({{#Feld}} â€¦ {{/Feld}}) and comments are no output.
 export function templateRefs(format: string): { name: string; filter: string }[] {
   const out: { name: string; filter: string }[] = [];
   for (const m of format.matchAll(/\{\{([^{}]{1,300})\}\}/g)) {
@@ -88,8 +88,8 @@ export function suggestNotetype(nt: AnkiNotetype): NotetypeMapping {
   const type: AnkiCardType = kind === "cloze" ? "cloze" : kind === "typed" ? "typed" : "basic";
   if (kind === "occlusion") {
     nt.fields.forEach((name, i) => {
-      if (/^(header|titel|überschrift|image|bild)$/i.test(name)) roles[i] = "front";
-      else if (/back extra|^extra$|rückseite/i.test(name)) roles[i] = "back";
+      if (/^(header|titel|Ã¼berschrift|image|bild)$/i.test(name)) roles[i] = "front";
+      else if (/back extra|^extra$|rÃ¼ckseite/i.test(name)) roles[i] = "back";
       else if (/comments?|remarks?|kommentar|anmerkung/i.test(name)) roles[i] = "extra";
     });
     return { type: "occlusion", reverse: false, roles: fallback(roles) };
@@ -171,7 +171,7 @@ export function sanitizeAnkiHtml(html: string) {
 }
 
 export type FieldContext = {
-  // Media of the package by name → the import's file key (null: missing).
+  // Media of the package by name â†’ the import's file key (null: missing).
   media: (name: string) => string | null;
   missing: (name: string) => void;
 };
@@ -227,8 +227,8 @@ export const ankiPlain = (html: string) => toPlain(ankiText(html)).replace(/\s+/
 
 type Mapped = NotetypeMapping & { kind: AnkiKind };
 const TYPE_OPTIONS = () => [
-  ct("Vorder-/Rückseite", "Front/back"),
-  ct("Lückentext", "Cloze"),
+  ct("Vorder-/RÃ¼ckseite", "Front/back"),
+  ct("LÃ¼ckentext", "Cloze"),
   ct("Antwort eintippen", "Type the answer"),
   ct("Multiple Choice", "Multiple choice"),
   ct("Bildverdeckung", "Image occlusion"),
@@ -302,7 +302,7 @@ export function planAnki(pkg: AnkiPackage, options: AnkiOptions, title: string, 
   let separate = options.subdecks === "databases" && [...paths.values()].some((p) => p.length > 1);
   if (separate && pathsWithNotes.size > ANKI_MAX_DATABASES) {
     separate = false;
-    warnings.push(`Mehr als ${ANKI_MAX_DATABASES} Stapel: Unterstapel kommen in die Eigenschaft „Deck“ statt in eigene Datenbanken.`);
+    warnings.push(`Mehr als ${ANKI_MAX_DATABASES} Stapel: Unterstapel kommen in die Eigenschaft â€žDeckâ€œ statt in eigene Datenbanken.`);
   }
   const groups = new Map<string, { path: string[]; notes: AnkiNote[]; subdecks: Set<string> }>();
   for (const note of pkg.notes) {
@@ -315,7 +315,7 @@ export function planAnki(pkg: AnkiPackage, options: AnkiOptions, title: string, 
     if (!separate && path.length > 1) group.subdecks.add(path.slice(1).join("::").slice(0, 100));
     groups.set(key, group);
   }
-  if (unknownType) warnings.push(`${unknownType} Notizen ohne bekannten Notiztyp werden nicht übernommen.`);
+  if (unknownType) warnings.push(`${unknownType} Notizen ohne bekannten Notiztyp werden nicht Ã¼bernommen.`);
   // Media: each file once, within the limits of an upload and an import.
   const files = new Map<string, ImportFile>();
   const media = { files: 0, bytes: 0, missing: 0, skipped: 0 };
@@ -330,7 +330,7 @@ export function planAnki(pkg: AnkiPackage, options: AnkiOptions, title: string, 
       if (file.size > limits.fileBytes || files.size >= limits.files) {
         if (!skippedNames.has(name)) {
           skippedNames.add(name);
-          report.add("file", `${name}: ${file.size > limits.fileBytes ? "größer als die Upload-Grenze" : "über der Grenze der Dateien je Import"}`, deckKey);
+          report.add("file", `${name}: ${file.size > limits.fileBytes ? "grÃ¶ÃŸer als die Upload-Grenze" : "Ã¼ber der Grenze der Dateien je Import"}`, deckKey);
         }
         return null;
       }
@@ -400,17 +400,17 @@ export function planAnki(pkg: AnkiPackage, options: AnkiOptions, title: string, 
     const reversed = basics.filter((r) => r.mapping.reverse).length;
     const reverse = reversed > 0 && reversed * 2 >= basics.length;
     if (reversed > 0 && reversed < basics.length)
-      warnings.push(`„${deckName}“: Notizen mit und ohne Rückwärtskarte – die Rückwärtskarte gilt in Flowplan für den ganzen Stapel (${reverse ? "an" : "aus"}).`);
+      warnings.push(`â€ž${deckName}â€œ: Notizen mit und ohne RÃ¼ckwÃ¤rtskarte â€“ die RÃ¼ckwÃ¤rtskarte gilt in UNPAUSE fÃ¼r den ganzen Stapel (${reverse ? "an" : "aus"}).`);
     const hints = roleSides.some((r) => r.sides.hint.length),
       extras = roleSides.some((r) => r.sides.extra.length);
     const tags = [...new Set(group.notes.flatMap((n) => n.tags))];
-    if (tags.length > 1000) warnings.push(`„${deckName}“: ${tags.length} Tags – übernommen werden die ersten 1000.`);
+    if (tags.length > 1000) warnings.push(`â€ž${deckName}â€œ: ${tags.length} Tags â€“ Ã¼bernommen werden die ersten 1000.`);
     const tagOptions = tags.slice(0, 1000);
     const known = new Set(tagOptions);
     const subdecks = [...group.subdecks].sort().slice(0, 1000);
     const fields: Field[] = [
       { id: "title", name: ct("Vorderseite", "Front"), type: "text" },
-      ...(!richBack ? [{ id: "back", name: ct("Rückseite", "Back"), type: "text" } as Field] : []),
+      ...(!richBack ? [{ id: "back", name: ct("RÃ¼ckseite", "Back"), type: "text" } as Field] : []),
       ...(hints ? [{ id: "hint", name: ct("Hinweis", "Hint"), type: "text" } as Field] : []),
       ...(extras ? [{ id: "extra", name: ct("Zusatz", "Extra"), type: "text" } as Field] : []),
       { id: "tags", name: "Tags", type: "multiselect", options: tagOptions },
@@ -436,7 +436,7 @@ export function planAnki(pkg: AnkiPackage, options: AnkiOptions, title: string, 
     const records = roleSides.map(({ note, mapping, sides: s, occlusion }) => {
       const rowId = id();
       rows.set(note.id, { rowId, deck: deckIndex, mapping, ...(occlusion?.occlusion ? { occlusion: occlusion.numbers } : {}) });
-      if (mapping.kind === "occlusion" && mapping.type !== "occlusion") report.add("block", "Bildverdeckung: als Vorder-/Rückseite mit dem Bild übernommen (ohne Masken).", key);
+      if (mapping.kind === "occlusion" && mapping.type !== "occlusion") report.add("block", "Bildverdeckung: als Vorder-/RÃ¼ckseite mit dem Bild Ã¼bernommen (ohne Masken).", key);
       const front = join(s.front),
         back = join(s.back);
       const frontHtml = richFront ? ankiDocumentHtml(front, fieldCtx) : "",
@@ -481,12 +481,12 @@ export function planAnki(pkg: AnkiPackage, options: AnkiOptions, title: string, 
   media.missing = missingNames.size;
   media.skipped = skippedNames.size;
   if (missingNames.size) warnings.push(missingNames.size === 1 ? "1 Mediendatei fehlt im Anki-Paket." : `${missingNames.size} Mediendateien fehlen im Anki-Paket.`);
-  if (skippedNames.size) warnings.push(`${skippedNames.size} Mediendateien sind zu groß oder zu viele und werden nicht übernommen.`);
+  if (skippedNames.size) warnings.push(`${skippedNames.size} Mediendateien sind zu groÃŸ oder zu viele und werden nicht Ã¼bernommen.`);
   const asBasic = [...pkg.notes].filter((n) => mappings.get(n.mid)?.kind === "occlusion" && mappings.get(n.mid)?.type !== "occlusion").length;
-  if (asBasic) warnings.push(`${asBasic} Bildverdeckungs-Notizen werden als Vorder-/Rückseite mit dem Bild übernommen (ohne Masken).`);
+  if (asBasic) warnings.push(`${asBasic} Bildverdeckungs-Notizen werden als Vorder-/RÃ¼ckseite mit dem Bild Ã¼bernommen (ohne Masken).`);
   if (noMasks) warnings.push(`${noMasks} von ${occlusionNotes} Bildverdeckungs-Notizen haben keine lesbaren Masken oder kein Bild und ergeben keine Karte.`);
-  if (skippedShapes) warnings.push(`${skippedShapes} Formen der Bildverdeckung (unbekannte Art) werden nicht übernommen.`);
-  if (pkg.reviewsSkipped) warnings.push(`Das Anki-Paket hat mehr als ${ANKI_LIMITS.reviews} Wiederholungen; der Lernstand kann nicht übernommen werden.`);
+  if (skippedShapes) warnings.push(`${skippedShapes} Formen der Bildverdeckung (unbekannte Art) werden nicht Ã¼bernommen.`);
+  if (pkg.reviewsSkipped) warnings.push(`Das Anki-Paket hat mehr als ${ANKI_LIMITS.reviews} Wiederholungen; der Lernstand kann nicht Ã¼bernommen werden.`);
   const suspended = pkg.cards.filter((c) => c.queue === -1).length;
   const reviewed = new Set(pkg.reviews.map((r) => r.cid));
   const suspendedNew = pkg.cards.filter((c) => c.queue === -1 && !reviewed.has(c.id)).length;
@@ -533,7 +533,7 @@ const parseOptions = (raw: unknown): AnkiOptions => {
     try {
       raw = JSON.parse(raw);
     } catch {
-      throw new HttpError(400, "Ungültige Zuordnung.");
+      throw new HttpError(400, "UngÃ¼ltige Zuordnung.");
     }
   }
   return ankiOptionsSchema.parse(raw && typeof raw === "object" ? raw : {});
@@ -548,10 +548,10 @@ export async function importAnki(
 ): Promise<(ImportPreview | ImportResult) & { anki: AnkiPreview; reviews?: number }> {
   await requireSpace(user, workspaceId, spaceId);
   const opts = parseOptions(options.anki);
-  if (!("bytes" in file) && statSync(file.path).size > ARCHIVE_LIMIT) throw new HttpError(413, "Anki-Pakete dürfen höchstens 100 MB groß sein.");
+  if (!("bytes" in file) && statSync(file.path).size > ARCHIVE_LIMIT) throw new HttpError(413, "Anki-Pakete dÃ¼rfen hÃ¶chstens 100 MB groÃŸ sein.");
   const bytes = "bytes" in file ? file.bytes : readFileSync(file.path);
   const pkg = await readAnkiPackage(bytes);
-  if (pkg.tooMany) throw new HttpError(413, `Das Anki-Paket hat ${pkg.tooMany} Notizen; erlaubt sind höchstens ${ANKI_LIMITS.notes} je Import.`);
+  if (pkg.tooMany) throw new HttpError(413, `Das Anki-Paket hat ${pkg.tooMany} Notizen; erlaubt sind hÃ¶chstens ${ANKI_LIMITS.notes} je Import.`);
   if (!pkg.notes.length) throw new HttpError(400, "Im Anki-Paket wurden keine Notizen gefunden.");
   await jobProgress(0.3);
   const title = file.name.replace(/\.(apkg|colpkg|zip)$/i, "").slice(0, 200) || "Anki";
@@ -567,7 +567,7 @@ export async function importAnki(
   return { ...result, anki: plan.preview, ...(opts.state ? { reviews } : {}) };
 }
 
-// The cards of a note as Flowplan's: Basic's first template is the card,
+// The cards of a note as UNPAUSE's: Basic's first template is the card,
 // its second the reverse; a cloze card N is "cN".
 // Image occlusion: the mask or group of cloze number N.
 export function cardSub(mapping: Pick<Mapped, "type">, ord: number, occlusion?: Map<number, string>) {
@@ -575,7 +575,7 @@ export function cardSub(mapping: Pick<Mapped, "type">, ord: number, occlusion?: 
   if (mapping.type === "cloze") return `c${ord + 1}`;
   return ord === 0 ? "" : ord === 1 ? "r" : null;
 }
-// FSRS memory Anki stored with the card (≥ 23.10).
+// FSRS memory Anki stored with the card (â‰¥ 23.10).
 function ankiMemory(data: string) {
   try {
     const parsed = JSON.parse(data || "{}") as { s?: unknown; d?: unknown };

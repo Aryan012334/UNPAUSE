@@ -111,8 +111,8 @@ export default function DatabaseStudy({
     const changed = (event: Event) => {
       if ((event as CustomEvent<string>).detail === page.id) void reload();
     };
-    window.addEventListener("flowplan:study-changed", changed);
-    return () => window.removeEventListener("flowplan:study-changed", changed);
+    window.addEventListener("unpause:study-changed", changed);
+    return () => window.removeEventListener("unpause:study-changed", changed);
   }, [reload, page.id]);
   useEffect(() => {
     if (!startSession || !overview) return;
@@ -255,7 +255,7 @@ export default function DatabaseStudy({
               </button>
             )}
             {editable && aiCards !== "hidden" && (
-              <button className="button compact" onClick={() => window.dispatchEvent(new CustomEvent("flowplan:flashcards-ai", { detail: { deckId: page.id } }))}>
+              <button className="button compact" onClick={() => window.dispatchEvent(new CustomEvent("unpause:flashcards-ai", { detail: { deckId: page.id } }))}>
                 <Sparkle aria-hidden /> {t("Mit KI erstellen", "Create with AI")}
               </button>
             )}

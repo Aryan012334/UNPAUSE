@@ -191,9 +191,9 @@ export const MAX_IMPORT_ROWS = 5000;
 
 // Limits of one import (#82), the same for every importer (also the
 // Markdown/Notion ZIP import, lib/zip-import.ts). An instance sets them with
-// FLOWPLAN_IMPORT_MAX_DOCS (pages: documents, folders, databases,
+// UNPAUSE_IMPORT_MAX_DOCS (pages: documents, folders, databases,
 // whiteboards, collections; records in database mode) and
-// FLOWPLAN_IMPORT_MAX_FILES (images and attachments). Documents are
+// UNPAUSE_IMPORT_MAX_FILES (images and attachments). Documents are
 // converted one at a time and files read when written, so a high limit
 // costs time, not memory.
 export const IMPORT_DEFAULT_PAGES = 10000;
@@ -206,17 +206,17 @@ function envCount(raw: string | undefined, fallback: number) {
   const n = Number(raw.trim());
   return Number.isInteger(n) && n >= 1 ? Math.min(n, IMPORT_HARD_MAX) : fallback;
 }
-export const maxImportPages = (raw = process.env.FLOWPLAN_IMPORT_MAX_DOCS) => envCount(raw, IMPORT_DEFAULT_PAGES);
-export const maxImportFiles = (raw = process.env.FLOWPLAN_IMPORT_MAX_FILES) => envCount(raw, IMPORT_DEFAULT_FILES);
+export const maxImportPages = (raw = process.env.UNPAUSE_IMPORT_MAX_DOCS) => envCount(raw, IMPORT_DEFAULT_PAGES);
+export const maxImportFiles = (raw = process.env.UNPAUSE_IMPORT_MAX_FILES) => envCount(raw, IMPORT_DEFAULT_FILES);
 // Entries of a ZIP export: its documents and files.
 export const maxImportEntries = () => Math.max(12000, maxImportPages() + maxImportFiles());
 // The refusals name the count, the limit and the variable that raises it.
 export const tooManyPages = (count: number, limit = maxImportPages()) =>
-  `Die Datei ergibt ${count} Seiten; erlaubt sind höchstens ${limit} je Import (FLOWPLAN_IMPORT_MAX_DOCS).`;
+  `Die Datei ergibt ${count} Seiten; erlaubt sind höchstens ${limit} je Import (UNPAUSE_IMPORT_MAX_DOCS).`;
 export const tooManyRecords = (count: number, limit = maxImportPages()) =>
-  `Die Datei ergibt ${count} Einträge; erlaubt sind höchstens ${limit} je Import (FLOWPLAN_IMPORT_MAX_DOCS).`;
+  `Die Datei ergibt ${count} Einträge; erlaubt sind höchstens ${limit} je Import (UNPAUSE_IMPORT_MAX_DOCS).`;
 export const tooManyFiles = (skipped: number, limit = maxImportFiles()) =>
-  `${skipped} Dateien über der Grenze von ${limit} je Import werden nicht übernommen (FLOWPLAN_IMPORT_MAX_FILES).`;
+  `${skipped} Dateien über der Grenze von ${limit} je Import werden nicht übernommen (UNPAUSE_IMPORT_MAX_FILES).`;
 
 // Collects warnings without repeating the same one a hundred times.
 export function warningList() {

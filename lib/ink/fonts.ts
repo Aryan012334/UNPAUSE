@@ -1,5 +1,5 @@
 // Typefaces of text on a page surface. A text item without `font` is drawn
-// as it always was (Helvetica); the others are Flowplan's own faces in
+// as it always was (Helvetica); the others are Unpause's own faces in
 // public/fonts.css, downloaded by the browser only when a text uses them.
 // Free of React and the DOM (also used by the server and the PDF export).
 
@@ -18,7 +18,7 @@ export const INK_FONT_NAMES: Record<InkFont, string> = {
 };
 
 const DEFAULT_FAMILY = "Helvetica, Arial, sans-serif";
-// CSS font-family lists, with fallbacks for places without Flowplan's fonts
+// CSS font-family lists, with fallbacks for places without Unpause's fonts
 // (an exported SVG opened on its own, EPUB readers).
 const FAMILIES: Record<InkFont, string> = {
   sans: `"Instrument Sans", Helvetica, Arial, sans-serif`,

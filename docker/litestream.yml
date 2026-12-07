@@ -1,7 +1,7 @@
 # Continuous SQLite replication to the same bucket as the file storage.
 # docker/entrypoint.sh sets the variables; Litestream expands ${VAR} here.
 dbs:
-  - path: ${FLOWPLAN_DB}
+  - path: ${UNPAUSE_DB}
     replicas:
       - type: s3
         bucket: ${S3_BUCKET}

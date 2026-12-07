@@ -15,10 +15,10 @@ import * as Y from "yjs";
 import type { Node as PMNode } from "@tiptap/pm/model";
 import type { InlineThread, CommentAnchor } from "../lib/inline-comment-types";
 
-process.env.FLOWPLAN_DATA_DIR = mkdtempSync(join(tmpdir(), "flowplan-comment-move-"));
-process.env.APP_URL = "https://flowplan.example.test";
+process.env.UNPAUSE_DATA_DIR = mkdtempSync(join(tmpdir(), "unpause-comment-move-"));
+process.env.APP_URL = "https://unpause.example.test";
 
-const win = new Window({ url: "https://flowplan.test/" });
+const win = new Window({ url: "https://unpause.test/" });
 const g = globalThis as Record<string, unknown>;
 for (const key of ["window", "document", "navigator", "Node", "HTMLElement", "Element", "getComputedStyle", "MutationObserver", "DOMParser"]) {
   if (!(key in g)) g[key] = key === "window" ? win : (win as unknown as Record<string, unknown>)[key];

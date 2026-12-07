@@ -241,7 +241,7 @@ import { useSoftKeyboard } from "./mobile-tab-bar";
 import { followKeyboard, keepCaretAboveKeyboard } from "./keep-caret";
 import { PluginBlockView, pagePlugins, type PluginInfo } from "./plugin-block";
 import { WorkflowButtonView } from "./workflow-button";
-import { api, apiIfChanged, deviceOffline, endedSession, heldBySession, isTransient, Modal, needsConnection, PageIcon, requireConnection, sessionEnded, showNotice } from "./ui";
+import { ApiError, api, apiIfChanged, deviceOffline, endedSession, heldBySession, isTransient, Modal, needsConnection, PageIcon, requireConnection, sessionEnded, showNotice } from "./ui";
 import { hasPendingUploads, isPendingPage, offlineUploader, onPendingChange } from "@/lib/offline-pending";
 import { calloutDescriptions, calloutLabels } from "@/lib/callout-types";
 import { pageLocationHash } from "@/lib/page-location";
@@ -464,6 +464,8 @@ export default function DocumentEditor({
   const ready = useRef(false),
     recoveryRestoreAttempt = useRef<number | undefined>(undefined),
     dirty = useRef(false),
+    // Keep the IndexedDB copy, but stop syncing when this page is gone.
+    missingRemote = useRef(false),
     // The device refused to store this document (no room, #370).
     notKept = useRef(false),
     inflight = useRef(false),
@@ -685,7 +687,7 @@ export default function DocumentEditor({
         update: bytesTo64(Y.encodeStateAsUpdate(prosemirrorJSONToYDoc(editor.schema, json, "default"))),
       });
     }
-    window.dispatchEvent(new Event("flowplan:pages-changed"));
+    window.dispatchEvent(new Event("unpause:pages-changed"));
     const open = () => {
       window.location.hash = `page=${created.id}`;
     };
@@ -768,7 +770,7 @@ export default function DocumentEditor({
         title: tableTitle(editor.state.doc, pos),
         rows,
       });
-      window.dispatchEvent(new Event("flowplan:pages-changed"));
+      window.dispatchEvent(new Event("unpause:pages-changed"));
       const open = () => {
         window.location.hash = `page=${created.id}`;
       };
@@ -1145,7 +1147,7 @@ export default function DocumentEditor({
           // tables formatted (rich HTML from a page goes the usual way).
           const plain = data?.getData("text/plain") || "";
           const rich = data?.getData("text/html") || "";
-          // A block link of this Flowplan: a link with "Page › text" (#88).
+          // A block link of this Unpause: a link with "Page › text" (#88).
           const blockLink = editable && !files.length ? parseBlockLink(plain, location.origin) : null;
           if (blockLink && _view.state.selection.$from.parent.type.name !== "codeBlock") {
             event.preventDefault();
@@ -1602,8 +1604,8 @@ export default function DocumentEditor({
     const toggle = (event: Event) => {
       if ((event as CustomEvent).detail === pageId) setAuthorsOn((on) => !on);
     };
-    window.addEventListener("flowplan:authors", toggle);
-    return () => window.removeEventListener("flowplan:authors", toggle);
+    window.addEventListener("unpause:authors", toggle);
+    return () => window.removeEventListener("unpause:authors", toggle);
   }, [pageId, rowId, embedded]);
   // Changes of others, from the push channel or a save/poll answer.
   const applyRemote = useCallback(
@@ -1614,7 +1616,7 @@ export default function DocumentEditor({
   );
   const sync = useCallback(async () => {
     // Signed out: the changes wait on this device until the next sign-in.
-    if (!editor || !ready.current || inflight.current || !navigator.onLine || sessionEnded())
+    if (!editor || !ready.current || inflight.current || !navigator.onLine || sessionEnded() || missingRemote.current)
       return;
     // A draft day: nothing to poll; created by the first change the person made.
     if (!created.current && !(dirty.current && editable && changedByUser.current)) return;
@@ -1690,6 +1692,17 @@ export default function DocumentEditor({
         }
       }
     } catch (e) {
+      if (e instanceof ApiError && e.status === 404 && !e.transient) {
+        missingRemote.current = true;
+        clearTimeout(saveTimer.current);
+        saveTimer.current = undefined;
+        onStatus("failed");
+        onError(notKept.current
+          ? t("Diese Seite ist nicht mehr verfügbar. Der Entwurf konnte nicht lokal gespeichert werden; kopiere ungespeicherten Text, bevor du die Seite verlässt.", "This page is no longer available. The draft could not be stored locally; copy unsaved text before leaving this page.")
+          : t("Diese Seite ist nicht mehr verfügbar. Dein lokal gespeicherter Entwurf bleibt in diesem Browser erhalten.", "This page is no longer available. Your locally stored draft remains in this browser."));
+        window.dispatchEvent(new Event("unpause:pages-changed"));
+        return;
+      }
       dirty.current = true;
       sendAll.current = true;
       // Server briefly away (e.g. restarting): the changes stay here and
@@ -1707,7 +1720,7 @@ export default function DocumentEditor({
       if (dirty.current && editable && navigator.onLine && !sendAll.current)
         saveSoon.current();
     }
-  }, [doc, editor, editable, pageId, rowId, generation, liveId, applyRemote, onStatus, onError, ensureCreated]);
+  }, [doc, editor, editable, pageId, rowId, generation, liveId, applyRemote, onStatus, onError, ensureCreated, t]);
   // Changes go out shortly after typing instead of on the next interval.
   const saveSoon = useRef(() => {});
   // The last answer of the full check (apiIfChanged).
@@ -1723,6 +1736,7 @@ export default function DocumentEditor({
   const liveKey = `${pageId}:${rowId || ""}:${generation}`;
   const firstUnsaved = useRef(0);
   saveSoon.current = () => {
+    if (missingRemote.current) return;
     const now = Date.now();
     if (audienceOthers(liveKey)) {
       if (saveTimer.current) return;
@@ -1818,7 +1832,7 @@ export default function DocumentEditor({
         lastPoll.current = 0;
         void sync();
       } else if (message.type === "presence")
-        window.dispatchEvent(new CustomEvent("flowplan:presence", { detail: key }));
+        window.dispatchEvent(new CustomEvent("unpause:presence", { detail: key }));
       // Someone else's cursor (lib/collaboration-cursors.ts draws it), and
       // whether anyone else is here at all.
       else if (message.type === "cursor" && message.peer)
@@ -1841,7 +1855,7 @@ export default function DocumentEditor({
   useEffect(
     () =>
       registerDocumentFlush(async () => {
-        if (!editable || !created.current) return;
+        if (!editable || !created.current || missingRemote.current) return;
         if (!ready.current)
           throw new Error(t("Das Dokument wird noch geladen. Bitte kurz warten.", "The document is still loading. Please wait a moment."));
         if (!navigator.onLine)
@@ -1862,7 +1876,7 @@ export default function DocumentEditor({
   );
   const persistOnLeave = useCallback(() => {
     // A draft keeps its text on this device (IndexedDB) until it is created.
-    if (!editable || !ready.current || !dirty.current || !navigator.onLine || !created.current || sessionEnded() || hasPendingUploads(pageId))
+    if (!editable || !ready.current || !dirty.current || !navigator.onLine || !created.current || sessionEnded() || missingRemote.current || hasPendingUploads(pageId))
       return;
     const body = JSON.stringify({
       action: rowId ? "row.document.sync" : "document.sync",
@@ -1884,7 +1898,7 @@ export default function DocumentEditor({
     if (!editor) return;
     let alive = true;
     const persistence = new IndexeddbPersistence(
-      `flowplan:${userId}:${pageId}:${rowId || "page"}:${generation}`,
+      `unpause:${userId}:${pageId}:${rowId || "page"}:${generation}`,
       doc,
     );
     let started = false;
@@ -4104,7 +4118,7 @@ export default function DocumentEditor({
           onAi={() => openAi.current()}
           cards={aiCards}
           comments={commentsShown}
-          onCards={(text) => window.dispatchEvent(new CustomEvent("flowplan:flashcards-ai", { detail: { pageId, rowId: rowId || null, text } }))}
+          onCards={(text) => window.dispatchEvent(new CustomEvent("unpause:flashcards-ai", { detail: { pageId, rowId: rowId || null, text } }))}
           tools={{
             inlineMath: openInlineMath,
             suggesting,

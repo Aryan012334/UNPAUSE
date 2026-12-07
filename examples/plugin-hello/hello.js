@@ -1,9 +1,9 @@
-// The example block extension: a counter and a poll. It talks to Flowplan
-// only through postMessage (protocol "flowplan-plugin/1"): Flowplan sends
+// The example block extension: a counter and a poll. It talks to Unpause
+// only through postMessage (protocol "unpause-plugin/1"): Unpause sends
 // "init" with a nonce, every message back repeats it.
 (function () {
   "use strict";
-  var PROTOCOL = "flowplan-plugin/1";
+  var PROTOCOL = "unpause-plugin/1";
   var nonce = null;
   var blockType = "counter";
   var readOnly = true;

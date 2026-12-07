@@ -49,7 +49,7 @@ test("the options text: renames and merges in place; additions, removals and mov
   assert.equal(hasOwnSettings(undefined, "status", "Offen"), false);
 });
 
-process.env.FLOWPLAN_DATA_DIR = mkdtempSync(join(tmpdir(), "flowplan-option-renames-"));
+process.env.UNPAUSE_DATA_DIR = mkdtempSync(join(tmpdir(), "unpause-option-renames-"));
 const { id, run, one, all } = await import("../lib/db");
 const { command, database, bootstrap } = await import("../lib/api");
 const { createWorkspace } = await import("../lib/seed");

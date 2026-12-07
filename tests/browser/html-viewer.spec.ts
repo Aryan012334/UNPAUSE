@@ -132,7 +132,7 @@ test("an HTML file opens in a sandboxed preview: content shown, script not run",
   // policy that runs inline scripts only.
   const run = viewer.getByRole("button", { name: "Skripte ausführen" });
   await expect(run).toBeVisible();
-  await expect(viewer).toContainText("ohne Zugriff auf Flowplan");
+  await expect(viewer).toContainText("ohne Zugriff auf Unpause");
   const scripted = page.waitForResponse((r) => /\/api\/files\/[\w-]+\/html\?scripts=1$/.test(r.url()));
   await run.click();
   const scriptedHeaders = (await scripted).headers();
@@ -180,7 +180,7 @@ test("an HTML file opens in a sandboxed preview: content shown, script not run",
   await expect(always).toBeChecked();
   // Ticking runs them right away.
   await expect(frame).toHaveAttribute("sandbox", "allow-scripts");
-  await expect(viewer).toContainText("ändert sich die Datei, fragt Flowplan erneut");
+  await expect(viewer).toContainText("ändert sich die Datei, fragt Unpause erneut");
   await close();
   await card.click();
   await expect(viewer).toBeVisible();
@@ -195,7 +195,7 @@ test("an HTML file opens in a sandboxed preview: content shown, script not run",
   await always.uncheck();
   expect((await forgotten).ok()).toBe(true);
   await expect(always).not.toBeChecked();
-  await expect(viewer).not.toContainText("ändert sich die Datei, fragt Flowplan erneut");
+  await expect(viewer).not.toContainText("ändert sich die Datei, fragt Unpause erneut");
   await close();
   await card.click();
   await expect(viewer).toBeVisible();

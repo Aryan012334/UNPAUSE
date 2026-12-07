@@ -10,8 +10,8 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { Identity } from "../lib/types";
 
-process.env.FLOWPLAN_DATA_DIR = mkdtempSync(join(tmpdir(), "flowplan-admin-accounts-"));
-process.env.APP_URL = "https://flowplan.example.test";
+process.env.UNPAUSE_DATA_DIR = mkdtempSync(join(tmpdir(), "unpause-admin-accounts-"));
+process.env.APP_URL = "https://unpause.example.test";
 delete process.env.SMTP_HOST;
 delete process.env.OIDC_ISSUER;
 const { id, one, run } = await import("../lib/db");
@@ -91,7 +91,7 @@ test("the reset link sets a new password once, confirms the address and ends the
   await run("UPDATE local_accounts SET email_verified=0 WHERE user_id=?", target.identity.id);
   await run("UPDATE users SET email_verified=0 WHERE id=?", target.identity.id);
   const { url } = (await command(admin.identity, { action: "admin.resetLink", userId: target.identity.id })) as { url: string };
-  assert.match(url, /^https:\/\/flowplan\.example\.test\/reset\?token=/);
+  assert.match(url, /^https:\/\/unpause\.example\.test\/reset\?token=/);
   const token = new URL(url).searchParams.get("token")!;
   await resetPassword({ token, password: "another-long-password" }, "de");
   assert.equal(await identityFromToken(target.token), null);

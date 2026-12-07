@@ -53,7 +53,7 @@ async function exportPost(req: Request) {
     return new Response(new Uint8Array(result.bytes), {
       headers: {
         "Content-Type": result.mime,
-        "Content-Disposition": `attachment; filename="flowplan.${result.name.endsWith(".zip") ? "zip" : "md"}"; filename*=UTF-8''${name}`,
+        "Content-Disposition": `attachment; filename="unpause.${result.name.endsWith(".zip") ? "zip" : "md"}"; filename*=UTF-8''${name}`,
         "Cache-Control": "private, no-store",
         "X-Content-Type-Options": "nosniff",
       },

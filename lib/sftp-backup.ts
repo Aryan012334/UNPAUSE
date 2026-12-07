@@ -1,7 +1,7 @@
 // SFTP as a target of the scheduled backup (#128), set up in Administration
 // → Speicher & Sicherung. Every scheduled (or "Back up now") copy of the
-// database – encrypted with FLOWPLAN_ENCRYPTION_KEY like the copies in S3
-// and the data folder – goes to <folder>/flowplan-….sqlite[.enc]; the
+// database – encrypted with UNPAUSE_ENCRYPTION_KEY like the copies in S3
+// and the data folder – goes to <folder>/unpause-….sqlite[.enc]; the
 // newest N are kept. With "files" on, <folder>/uploads/ mirrors the uploads
 // (each encrypted on its own with the key). Files deleted here are moved to
 // <folder>/.deleted/uploads/ and removed only once no kept backup refers to
@@ -43,7 +43,7 @@ const SETTING = "sftpBackup";
 const LAST = "sftpBackup";
 const SEEN = "sftpBackupSeen";
 const UPLOAD = /^[A-Za-z0-9_-]{1,100}$/;
-const dataDir = () => resolve(/* turbopackIgnore: true */ process.env.FLOWPLAN_DATA_DIR || "./data");
+const dataDir = () => resolve(/* turbopackIgnore: true */ process.env.UNPAUSE_DATA_DIR || "./data");
 
 type Stored = {
   enabled: boolean;
@@ -112,7 +112,7 @@ export async function sftpBackupSettings() {
     hasPassword: !!s?.password,
     hasPrivateKey: !!s?.privateKey,
     hasPassphrase: !!s?.passphrase,
-    directory: s?.directory || "flowplan-backups",
+    directory: s?.directory || "unpause-backups",
     keep: s?.keep || 14,
     uploads: s?.uploads ?? true,
     hostKey: s?.hostKey || null,
@@ -134,7 +134,7 @@ const settingsSchema = z.object({
   password: secret,
   privateKey: secret,
   passphrase: secret,
-  directory: z.string().max(500).default("flowplan-backups"),
+  directory: z.string().max(500).default("unpause-backups"),
   keep: z.number().int().min(1).max(365).default(14),
   uploads: z.boolean().default(true),
 });
@@ -204,8 +204,8 @@ export async function testSftpBackup() {
   }
   try {
     await sftpMkdirs(session.sftp, s.directory);
-    const probe = remotePath(s.directory, `.flowplan-test-${Date.now()}`);
-    await new Promise<void>((done, fail) => session.sftp.writeFile(probe, "flowplan", (e) => (e ? fail(e) : done())));
+    const probe = remotePath(s.directory, `.unpause-test-${Date.now()}`);
+    await new Promise<void>((done, fail) => session.sftp.writeFile(probe, "unpause", (e) => (e ? fail(e) : done())));
     await sftpUnlink(session.sftp, probe);
     const backups = (await sftpList(session.sftp, s.directory)).filter((e) => BACKUP_FILE.test(e.filename)).length;
     return { state: "ok" as const, fingerprint: session.fingerprint, expected: s.hostKey, backups };

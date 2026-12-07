@@ -26,8 +26,8 @@ export const STALE_MS = 30_000;
 const hashKey = () => `${redisPrefix()}instances`;
 
 type State = { timer?: ReturnType<typeof setInterval>; startedAt: number; ready: () => boolean; extra: () => Partial<InstanceBeat> };
-const holder = globalThis as unknown as { flowplanHeartbeat?: State };
-const state = (): State => (holder.flowplanHeartbeat ??= { startedAt: Date.now(), ready: () => true, extra: () => ({}) });
+const holder = globalThis as unknown as { unpauseHeartbeat?: State };
+const state = (): State => (holder.unpauseHeartbeat ??= { startedAt: Date.now(), ready: () => true, extra: () => ({}) });
 
 export function beat(now = Date.now()): InstanceBeat {
   const s = state();
@@ -35,7 +35,7 @@ export function beat(now = Date.now()): InstanceBeat {
     id: instanceId(),
     host: hostname(),
     pid: process.pid,
-    version: process.env.FLOWPLAN_VERSION || null,
+    version: process.env.UNPAUSE_VERSION || null,
     startedAt: s.startedAt,
     seenAt: now,
     leader: isLeader(),

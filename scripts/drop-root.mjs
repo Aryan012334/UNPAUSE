@@ -1,9 +1,9 @@
-// Flowplan's helper scripts in the Docker image (#193). The image starts as
+// Unpause's helper scripts in the Docker image (#193). The image starts as
 // root so that docker/entrypoint.sh can give the data folder to PUID:PGID,
 // so docker exec runs as root as well. A file a script wrote as root – a
 // staged move, a decrypted backup, SQLite's -wal and -shm – would belong to
 // root and the app could not write it any more. Imported before anything
-// else: started as root in the image (FLOWPLAN_DROP_ROOT=1, Dockerfile), the
+// else: started as root in the image (UNPAUSE_DROP_ROOT=1, Dockerfile), the
 // script continues as PUID:PGID (default 1000:1000, PGID defaults to PUID),
 // the user the app runs as, the same as the entrypoint; PUID/PGID 0 are
 // refused. Outside the image, or started as any other user, it does nothing.
@@ -28,7 +28,7 @@ export function dropRootTarget(env) {
   return { uid, gid };
 }
 
-if (process.env.FLOWPLAN_DROP_ROOT === "1" && process.getuid?.() === 0) {
+if (process.env.UNPAUSE_DROP_ROOT === "1" && process.getuid?.() === 0) {
   const target = dropRootTarget(process.env);
   if (target.error) {
     console.error(target.error);
@@ -38,7 +38,7 @@ if (process.env.FLOWPLAN_DROP_ROOT === "1" && process.getuid?.() === 0) {
   // As the entrypoint: only when an owner differs, of the folder or of
   // something directly in it (docker run --rm … node /app/move.mjs on a
   // folder that is not the app's yet).
-  const data = process.env.FLOWPLAN_DATA_DIR || "/app/data";
+  const data = process.env.UNPAUSE_DATA_DIR || "/app/data";
   try {
     const paths = [data, ...readdirSync(data).map((name) => join(data, name))];
     if (

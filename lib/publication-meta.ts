@@ -30,7 +30,7 @@ export function excerpt(text: string, max = PREVIEW_EXCERPT_CHARS) {
 // text and its cover picture, as the page itself serves them. Only through
 // the publication's address (never a private share link), and only while
 // it is open: behind a password or after its end date publicPage refuses,
-// and the preview stays Flowplan's general one.
+// and the preview stays Unpause's general one.
 export async function publicationPreview(
   token: string,
   context: Awaited<ReturnType<typeof publicPage>>,
@@ -105,7 +105,7 @@ export async function publicationMetadata(token: string, pageId?: string): Promi
       ? {
           openGraph: {
             type: "article",
-            siteName: "Flowplan",
+            siteName: "Unpause",
             title,
             ...(preview.description ? { description: preview.description } : {}),
             ...(customHost ? { url: `https://${customHost}${path}` } : {}),

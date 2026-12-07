@@ -8,10 +8,10 @@ import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
-process.env.FLOWPLAN_DATA_DIR = mkdtempSync(join(tmpdir(), "flowplan-smtp-hint-"));
+process.env.UNPAUSE_DATA_DIR = mkdtempSync(join(tmpdir(), "unpause-smtp-hint-"));
 process.env.SMTP_HOST = "smtp.example.test";
 process.env.SMTP_PORT = "587";
-process.env.SMTP_USER = "flowplan@example.test";
+process.env.SMTP_USER = "unpause@example.test";
 const { sendTestMail, setMailSender, smtpAuthHint, smtpHint } = await import("../lib/mail");
 const { withContentLocale } = await import("../lib/content-locale");
 const en = <T>(fn: () => T) => withContentLocale("en", fn);

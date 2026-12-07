@@ -1,4 +1,4 @@
-// The draw.io Flowplan ships (#454): its web app from vendor/drawio, under
+// The draw.io Unpause ships (#454): its web app from vendor/drawio, under
 // /drawio/<version>/, with its own Content Security Policy
 // (lib/drawio-bundle.ts). The proxy gives these files no policy of its own
 // (proxy.ts POLICY_EXCLUDED).

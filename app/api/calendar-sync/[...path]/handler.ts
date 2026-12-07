@@ -24,7 +24,7 @@ import {
 } from "@/lib/calendar-sync";
 
 export const dynamic = "force-dynamic";
-const FLOW_COOKIE = "flowplan_calendar_oauth";
+const FLOW_COOKIE = "unpause_calendar_oauth";
 
 async function browserUser() {
   const user = await requireUser();

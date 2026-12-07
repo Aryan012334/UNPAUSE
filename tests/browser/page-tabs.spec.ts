@@ -87,14 +87,14 @@ test("/page makes a linked sub-page of the page and of a record and opens it", a
 });
 
 async function tabsUser(page: Page) {
-  const db = new DatabaseSync(join(process.env.FLOWPLAN_DATA_DIR!, "flowplan.sqlite"));
+  const db = new DatabaseSync(join(process.env.UNPAUSE_DATA_DIR!, "unpause.sqlite"));
   db.exec("PRAGMA busy_timeout=5000;");
   const uid = randomUUID(),
     token = randomBytes(32).toString("hex");
   db.prepare("INSERT INTO users(id,subject,name,email,onboarded_at) VALUES(?,?,?,?,?)").run(uid, `page-tabs:${uid}`, "Pia Pin", `${uid}@example.test`, Date.now());
   db.prepare("INSERT INTO sessions(token,user_id,groups_json,expires) VALUES(?,?,?,?)").run(createHash("sha256").update(token).digest("hex"), uid, "[]", Date.now() + 3_600_000);
   db.close();
-  await page.context().addCookies([{ name: "flowplan_session", value: token, url: origin, httpOnly: true, sameSite: "Lax" }]);
+  await page.context().addCookies([{ name: "unpause_session", value: token, url: origin, httpOnly: true, sameSite: "Lax" }]);
   const command = async (data: Record<string, unknown>) => {
     const response = await page.request.post("/api/command", { headers: { origin }, data });
     expect(response.ok(), await response.text()).toBe(true);
@@ -114,7 +114,7 @@ const mainTitle = (page: Page) => page.locator(".split-primary textarea.page-tit
 
 test("new tab with Alt+T and +, pinned tabs", async ({ page }, info) => {
   test.skip(info.project.name !== "desktop", "Tabs are for tablets and computers.");
-  test.skip(!process.env.FLOWPLAN_DATA_DIR, "Needs the test server data directory.");
+  test.skip(!process.env.UNPAUSE_DATA_DIR, "Needs the test server data directory.");
   test.setTimeout(120_000);
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
@@ -215,7 +215,7 @@ test("new tab with Alt+T and +, pinned tabs", async ({ page }, info) => {
 
 test("tab groups: create from the menu, rename, add, colour, collapse and expand, reload, close", async ({ page }, info) => {
   test.skip(info.project.name !== "desktop", "Tabs are for tablets and computers.");
-  test.skip(!process.env.FLOWPLAN_DATA_DIR, "Needs the test server data directory.");
+  test.skip(!process.env.UNPAUSE_DATA_DIR, "Needs the test server data directory.");
   test.setTimeout(120_000);
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));

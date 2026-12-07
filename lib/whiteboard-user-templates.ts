@@ -163,13 +163,13 @@ export async function saveBoardTemplate(user: Identity, pageId: unknown, raw: un
 }
 // ---- Portable whiteboard templates (the marketplace, lib/marketplace-package.ts) ----
 //
-//   {format: "flowplan.whiteboard-template", version: 1, name, items}
+//   {format: "unpause.whiteboard-template", version: 1, name, items}
 //
 // Only what works on another instance: pictures uploaded here
 // (/api/files/…, /api/share/…) and record cards are left out and
 // counted, link cards and table previews keep their text without their
 // pictures; links to pages of this workspace are removed from the rest.
-export const BOARD_TEMPLATE_FORMAT = "flowplan.whiteboard-template";
+export const BOARD_TEMPLATE_FORMAT = "unpause.whiteboard-template";
 export function portableTemplateItems(items: TemplateDraft[]) {
   let dropped = 0;
   const out: TemplateDraft[] = [];

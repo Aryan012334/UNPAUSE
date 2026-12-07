@@ -9,12 +9,12 @@ const origin = process.env.TEST_BASE_URL || "http://127.0.0.1:3000";
 const shots = process.env.RECORD_FOLD_SHOTS;
 
 async function setup(page: Page) {
-  await page.addLocatorHandler(page.getByRole("dialog", { name: "Willkommen bei Flowplan" }), (intro) =>
+  await page.addLocatorHandler(page.getByRole("dialog", { name: "Willkommen bei Unpause" }), (intro) =>
     intro.getByRole("button", { name: "Überspringen" }).click(),
   );
-  // The hint that Flowplan is also an app (components/app-promo.tsx) has
+  // The hint that Unpause is also an app (components/app-promo.tsx) has
   // been seen.
-  await page.addInitScript(() => localStorage.setItem("flowplan-app-promo", "1"));
+  await page.addInitScript(() => localStorage.setItem("unpause-app-promo", "1"));
   await page.request.post("/api/auth/demo", { headers: { origin } });
   const boot = await (await page.request.get("/api/bootstrap")).json();
   const command = async (data: Record<string, unknown>) => {
@@ -109,7 +109,7 @@ test.describe("on an iPhone", () => {
     // the phone's choice.
     const desktop = await browser.newContext({ viewport: { width: 1440, height: 1000 }, locale: "de-DE", storageState: await page.context().storageState() });
     const large = await desktop.newPage();
-    await large.addLocatorHandler(large.getByRole("dialog", { name: "Willkommen bei Flowplan" }), (intro) =>
+    await large.addLocatorHandler(large.getByRole("dialog", { name: "Willkommen bei Unpause" }), (intro) =>
       intro.getByRole("button", { name: "Überspringen" }).click(),
     );
     await large.goto(`/#page=${db}&row=${second}`);

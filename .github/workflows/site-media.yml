@@ -29,7 +29,7 @@ env:
 jobs:
   shots:
     # The weekly run only in this repository, not in forks.
-    if: github.event_name != 'schedule' || github.repository == 'yannicschuller/flowplan'
+    if: github.event_name != 'schedule' || github.repository == 'Aryan012334/UNPAUSE'
     runs-on: ubuntu-latest
     timeout-minutes: 45
     env:
@@ -80,7 +80,7 @@ jobs:
       # as in the Docker image.
       - run: npm run build
         env:
-          FLOWPLAN_SKIP_TYPECHECK: "1"
+          UNPAUSE_SKIP_TYPECHECK: "1"
       - run: |
           cp -r .next/static .next/standalone/.next/static
           cp -r public .next/standalone/public
@@ -91,7 +91,7 @@ jobs:
           echo "MEDIA_DATA=$data" >> "$GITHUB_ENV"
           echo "MEDIA_DIR=$RUNNER_TEMP/site-media" >> "$GITHUB_ENV"
           nohup node scripts/site-media/ai-mock.mjs > "$RUNNER_TEMP/ai-mock.log" 2>&1 &
-          (cd .next/standalone && NODE_ENV=production HOSTNAME=127.0.0.1 PORT=3641 APP_URL="$MEDIA_URL" FLOWPLAN_DATA_DIR="$data" \
+          (cd .next/standalone && NODE_ENV=production HOSTNAME=127.0.0.1 PORT=3641 APP_URL="$MEDIA_URL" UNPAUSE_DATA_DIR="$data" \
             nohup node server.js > "$RUNNER_TEMP/server.log" 2>&1 &)
           for i in $(seq 1 120); do
             if curl -fsS "$MEDIA_URL/api/health" > /dev/null 2>&1; then echo "Instance up after ${i} s"; exit 0; fi

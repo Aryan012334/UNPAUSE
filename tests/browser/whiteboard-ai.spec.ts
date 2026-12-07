@@ -79,7 +79,7 @@ async function commander(page: Page) {
 }
 // A signed-in person (an instance administrator) in the workspace.
 async function person(browser: import("@playwright/test").Browser, workspaceId: string, name: string, viewport: { width: number; height: number } | null, options: { admin?: boolean; dark?: boolean; mobile?: boolean } = {}) {
-  const db = new DatabaseSync(join(process.env.FLOWPLAN_DATA_DIR!, "flowplan.sqlite"));
+  const db = new DatabaseSync(join(process.env.UNPAUSE_DATA_DIR!, "unpause.sqlite"));
   db.exec("PRAGMA busy_timeout=5000;");
   const uid = randomUUID(),
     token = randomBytes(32).toString("hex");
@@ -88,7 +88,7 @@ async function person(browser: import("@playwright/test").Browser, workspaceId: 
   db.prepare("INSERT INTO sessions(token,user_id,groups_json,expires) VALUES(?,?,?,?)").run(
     createHash("sha256").update(token).digest("hex"),
     uid,
-    JSON.stringify(options.admin ? ["flowplan-admins"] : []),
+    JSON.stringify(options.admin ? ["unpause-admins"] : []),
     Date.now() + 3600_000,
   );
   db.close();
@@ -99,7 +99,7 @@ async function person(browser: import("@playwright/test").Browser, workspaceId: 
     colorScheme: options.dark ? "dark" : "light",
     ...(options.mobile ? { isMobile: true, hasTouch: true } : {}),
   });
-  await context.addCookies([{ name: "flowplan_session", value: token, url: origin, httpOnly: true, sameSite: "Lax" }]);
+  await context.addCookies([{ name: "unpause_session", value: token, url: origin, httpOnly: true, sameSite: "Lax" }]);
   return { context, page: await context.newPage(), uid };
 }
 
@@ -133,7 +133,7 @@ async function seedBoard(command: (data: Record<string, unknown>) => Promise<{ s
 }
 
 test("AI on the whiteboard: themes, summary page, mind map, cancel, notes → records", async ({ page, browser }, info) => {
-  test.skip(!process.env.FLOWPLAN_DATA_DIR, "Needs the isolated test data directory");
+  test.skip(!process.env.UNPAUSE_DATA_DIR, "Needs the isolated test data directory");
   test.skip(info.project.name === "mobile", "Desktop run; the phone layout is the next test");
   const errors: string[] = [];
   const mock = await startMock();
@@ -310,7 +310,7 @@ test("AI on the whiteboard: themes, summary page, mind map, cancel, notes → re
 });
 
 test("AI on the whiteboard on a phone: from the tool sheet, as a bottom sheet", async ({ page, browser }, info) => {
-  test.skip(!process.env.FLOWPLAN_DATA_DIR, "Needs the isolated test data directory");
+  test.skip(!process.env.UNPAUSE_DATA_DIR, "Needs the isolated test data directory");
   test.skip(info.project.name !== "mobile", "Phone layout");
   const mock = await startMock();
   await page.request.post("/api/auth/demo", { headers: { origin } });

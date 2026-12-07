@@ -1,8 +1,8 @@
 // Settings → About UNPAUSE: version, source link.
 //
-// - The source link is the UNPAUSE repository unless FLOWPLAN_SOURCE_URL names
-//   another http(s) address. It is always shown, as is the licence.
-// - The sponsor link is hidden with FLOWPLAN_HIDE_SPONSOR=true and always
+// - The source link is the UNPAUSE repository unless UNPAUSE_SOURCE_URL names
+//   another http(s) address. It is always shown.
+// - The sponsor link is hidden with UNPAUSE_HIDE_SPONSOR=true and always
 //   inside the iPhone, iPad and Android apps.
 import { buildInfo } from "./build-info";
 
@@ -10,7 +10,6 @@ import { buildInfo } from "./build-info";
 // addresses below as well.
 export const GITHUB_URL = "https://github.com/Aryan012334/UNPAUSE";
 
-export const LICENSE_URL = "https://www.gnu.org/licenses/agpl-3.0.html";
 // Sponsor link retained structurally but points to the UNPAUSE repo.
 export const SPONSOR_URL = "https://github.com/Aryan012334/UNPAUSE";
 export const DISCORD_URL = "";
@@ -22,10 +21,10 @@ export type AboutInfo = {
   version: string;
   commit: string;
   builtAt: string;
-  // From the image build (FLOWPLAN_CHANNEL, .github/workflows/docker.yml);
+  // From the image build (UNPAUSE_CHANNEL, .github/workflows/docker.yml);
   // "" when not known (development, own builds).
   channel: ReleaseChannel;
-  // The source of the running code; `customSource`: FLOWPLAN_SOURCE_URL.
+  // The source of the running code; `customSource`: UNPAUSE_SOURCE_URL.
   sourceUrl: string;
   customSource: boolean;
   // Link to the commit, only on the official repository.
@@ -39,21 +38,21 @@ const yes = (value: string | undefined) => /^(1|true|yes|on)$/i.test((value || "
 
 // The configured source address, or null when none (or no http(s) one).
 function customSourceUrl(env: Env) {
-  const v = (env.FLOWPLAN_SOURCE_URL || "").trim();
+  const v = (env.UNPAUSE_SOURCE_URL || "").trim();
   return /^https?:\/\/[^\s"'<>]+$/i.test(v) ? v.replace(/\/+$/, "") : null;
 }
 
 export const sourceUrl = (env: Env = process.env) => customSourceUrl(env) || GITHUB_URL;
 
 // The user agent of the mobile apps' web view.
-// Note: the native app still identifies as FlowplanMobile for compatibility with existing builds.
-export const nativeAppAgent = (agent: string | null | undefined) => /\bFlowplanMobile\//.test(agent || "");
+// Note: the native app still identifies as UnpauseMobile for compatibility with existing builds.
+export const nativeAppAgent = (agent: string | null | undefined) => /\bUnpauseMobile\//.test(agent || "");
 
 export function sponsorVisible(env: Env = process.env, agent?: string | null) {
-  return !yes(env.FLOWPLAN_HIDE_SPONSOR) && !nativeAppAgent(agent);
+  return !yes(env.UNPAUSE_HIDE_SPONSOR) && !nativeAppAgent(agent);
 }
 
-// The image build sets FLOWPLAN_CHANNEL (next.config.ts bakes it in); a
+// The image build sets UNPAUSE_CHANNEL (next.config.ts bakes it in); a
 // value given at runtime wins.
 export function releaseChannel(value: string | undefined): ReleaseChannel {
   const c = (value || "").trim().toLowerCase();
@@ -67,7 +66,7 @@ export function aboutInfo(agent?: string | null, env: Env = process.env): AboutI
     version: build.version,
     commit: build.commit,
     builtAt: build.builtAt,
-    channel: releaseChannel(env.FLOWPLAN_CHANNEL ?? process.env.FLOWPLAN_CHANNEL),
+    channel: releaseChannel(env.UNPAUSE_CHANNEL ?? process.env.UNPAUSE_CHANNEL),
     sourceUrl: custom || GITHUB_URL,
     customSource: !!custom,
     commitUrl: build.commit && !custom ? `${build.repository}/commit/${build.commit}` : "",
@@ -77,6 +76,6 @@ export function aboutInfo(agent?: string | null, env: Env = process.env): AboutI
 
 // In the page: the server may not have seen the app's user agent (an older
 // app, a proxy rewriting it) – the bridge hides the link as well.
-export function hideSponsorInPage(host: { FlowplanApp?: unknown } | undefined = typeof window === "undefined" ? undefined : (window as never)) {
-  return !!host?.FlowplanApp;
+export function hideSponsorInPage(host: { UnpauseApp?: unknown } | undefined = typeof window === "undefined" ? undefined : (window as never)) {
+  return !!host?.UnpauseApp;
 }

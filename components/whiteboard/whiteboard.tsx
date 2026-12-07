@@ -502,10 +502,10 @@ export default function Whiteboard({
     [presence, setPresence] = useState<Presence[]>([]),
     [trails, setTrails] = useState<Map<string, Trail>>(new Map()),
     [guides, setGuides] = useState<Guide[]>([]),
-    [snapGrid, setSnapGrid] = useState(() => stored("flowplan-board-snap", false)),
+    [snapGrid, setSnapGrid] = useState(() => stored("unpause-board-snap", false)),
     // Cables between ports shown on the board (#90), per person.
-    [showCables, setShowCables] = useState(() => stored("flowplan-board-cables", true)),
-    [recognize, setRecognize] = useState(() => stored("flowplan-board-recognize", false)),
+    [showCables, setShowCables] = useState(() => stored("unpause-board-cables", true)),
+    [recognize, setRecognize] = useState(() => stored("unpause-board-recognize", false)),
     // Pen or highlighter with colour, width and opacity (#455), as last used.
     [penSettings, setPenSettings] = useState<PenSettings>(loadPenSettings),
     // Pen-only drawing (lib/stylus.ts): fingers move and zoom, the pen draws.
@@ -668,7 +668,7 @@ export default function Whiteboard({
   useEffect(() => {
     try {
       const saved = JSON.parse(
-        localStorage.getItem(`flowplan-board-view:${pageId}`) || "null",
+        localStorage.getItem(`unpause-board-view:${pageId}`) || "null",
       );
       if (saved && Number.isFinite(saved.zoom)) {
         setView(saved);
@@ -682,7 +682,7 @@ export default function Whiteboard({
     const timer = setTimeout(() => {
       try {
         localStorage.setItem(
-          `flowplan-board-view:${pageId}`,
+          `unpause-board-view:${pageId}`,
           JSON.stringify(view),
         );
       } catch {}
@@ -3047,7 +3047,7 @@ export default function Whiteboard({
   function openRackDetails() {
     deviceCard.dismiss();
     if (layout.dock) return setDiagram({ kind: "rack-details" });
-    window.dispatchEvent(new Event("flowplan-rack-details"));
+    window.dispatchEvent(new Event("unpause-rack-details"));
     requestAnimationFrame(() => document.querySelector<HTMLInputElement>(".wb-rack-inspector input, .wb-rack-inspector select")?.focus());
   }
   function deviceCardView() {
@@ -3806,7 +3806,7 @@ export default function Whiteboard({
       keepOpen: true,
       run: () => {
         setSnapGrid(!snapGrid);
-        store("flowplan-board-snap", !snapGrid);
+        store("unpause-board-snap", !snapGrid);
       },
     },
     // Racks (#90): the board's ports and cables, cables shown or hidden.
@@ -3833,7 +3833,7 @@ export default function Whiteboard({
             keepOpen: true,
             run: () => {
               setShowCables(!showCables);
-              store("flowplan-board-cables", !showCables);
+              store("unpause-board-cables", !showCables);
             },
           },
         ]
@@ -5079,7 +5079,7 @@ export default function Whiteboard({
               checked={recognize}
               onChange={(e) => {
                 setRecognize(e.target.checked);
-                store("flowplan-board-recognize", e.target.checked);
+                store("unpause-board-recognize", e.target.checked);
               }}
             />
             {t("Formen erkennen", "Recognise shapes")}

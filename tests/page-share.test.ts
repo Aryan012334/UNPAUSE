@@ -4,7 +4,7 @@ import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { Identity, User } from "../lib/types";
-process.env.FLOWPLAN_DATA_DIR = mkdtempSync(join(tmpdir(), "flowplan-page-share-"));
+process.env.UNPAUSE_DATA_DIR = mkdtempSync(join(tmpdir(), "unpause-page-share-"));
 const { run, one, all, id } = await import("../lib/db");
 const { createWorkspace } = await import("../lib/seed");
 const { command, bootstrap } = await import("../lib/api");
@@ -117,7 +117,7 @@ test("an existing account takes over a later invitation when the app loads", asy
 
 test("an existing account gets an e-mail right away, unless they turned it off", async () => {
   process.env.SMTP_HOST = "smtp.example.test";
-  process.env.SMTP_FROM = "flowplan@example.test";
+  process.env.SMTP_FROM = "unpause@example.test";
   try {
     const hanna = await person("Hanna");
     const doc = String((await as(ada)({ action: "page.create", spaceId: team, title: "Garten", kind: "document" })).id);

@@ -11,8 +11,8 @@ import { join } from "node:path";
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
 import type { AddressInfo } from "node:net";
 
-process.env.FLOWPLAN_DATA_DIR = mkdtempSync(join(tmpdir(), "flowplan-upstream-"));
-delete process.env.FLOWPLAN_METRICS;
+process.env.UNPAUSE_DATA_DIR = mkdtempSync(join(tmpdir(), "unpause-upstream-"));
+delete process.env.UNPAUSE_METRICS;
 const { all } = await import("../lib/db");
 const { HttpError, upstreamError, upstreamHost, isUpstreamError } = await import("../lib/auth");
 const { AiError } = await import("../lib/ai/transport");
@@ -47,7 +47,7 @@ const settle = async () => {
   await details.flushErrorDetails();
 };
 const minuteErrors = () => {
-  const s = (globalThis as unknown as { flowplanMetrics: { current: { requests: number; errors: number; clientErrors: number } | null } }).flowplanMetrics;
+  const s = (globalThis as unknown as { unpauseMetrics: { current: { requests: number; errors: number; clientErrors: number } | null } }).unpauseMetrics;
   return s.current ? { requests: s.current.requests, errors: s.current.errors, clientErrors: s.current.clientErrors } : { requests: 0, errors: 0, clientErrors: 0 };
 };
 
@@ -96,7 +96,7 @@ test("a marked upstream 502 is no 5xx but shows in the upstream list; an unmarke
       } catch {}
       throw new TypeError("Cannot read properties of undefined");
     }
-    // An unmarked 502 of Flowplan's own stays a server error.
+    // An unmarked 502 of Unpause's own stays a server error.
     if (path === "/api/own") throw new HttpError(502, "Eigener Fehler.");
   });
   try {
@@ -152,7 +152,7 @@ test("a marked upstream 502 is no 5xx but shows in the upstream list; an unmarke
 });
 
 test("the time per endpoint and the commands: no error for an upstream failure", () => {
-  const s = (globalThis as unknown as { flowplanMetrics: { routes: Map<string, { requests: number; errors: number }> } }).flowplanMetrics;
+  const s = (globalThis as unknown as { unpauseMetrics: { routes: Map<string, { requests: number; errors: number }> } }).unpauseMetrics;
   s.routes.clear();
   const now = Date.now();
   metrics.noteRequest(502, 10, now, "GET /api/embed", true);

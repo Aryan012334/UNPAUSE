@@ -141,7 +141,7 @@
   outline: 2px solid var(--text);
   outline-offset: 2px;
 }
-/* "Default": Flowplan's own accent, half light and half dark. */
+/* "Default": Unpause's own accent, half light and half dark. */
 .look-swatch-default {
   background: linear-gradient(135deg, #3b3fd8 50%, #959bff 50%) !important;
 }

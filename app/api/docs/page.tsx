@@ -38,7 +38,7 @@ function Text({ text }: { text: string }) {
 
 const refName = (schema: Json) => String(schema.$ref).split("/").pop() || "";
 // Keep compatibility identifiers intact; rebrand only ordinary prose.
-const displayBrand = (value: string) => value.replace(/\bFlowplan\b/g, "UNPAUSE");
+const displayBrand = (value: string) => value.replace(/\bUnpause\b/g, "UNPAUSE");
 // A one-line type, as in a signature.
 function typeText(schema: Json | undefined): string {
   if (!schema) return "any";
@@ -114,7 +114,7 @@ const SchemaLink = ({ name }: { name: string }) => <a href={`#schema-${name}`}>{
 
 export default async function ApiDocs() {
   const t = await serverT();
-  // Only for signed-in people unless FLOWPLAN_PUBLIC_API_DOCS=true (#41);
+  // Only for signed-in people unless UNPAUSE_PUBLIC_API_DOCS=true (#41);
   // visitors get a sign-in hint that tells nothing about the instance.
   const user = await currentUser();
   if (!apiDocsAllowed(user))
@@ -154,7 +154,7 @@ export default async function ApiDocs() {
       <h1>{displayBrand(String(info.title))}</h1>
       <p className="muted">
         {t("Version", "Version")} {String(info.version)} · <a href="/api/openapi.json">openapi.json</a> ·{" "}
-        {!String((doc.externalDocs as Json).url).includes("flowplan.org") && <><a href={String((doc.externalDocs as Json).url)}>{t("Anleitung", "Guide")}</a> ·{" "}</>}
+        {!String((doc.externalDocs as Json).url).includes("github.com/Aryan012334/UNPAUSE") && <><a href={String((doc.externalDocs as Json).url)}>{t("Anleitung", "Guide")}</a> ·{" "}</>}
         {t("Server", "Server")} <code>{server}</code>
       </p>
       <Text text={String(info.description)} />

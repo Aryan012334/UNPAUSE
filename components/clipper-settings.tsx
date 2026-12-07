@@ -11,9 +11,9 @@ import { Select } from "./select";
 import { CaptureDefaultSetting } from "./capture-target";
 
 export function bookmarklet(origin: string) {
-  // Opens the "save to Flowplan" window with title, address and the
+  // Opens the "save to Unpause" window with title, address and the
   // selected text of the current tab.
-  const code = `(()=>{const s=String(getSelection()||'').slice(0,20000);const q=new URLSearchParams({title:document.title,url:location.href,text:s});window.open('${origin}/share-target?'+q,'flowplan','width=520,height=720');})()`;
+  const code = `(()=>{const s=String(getSelection()||'').slice(0,20000);const q=new URLSearchParams({title:document.title,url:location.href,text:s});window.open('${origin}/share-target?'+q,'unpause','width=520,height=720');})()`;
   return `javascript:${encodeURIComponent(code)}`;
 }
 

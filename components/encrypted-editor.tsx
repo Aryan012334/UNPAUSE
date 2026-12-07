@@ -6,7 +6,7 @@
 // decrypted here. From time to time the browser stores the encrypted full
 // state as a snapshot so the log stays short. Nothing is cached on the
 // device: no IndexedDB copy, no HTML to the server, no AI of the server, no
-// comments. In the Flowplan apps on Apple devices the writing assistant and
+// comments. In the Unpause apps on Apple devices the writing assistant and
 // the summary run on the device (lib/ai/device.ts) – the decrypted text
 // never leaves it.
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -484,7 +484,7 @@ export default function EncryptedEditor({
             className="text-button"
             disabled={!editor || !loaded}
             title={t("Im Browser entschlüsselt als Markdown speichern", "Save decrypted as Markdown, in the browser")}
-            onClick={() => editor && download(`${exportName(title) || "flowplan"}.md`, documentMarkdown(editor.getJSON() as JsonNode, title), "text/markdown")}
+            onClick={() => editor && download(`${exportName(title) || "unpause"}.md`, documentMarkdown(editor.getJSON() as JsonNode, title), "text/markdown")}
           >
             <DownloadSimple size={14} /> {t("Markdown (entschlüsselt)", "Markdown (decrypted)")}
           </button>

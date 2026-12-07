@@ -2,9 +2,9 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { appViewportContent, isMobileApp } from "../lib/app-zoom";
 
-test("the app is recognised by FlowplanApp or its user agent", () => {
-  assert.equal(isMobileApp({ FlowplanApp: {} }, "Mozilla/5.0"), true);
-  assert.equal(isMobileApp({}, "Mozilla/5.0 FlowplanMobile/1.2"), true);
+test("the app is recognised by UnpauseApp or its user agent", () => {
+  assert.equal(isMobileApp({ UnpauseApp: {} }, "Mozilla/5.0"), true);
+  assert.equal(isMobileApp({}, "Mozilla/5.0 UnpauseMobile/1.2"), true);
   assert.equal(isMobileApp({}, "Mozilla/5.0 (iPhone) Safari"), false);
   assert.equal(isMobileApp(undefined, "Mozilla/5.0"), false);
 });

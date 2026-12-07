@@ -3,7 +3,7 @@
 // `lib` id ("flow:decision"); its `shape` is a plain outline for clients
 // that do not know the library. The drawings are vector markup computed
 // from the item's box and colours (no remote loading, no foreign artwork):
-// all icons are drawn here for Flowplan and share its licence (AGPL-3.0).
+// all icons are drawn here for Unpause.
 // Cloud icons are generic (compute, storage, queue …) – no vendor artwork.
 //
 // The same drawing is used on the board (components/whiteboard/

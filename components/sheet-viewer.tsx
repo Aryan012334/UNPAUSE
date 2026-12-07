@@ -13,7 +13,7 @@ import { isPreviewableSheet } from "@/lib/sheet-files";
 import { fileLink } from "./pdf-viewer";
 
 const SheetViewerDialog = lazy(() => loadView(() => import("./sheet-viewer-dialog"), { viewer: true }));
-const EVENT = "flowplan:sheet";
+const EVENT = "unpause:sheet";
 
 export function openSheet(src: string, title: string) {
   window.dispatchEvent(new CustomEvent(EVENT, { detail: { src, title } }));

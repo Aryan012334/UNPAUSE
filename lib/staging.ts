@@ -6,7 +6,7 @@
 // A single container keeps them in its data folder (data/tmp/<area>/…), as
 // it always did. In cluster mode each request may reach another instance,
 // so they live in the bucket instead, under <prefix>/tmp/<area>/… – sealed
-// with FLOWPLAN_ENCRYPTION_KEY like the files – and every instance sees the
+// with UNPAUSE_ENCRYPTION_KEY like the files – and every instance sees the
 // same parts: no sticky sessions. What is left behind (an upload nobody
 // finished) is removed by each area's own sweep after its time limit; a
 // lifecycle rule on <prefix>/tmp/ in the bucket (e.g. 8 days) is the
@@ -55,7 +55,7 @@ export function staging(area: string): Staging {
 // ---- Data folder ----
 
 function localStaging(area: string): Staging {
-  const root = () => resolve(process.env.FLOWPLAN_DATA_DIR || "./data", "tmp", area);
+  const root = () => resolve(process.env.UNPAUSE_DATA_DIR || "./data", "tmp", area);
   const at = (path: string) => resolve(root(), clean(path));
   const walk = async (dir: string, base = ""): Promise<StagedObject[]> => {
     const out: StagedObject[] = [];

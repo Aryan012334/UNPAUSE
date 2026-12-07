@@ -10,7 +10,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { createHash } from "node:crypto";
 import type { Identity } from "../lib/types";
-process.env.FLOWPLAN_DATA_DIR = mkdtempSync(join(tmpdir(), "flowplan-archive-settings-"));
+process.env.UNPAUSE_DATA_DIR = mkdtempSync(join(tmpdir(), "unpause-archive-settings-"));
 const { run, id, one } = await import("../lib/db");
 const { createWorkspace } = await import("../lib/seed");
 const { command } = await import("../lib/api");
@@ -38,14 +38,14 @@ await command(owner, { action: "workspace.linkRules", workspaceId: wid, rules: [
 
 const zip = await exportArchive(owner, wid);
 const entries = await readZip(zip);
-const manifest = JSON.parse(entries.get("flowplan.json")!.toString("utf8"));
+const manifest = JSON.parse(entries.get("unpause.json")!.toString("utf8"));
 const sha256 = (b: Buffer) => createHash("sha256").update(b).digest("hex");
 // A copy of the archive with a changed manifest (and files).
 async function crafted(change: (m: typeof manifest, files: Map<string, Buffer>) => void) {
   const copy = new Map([...entries].map(([k, v]) => [k, v as Buffer]));
   const m = structuredClone(manifest);
   change(m, copy);
-  copy.set("flowplan.json", Buffer.from(JSON.stringify(m)));
+  copy.set("unpause.json", Buffer.from(JSON.stringify(m)));
   return await writeZip(copy);
 }
 
@@ -196,7 +196,7 @@ test("the JSON export carries the look and the link rules; its import checks the
 async function jsonExport(workspaceId: string) {
   return JSON.parse(
     JSON.stringify({
-      format: "flowplan-1",
+      format: "unpause-1",
       exportedAt: new Date().toISOString(),
       workspace: await jsonExportWorkspace(workspaceId),
       pages: [{ id: id(), parent_id: null, title: "Notizen", kind: "document", data: { html: "<p>ABC-1</p>" } }],

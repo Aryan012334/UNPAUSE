@@ -3,7 +3,7 @@
 // lib/setup-restore.ts): upload a backup file, or fetch the newest one from
 // an S3 bucket or SFTP server, with the key when it is encrypted. Only
 // offered while the instance has no account; the setup link's token (when
-// FLOWPLAN_SETUP_TOKEN is set) goes along with every request.
+// UNPAUSE_SETUP_TOKEN is set) goes along with every request.
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import { CheckCircle, CloudArrowDown, ShieldCheck, SpinnerGap, UploadSimple } from "@phosphor-icons/react";
 import { serverMessage } from "@/lib/server-message";
@@ -34,7 +34,7 @@ export function SetupRestore({ onCancel }: { onCancel: () => void }) {
   useEffect(() => {
     setup.current = new URLSearchParams(location.search).get("setup") || "";
   }, []);
-  const headers = useCallback((extra: Record<string, string> = {}) => ({ "X-Flowplan-Setup": setup.current, ...extra }), []);
+  const headers = useCallback((extra: Record<string, string> = {}) => ({ "X-Unpause-Setup": setup.current, ...extra }), []);
   const fail = (message: string, needsKey = false) => {
     setError(message);
     setBusy(false);
@@ -73,7 +73,7 @@ export function SetupRestore({ onCancel }: { onCancel: () => void }) {
     const xhr = new XMLHttpRequest();
     xhr.open("POST", ENDPOINT);
     xhr.setRequestHeader("Content-Type", "application/octet-stream");
-    for (const [name, value] of Object.entries(headers({ "X-Flowplan-Backup-Key": key.trim(), "X-Flowplan-File-Name": encodeURIComponent(file.name) }))) xhr.setRequestHeader(name, value);
+    for (const [name, value] of Object.entries(headers({ "X-Unpause-Backup-Key": key.trim(), "X-Unpause-File-Name": encodeURIComponent(file.name) }))) xhr.setRequestHeader(name, value);
     xhr.upload.onprogress = (e) => setUploaded({ done: e.loaded, total: e.total || file.size });
     xhr.onload = () => {
       let data: { result?: RestoreResult; error?: string; needsKey?: boolean } = {};
@@ -164,8 +164,8 @@ export function SetupRestore({ onCancel }: { onCancel: () => void }) {
           <p className="callout">
             {result.restartFor === "processes"
               ? t(
-                  "Flowplan läuft in mehreren Prozessen: Bitte den Container jetzt neu starten (docker compose restart). Beim Start wird die Sicherung übernommen.",
-                  "Flowplan runs in several processes: please restart the container now (docker compose restart). The backup is applied on start.",
+                  "Unpause läuft in mehreren Prozessen: Bitte den Container jetzt neu starten (docker compose restart). Beim Start wird die Sicherung übernommen.",
+                  "Unpause runs in several processes: please restart the container now (docker compose restart). The backup is applied on start.",
                 )
               : t(
                   "Litestream läuft: Bitte den Container jetzt neu starten (docker compose restart). Beim Start wird die Sicherung übernommen.",
@@ -176,8 +176,8 @@ export function SetupRestore({ onCancel }: { onCancel: () => void }) {
         {result.keyHint && (
           <p className="callout">
             {t(
-              "Trage den eingegebenen Schlüssel als FLOWPLAN_ENCRYPTION_KEY ein, damit neue Sicherungen wieder verschlüsselt sind und gespeicherte Geheimnisse lesbar bleiben.",
-              "Set the key you entered as FLOWPLAN_ENCRYPTION_KEY so new backups are encrypted again and stored secrets stay readable.",
+              "Trage den eingegebenen Schlüssel als UNPAUSE_ENCRYPTION_KEY ein, damit neue Sicherungen wieder verschlüsselt sind und gespeicherte Geheimnisse lesbar bleiben.",
+              "Set the key you entered as UNPAUSE_ENCRYPTION_KEY so new backups are encrypted again and stored secrets stay readable.",
             )}
           </p>
         )}
@@ -250,7 +250,7 @@ export function SetupRestore({ onCancel }: { onCancel: () => void }) {
           spellCheck={false}
           value={key}
           onChange={(e) => setKey(e.currentTarget.value)}
-          placeholder="FLOWPLAN_ENCRYPTION_KEY"
+          placeholder="UNPAUSE_ENCRYPTION_KEY"
           disabled={busy}
         />
       </label>
@@ -290,7 +290,7 @@ export function SetupRestore({ onCancel }: { onCancel: () => void }) {
                 </label>
                 <label>
                   {t("Ordner (Präfix)", "Folder (prefix)")}
-                  <input name="prefix" defaultValue="flowplan" />
+                  <input name="prefix" defaultValue="unpause" />
                 </label>
               </div>
               <label>
@@ -335,7 +335,7 @@ export function SetupRestore({ onCancel }: { onCancel: () => void }) {
               </details>
               <label>
                 {t("Ordner auf dem Server", "Folder on the server")}
-                <input name="directory" defaultValue="flowplan-backups" spellCheck={false} />
+                <input name="directory" defaultValue="unpause-backups" spellCheck={false} />
               </label>
               {fingerprint && (
                 <div className="setup-restore-hostkey">
@@ -371,8 +371,8 @@ export function SetupRestore({ onCancel }: { onCancel: () => void }) {
       )}
       <small className="muted">
         {t(
-          "Gespeicherte Geheimnisse (Authenticator-Apps, API-Schlüssel) lassen sich nur mit demselben FLOWPLAN_ENCRYPTION_KEY oder FLOWPLAN_SECRETS_KEY lesen wie vorher.",
-          "Stored secrets (authenticator apps, API keys) can only be read with the same FLOWPLAN_ENCRYPTION_KEY or FLOWPLAN_SECRETS_KEY as before.",
+          "Gespeicherte Geheimnisse (Authenticator-Apps, API-Schlüssel) lassen sich nur mit demselben UNPAUSE_ENCRYPTION_KEY oder UNPAUSE_SECRETS_KEY lesen wie vorher.",
+          "Stored secrets (authenticator apps, API keys) can only be read with the same UNPAUSE_ENCRYPTION_KEY or UNPAUSE_SECRETS_KEY as before.",
         )}
       </small>
       <p className="login-switch">

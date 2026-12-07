@@ -576,7 +576,7 @@ export default function WorkspaceApp({
   // workspace rendered, so tests/browser/search.spec.ts can assert that the
   // quick search opens and filters without it (#610).
   useEffect(() => {
-    if (e2eBuild) (window as unknown as { __flowplanWorkspaceRenders?: number }).__flowplanWorkspaceRenders = ((window as unknown as { __flowplanWorkspaceRenders?: number }).__flowplanWorkspaceRenders ?? 0) + 1;
+    if (e2eBuild) (window as unknown as { __unpauseWorkspaceRenders?: number }).__unpauseWorkspaceRenders = ((window as unknown as { __unpauseWorkspaceRenders?: number }).__unpauseWorkspaceRenders ?? 0) + 1;
   });
   // The open page's save state: a store of its own, shown by
   // SaveStatusBadge only (components/save-status-badge.tsx).
@@ -759,6 +759,22 @@ export default function WorkspaceApp({
     }));
   }, [boot.user.id, boot.workspace.id, pageId, screen]);
   useEffect(() => {
+    const captureDatabaseState = (event: Event) => {
+      const detail = (event as CustomEvent<Record<string, unknown>>).detail;
+      if (!detail || detail.pageId !== pageId) return;
+      scheduleCapture(boot.user.id, () => ({
+        route: `${location.pathname}${location.search}${location.hash}`,
+        workspaceId: boot.workspace.id,
+        ...(pageId ? { pageId, databaseId: pageId } : {}),
+        ...(editorPositionFor(pageId) ? { editorPosition: editorPositionFor(pageId) } : {}),
+        scroll: { x: window.scrollX, y: window.scrollY },
+        ...detail,
+      }), 500);
+    };
+    window.addEventListener("unpause:recovery:database-context", captureDatabaseState);
+    return () => window.removeEventListener("unpause:recovery:database-context", captureDatabaseState);
+  }, [boot.user.id, boot.workspace.id, pageId]);
+  useEffect(() => {
     const capturePosition = () => scheduleCapture(boot.user.id, () => ({
       route: `${location.pathname}${location.search}${location.hash}`,
       workspaceId: boot.workspace.id,
@@ -882,6 +898,12 @@ export default function WorkspaceApp({
         editorPosition?: unknown;
         editorDraft?: unknown;
         editorDraftOmitted?: boolean;
+        databaseId?: string;
+        viewId?: string;
+        selectedRecordId?: string;
+        filters?: unknown;
+        sorting?: unknown;
+        panels?: unknown;
         createdAt?: number;
       };
       if (saved.createdAt && Date.now() - saved.createdAt > 5 * 60_000) {
@@ -893,7 +915,7 @@ export default function WorkspaceApp({
       const frame = requestAnimationFrame(() => {
         window.scrollTo({ left: x, top: y, behavior: "auto" });
         const { scroll: _scroll, ...remaining } = saved;
-        if (remaining.editorPosition || remaining.editorDraft || remaining.editorDraftOmitted) {
+        if (remaining.editorPosition || remaining.editorDraft || remaining.editorDraftOmitted || remaining.viewId || remaining.selectedRecordId) {
           sessionStorage.setItem("unpause:recovery:restore", JSON.stringify(remaining));
         } else {
           sessionStorage.removeItem("unpause:recovery:restore");
@@ -1008,7 +1030,7 @@ export default function WorkspaceApp({
   // wide, after the first render).
   const [splitRatio, setSplitRatio] = useState(() => {
       try {
-        const stored = Number(localStorage.getItem("flowplan-split-ratio"));
+        const stored = Number(localStorage.getItem("unpause-split-ratio"));
         return stored ? clampSplit(stored) : 50;
       } catch {
         return 50;
@@ -1092,7 +1114,7 @@ export default function WorkspaceApp({
   }, []);
   useEffect(() => {
     try {
-      localStorage.setItem("flowplan-split-ratio", String(splitRatio));
+      localStorage.setItem("unpause-split-ratio", String(splitRatio));
     } catch {}
   }, [splitRatio]);
   // The address follows the split page (the hash stays the main page's).
@@ -1261,7 +1283,7 @@ export default function WorkspaceApp({
     } catch (error) {
       if (version !== navigationVersion.current || navigationPending.current)
         return;
-      // The workspace is gone – Flowplan said so. A 404 from a proxy while
+      // The workspace is gone – Unpause said so. A 404 from a proxy while
       // the server restarts ("404 page not found", #284) is no reason to
       // leave the page: the editor keeps the text and sends it later.
       if (error instanceof ApiError && error.status === 404 && !error.transient) {
@@ -1312,7 +1334,7 @@ export default function WorkspaceApp({
       // as a visit; later reloads of the same page do not.
       const first = dataRef.current?.page.id !== pid;
       const p = first
-        ? await api<PageData>(`/api/pages/${pid}`, undefined, { "X-Flowplan-Visit": "1" })
+        ? await api<PageData>(`/api/pages/${pid}`, undefined, { "X-Unpause-Visit": "1" })
         : await apiIfChanged<PageData>(`/api/pages/${pid}`);
       if (
         pid === currentId.current &&
@@ -1543,16 +1565,16 @@ export default function WorkspaceApp({
   useEffect(() => {
     const open = () => setOnboarding(true);
     const keys = () => setShortcuts(true);
-    // "flowplan:flashcards-ai" (the study view, the editor's text menu, the
+    // "unpause:flashcards-ai" (the study view, the editor's text menu, the
     // PDF viewer).
     const cards = (event: Event) => setAiCards((event as CustomEvent<AiCardsStart>).detail || {});
-    window.addEventListener("flowplan:onboarding", open);
-    window.addEventListener("flowplan:shortcuts", keys);
-    window.addEventListener("flowplan:flashcards-ai", cards);
+    window.addEventListener("unpause:onboarding", open);
+    window.addEventListener("unpause:shortcuts", keys);
+    window.addEventListener("unpause:flashcards-ai", cards);
     return () => {
-      window.removeEventListener("flowplan:onboarding", open);
-      window.removeEventListener("flowplan:shortcuts", keys);
-      window.removeEventListener("flowplan:flashcards-ai", cards);
+      window.removeEventListener("unpause:onboarding", open);
+      window.removeEventListener("unpause:shortcuts", keys);
+      window.removeEventListener("unpause:flashcards-ai", cards);
     };
   }, []);
   // The PDF viewer (outside the workspace's tree) asks whether to offer
@@ -1563,8 +1585,8 @@ export default function WorkspaceApp({
       const detail = (event as CustomEvent<{ available?: boolean }>).detail;
       if (detail) detail.available = flashcardsUsable;
     };
-    window.addEventListener("flowplan:flashcards-ai-probe", probe);
-    return () => window.removeEventListener("flowplan:flashcards-ai-probe", probe);
+    window.addEventListener("unpause:flashcards-ai-probe", probe);
+    return () => window.removeEventListener("unpause:flashcards-ai-probe", probe);
   }, [flashcardsUsable]);
   // Runs a command: its result shows at once where it is known in advance
   // (lib/optimistic-commands.ts) and stays until the reloaded state is
@@ -1832,7 +1854,7 @@ export default function WorkspaceApp({
         const now = offlineEntryById(readOfflineJournal(), id);
         if (now && now.key === entry.key) writeOfflineJournal(withoutOfflineEntry(readOfflineJournal(), id));
         try {
-          indexedDB.deleteDatabase(`flowplan:${bootRef.current.user.id}:${id}:page:offline`);
+          indexedDB.deleteDatabase(`unpause:${bootRef.current.user.id}:${id}:page:offline`);
         } catch {}
         void refresh().catch(() => {});
         if (result.dayId && currentId.current === id && screenRef.current === "page") {
@@ -2070,7 +2092,7 @@ export default function WorkspaceApp({
       setMissingPage((missing) => (missing?.id === id ? null : missing));
       try {
         const p = await api<PageData>(`/api/pages/${id}`, undefined, {
-          "X-Flowplan-Visit": "1",
+          "X-Unpause-Visit": "1",
         });
         view.flush();
         if (
@@ -2182,7 +2204,7 @@ export default function WorkspaceApp({
     go("library");
   }
   // The browser's bars in the background of the workspace's look (#691),
-  // or Flowplan's, or the person's own (#796).
+  // or Unpause's, or the person's own (#796).
   const shownLook = useMemo(
     () => lookShown({ look: boot.look, plainLook: boot.plainLook, lookChoice: boot.lookChoice, personalLook: boot.personalLook }),
     [boot.look, boot.plainLook, boot.lookChoice, boot.personalLook],
@@ -2279,7 +2301,7 @@ export default function WorkspaceApp({
           screenRef.current === "page" && currentId.current ? `page=${currentId.current}` : screenRef.current || "home";
         window.history.replaceState(null, "", `${location.pathname}#${back}`);
       } else if (fragment.startsWith("workspace=") || fragment.startsWith("search=")) {
-        // From the mobile app (Focus filters, Siri "Search Flowplan"): the
+        // From the mobile app (Focus filters, Siri "Search Unpause"): the
         // workspace to switch to, or the search with its text.
         const params = new URLSearchParams(fragment);
         const workspace = params.get("workspace");
@@ -2368,7 +2390,7 @@ export default function WorkspaceApp({
         // The "New page" dialog with the template chosen: the name first,
         // the template's as a start (#213).
         const sid = space?.id || boot.spaces[0]?.id || "";
-        // A template that comes with Flowplan (public gallery).
+        // A template that comes with Unpause (public gallery).
         if (useTemplate.startsWith("starter:")) {
           const key = useTemplate.slice(8);
           const builtIn = catalogFor(LOCALE_TAG === "de-DE" ? "de" : "en")[key];
@@ -2752,7 +2774,14 @@ export default function WorkspaceApp({
   const pageLibrary = screen === "page" && data && !data.journalDay ? boot.spaces.find((sp) => sp.id === data.page.space_id && sp.library) : undefined;
   // Drafts of saved templates (#461) are opened from the templates only:
   // not in the tree, the pickers or the lists.
-  const activePages = useMemo(() => titledPages.filter((p) => !p.deleted_at && !p.template_draft), [titledPages]),
+  const activePages = useMemo(() => {
+    const ids = new Set<string>();
+    return titledPages.filter((p) => {
+      if (p.deleted_at || p.template_draft || ids.has(p.id)) return false;
+      ids.add(p.id);
+      return true;
+    });
+  }, [titledPages]),
     // Database pickers group by space and name twins apart (#520).
     databaseLabels = useMemo(() => ({ spaces: boot.spaces.filter((sp) => !sp.deleted_at).map((sp) => ({ id: sp.id, name: sp.name })), pages: activePages }), [boot.spaces, activePages]),
     // The tree's levels in one pass: sub pages per parent, top-level pages
@@ -2823,12 +2852,12 @@ export default function WorkspaceApp({
   // #118) shows in the sidebar at once instead of on the next poll.
   useEffect(() => {
     const changed = () => void refresh().catch(() => {});
-    window.addEventListener("flowplan:pages-changed", changed);
+    window.addEventListener("unpause:pages-changed", changed);
     // The person picked another AI model (#538, components/ai-model-choice.tsx).
-    window.addEventListener("flowplan:ai-changed", changed);
+    window.addEventListener("unpause:ai-changed", changed);
     return () => {
-      window.removeEventListener("flowplan:pages-changed", changed);
-      window.removeEventListener("flowplan:ai-changed", changed);
+      window.removeEventListener("unpause:pages-changed", changed);
+      window.removeEventListener("unpause:ai-changed", changed);
     };
   }, [refresh]);
   // The order of the spaces (issue #48, lib/space-order.ts): workspace
@@ -3064,7 +3093,7 @@ export default function WorkspaceApp({
   const filePagesCreated = (page: CreatedFilePage) => {
     if (page.parentId) foldPage(page.parentId, false);
     else foldSpace(page.spaceId, false);
-    window.dispatchEvent(new Event("flowplan:pages-changed"));
+    window.dispatchEvent(new Event("unpause:pages-changed"));
   };
   const filePages = useFilePageUploads({
     onCreated: filePagesCreated,
@@ -3201,7 +3230,7 @@ export default function WorkspaceApp({
         } catch (error) {
           notifyError(error);
         }
-      window.dispatchEvent(new Event("flowplan:pages-changed"));
+      window.dispatchEvent(new Event("unpause:pages-changed"));
       return { id, title };
     },
     open: (id, origin) => {
@@ -3711,7 +3740,7 @@ export default function WorkspaceApp({
         e.preventDefault();
         return;
       }
-      e.dataTransfer.setData("application/x-flowplan-page", p.id);
+      e.dataTransfer.setData("application/x-unpause-page", p.id);
       treeDragSource.current = p.id;
       // Dropped into a document: a link to the page.
       const href = `/${pageLocationHash({ pageId: p.id })}`;
@@ -3742,7 +3771,7 @@ export default function WorkspaceApp({
         if (fileDrop !== `p:${p.id}`) setFileDrop(`p:${p.id}`);
         return;
       }
-      if (!canCreate || !e.dataTransfer.types.includes("application/x-flowplan-page")) return;
+      if (!canCreate || !e.dataTransfer.types.includes("application/x-unpause-page")) return;
       // Over its own row a page has nowhere to go.
       if (treeDragSource.current === p.id) {
         setTreeDrop(null);
@@ -3776,10 +3805,10 @@ export default function WorkspaceApp({
         return;
       }
       // A space dropped onto one of its pages: its section handles it.
-      if (e.dataTransfer.types.includes("application/x-flowplan-space")) return;
+      if (e.dataTransfer.types.includes("application/x-unpause-space")) return;
       e.preventDefault();
       e.stopPropagation();
-      const source = e.dataTransfer.getData("application/x-flowplan-page");
+      const source = e.dataTransfer.getData("application/x-unpause-page");
       if (source && source !== p.id) {
         const placement = treeDrops.get()?.placement;
         moveInTree(source, p.id, placement === "before" || placement === "after" ? placement : "inside");
@@ -4102,7 +4131,7 @@ export default function WorkspaceApp({
         onFocus={setTreeFocus}
         onKey={treeNavKey}
         onDragOver={(e) => {
-          if (!canCreate || !e.dataTransfer.types.includes("application/x-flowplan-page")) return;
+          if (!canCreate || !e.dataTransfer.types.includes("application/x-unpause-page")) return;
           e.preventDefault();
           setRecordDrop(key);
         }}
@@ -4110,11 +4139,11 @@ export default function WorkspaceApp({
           if (!e.currentTarget.contains(e.relatedTarget as Node)) setRecordDrop(null);
         }}
         onDrop={(e) => {
-          if (e.dataTransfer.types.includes("application/x-flowplan-space")) return;
+          if (e.dataTransfer.types.includes("application/x-unpause-space")) return;
           e.preventDefault();
           e.stopPropagation();
           setRecordDrop(null);
-          const source = e.dataTransfer.getData("application/x-flowplan-page");
+          const source = e.dataTransfer.getData("application/x-unpause-page");
           if (source && source !== database.id) moveHere(source);
         }}
         onAdd={canCreate ? () => addPage("document", database.id, database.space_id, r.rowId) : undefined}
@@ -4411,7 +4440,7 @@ export default function WorkspaceApp({
       { label: t("Papierkorb", "Trash"), keywords: t("trash gelöscht wiederherstellen", "trash gelöscht wiederherstellen papierkorb deleted restore"), icon: Trash, run: () => go("trash") },
       { label: t("Einstellungen", "Settings"), keywords: t("settings konto mitglieder profil sprache", "settings konto mitglieder preferences account members profile language"), icon: GearSix, run: () => go("settings") },
       { label: t("Tastenkürzel", "Keyboard shortcuts"), keywords: t("shortcuts tasten hilfe tastatur", "shortcuts tasten hilfe keyboard keys help hotkeys"), icon: Keyboard, run: () => setShortcuts(true) },
-      { label: t("Über Flowplan", "About Flowplan"), keywords: t("über info version lizenz quellcode hilfe", "über info about version licence license source code help"), icon: InfoIcon, run: () => void (toPlace("settings/about") || (location.hash = "settings/about")) },
+      { label: t("Über Unpause", "About Unpause"), keywords: t("über info version lizenz quellcode hilfe", "über info about version licence license source code help"), icon: InfoIcon, run: () => void (toPlace("settings/about") || (location.hash = "settings/about")) },
       { label: t("Was ist neu", "What’s new"), keywords: t("neu neuigkeiten update version änderungen changelog versionshinweise", "neu neuigkeiten new news update version changes changelog release notes"), icon: Gift, run: openWhatsNew },
       // The instance's part of the settings (#532; formerly "Administration").
       ...(boot.user.isAdmin
@@ -4593,7 +4622,7 @@ export default function WorkspaceApp({
   type AccountItem = { id: string; label: string; icon: Icon; href?: string; external?: boolean; onSelect?: () => void };
   const accountItems: AccountItem[] = [
     { id: "theme", label: dark ? t("Helles Design", "Light theme") : t("Dunkles Design", "Dark theme"), icon: dark ? Sun : Moon, onSelect: toggleTheme },
-    { id: "about", label: t("Über Flowplan", "About Flowplan"), icon: InfoIcon, href: "#settings/about" },
+    { id: "about", label: t("Über Unpause", "About Unpause"), icon: InfoIcon, href: "#settings/about" },
     { id: "whats-new", label: t("Was ist neu", "What’s new"), icon: Gift, onSelect: openWhatsNew },
     ...(legal?.imprint ? [{ id: "imprint", label: t("Impressum", "Legal notice"), icon: Scales, href: legal.imprint, external: true }] : []),
     ...(legal?.privacy ? [{ id: "privacy", label: t("Datenschutz", "Privacy"), icon: ShieldCheck, href: legal.privacy, external: true }] : []),
@@ -4645,7 +4674,7 @@ export default function WorkspaceApp({
           if (first) addPage("document", null, first.id);
         } else if (item === "task") go("tasks");
         else if (item === "search") openSearch();
-        // The deck of the template "Flowplan-Tastenkürzel".
+        // The deck of the template "Unpause-Tastenkürzel".
         else if (item === "shortcuts") {
           const first = boot.spaces.find((sp) => !sp.deleted_at);
           const name = catalogFor(LOCALE_TAG === "de-DE" ? "de" : "en").shortcuts?.name ?? "";
@@ -4683,7 +4712,7 @@ export default function WorkspaceApp({
       aria-busy={switching}
     >
       {!signedOut && <ActivityPing userId={boot.user.id} workspaceId={boot.workspace.id} />}
-      {/* The workspace's look (#196), unless this person chose Flowplan's own or their own colours (#796). */}
+      {/* The workspace's look (#196), unless this person chose Unpause's own or their own colours (#796). */}
       <WorkspaceThemeStyle look={shownLook} />
       <WorkspaceFavicon theme={shownLook?.theme} />
       {/* This person's typeface (#512), over the look's interface font. */}
@@ -5149,7 +5178,7 @@ export default function WorkspaceApp({
                   if (fileDrop !== `s:${space.id}`) setFileDrop(`s:${space.id}`);
                   return;
                 }
-                if (!reorderable || !e.dataTransfer.types.includes("application/x-flowplan-space")) return;
+                if (!reorderable || !e.dataTransfer.types.includes("application/x-unpause-space")) return;
                 e.preventDefault();
                 e.dataTransfer.dropEffect = "move";
                 const rect = e.currentTarget.getBoundingClientRect();
@@ -5170,7 +5199,7 @@ export default function WorkspaceApp({
                   uploadFilePages([...e.dataTransfer.files], space.id, null);
                   return;
                 }
-                const source = e.dataTransfer.getData("application/x-flowplan-space");
+                const source = e.dataTransfer.getData("application/x-unpause-space");
                 if (!source) return;
                 e.preventDefault();
                 e.stopPropagation();
@@ -5187,7 +5216,7 @@ export default function WorkspaceApp({
                     e.preventDefault();
                     return;
                   }
-                  e.dataTransfer.setData("application/x-flowplan-space", space.id);
+                  e.dataTransfer.setData("application/x-unpause-space", space.id);
                   e.dataTransfer.effectAllowed = "move";
                 }}
                 onDragEnd={() => setSpaceDrop(null)}
@@ -5927,7 +5956,7 @@ export default function WorkspaceApp({
                         </PageMenu.Item>
                       )}
                       {/* The desktop app: from a browser on a computer, the page
-                          opens there (flowplan://open); inside the app, in a
+                          opens there (unpause://open); inside the app, in a
                           window of its own. */}
                       {offerDesktopApp(currentOS(), inDesktopApp() || !!desktopApp(), nativeApp()) ? (
                         <PageMenu.Item className="dropdown-item" onSelect={() => void (location.href = desktopPageLink(location.origin, data.page.id))}>
@@ -6000,7 +6029,7 @@ export default function WorkspaceApp({
                           className="dropdown-item"
                           // The open editor shows or hides who wrote what.
                           onSelect={() =>
-                            window.dispatchEvent(new CustomEvent("flowplan:authors", { detail: data.page.id }))
+                            window.dispatchEvent(new CustomEvent("unpause:authors", { detail: data.page.id }))
                           }
                         >
                           <UsersThree />
@@ -6720,7 +6749,7 @@ export default function WorkspaceApp({
             <div
               className={`split-dropzone${splitDropOver ? " over" : ""}`}
               onDragOver={(e) => {
-                if (!e.dataTransfer.types.includes("application/x-flowplan-page")) return;
+                if (!e.dataTransfer.types.includes("application/x-unpause-page")) return;
                 e.preventDefault();
                 e.dataTransfer.dropEffect = "copy";
                 setSplitDropOver(true);
@@ -6728,7 +6757,7 @@ export default function WorkspaceApp({
               onDragLeave={() => setSplitDropOver(false)}
               onDrop={(e) => {
                 e.preventDefault();
-                const id = e.dataTransfer.getData("application/x-flowplan-page");
+                const id = e.dataTransfer.getData("application/x-unpause-page");
                 setSplitDropOver(false);
                 setPageDrag(false);
                 if (id) openSplit(id, 0);
@@ -6785,7 +6814,7 @@ export default function WorkspaceApp({
         owner={boot.workspace.role === "owner" && !boot.workspace.guest}
         command={(body) => api("/api/command", body)}
       />
-      {/* "Neu in Flowplan" (#223): once after an update, and on request. */}
+      {/* "Neu in Unpause" (#223): once after an update, and on request. */}
       <WhatsNew
         notes={boot.updateNotes}
         paused={onboarding}
@@ -7566,7 +7595,7 @@ export default function WorkspaceApp({
               ))}
           </div>
         )}
-        {/* The Flowplan Marketplace for more (components/marketplace.tsx); nothing when it is off. */}
+        {/* The Unpause Marketplace for more (components/marketplace.tsx); nothing when it is off. */}
         <MarketplaceLink config={boot.workspace.guest ? null : boot.instance?.marketplace} className="template-more">
           <Storefront aria-hidden /> {t("Mehr Vorlagen im Marketplace", "More templates in the marketplace")}
           <ArrowSquareOut aria-hidden />
@@ -8108,7 +8137,7 @@ function safeLayer<T>(apply: (value: T) => T, value: T): T {
 const undoing = new WeakSet<object>();
 // The commands lib/undo.ts may offer to take back.
 // The journal used last on this device ("Journal: Heute").
-const LAST_JOURNAL = "flowplan:last-journal";
+const LAST_JOURNAL = "unpause:last-journal";
 // The page menu's "Aufgaben in Datenbank verschieben …" (#420): only for a
 // document with task items – read from its text when the menu opens.
 function TasksMenuItem({ readHtml, onSelect }: { readHtml: () => string; onSelect: () => void }) {

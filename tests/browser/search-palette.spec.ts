@@ -24,7 +24,7 @@ test("⌘K: hits with path and date, recently visited pages and records by day",
   const row = await command({ action: "row.create", pageId: db.id, cells: {} });
 
   // Visits: the record (as the record view opens it), then two pages.
-  expect((await page.request.get(`/api/pages/${db.id}/rows/${row.id}`, { headers: { "X-Flowplan-Visit": "1" } })).ok()).toBe(true);
+  expect((await page.request.get(`/api/pages/${db.id}/rows/${row.id}`, { headers: { "X-Unpause-Visit": "1" } })).ok()).toBe(true);
   await page.goto(`/#page=${alpha.id}`);
   await expect(page.getByLabel("Dokumentinhalt", { exact: true })).toBeVisible({ timeout: 20_000 });
   await page.goto(`/#page=${beta.id}`);

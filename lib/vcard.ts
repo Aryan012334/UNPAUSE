@@ -316,7 +316,7 @@ const typeParam = (type: string, version: "3.0" | "4.0") => {
 export function serializeVCard(contact: VCardContact, version: "3.0" | "4.0" = "3.0") {
   const fn = contact.fn || [contact.firstName, contact.lastName].filter(Boolean).join(" ") || contact.org || contact.emails[0]?.value || "";
   const lines = ["BEGIN:VCARD", `VERSION:${version}`];
-  if (version === "3.0") lines.push("PRODID:-//Flowplan//Contacts//DE");
+  if (version === "3.0") lines.push("PRODID:-//Unpause//Contacts//DE");
   if (contact.uid) lines.push(`UID:${version === "4.0" && /^[0-9a-f-]{36}$/i.test(contact.uid) ? `urn:uuid:${contact.uid}` : escapeText(contact.uid)}`);
   lines.push(`FN:${escapeText(fn)}`);
   lines.push(`N:${escapeText(contact.lastName)};${escapeText(contact.firstName)};;;`);

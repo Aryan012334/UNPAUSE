@@ -1,4 +1,4 @@
-// How Flowplan checks the certificates of the SMTP and LDAP servers it
+// How Unpause checks the certificates of the SMTP and LDAP servers it
 // connects to (#286). Verification is on unless an administrator turns it
 // off on purpose; a server addressed by IP or by a name that is not in its
 // certificate can be checked against the certificate's name instead.
@@ -57,13 +57,13 @@ export const hostnameProblem = (message: string) =>
 export function tlsWarnings() {
   return unverifiedTls().map(
     (s) =>
-      `Flowplan: ${s}_TLS_REJECT_UNAUTHORIZED=false – the certificate of the ${s} server is NOT verified. Anyone on the network path can pose as the server and read the ${s} password. Prefer ${s}_TLS_CA (own CA) and ${s}_TLS_SERVERNAME (name in the certificate) (https://docs.flowplan.org/en/${s === "SMTP" ? "configuration-integrations" : "scim-and-ldap"}).`,
+      `Unpause: ${s}_TLS_REJECT_UNAUTHORIZED=false – the certificate of the ${s} server is NOT verified. Anyone on the network path can pose as the server and read the ${s} password. Prefer ${s}_TLS_CA (own CA) and ${s}_TLS_SERVERNAME (name in the certificate) (https://github.com/Aryan012334/UNPAUSE === "SMTP" ? "configuration-integrations" : "scim-and-ldap"}).`,
   );
 }
-const runtime = globalThis as unknown as { flowplanTlsWarned?: boolean };
+const runtime = globalThis as unknown as { unpauseTlsWarned?: boolean };
 export function warnUnverifiedTlsOnce(log: (line: string) => void = console.warn) {
-  if (runtime.flowplanTlsWarned) return 0;
-  runtime.flowplanTlsWarned = true;
+  if (runtime.unpauseTlsWarned) return 0;
+  runtime.unpauseTlsWarned = true;
   const lines = tlsWarnings();
   for (const line of lines) log(line);
   return lines.length;

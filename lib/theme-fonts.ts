@@ -1,5 +1,5 @@
 // The typefaces a workspace can choose for its look (#196, lib/workspace-theme.ts):
-// Flowplan's own three (public/fonts.css), the system's fonts, and a set
+// Unpause's own three (public/fonts.css), the system's fonts, and a set
 // served with the app from public/fonts/theme (woff2 from the @fontsource
 // packages, latin and latin-ext, variable where the face has a variable
 // cut; all SIL Open Font License 1.1, see LICENSE-*.txt there). Nothing is
@@ -20,7 +20,7 @@ export type BundledFont = {
   // Faces of public/fonts/theme: `file` without the subset, e.g.
   // "inter-{subset}-wght-normal" for inter-latin-wght-normal.woff2.
   faces: Face[];
-  // Flowplan's own faces (already in fonts.css) and the system's fonts.
+  // Unpause's own faces (already in fonts.css) and the system's fonts.
   builtin?: boolean;
 };
 

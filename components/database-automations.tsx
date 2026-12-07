@@ -44,7 +44,7 @@ const templateAction = (templates: RowTemplateRef[]): AutomationAction => ({
 // switched off; suggestions fill in the usual cases.
 // Opens a page of the workspace (the app follows the address).
 const openPage = (id: string) => {
-  window.dispatchEvent(new CustomEvent("flowplan:pages-changed"));
+  window.dispatchEvent(new CustomEvent("unpause:pages-changed"));
   window.location.hash = `page=${id}`;
 };
 

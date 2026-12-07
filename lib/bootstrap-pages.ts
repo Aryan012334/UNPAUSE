@@ -37,20 +37,20 @@ type Kept<T> = { list: T[]; json?: string };
 // everyone) – a few hundred bytes per person instead of a set of ids.
 type Readable = { index: ReadonlyMap<string, number>; bits: Uint8Array };
 const store = globalThis as {
-  flowplanWorkspacePages?: VersionedCache<readonly Page[]>;
-  flowplanPageLists?: VersionedCache<Kept<Page>>;
-  flowplanReadablePages?: VersionedCache<Readable>;
-  flowplanPageIndexes?: VersionedCache<ReadonlyMap<string, number>>;
-  flowplanMemberLists?: VersionedCache<Kept<Member>>;
+  unpauseWorkspacePages?: VersionedCache<readonly Page[]>;
+  unpausePageLists?: VersionedCache<Kept<Page>>;
+  unpauseReadablePages?: VersionedCache<Readable>;
+  unpausePageIndexes?: VersionedCache<ReadonlyMap<string, number>>;
+  unpauseMemberLists?: VersionedCache<Kept<Member>>;
 };
 // Stored rows shared by everyone: frozen, so a caller that changed one
 // would fail loudly instead of changing it for others.
-const workspacePages = (store.flowplanWorkspacePages ??= new VersionedCache<readonly Page[]>(50));
+const workspacePages = (store.unpauseWorkspacePages ??= new VersionedCache<readonly Page[]>(50));
 // What one person sees of them (per workspace, person and guest state).
-const pageLists = (store.flowplanPageLists ??= new VersionedCache<Kept<Page>>(500));
-const readablePages = (store.flowplanReadablePages ??= new VersionedCache<Readable>(500));
-const pageIndexes = (store.flowplanPageIndexes ??= new VersionedCache<ReadonlyMap<string, number>>(50));
-const memberLists = (store.flowplanMemberLists ??= new VersionedCache<Kept<Member>>(50));
+const pageLists = (store.unpausePageLists ??= new VersionedCache<Kept<Page>>(500));
+const readablePages = (store.unpauseReadablePages ??= new VersionedCache<Readable>(500));
+const pageIndexes = (store.unpausePageIndexes ??= new VersionedCache<ReadonlyMap<string, number>>(50));
+const memberLists = (store.unpauseMemberLists ??= new VersionedCache<Kept<Member>>(50));
 // A kept part of an answer: where it is kept, under which version.
 type PartTag = { key: string; version: string };
 type Part = "pages" | "members";

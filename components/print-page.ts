@@ -115,7 +115,7 @@ async function inlinedStyles() {
   );
   return parts.join("");
 }
-// The app prints (FlowplanApp.print, #424): the system's print dialog, with
+// The app prints (UnpauseApp.print, #424): the system's print dialog, with
 // a printer or "Save as PDF". Too big for one request (pictures as data):
 // said so, nothing printed.
 async function printInApp(build: () => Promise<string>, paper: PrintOptions["paper"] | null | undefined) {

@@ -1,5 +1,5 @@
 // The server log on disk, for the restart history (Administration →
-// Überwachung → Neustarts, lib/restarts/tracker.ts): what Flowplan wrote to
+// Überwachung → Neustarts, lib/restarts/tracker.ts): what Unpause wrote to
 // stdout and stderr – its start lines, warnings and errors – also lands,
 // redacted (lib/restarts/redact.ts), in <data>/logs/app-<key>.log. The
 // container's own log stays exactly as it was: the original write runs
@@ -14,7 +14,7 @@
 // process (a restarted container may get the same pid), stream "out" or
 // "err"; Litestream's lines have run "-" and stream "litestream".
 //
-// FLOWPLAN_LOG_FILE=off: no log file (the restart history then keeps no
+// UNPAUSE_LOG_FILE=off: no log file (the restart history then keeps no
 // lines; heartbeat and exit reasons stay).
 import { appendFileSync, closeSync, existsSync, mkdirSync, openSync, readFileSync, readSync, renameSync, statSync } from "node:fs";
 import { hostname } from "node:os";
@@ -24,25 +24,25 @@ import { logSecrets, redactLogLine } from "./redact";
 
 export const LOG_LIMITS = { lines: 1000, bytes: 1024 * 1024, lineChars: 2000 } as const;
 
-export const dataDir = () => resolve(/* turbopackIgnore: true */ process.env.FLOWPLAN_DATA_DIR || "./data");
+export const dataDir = () => resolve(/* turbopackIgnore: true */ process.env.UNPAUSE_DATA_DIR || "./data");
 export const logsDir = () => resolve(dataDir(), "logs");
-export const logFileEnabled = (env: Record<string, string | undefined> = process.env) => env.FLOWPLAN_LOG_FILE?.trim().toLowerCase() !== "off";
+export const logFileEnabled = (env: Record<string, string | undefined> = process.env) => env.UNPAUSE_LOG_FILE?.trim().toLowerCase() !== "off";
 
-// The name the files of this container or pod carry: FLOWPLAN_INSTANCE_ID
+// The name the files of this container or pod carry: UNPAUSE_INSTANCE_ID
 // when set, else the host name – the same after a restart of the process
 // in its container, another one for every other container or pod sharing
 // the data folder (cluster mode on one volume). The processes 2 … n of a
-// host with several (FLOWPLAN_PROCESSES) keep their log apart: "-p2"; only
+// host with several (UNPAUSE_PROCESSES) keep their log apart: "-p2"; only
 // process 1 tracks restarts (instrumentation.ts).
 export function fileKey(env: Record<string, string | undefined> = process.env) {
-  const index = Number(env.FLOWPLAN_PROCESS_INDEX);
-  const p = Number(env.FLOWPLAN_PROCESSES_TOTAL) > 1 && Number.isInteger(index) && index > 1 ? `-p${index}` : "";
-  return `${((env.FLOWPLAN_INSTANCE_ID?.trim() || hostname()).slice(0, 60) || "flowplan").replace(/[^A-Za-z0-9_.-]/g, "_")}${p}`;
+  const index = Number(env.UNPAUSE_PROCESS_INDEX);
+  const p = Number(env.UNPAUSE_PROCESSES_TOTAL) > 1 && Number.isInteger(index) && index > 1 ? `-p${index}` : "";
+  return `${((env.UNPAUSE_INSTANCE_ID?.trim() || hostname()).slice(0, 60) || "unpause").replace(/[^A-Za-z0-9_.-]/g, "_")}${p}`;
 }
 
-const holder = globalThis as unknown as { flowplanRunId?: string };
+const holder = globalThis as unknown as { unpauseRunId?: string };
 // This process's id in the lines (6 hex characters).
-export const runId = () => (holder.flowplanRunId ??= randomBytes(3).toString("hex"));
+export const runId = () => (holder.unpauseRunId ??= randomBytes(3).toString("hex"));
 
 // ANSI colours (Next.js colours some of its lines) are not kept.
 // eslint-disable-next-line no-control-regex
@@ -148,7 +148,7 @@ export function runLines(key: string, run: string, from: number, until: number, 
 /* ---------- Capture of this process's output ---------- */
 
 type Capture = { installed: boolean; log: RotatingLog | null; partial: Record<"out" | "err", string>; failedAt: number; secrets: string[]; busy: boolean };
-const capture = globalThis as unknown as { flowplanLogCapture?: Capture };
+const capture = globalThis as unknown as { unpauseLogCapture?: Capture };
 
 // The text of one write: a string or bytes.
 const chunkText = (chunk: unknown, encoding?: unknown) =>
@@ -180,7 +180,7 @@ function copy(c: Capture, stream: "out" | "err", text: string, now = Date.now())
 // Wraps process.stdout.write and process.stderr.write (instrumentation.ts,
 // first thing). Once per process.
 export function installLogCapture(env: Record<string, string | undefined> = process.env) {
-  const c = (capture.flowplanLogCapture ??= { installed: false, log: null, partial: { out: "", err: "" }, failedAt: 0, secrets: [], busy: false });
+  const c = (capture.unpauseLogCapture ??= { installed: false, log: null, partial: { out: "", err: "" }, failedAt: 0, secrets: [], busy: false });
   if (c.installed || !logFileEnabled(env)) return c;
   c.installed = true;
   c.secrets = logSecrets(env);
@@ -209,7 +209,7 @@ export function installLogCapture(env: Record<string, string | undefined> = proc
 }
 // What is still buffered without its newline (before the process ends).
 export function flushLogCapture() {
-  const c = capture.flowplanLogCapture;
+  const c = capture.unpauseLogCapture;
   if (!c?.log) return;
   for (const stream of ["out", "err"] as const) if (c.partial[stream]) copy(c, stream, "\n");
 }

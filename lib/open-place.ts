@@ -6,7 +6,7 @@
 import { stepOf } from "./history-nav";
 
 export type OpenMode = "here" | "tab" | "side";
-export const OPEN_PLACE_EVENT = "flowplan:open-place";
+export const OPEN_PLACE_EVENT = "unpause:open-place";
 export type OpenRequest = { place: string; mode: OpenMode; origin: Element | null };
 
 type ClickLike = { metaKey: boolean; ctrlKey: boolean; shiftKey: boolean; button?: number };

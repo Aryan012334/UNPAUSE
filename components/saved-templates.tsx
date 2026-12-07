@@ -68,7 +68,7 @@ export default function SavedTemplates({
   spaceId?: string;
   spaces?: { id: string; name: string }[];
   manageWorkspace?: boolean;
-  // The Flowplan Marketplace (components/marketplace.tsx); null: off.
+  // The Unpause Marketplace (components/marketplace.tsx); null: off.
   marketplace?: MarketplaceClientConfig | null;
   // "Inhalt bearbeiten" (#461): open the template's draft page.
   onOpenDraft?: (pageId: string) => void;
@@ -325,7 +325,7 @@ export default function SavedTemplates({
               onChange={(e) => {
                 const file = e.target.files?.[0];
                 e.target.value = "";
-                // A marketplace package (.flowplan-template): the preview first.
+                // A marketplace package (.unpause-template): the preview first.
                 if (file && marketplace && file.name.toLowerCase().endsWith(PACKAGE_EXTENSION)) openTemplateFile(file);
                 else if (file) void importFile(file);
               }}

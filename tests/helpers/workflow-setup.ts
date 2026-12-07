@@ -1,7 +1,7 @@
 // Shared setup of the workflow node tests (tests/workflows-*.test.ts): a
 // workspace with an owner, an editor, a viewer and a guest, a database
 // "Tickets", and helpers to build graphs, save and activate them and read
-// runs. Import it after FLOWPLAN_DATA_DIR is set (the database opens on
+// runs. Import it after UNPAUSE_DATA_DIR is set (the database opens on
 // first use).
 import assert from "node:assert/strict";
 import type { Field, Identity } from "../../lib/types";

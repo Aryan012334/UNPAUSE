@@ -123,7 +123,7 @@ export async function instantiateTemplateFiles(
     templateId,
   );
   const mapping = new Map<string, string>();
-  const dir = resolve(process.env.FLOWPLAN_DATA_DIR || "./data", "uploads");
+  const dir = resolve(process.env.UNPAUSE_DATA_DIR || "./data", "uploads");
   if (files.length) mkdirSync(dir, { recursive: true });
   for (const file of files) {
     const fid = id(),

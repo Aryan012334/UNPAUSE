@@ -365,8 +365,8 @@ export function OfflineSettings({
             <SettingRow
               label={t("In der App", "In the app")}
               description={t(
-                "Diese Version der Flowplan-App für iPhone und iPad kann Inhalte noch nicht offline speichern. Aktualisiere die App, um Seiten und Datenbanken auch ohne Verbindung zu öffnen.",
-                "This version of the Flowplan app for iPhone and iPad cannot store content offline yet. Update the app to open pages and databases without a connection.",
+                "Diese Version der Unpause-App für iPhone und iPad kann Inhalte noch nicht offline speichern. Aktualisiere die App, um Seiten und Datenbanken auch ohne Verbindung zu öffnen.",
+                "This version of the Unpause app for iPhone and iPad cannot store content offline yet. Update the app to open pages and databases without a connection.",
               )}
             >
               <StatusBadge tone="off">
@@ -425,8 +425,8 @@ export function OfflineSettings({
                       data-testid="offline-in-app"
                     >
                       {t(
-                        "In der Flowplan-App gespeichert: Ohne Verbindung öffnet die App diese Kopie, Änderungen werden danach abgeglichen.",
-                        "Stored in the Flowplan app: without a connection the app opens this copy, changes are synced afterwards.",
+                        "In der Unpause-App gespeichert: Ohne Verbindung öffnet die App diese Kopie, Änderungen werden danach abgeglichen.",
+                        "Stored in the Unpause app: without a connection the app opens this copy, changes are synced afterwards.",
                       )}
                     </span>
                   )}
@@ -621,8 +621,8 @@ export function OfflineSettings({
           id="apps"
           title={t("Apps", "Apps")}
           description={t(
-            "Flowplan auf weiteren Geräten – angemeldet bei derselben Instanz.",
-            "Flowplan on more devices – signed in to the same instance.",
+            "Unpause auf weiteren Geräten – angemeldet bei derselben Instanz.",
+            "Unpause on more devices – signed in to the same instance.",
           )}
         >
           <SettingRow
@@ -660,8 +660,8 @@ export function OfflineSettings({
           <SettingRow
             label="Android"
             description={t(
-              "App direkt von flowplan.org, ohne Play Store: die Datei öffnen und installieren; neue Versionen findet die App selbst.",
-              "App straight from flowplan.org, without the Play Store: open the file and install it; the app finds new versions by itself.",
+              "App direkt von github.com/Aryan012334/UNPAUSE, ohne Play Store: die Datei öffnen und installieren; neue Versionen findet die App selbst.",
+              "App straight from github.com/Aryan012334/UNPAUSE, without the Play Store: open the file and install it; the app finds new versions by itself.",
             )}
           >
             <a

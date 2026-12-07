@@ -12,13 +12,13 @@ import type { CursorPeer } from "./cursor-protocol";
 type Listener = { clientId: string; send: (event: string) => void };
 
 const hub = globalThis as unknown as {
-  flowplanDocuments?: Map<string, Set<Listener>>;
-  flowplanDocumentPrefixes?: Map<string, Set<Listener>>;
+  unpauseDocuments?: Map<string, Set<Listener>>;
+  unpauseDocumentPrefixes?: Map<string, Set<Listener>>;
 };
-const documents = (hub.flowplanDocuments ??= new Map());
+const documents = (hub.unpauseDocuments ??= new Map());
 // Guests on share links follow a document without its Yjs identity: they
 // get "check" (fetch your projection) and "presence" signals.
-const prefixes = (hub.flowplanDocumentPrefixes ??= new Map());
+const prefixes = (hub.unpauseDocumentPrefixes ??= new Map());
 
 export function documentKey(pageId: string, rowId: string | null | undefined, generation: string) {
   return `${pageId}:${rowId || ""}:${generation}`;
@@ -54,9 +54,9 @@ type Signal =
   | { k: "changed"; pageId: string; rowId?: string | null; except?: string }
   | { k: "presenceFor"; pageId: string; rowId?: string | null; from?: string }
   | { k: "threads"; pageId: string; rowId?: string | null };
-const bus = globalThis as unknown as { flowplanDocumentBus?: boolean };
-if (!bus.flowplanDocumentBus) {
-  bus.flowplanDocumentBus = true;
+const bus = globalThis as unknown as { unpauseDocumentBus?: boolean };
+if (!bus.unpauseDocumentBus) {
+  bus.unpauseDocumentBus = true;
   onBus("document", (payload) => deliver(payload as Signal));
 }
 function deliver(signal: Signal) {

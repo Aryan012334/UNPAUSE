@@ -1,6 +1,6 @@
 // Flashcard decks as templates (docs/specs/flashcards.md §8.4, §8.5): the
 // built-in "Lernkarten-Datenbank" (one card of every type, the image
-// occlusion picture from public/), "Vokabeln" and "Flowplan-Tastenkürzel"
+// occlusion picture from public/), "Vokabeln" and "Unpause-Tastenkürzel"
 // (records written from the keymap), the card mapping (settings.study) kept
 // wherever a template is saved, exported, packaged for the marketplace and
 // applied – the study view, clozes and data-occlusion with it – and the
@@ -12,7 +12,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { randomUUID } from "node:crypto";
 
-process.env.FLOWPLAN_DATA_DIR = mkdtempSync(join(tmpdir(), "flowplan-study-templates-"));
+process.env.UNPAUSE_DATA_DIR = mkdtempSync(join(tmpdir(), "unpause-study-templates-"));
 const setup = await import("./helpers/workflow-setup");
 const { owner, wid, space, user, act } = setup;
 const { one, all, run } = await import("../lib/db");
@@ -40,7 +40,7 @@ const settingsOf = async (pageId: string) => JSON.parse((await one<{ settings: s
 const starter = async (key: string, who = owner, workspaceId = wid, spaceId = space) =>
   (await act({ action: "page.create", workspaceId, spaceId, kind: "database", title: "", starterTemplate: key }, who)).id as string;
 
-test("Lernkarten-Datenbank: one example of every card type in both languages, the picture comes with Flowplan", async () => {
+test("Lernkarten-Datenbank: one example of every card type in both languages, the picture comes with Unpause", async () => {
   for (const catalog of [templateCatalog, templateCatalogEn]) {
     const t = catalog.flashcards;
     const settings = studySettingsSchema.parse(t.settings!.study);
@@ -77,7 +77,7 @@ test("Vokabeln: typed in both directions, accents count, the example as the hint
   assert.equal(lesson.total, 8, "four words of lesson 1, both ways");
 });
 
-test("Flowplan-Tastenkürzel: the records are the keymap's, written by the script", async () => {
+test("Unpause-Tastenkürzel: the records are the keymap's, written by the script", async () => {
   // Run `npm run shortcut-cards` when this fails after a shortcut changed.
   assert.equal(readFileSync(join(process.cwd(), "lib/template-shortcut-cards.ts"), "utf8"), shortcutCardsModule());
   for (const [catalog, locale, t] of [

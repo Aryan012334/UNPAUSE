@@ -3,12 +3,12 @@ import assert from "node:assert/strict";
 import { mkdtempSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-process.env.FLOWPLAN_DATA_DIR = mkdtempSync(join(tmpdir(), "flowplan-ocr-languages-"));
-process.env.FLOWPLAN_OCR_LANGS = "fra,eng";
+process.env.UNPAUSE_DATA_DIR = mkdtempSync(join(tmpdir(), "unpause-ocr-languages-"));
+process.env.UNPAUSE_OCR_LANGS = "fra,eng";
 const { ocrImage, ocrLanguages, stopOcr } = await import("../lib/ocr");
 after(() => stopOcr());
 
-test("FLOWPLAN_OCR_LANGS chooses the bundled languages", () => {
+test("UNPAUSE_OCR_LANGS chooses the bundled languages", () => {
   // Without an argument: the setting of this test run.
   assert.deepEqual(ocrLanguages(), ["fra", "eng"]);
   assert.deepEqual(ocrLanguages(""), ["deu", "eng"]);

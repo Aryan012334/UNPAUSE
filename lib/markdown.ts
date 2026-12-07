@@ -166,7 +166,7 @@ function edge(node: Node, end: boolean) {
 }
 // Source view ("Als Markdown bearbeiten"): what Markdown cannot hold stays
 // intact. Blocks without a Markdown form become a marker
-// <!-- flowplan:block N … --> naming blocks[N]; marks and inline nodes
+// <!-- unpause:block N … --> naming blocks[N]; marks and inline nodes
 // without one are written as inline HTML, which the import reads back.
 export type MarkdownSource = {
   blocks: { html: string; label: string }[];
@@ -347,7 +347,7 @@ export function htmlToMarkdown(
       html: jsonHtml({ type: "doc", content: [node.toJSON()] }),
       label,
     });
-    return `<!-- flowplan:block ${index} ${label} -->`;
+    return `<!-- unpause:block ${index} ${label} -->`;
   }
   function lose(node: Node) {
     if (!source) return;
@@ -619,7 +619,7 @@ export function htmlToMarkdown(
           const icon = calloutIcon(node.attrs.icon),
             color = calloutColor(node.attrs.color);
           if (icon) body = node.firstChild?.type.name === "paragraph" && body && !/^\s/.test(body) ? `${icon} ${body}` : `${icon}\n\n${body}`;
-          if (color) body += `\n\n<!-- flowplan:callout color=${color} -->`;
+          if (color) body += `\n\n<!-- unpause:callout color=${color} -->`;
           body = `[!${calloutType(node.attrs.type).toUpperCase()}]\n\n${body}`;
         }
         return body
@@ -672,7 +672,7 @@ export function htmlToMarkdown(
         if (!board) return ct("Whiteboard nicht verfügbar", "Whiteboard not available");
         const link = markdownLink(board.title || "Whiteboard", board.url);
         // The marker lets a re-import (Git, lib/git-export.ts) restore the embed.
-        const marker = `<!-- flowplan:whiteboard ${String(node.attrs.pageId)} ${Math.round(Number(node.attrs.height) || 380)} -->\n`;
+        const marker = `<!-- unpause:whiteboard ${String(node.attrs.pageId)} ${Math.round(Number(node.attrs.height) || 380)} -->\n`;
         return marker + (board.image ? `![${markdownText(board.title || "Whiteboard")}](<${markdownUrl(board.image)}>)\n\n${link}` : link);
       }
       case "drawBlock": {
@@ -788,7 +788,7 @@ export function markdownSource(html: string, blockIds?: (blockId: string) => boo
   const markdown = htmlToMarkdown(
     html,
     {
-      // Links and files stay as they are (relative to Flowplan).
+      // Links and files stay as they are (relative to Unpause).
       url: (url) => (/^(https?:|mailto:|\/)/i.test(url) ? url : null),
       linked: () => null,
       blockIds,

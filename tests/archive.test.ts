@@ -10,8 +10,8 @@ import {
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { Identity, Page, Row, Field } from "../lib/types";
-process.env.FLOWPLAN_DATA_DIR = mkdtempSync(
-  join(tmpdir(), "flowplan-archive-"),
+process.env.UNPAUSE_DATA_DIR = mkdtempSync(
+  join(tmpdir(), "unpause-archive-"),
 );
 const { one, all, run, id } = await import("../lib/db");
 const { createWorkspace } = await import("../lib/seed");
@@ -91,8 +91,8 @@ await command(owner, {
 });
 const fid = id(),
   bytes = Buffer.from("Original binary content \0 ü");
-mkdirSync(join(process.env.FLOWPLAN_DATA_DIR!, "uploads"), { recursive: true });
-writeFileSync(join(process.env.FLOWPLAN_DATA_DIR!, "uploads", fid), bytes);
+mkdirSync(join(process.env.UNPAUSE_DATA_DIR!, "uploads"), { recursive: true });
+writeFileSync(join(process.env.UNPAUSE_DATA_DIR!, "uploads", fid), bytes);
 await run(
   "INSERT INTO files(id,page_id,name,mime,size,created_by) VALUES(?,?,?,?,?,?)",
   fid,
@@ -302,7 +302,7 @@ test("ZIP round trip preserves nested content, binary files, relations, template
   ))!;
   assert.notEqual(file.id, fid);
   assert.deepEqual(
-    readFileSync(join(process.env.FLOWPLAN_DATA_DIR!, "uploads", file.id)),
+    readFileSync(join(process.env.UNPAUSE_DATA_DIR!, "uploads", file.id)),
     bytes,
   );
   const doc = await pageData(owner, copiedPage.id);
@@ -362,7 +362,7 @@ test("archive exports respect private page access and restore requires write mem
     title: "Do not export to reader",
   })) as { id: string };
   const entries = await readZip(await exportArchive(viewer, wid));
-  const manifest = JSON.parse(entries.get("flowplan.json")!.toString());
+  const manifest = JSON.parse(entries.get("unpause.json")!.toString());
   assert.equal(
     manifest.pages.some((p: Page) => p.id === secret.id),
     false,
@@ -374,10 +374,10 @@ test("invalid checksums, tree cycles, unknown entries and late failures leave no
       "SELECT count(*) count FROM pages",
     ))!.count,
     beforeFiles = readdirSync(
-      join(process.env.FLOWPLAN_DATA_DIR!, "uploads"),
+      join(process.env.UNPAUSE_DATA_DIR!, "uploads"),
     ).sort();
   const entries = await readZip(exported),
-    manifest = JSON.parse(entries.get("flowplan.json")!.toString());
+    manifest = JSON.parse(entries.get("unpause.json")!.toString());
   const damaged = new Map(entries);
   damaged.set("files/" + fid, Buffer.from("bad"));
   await assert.rejects(
@@ -387,7 +387,7 @@ test("invalid checksums, tree cycles, unknown entries and late failures leave no
   const cyclic = structuredClone(manifest);
   cyclic.pages.find((p: Page) => p.id === page.id).parent_id = table.id;
   const cycleEntries = new Map(entries);
-  cycleEntries.set("flowplan.json", Buffer.from(JSON.stringify(cyclic)));
+  cycleEntries.set("unpause.json", Buffer.from(JSON.stringify(cyclic)));
   await assert.rejects(
     importArchive(owner, wid, await writeZip(cycleEntries)),
     /Seitenbaum/,
@@ -402,7 +402,7 @@ test("invalid checksums, tree cycles, unknown entries and late failures leave no
   badHtml.pages.find((p: Page) => p.id === table.id).snapshots[0].html =
     "not json";
   const badEntries = new Map(entries);
-  badEntries.set("flowplan.json", Buffer.from(JSON.stringify(badHtml)));
+  badEntries.set("unpause.json", Buffer.from(JSON.stringify(badHtml)));
   await assert.rejects(
     importArchive(owner, wid, await writeZip(badEntries)),
     /Datenbankversion/,
@@ -410,7 +410,7 @@ test("invalid checksums, tree cycles, unknown entries and late failures leave no
   const brokenTemplate = structuredClone(manifest);
   brokenTemplate.templates[0].payload = "broken";
   const lateEntries = new Map(entries);
-  lateEntries.set("flowplan.json", Buffer.from(JSON.stringify(brokenTemplate)));
+  lateEntries.set("unpause.json", Buffer.from(JSON.stringify(brokenTemplate)));
   await assert.rejects(
     importArchive(owner, wid, await writeZip(lateEntries)),
     /Seitenvorlage/,
@@ -420,7 +420,7 @@ test("invalid checksums, tree cycles, unknown entries and late failures leave no
     beforePages,
   );
   assert.deepEqual(
-    readdirSync(join(process.env.FLOWPLAN_DATA_DIR!, "uploads")).sort(),
+    readdirSync(join(process.env.UNPAUSE_DATA_DIR!, "uploads")).sort(),
     beforeFiles,
   );
   await assert.rejects(readZip(Buffer.from("not a zip")), /Ungültige ZIP/);

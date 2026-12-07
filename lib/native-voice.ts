@@ -1,11 +1,11 @@
 // Voice notes recorded by the app for iPhone, iPad and Android
-// (flowplan-app, src/voice-bridge.ts there): the editor's "Voice note" asks
-// the app (window.FlowplanApp.recordVoiceNote), the app records natively,
+// (unpause-app, src/voice-bridge.ts there): the editor's "Voice note" asks
+// the app (window.UnpauseApp.recordVoiceNote), the app records natively,
 // transcribes on the device where it can (Apple Speech, on-device when the
 // language allows) and hands the recording back to this page:
 //
-// - the audio in base64 pieces, appended to window.__flowplanVoice[id];
-// - then the event "flowplan:voice-note" with { id, status, name, mime,
+// - the audio in base64 pieces, appended to window.__unpauseVoice[id];
+// - then the event "unpause:voice-note" with { id, status, name, mime,
 //   transcript?, text, summarize } – status "done", "cancelled" or "failed".
 //
 // The page uploads the audio and inserts the text as with a recording in
@@ -35,8 +35,8 @@ type Detail = {
 };
 type Store = Record<string, string[] | undefined>;
 const store = () => {
-  const w = window as unknown as { __flowplanVoice?: Store };
-  return (w.__flowplanVoice ??= {});
+  const w = window as unknown as { __unpauseVoice?: Store };
+  return (w.__unpauseVoice ??= {});
 };
 
 export const canRecordInApp = () => typeof nativeApp()?.recordVoiceNote === "function";
@@ -69,7 +69,7 @@ export function recordInApp(options: { summarize: boolean; serverTranscription: 
     const finish = (event: Event) => {
       const detail = ((event as CustomEvent).detail || {}) as Detail;
       if (detail.id !== id) return;
-      removeEventListener("flowplan:voice-note", finish);
+      removeEventListener("unpause:voice-note", finish);
       const pieces = store()[id] || [];
       delete store()[id];
       if (detail.status !== "done" || !pieces.length) {
@@ -85,7 +85,7 @@ export function recordInApp(options: { summarize: boolean; serverTranscription: 
         resolve(null);
       }
     };
-    addEventListener("flowplan:voice-note", finish);
+    addEventListener("unpause:voice-note", finish);
     app.recordVoiceNote!({ id, ...options });
   });
 }

@@ -116,7 +116,7 @@ export function InlineComments({
   const [loadedActive, setLoadedActive] = useState<string | null | undefined>(
     undefined,
   );
-  const draftKey = `flowplan-comment-drafts:${userId}:${pageId}:${rowId || "page"}`;
+  const draftKey = `unpause-comment-drafts:${userId}:${pageId}:${rowId || "page"}`;
   const [threads, setThreads] = useState<InlineThread[]>([]),
     [active, setActive] = useState<string | null>(null),
     [open, setOpen] = useState(false),

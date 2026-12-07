@@ -3,8 +3,8 @@ import assert from "node:assert/strict";
 import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-process.env.FLOWPLAN_DATA_DIR = mkdtempSync(join(tmpdir(), "flowplan-email-change-"));
-process.env.APP_URL = "https://flowplan.example.test";
+process.env.UNPAUSE_DATA_DIR = mkdtempSync(join(tmpdir(), "unpause-email-change-"));
+process.env.APP_URL = "https://unpause.example.test";
 const { one, all, run, id } = await import("../lib/db");
 const auth = await import("../lib/local-auth");
 const mail = await import("../lib/mail");
@@ -17,7 +17,7 @@ const sent: { to: string; subject: string; text: string }[] = [];
 mail.setMailSender(async (m) => void sent.push(m));
 const withMail = () => {
   process.env.SMTP_HOST = "smtp.example.test";
-  process.env.SMTP_FROM = "Flowplan <flowplan@example.test>";
+  process.env.SMTP_FROM = "Unpause <unpause@example.test>";
 };
 const withoutMail = () => delete process.env.SMTP_HOST;
 const linkIn = (text: string) => text.match(/https:\/\/\S+/)![0];
@@ -67,7 +67,7 @@ test("the change waits for the link to the new address; the old one can cancel i
   const link = sent.find((m) => m.to === "ada.new@example.test")!;
   const notice = sent.find((m) => m.to === "ada@example.test")!;
   assert.match(link.subject, /Neue E-Mail-Adresse bestätigen/);
-  assert.match(linkIn(link.text), /^https:\/\/flowplan\.example\.test\/email-change\?token=/);
+  assert.match(linkIn(link.text), /^https:\/\/unpause\.example\.test\/email-change\?token=/);
   assert.match(notice.subject, /wird geändert/);
   assert.match(notice.text, /ada\.new@example\.test/);
   assert.match(linkIn(notice.text), /&cancel=1$/);

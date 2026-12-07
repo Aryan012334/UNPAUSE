@@ -13,8 +13,8 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { pipeline } from "node:stream/promises";
 import type { Identity } from "../lib/types";
-process.env.FLOWPLAN_DATA_DIR = mkdtempSync(
-  join(tmpdir(), "flowplan-large-archive-"),
+process.env.UNPAUSE_DATA_DIR = mkdtempSync(
+  join(tmpdir(), "unpause-large-archive-"),
 );
 const { run, id, all, one } = await import("../lib/db");
 const { createWorkspace } = await import("../lib/seed");
@@ -61,7 +61,7 @@ test("large archives stream through disk in both directions", async () => {
   ).id;
   // 12 MB: above the former 10 MB per-file limit.
   const big = Buffer.alloc(12 * 1024 * 1024, 7);
-  const dir = join(process.env.FLOWPLAN_DATA_DIR!, "uploads");
+  const dir = join(process.env.UNPAUSE_DATA_DIR!, "uploads");
   mkdirSync(dir, { recursive: true });
   const fid = id();
   writeFileSync(join(dir, fid), big);
@@ -74,7 +74,7 @@ test("large archives stream through disk in both directions", async () => {
     big.length,
     owner.id,
   );
-  const archive = join(process.env.FLOWPLAN_DATA_DIR!, "export.zip");
+  const archive = join(process.env.UNPAUSE_DATA_DIR!, "export.zip");
   await pipeline(await exportArchiveStream(owner, wid), createWriteStream(archive));
   const target = await createWorkspace(owner.id, "Ziel");
   const result = (await importArchive(owner, target, archive)) as {
@@ -89,11 +89,11 @@ test("large archives stream through disk in both directions", async () => {
   assert.equal(copy.size, big.length);
   assert.ok(readFileSync(join(dir, copy.id)).equals(big));
   // The spool folder is cleaned up.
-  const tmp = join(process.env.FLOWPLAN_DATA_DIR!, "tmp");
+  const tmp = join(process.env.UNPAUSE_DATA_DIR!, "tmp");
   assert.ok(!existsSync(tmp) || readdirSync(tmp).length === 0);
   // Tampered archives are still rejected.
   const bytes = readFileSync(archive);
-  const broken = join(process.env.FLOWPLAN_DATA_DIR!, "broken.zip");
+  const broken = join(process.env.UNPAUSE_DATA_DIR!, "broken.zip");
   writeFileSync(broken, bytes.subarray(0, bytes.length - 100));
   await assert.rejects(importArchive(owner, target, broken), /ZIP|Archiv/);
   assert.equal(

@@ -14,8 +14,8 @@ import { DatabaseSync } from "node:sqlite";
 import type { AddressInfo } from "node:net";
 import type { Identity } from "../lib/types";
 
-const dir = mkdtempSync(join(tmpdir(), "flowplan-instance-move-"));
-process.env.FLOWPLAN_DATA_DIR = dir;
+const dir = mkdtempSync(join(tmpdir(), "unpause-instance-move-"));
+process.env.UNPAUSE_DATA_DIR = dir;
 process.env.APP_URL = "https://old.example.test";
 const { run, one, id } = await import("../lib/db");
 const { createWorkspace } = await import("../lib/seed");
@@ -32,7 +32,7 @@ const { handleCalDav } = await import("../lib/caldav");
 async function admin(name = "admin"): Promise<Identity> {
   const uid = id();
   await run("INSERT INTO users(id,subject,name,email) VALUES(?,?,?,?)", uid, `${name}:${uid}`, name, `${uid}@example.test`);
-  return { id: uid, name, email: `${uid}@example.test`, groups: ["flowplan-admins"], isAdmin: true, disabled: 0, created_at: "" } as Identity;
+  return { id: uid, name, email: `${uid}@example.test`, groups: ["unpause-admins"], isAdmin: true, disabled: 0, created_at: "" } as Identity;
 }
 const owner = await admin("owner");
 const wid = await createWorkspace(owner.id, "Umzug");
@@ -118,7 +118,7 @@ test("move endpoints answer only to a valid move token and lock out guessing", a
   for (const path of ["manifest", "env", `file/${smallId}`, "extra/web-push-keys.json", "database?snapshot=00000000-0000-0000-0000-000000000000"]) {
     assert.equal((await call("GET", path, "", { "x-forwarded-for": "203.0.113.50" })).status, 401, path);
     // A session cookie or an API token is no move token.
-    assert.equal((await call("GET", path, "", { cookie: "flowplan_session=abc", authorization: "Bearer fp_123", "x-forwarded-for": "203.0.113.51" })).status, 401, path);
+    assert.equal((await call("GET", path, "", { cookie: "unpause_session=abc", authorization: "Bearer fp_123", "x-forwarded-for": "203.0.113.51" })).status, 401, path);
   }
   assert.equal((await call("POST", "freeze", "fpmove_wrong", { "x-forwarded-for": "203.0.113.52" })).status, 401);
   assert.equal((await readOnlyState()).readOnly, false);
@@ -127,8 +127,8 @@ test("move endpoints answer only to a valid move token and lock out guessing", a
   assert.equal((await call("GET", "env", token, { "x-forwarded-for": "203.0.113.60" })).status, 429);
   assert.equal((await call("GET", "env", token, { "x-forwarded-for": "203.0.113.61" })).status, 200);
   // Only uploads and the two key files, nothing else of the data folder.
-  assert.equal((await call("GET", "extra/flowplan.sqlite", token)).status, 404);
-  assert.equal((await call("GET", "file/..%2Fflowplan.sqlite", token)).status, 404);
+  assert.equal((await call("GET", "extra/unpause.sqlite", token)).status, 404);
+  assert.equal((await call("GET", "file/..%2Funpause.sqlite", token)).status, 404);
   assert.equal((await call("GET", "file/does-not-exist", token)).status, 404);
   // Manifests per hour are limited.
   const s = JSON.parse((await one<{ value: string }>("SELECT value FROM instance_settings WHERE key=?", MOVE_KEY))!.value);
@@ -146,7 +146,7 @@ test("files are served with ranges; the transfer resumes and checks every checks
   assert.equal((await call("GET", `file/${bigId}`, token, { range: "bytes=0-10" })).status, 416);
   const served = await serve();
   try {
-    const target = mkdtempSync(join(tmpdir(), "flowplan-move-file-"));
+    const target = mkdtempSync(join(tmpdir(), "unpause-move-file-"));
     const sha = await pull.fileSha256(join(uploads, bigId));
     // An interrupted download: 100 000 bytes are already there.
     writeFileSync(join(target, "big.part"), big.subarray(0, 100_000));
@@ -172,7 +172,7 @@ test("files are served with ranges; the transfer resumes and checks every checks
 test("the whole pull: snapshot without the move state, resumable, final sync fetches only what changed", async () => {
   const { token } = await move.prepareMove(owner);
   const served = await serve();
-  const staging = mkdtempSync(join(tmpdir(), "flowplan-move-staging-"));
+  const staging = mkdtempSync(join(tmpdir(), "unpause-move-staging-"));
   try {
     const progress: number[] = [];
     const first = await pull.pullInstance(asSource(served.url, token), staging, { onProgress: (p) => progress.push(p.bytesDone) });
@@ -183,7 +183,7 @@ test("the whole pull: snapshot without the move state, resumable, final sync fet
     assert.equal(first.progress.filesDone, 3);
     assert.ok(progress.length > 1);
     // The snapshot leaves out the token and the read-only state.
-    const copy = new DatabaseSync(join(staging, "flowplan.sqlite"), { readOnly: true });
+    const copy = new DatabaseSync(join(staging, "unpause.sqlite"), { readOnly: true });
     assert.equal(copy.prepare("SELECT count(*) n FROM instance_settings WHERE key=?").get(MOVE_KEY)!.n, 0);
     assert.equal((copy.prepare("SELECT title FROM pages WHERE id=?").get(pageId) as { title: string }).title, "Vor dem Umzug");
     copy.close();
@@ -209,13 +209,13 @@ test("the whole pull: snapshot without the move state, resumable, final sync fet
     assert.equal(final.manifest.readOnly, true);
     const summary = pull.checkStagedDatabase(staging, final.manifest, served.url);
     assert.deepEqual([summary.files, summary.kind], [2, "move"]);
-    const again = new DatabaseSync(join(staging, "flowplan.sqlite"), { readOnly: true });
+    const again = new DatabaseSync(join(staging, "unpause.sqlite"), { readOnly: true });
     assert.equal((again.prepare("SELECT title FROM pages WHERE id=?").get(pageId) as { title: string }).title, "Kurz vor dem Umzug");
     assert.equal(again.prepare("SELECT count(*) n FROM instance_settings WHERE key=?").get(MOVE_KEY)!.n, 0, "the copy is not read-only");
     again.close();
     // Applied on the next start of the target, keeping a pre-move copy.
-    const targetDir = mkdtempSync(join(tmpdir(), "flowplan-move-target-"));
-    const before = new DatabaseSync(join(targetDir, "flowplan.sqlite"));
+    const targetDir = mkdtempSync(join(tmpdir(), "unpause-move-target-"));
+    const before = new DatabaseSync(join(targetDir, "unpause.sqlite"));
     before.exec("CREATE TABLE marker(x); INSERT INTO marker VALUES(1);");
     before.close();
     mkdirSync(join(targetDir, "uploads"));
@@ -225,7 +225,7 @@ test("the whole pull: snapshot without the move state, resumable, final sync fet
     assert.ok(!existsSync(join(targetDir, "restore-pending", "state.json")));
     const previous = applyPendingRestore(targetDir)!;
     assert.match(previous, /pre-move-/);
-    assert.ok(existsSync(join(previous, "flowplan.sqlite")) && existsSync(join(previous, "web-push-keys.json")));
+    assert.ok(existsSync(join(previous, "unpause.sqlite")) && existsSync(join(previous, "web-push-keys.json")));
     assert.deepEqual(JSON.parse(readFileSync(join(targetDir, "web-push-keys.json"), "utf8")), { publicKey: "pub", privateKey: "priv" });
     assert.deepEqual(readdirSync(join(targetDir, "uploads")).sort(), [bigId, newId].sort());
     assert.ok(!existsSync(join(targetDir, "restore-pending")));
@@ -241,7 +241,7 @@ test("the whole pull: snapshot without the move state, resumable, final sync fet
 
 test("the configuration report holds names and keyed hashes – never a value", async () => {
   const secret = "s3cr3t-value-that-must-not-leak";
-  const env = { APP_URL: "https://old.example.test", S3_SECRET_ACCESS_KEY: secret, S3_BUCKET: "bucket", S3_ENDPOINT: "https://fsn1.your-objectstorage.com", SMTP_PASSWORD: secret, OIDC_ISSUER: "https://id.example.test", OIDC_CLIENT_ID: "flowplan", SESSION_INGRESS_URL: "https://other", HOME: "/root" };
+  const env = { APP_URL: "https://old.example.test", S3_SECRET_ACCESS_KEY: secret, S3_BUCKET: "bucket", S3_ENDPOINT: "https://fsn1.your-objectstorage.com", SMTP_PASSWORD: secret, OIDC_ISSUER: "https://id.example.test", OIDC_CLIENT_ID: "unpause", SESSION_INGRESS_URL: "https://other", HOME: "/root" };
   const logs: string[] = [];
   const original = { log: console.log, warn: console.warn, error: console.error };
   for (const k of ["log", "warn", "error"] as const) console[k] = (...a: unknown[]) => void logs.push(a.map(String).join(" "));
@@ -256,7 +256,7 @@ test("the configuration report holds names and keyed hashes – never a value", 
   assert.ok(!logs.join("\n").includes(secret));
   assert.equal(report.appUrl, "https://old.example.test");
   assert.equal(report.vars.SMTP_HOST, undefined);
-  assert.equal(report.vars.FLOWPLAN_SECRETS_KEY, null, "known names are reported as missing");
+  assert.equal(report.vars.UNPAUSE_SECRETS_KEY, null, "known names are reported as missing");
   assert.ok(!("SESSION_INGRESS_URL" in report.vars) && !("HOME" in report.vars), "other variables of the container are left out");
   assert.match(report.vars.S3_SECRET_ACCESS_KEY!, /^[A-Za-z0-9_-]{43}$/);
   // Keyed with the token: another move gives other hashes.
@@ -275,11 +275,11 @@ test("the configuration report holds names and keyed hashes – never a value", 
 test("the pre-flight check flags keys, address, missing settings and a shared bucket", async () => {
   const key = Buffer.alloc(32, 1).toString("base64"),
     other = Buffer.alloc(32, 2).toString("base64");
-  const base = { APP_URL: "https://flowplan.example.test", S3_BUCKET: "b", S3_ENDPOINT: "https://e", OIDC_ISSUER: "https://id", OIDC_CLIENT_ID: "c" };
+  const base = { APP_URL: "https://unpause.example.test", S3_BUCKET: "b", S3_ENDPOINT: "https://e", OIDC_ISSUER: "https://id", OIDC_CLIENT_ID: "c" };
   const report = async (env: Record<string, string>) => {
     const saved = { ...process.env };
     Object.assign(process.env, env);
-    for (const k of ["FLOWPLAN_ENCRYPTION_KEY", "FLOWPLAN_ENCRYPTION_KEY_PREVIOUS"]) if (!(k in env)) delete process.env[k];
+    for (const k of ["UNPAUSE_ENCRYPTION_KEY", "UNPAUSE_ENCRYPTION_KEY_PREVIOUS"]) if (!(k in env)) delete process.env[k];
     try {
       return await move.envReport("fpmove_x", env);
     } finally {
@@ -287,20 +287,20 @@ test("the pre-flight check flags keys, address, missing settings and a shared bu
     }
   };
   const level = (items: Awaited<ReturnType<typeof move.comparePreflight>>, id: string) => items.find((i) => i.id === id);
-  const same = move.comparePreflight(await report({ ...base, FLOWPLAN_ENCRYPTION_KEY: key }), await report({ ...base, FLOWPLAN_ENCRYPTION_KEY: key }));
+  const same = move.comparePreflight(await report({ ...base, UNPAUSE_ENCRYPTION_KEY: key }), await report({ ...base, UNPAUSE_ENCRYPTION_KEY: key }));
   assert.equal(level(same, "encryption")!.code, "encryption.same");
   assert.equal(level(same, "secrets")!.level, "ok");
   assert.equal(level(same, "url")!.code, "url.same");
   assert.equal(level(same, "s3.bucket")!.level, "warn", "same bucket and prefix on both sides");
-  const missing = move.comparePreflight(await report({ ...base, FLOWPLAN_ENCRYPTION_KEY: key }), await report({ APP_URL: "https://new.example.test" }));
+  const missing = move.comparePreflight(await report({ ...base, UNPAUSE_ENCRYPTION_KEY: key }), await report({ APP_URL: "https://new.example.test" }));
   assert.deepEqual([level(missing, "encryption")!.level, level(missing, "encryption")!.code], ["error", "encryption.missing"]);
   assert.deepEqual([level(missing, "secrets")!.level, level(missing, "secrets")!.code], ["error", "secrets.missing"]);
   assert.deepEqual([level(missing, "url")!.level, level(missing, "url")!.target], ["warn", "https://new.example.test"]);
   assert.equal(level(missing, "env.oidc")!.level, "error");
   assert.deepEqual(level(missing, "env.s3")!.missing, ["S3_BUCKET", "S3_ENDPOINT"]);
-  const differs = move.comparePreflight(await report({ ...base, FLOWPLAN_ENCRYPTION_KEY: key }), await report({ ...base, FLOWPLAN_ENCRYPTION_KEY: other }));
+  const differs = move.comparePreflight(await report({ ...base, UNPAUSE_ENCRYPTION_KEY: key }), await report({ ...base, UNPAUSE_ENCRYPTION_KEY: other }));
   assert.equal(level(differs, "encryption")!.code, "encryption.differs");
-  const rotated = move.comparePreflight(await report({ ...base, FLOWPLAN_ENCRYPTION_KEY: key }), await report({ ...base, FLOWPLAN_ENCRYPTION_KEY: other, FLOWPLAN_ENCRYPTION_KEY_PREVIOUS: key }));
+  const rotated = move.comparePreflight(await report({ ...base, UNPAUSE_ENCRYPTION_KEY: key }), await report({ ...base, UNPAUSE_ENCRYPTION_KEY: other, UNPAUSE_ENCRYPTION_KEY_PREVIOUS: key }));
   assert.equal(level(rotated, "encryption")!.code, "encryption.previous");
   // The generated secrets.key moves along, so stored secrets stay readable.
   const fileKey = move.comparePreflight(await report(base), await report(base));
@@ -372,7 +372,7 @@ test("step-up: password for password accounts, a fresh sign-in for SSO, never an
   const session = async (created: number) => {
     const token = id();
     await run("INSERT INTO sessions(token,user_id,groups_json,expires,created_at) VALUES(?,?,?,?,?)", hash(token), sso.id, "[]", Date.now() + 3_600_000, created);
-    return `flowplan_session=${token}`;
+    return `unpause_session=${token}`;
   };
   await assert.rejects(move.requireStepUp(sso, req(await session(Date.now() - 20 * 60_000)), "", "de"), /erneut an/);
   assert.equal(await move.requireStepUp(sso, req(await session(Date.now() - 60_000)), "", "de"), "recent-sign-in");
@@ -383,10 +383,10 @@ test("step-up: password for password accounts, a fresh sign-in for SSO, never an
     "INSERT INTO sessions(token,user_id,groups_json,expires,created_at,authenticated_at) VALUES(?,?,?,?,?,?)",
     hash(handoff), sso.id, "[]", Date.now() + 3_600_000, Date.now(), Date.now() - 2 * 3_600_000,
   );
-  await assert.rejects(move.requireStepUp(sso, req(`flowplan_session=${handoff}`), "", "de"), /erneut an/);
+  await assert.rejects(move.requireStepUp(sso, req(`unpause_session=${handoff}`), "", "de"), /erneut an/);
 });
 
-test("the target refuses internal addresses unless FLOWPLAN_MOVE_ALLOW_PRIVATE=true, and runs the whole move from another instance", async () => {
+test("the target refuses internal addresses unless UNPAUSE_MOVE_ALLOW_PRIVATE=true, and runs the whole move from another instance", async () => {
   // The source: a second instance in its own process and data folder.
   const child = spawn(process.execPath, ["--import", "tsx", "--import", "./tests/helpers/cleanup.mjs", "tests/helpers/move-source-server.ts"], { stdio: ["ignore", "pipe", "inherit"] });
   const other = await new Promise<{ url: string; token: string; pageId: string; fileId: string }>((done, fail) => {
@@ -400,14 +400,14 @@ test("the target refuses internal addresses unless FLOWPLAN_MOVE_ALLOW_PRIVATE=t
   const sourceState = async () => (await (await fetch(`${other.url}/state`)).json()) as { readOnly: boolean; movedTo: string | null };
   const target = await admin("target");
   try {
-    delete process.env.FLOWPLAN_MOVE_ALLOW_PRIVATE;
+    delete process.env.UNPAUSE_MOVE_ALLOW_PRIVATE;
     await assert.rejects(move.startIncoming(target, { url: other.url, token: other.token, confirm: true }), /https:\/\//);
-    await assert.rejects(move.startIncoming(target, { url: "https://127.0.0.1:1", token: other.token, confirm: true }), /FLOWPLAN_MOVE_ALLOW_PRIVATE/);
-    await assert.rejects(move.startIncoming(target, { url: "https://[::1]:1", token: other.token, confirm: true }), /FLOWPLAN_MOVE_ALLOW_PRIVATE/);
-    await assert.rejects(move.startIncoming(target, { url: "https://10.1.2.3:1", token: other.token, confirm: true }), /FLOWPLAN_MOVE_ALLOW_PRIVATE/);
+    await assert.rejects(move.startIncoming(target, { url: "https://127.0.0.1:1", token: other.token, confirm: true }), /UNPAUSE_MOVE_ALLOW_PRIVATE/);
+    await assert.rejects(move.startIncoming(target, { url: "https://[::1]:1", token: other.token, confirm: true }), /UNPAUSE_MOVE_ALLOW_PRIVATE/);
+    await assert.rejects(move.startIncoming(target, { url: "https://10.1.2.3:1", token: other.token, confirm: true }), /UNPAUSE_MOVE_ALLOW_PRIVATE/);
     // A name that resolves to an internal address is refused at the lookup.
     await assert.rejects(move.startIncoming(target, { url: "https://localhost:1", token: other.token, confirm: true }), /Interne Adressen/);
-    process.env.FLOWPLAN_MOVE_ALLOW_PRIVATE = "true";
+    process.env.UNPAUSE_MOVE_ALLOW_PRIVATE = "true";
     // Not an empty instance: only with confirmation.
     assert.equal((await move.instanceContent()).fresh, false);
     await assert.rejects(move.startIncoming(target, { url: other.url, token: other.token }), /bestätige/);
@@ -437,7 +437,7 @@ test("the target refuses internal addresses unless FLOWPLAN_MOVE_ALLOW_PRIVATE=t
     assert.deepEqual([applied.summary.pages >= 1, applied.summary.files], [true, 1]);
     assert.ok(existsSync(join(dir, "restore-pending", "READY")) && existsSync(join(dir, "restore-pending", "MOVE")));
     assert.equal(readFileSync(join(dir, "restore-pending", "uploads", other.fileId), "utf8"), "Datei der Quelle");
-    const staged = new DatabaseSync(join(dir, "restore-pending", "flowplan.sqlite"), { readOnly: true });
+    const staged = new DatabaseSync(join(dir, "restore-pending", "unpause.sqlite"), { readOnly: true });
     assert.equal((staged.prepare("SELECT title FROM pages WHERE id=?").get(other.pageId) as { title: string }).title, "Auf der Quelle");
     staged.close();
     assert.equal((await sourceState()).movedTo, "https://old.example.test", "the source learnt the target's address");
@@ -445,7 +445,7 @@ test("the target refuses internal addresses unless FLOWPLAN_MOVE_ALLOW_PRIVATE=t
     // The token is used up.
     await assert.rejects(pull.moveJson(asSource(other.url, other.token), "/api/move/env"), /Umzugstoken/);
   } finally {
-    delete process.env.FLOWPLAN_MOVE_ALLOW_PRIVATE;
+    delete process.env.UNPAUSE_MOVE_ALLOW_PRIVATE;
     rmSync(join(dir, "restore-pending"), { recursive: true, force: true });
     await move.cancelIncoming(target);
     child.kill("SIGTERM");

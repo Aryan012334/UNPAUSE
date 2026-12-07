@@ -60,7 +60,7 @@ test("math rendering distinguishes inline layout, validates errors and rejects t
   assert.doesNotMatch(imported, /onclick=/);
   assert.doesNotMatch(renderMath("<img src=x onerror=alert(1)>", true), /<img/);
 });
-process.env.FLOWPLAN_DATA_DIR = mkdtempSync(join(tmpdir(), "flowplan-math-"));
+process.env.UNPAUSE_DATA_DIR = mkdtempSync(join(tmpdir(), "unpause-math-"));
 const { run, id, one } = await import("../lib/db");
 const { createWorkspace } = await import("../lib/seed");
 const { command, bootstrap, pageData } = await import("../lib/api");

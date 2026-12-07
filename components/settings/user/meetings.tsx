@@ -167,7 +167,7 @@ export default function MeetingsSection() {
             rows={3}
             maxLength={2000}
             disabled={!owner || !settings.transcription}
-            placeholder={t("z. B. Flowplan, OKR, Ada Lovelace", "e.g. Flowplan, OKR, Ada Lovelace")}
+            placeholder={t("z. B. Unpause, OKR, Ada Lovelace", "e.g. Unpause, OKR, Ada Lovelace")}
             defaultValue={settings.glossary}
             onBlur={(e) => e.target.value !== settings.glossary && void save({ glossary: e.target.value })}
           />

@@ -8,8 +8,8 @@ import { randomUUID } from "node:crypto";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { Identity } from "../lib/types";
-process.env.FLOWPLAN_DATA_DIR = mkdtempSync(join(tmpdir(), "flowplan-publication-preview-"));
-process.env.APP_URL = "https://flowplan.example.test";
+process.env.UNPAUSE_DATA_DIR = mkdtempSync(join(tmpdir(), "unpause-publication-preview-"));
+process.env.APP_URL = "https://unpause.example.test";
 const { id, run, one } = await import("../lib/db");
 const { command, bootstrap } = await import("../lib/api");
 const { createWorkspace } = await import("../lib/seed");
@@ -54,7 +54,7 @@ test("a published page previews with its text and cover", async () => {
   const token = await publish(page);
   const preview = await publicationPreview(token, await publicPage(token));
   assert.equal(preview.description, "Einladung Wir feiern am 12. Juli im Garten & am See.");
-  assert.equal(preview.image, `https://flowplan.example.test/api/share/${token}/files/${cover}`);
+  assert.equal(preview.image, `https://unpause.example.test/api/share/${token}/files/${cover}`);
 });
 
 test("an empty page and a colour cover leave description and image out", async () => {

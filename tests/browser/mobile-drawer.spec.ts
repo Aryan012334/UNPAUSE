@@ -10,7 +10,7 @@ import { openSidebarTool } from "./sidebar-tools";
 // open or sliding, and the drawer and the tab always agree.
 
 const IOS_APP_UA =
-  "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 FlowplanMobile/1.4.0";
+  "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 UnpauseMobile/1.4.0";
 const IOS_SAFARI_UA =
   "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1";
 
@@ -20,12 +20,12 @@ async function setUp(page: Page, inApp: boolean) {
   await page.request.post("/api/command", { headers: { origin }, data: { action: "profile.onboarded" } });
   await page.addInitScript((inApp) => {
     try {
-      localStorage.setItem("flowplan-app-promo", "1");
+      localStorage.setItem("unpause-app-promo", "1");
     } catch {}
     if (inApp) {
-      // The app's web view (flowplan-app, src/bridge-script.ts).
+      // The app's web view (unpause-app, src/bridge-script.ts).
       (window as unknown as { ReactNativeWebView: unknown }).ReactNativeWebView = { postMessage: () => {} };
-      (window as unknown as { FlowplanApp: unknown }).FlowplanApp = {
+      (window as unknown as { UnpauseApp: unknown }).UnpauseApp = {
         platform: "ios",
         version: "1.4.0",
         refresh: () => {},

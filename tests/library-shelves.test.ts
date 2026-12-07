@@ -11,9 +11,9 @@ import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { Identity } from "../lib/types";
-process.env.FLOWPLAN_DATA_DIR = mkdtempSync(join(tmpdir(), "flowplan-library-shelves-"));
+process.env.UNPAUSE_DATA_DIR = mkdtempSync(join(tmpdir(), "unpause-library-shelves-"));
 // Counts the statements (lib/runtime-metrics.ts) for the 1,000-page test.
-process.env.FLOWPLAN_METRICS_LOOP = "1";
+process.env.UNPAUSE_METRICS_LOOP = "1";
 const { id, run } = await import("../lib/db");
 const { command } = await import("../lib/api");
 const { createWorkspace } = await import("../lib/seed");
@@ -24,9 +24,9 @@ const { refreshSearchIndex, drainSearchIndex } = await import("../lib/search-ind
 const { libraryIndex, libraryShelves, readingNow, LIBRARY_HOME } = await import("../lib/library");
 const { stepOf } = await import("../lib/history-nav");
 startRuntimeMetrics();
-// Statements are counted where runtime metrics run (FLOWPLAN_METRICS_LOOP=1);
+// Statements are counted where runtime metrics run (UNPAUSE_METRICS_LOOP=1);
 // elsewhere (the PostgreSQL job) only the results are checked.
-const metrics = () => (globalThis as unknown as { flowplanRuntimeMetrics?: { sqlCount: number } }).flowplanRuntimeMetrics;
+const metrics = () => (globalThis as unknown as { unpauseRuntimeMetrics?: { sqlCount: number } }).unpauseRuntimeMetrics;
 const statements = () => metrics()?.sqlCount ?? 0;
 const bounded = (count: number, max: number, message: string) => {
   if (metrics()) assert.ok(count < max, message);

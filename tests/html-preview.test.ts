@@ -11,8 +11,8 @@ import { join } from "node:path";
 import * as Y from "yjs";
 import type { Identity } from "../lib/types";
 
-const dir = mkdtempSync(join(tmpdir(), "flowplan-html-preview-"));
-process.env.FLOWPLAN_DATA_DIR = dir;
+const dir = mkdtempSync(join(tmpdir(), "unpause-html-preview-"));
+process.env.UNPAUSE_DATA_DIR = dir;
 const { run, id } = await import("../lib/db");
 const { command, bootstrap } = await import("../lib/api");
 const { createWorkspace } = await import("../lib/seed");
@@ -104,7 +104,7 @@ test("scripts on request (?scripts=1): inline scripts only, nothing loaded, sand
   // that it may offer the button.
   const plain = await preview(owner, fid, "HEAD");
   assert.equal(plain.headers.get("content-security-policy"), HTML_PREVIEW_CSP);
-  assert.equal(plain.headers.get("x-flowplan-preview-scripts"), "allowed");
+  assert.equal(plain.headers.get("x-unpause-preview-scripts"), "allowed");
   for (const query of ["?scripts=0", "?scripts=true", "?script=1"])
     assert.equal((await preview(owner, fid, "GET", query)).headers.get("content-security-policy"), HTML_PREVIEW_CSP, query);
   const response = await preview(owner, fid, "GET", "?scripts=1");
@@ -139,23 +139,23 @@ test("scripts on request (?scripts=1): inline scripts only, nothing loaded, sand
   assert.match(dialog, /\?scripts=1/);
 });
 
-test("FLOWPLAN_HTML_PREVIEW_SCRIPTS: on by default; 0/false/off refuses ?scripts=1 (scriptless policy)", async () => {
+test("UNPAUSE_HTML_PREVIEW_SCRIPTS: on by default; 0/false/off refuses ?scripts=1 (scriptless policy)", async () => {
   for (const raw of [undefined, "", "1", "true", "on", " yes "]) assert.equal(htmlPreviewScriptsAllowed(raw), true, String(raw));
   for (const raw of ["0", "false", "off", "OFF", " False ", "no"]) assert.equal(htmlPreviewScriptsAllowed(raw), false, raw);
   const fid = await file("aus.html", PAGE);
-  const saved = process.env.FLOWPLAN_HTML_PREVIEW_SCRIPTS;
-  process.env.FLOWPLAN_HTML_PREVIEW_SCRIPTS = "off";
+  const saved = process.env.UNPAUSE_HTML_PREVIEW_SCRIPTS;
+  process.env.UNPAUSE_HTML_PREVIEW_SCRIPTS = "off";
   try {
     const head = await preview(owner, fid, "HEAD");
-    assert.equal(head.headers.get("x-flowplan-preview-scripts"), "off");
+    assert.equal(head.headers.get("x-unpause-preview-scripts"), "off");
     const response = await preview(owner, fid, "GET", "?scripts=1");
     assert.equal(response.status, 200);
     // The page still shows, inert: the flag is ignored.
     assert.equal(response.headers.get("content-security-policy"), HTML_PREVIEW_CSP);
-    assert.equal(response.headers.get("x-flowplan-preview-scripts"), "off");
+    assert.equal(response.headers.get("x-unpause-preview-scripts"), "off");
   } finally {
-    if (saved === undefined) delete process.env.FLOWPLAN_HTML_PREVIEW_SCRIPTS;
-    else process.env.FLOWPLAN_HTML_PREVIEW_SCRIPTS = saved;
+    if (saved === undefined) delete process.env.UNPAUSE_HTML_PREVIEW_SCRIPTS;
+    else process.env.UNPAUSE_HTML_PREVIEW_SCRIPTS = saved;
   }
 });
 
@@ -214,22 +214,22 @@ test("published pages: the preview has the checks of the published file", async 
   assert.equal(shown.status, 200);
   assert.equal(shown.headers.get("content-security-policy"), HTML_PREVIEW_CSP);
   assert.equal(await shown.text(), PAGE);
-  assert.equal(shown.headers.get("x-flowplan-preview-scripts"), "allowed");
+  assert.equal(shown.headers.get("x-unpause-preview-scripts"), "allowed");
   // Scripts on request there too.
   const scripted = await GET(new Request(`http://localhost/api/share/${token}/files/${fid}/html?scripts=1`), { params: Promise.resolve({ token, fileId: fid }) });
   assert.equal(scripted.headers.get("content-security-policy"), HTML_PREVIEW_SCRIPTS_CSP);
-  process.env.FLOWPLAN_HTML_PREVIEW_SCRIPTS = "0";
+  process.env.UNPAUSE_HTML_PREVIEW_SCRIPTS = "0";
   try {
     const off = await GET(new Request(`http://localhost/api/share/${token}/files/${fid}/html?scripts=1`), { params: Promise.resolve({ token, fileId: fid }) });
     assert.equal(off.headers.get("content-security-policy"), HTML_PREVIEW_CSP);
   } finally {
-    delete process.env.FLOWPLAN_HTML_PREVIEW_SCRIPTS;
+    delete process.env.UNPAUSE_HTML_PREVIEW_SCRIPTS;
   }
   // A file of the page the publication does not show is not served.
   assert.equal((await call(unused)).status, 404);
 });
 
-test("the document block survives cleaning and saving; only Flowplan files", async () => {
+test("the document block survives cleaning and saving; only Unpause files", async () => {
   const { cleanHtml, htmlState, stateHtml } = await import("../lib/document-server");
   const fid = "0f5c6a1e-2b3c-4d5e-8f90-123456789abc";
   const block = `<div data-html-file="true" data-title="bericht.html" class="html-block"><a href="/api/files/${fid}">bericht.html</a></div>`;

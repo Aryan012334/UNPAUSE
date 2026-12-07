@@ -4,7 +4,7 @@ import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { Identity } from "../lib/types";
-process.env.FLOWPLAN_DATA_DIR = mkdtempSync(join(tmpdir(), "flowplan-tplg-"));
+process.env.UNPAUSE_DATA_DIR = mkdtempSync(join(tmpdir(), "unpause-tplg-"));
 const { run, id, one } = await import("../lib/db");
 const { createWorkspace } = await import("../lib/seed");
 const { command, bootstrap } = await import("../lib/api");
@@ -23,7 +23,7 @@ async function account(name: string, isAdmin = false) {
     id: uid,
     name,
     email: `${name}@example.test`,
-    groups: isAdmin ? ["flowplan-admins"] : [],
+    groups: isAdmin ? ["unpause-admins"] : [],
     isAdmin,
     disabled: 0,
     created_at: "",

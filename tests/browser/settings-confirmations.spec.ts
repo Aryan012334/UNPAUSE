@@ -78,7 +78,7 @@ test("workspace settings confirmations show as info toasts, not as errors", asyn
   const { boot, confirmation, errors } = await setup(page);
   // A pending invitation (the demo may not invite; the settings give it its link).
   const email = `einladung-${info.project.name}-${Date.now()}@example.com`;
-  const d = new DatabaseSync(join(process.env.FLOWPLAN_DATA_DIR!, "flowplan.sqlite"));
+  const d = new DatabaseSync(join(process.env.UNPAUSE_DATA_DIR!, "unpause.sqlite"));
   d.exec("PRAGMA busy_timeout=5000;");
   d.prepare("INSERT INTO invites(id,workspace_id,email,role,created_by,created_at) VALUES(?,?,?,?,?,?)").run(
     randomUUID(), boot.workspace.id, email, "editor", boot.user.id, Date.now(),

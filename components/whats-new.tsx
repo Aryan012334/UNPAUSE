@@ -1,5 +1,5 @@
 "use client";
-// "Neu in Flowplan" (#223): the curated release notes bundled with the server
+// "Neu in Unpause" (#223): the curated release notes bundled with the server
 // (release-notes/, lib/release-notes.ts) – never a request to the internet.
 // - After an update the bootstrap carries the versions since the person last
 //   saw some (boot.updateNotes.pending, lib/user-update-notes.ts): the dialog
@@ -20,8 +20,8 @@ import { LOCALE_TAG } from "@/lib/locale-tag";
 import { useWhatsNewRequests } from "@/lib/update-notes-client";
 import { noteText, RELEASE_NOTE_SECTIONS, type ReleaseNotes, type ReleaseNoteSection, type UpdateNotesBoot } from "@/lib/update-notes-pref";
 
-const ISSUES = "https://github.com/yannicschuller/flowplan/issues/";
-const CHANGELOG = "https://github.com/yannicschuller/flowplan/blob/main/CHANGELOG.md";
+const ISSUES = "https://github.com/Aryan012334/UNPAUSE/issues/";
+const CHANGELOG = "https://github.com/Aryan012334/UNPAUSE/blob/master/CHANGELOG.md";
 
 const ICONS: Record<ReleaseNoteSection, ComponentType<IconProps>> = {
   breaking: Warning,
@@ -78,17 +78,17 @@ export function WhatsNew({
       sheet
       wide
       className="whats-new"
-      title={t("Neu in Flowplan", "New in Flowplan")}
+      title={t("Neu in Unpause", "What's new in UNPAUSE")}
       onClose={() => close()}
     >
       {shown.after && (
         <p className="whats-new-intro">
           {breakingOnly
             ? t(
-                "Flowplan wurde aktualisiert. Wie eingestellt siehst du nur die Breaking Changes – Änderungen, auf die du dich einstellen musst.",
-                "Flowplan was updated. As set, you only see the breaking changes – changes you need to adapt to.",
+                "Unpause wurde aktualisiert. Wie eingestellt siehst du nur die Breaking Changes – Änderungen, auf die du dich einstellen musst.",
+                "UNPAUSE was updated. As set, you only see the breaking changes – changes you need to adapt to.",
               )
-            : t("Flowplan wurde aktualisiert. Das hat sich seit deinem letzten Besuch geändert.", "Flowplan was updated. This is what changed since your last visit.")}
+            : t("Unpause wurde aktualisiert. Das hat sich seit deinem letzten Besuch geändert.", "UNPAUSE was updated. This is what changed since your last visit.")}
         </p>
       )}
       {shown.versions.length ? (

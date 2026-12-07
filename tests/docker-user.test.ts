@@ -14,7 +14,7 @@ import { join } from "node:path";
 
 const dockerfile = readFileSync("Dockerfile", "utf8");
 const entrypoint = readFileSync("docker/entrypoint.sh", "utf8");
-const helmValues = readFileSync("deploy/helm/flowplan/values.yaml", "utf8");
+const helmValues = readFileSync("deploy/helm/unpause/values.yaml", "utf8");
 
 const stubs: Record<string, string> = {
   id: `case "$1" in -u) echo "$FAKE_UID" ;; -g) echo "$FAKE_GID" ;; *) exit 1 ;; esac`,
@@ -41,7 +41,7 @@ FAKE_UID="$uid" FAKE_GID="$gid" exec "$@"`,
 type Run = { status: number | null; log: string[]; stderr: string; stdout: string; data: string };
 
 function run(env: Record<string, string>, prepare?: (data: string) => void): Run {
-  const dir = mkdtempSync(join(tmpdir(), "flowplan-entrypoint-"));
+  const dir = mkdtempSync(join(tmpdir(), "unpause-entrypoint-"));
   try {
     const bin = join(dir, "bin");
     const data = join(dir, "data");
@@ -66,7 +66,7 @@ function run(env: Record<string, string>, prepare?: (data: string) => void): Run
         PATH: `${bin}:${process.env.PATH}`,
         HOME: home,
         LOG: log,
-        FLOWPLAN_DATA_DIR: data,
+        UNPAUSE_DATA_DIR: data,
         FAKE_OWNER: "1000:1000",
         ...env,
       },
@@ -83,7 +83,7 @@ function run(env: Record<string, string>, prepare?: (data: string) => void): Run
 
 test("the image declares no USER (starts as root for PUID/PGID), has setpriv and a Next cache any UID can write", () => {
   assert.doesNotMatch(dockerfile, /^USER\b/m);
-  assert.match(dockerfile, /^ENV FLOWPLAN_DROP_ROOT=1$/m);
+  assert.match(dockerfile, /^ENV UNPAUSE_DROP_ROOT=1$/m);
   assert.match(dockerfile, /COPY --chmod=644 scripts\/drop-root\.mjs \/app\/drop-root\.mjs/);
   assert.match(dockerfile, /COPY --chmod=644 scripts\/drop-root\.mjs \/app\/scripts\/drop-root\.mjs/);
   assert.match(dockerfile, /RUN setpriv --version/);
@@ -155,8 +155,8 @@ test("the default start (root): something root left directly in the data folder 
   // Everything matches, also the entries in the folder: no chown.
   const r = run({ FAKE_UID: "0", FAKE_GID: "0", FAKE_OWNER: "1001:1001", PUID: "1001" }, (data) => {
     mkdirSync(join(data, "uploads"));
-    writeFileSync(join(data, "flowplan.sqlite"), "");
-    writeFileSync(join(data, ".flowplan.sqlite-litestream"), "");
+    writeFileSync(join(data, "unpause.sqlite"), "");
+    writeFileSync(join(data, ".unpause.sqlite-litestream"), "");
   });
   assert.equal(r.log.filter((line) => line.startsWith("chown")).length, 0);
 });
@@ -210,7 +210,7 @@ test("a data folder the user cannot write: the message names user:, PUID/PGID, c
 test("the write check's message is in the entrypoint", () => {
   assert.match(entrypoint, /PUID and PGID without user:/);
   assert.doesNotMatch(entrypoint, /user: \\?"0:0/);
-  assert.match(entrypoint, /docs\.flowplan\.org\/en\/coolify-and-proxy#volume-permissions/);
+  assert.match(entrypoint, /docs\.unpause\.org\/en\/coolify-and-proxy#volume-permissions/);
 });
 
 test("the user switch comes before everything else in the entrypoint", () => {
@@ -255,21 +255,21 @@ test("every script the image runs by hand imports drop-root first", () => {
 });
 
 test("drop-root as root in the image: continues as PUID:PGID and hands the data folder over; elsewhere nothing", { skip: process.getuid?.() !== 0 && "needs root" }, () => {
-  const dir = mkdtempSync(join(tmpdir(), "flowplan-drop-root-"));
+  const dir = mkdtempSync(join(tmpdir(), "unpause-drop-root-"));
   try {
     const data = join(dir, "data");
     mkdirSync(data);
     chmodSync(dir, 0o755);
     const probe = `import "${join(process.cwd(), "scripts/drop-root.mjs")}"; console.log(process.getuid() + ":" + process.getgid() + ":" + process.getgroups().filter((g) => g !== process.getgid()).length);`;
     const go = (env: Record<string, string>) =>
-      spawnSync(process.execPath, ["--input-type=module", "-e", probe], { encoding: "utf8", env: { NODE_ENV: "production", PATH: process.env.PATH, FLOWPLAN_DATA_DIR: data, ...env } });
-    const dropped = go({ FLOWPLAN_DROP_ROOT: "1", PUID: "1001", PGID: "1002" });
+      spawnSync(process.execPath, ["--input-type=module", "-e", probe], { encoding: "utf8", env: { NODE_ENV: "production", PATH: process.env.PATH, UNPAUSE_DATA_DIR: data, ...env } });
+    const dropped = go({ UNPAUSE_DROP_ROOT: "1", PUID: "1001", PGID: "1002" });
     assert.equal(dropped.status, 0, dropped.stderr);
     assert.equal(dropped.stdout.trim(), "1001:1002:0");
     assert.equal(`${statSync(data).uid}:${statSync(data).gid}`, "1001:1002");
-    assert.equal(go({ FLOWPLAN_DROP_ROOT: "1" }).stdout.trim(), "1000:1000:0");
+    assert.equal(go({ UNPAUSE_DROP_ROOT: "1" }).stdout.trim(), "1000:1000:0");
     assert.equal(go({}).stdout.trim().split(":").slice(0, 2).join(":"), "0:0", "outside the image: unchanged");
-    const refused = go({ FLOWPLAN_DROP_ROOT: "1", PUID: "0" });
+    const refused = go({ UNPAUSE_DROP_ROOT: "1", PUID: "0" });
     assert.equal(refused.status, 1);
     assert.match(refused.stderr, /other than 0/);
   } finally {

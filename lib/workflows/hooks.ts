@@ -1,4 +1,4 @@
-// Where the rest of Flowplan tells workflows that something happened
+// Where the rest of Unpause tells workflows that something happened
 // (docs/specs/workflows.md §8.2): one call per place, next to the webhook
 // events. Each costs one indexed lookup when no workflow listens.
 import { one } from "../db";

@@ -11,7 +11,7 @@
 type StorageLike = Pick<Storage, "getItem" | "setItem" | "removeItem">;
 type Store = Record<string, { ids: string[]; at: number }>;
 
-export const TOGGLE_STORAGE_KEY = "flowplan.toggles";
+export const TOGGLE_STORAGE_KEY = "unpause.toggles";
 export const MAX_TOGGLE_DOCUMENTS = 300;
 export const MAX_CLOSED_TOGGLES = 500;
 // Block ids (lib/block-ids.ts); positional identities ("@12") never.

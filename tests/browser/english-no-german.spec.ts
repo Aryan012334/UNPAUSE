@@ -10,7 +10,7 @@ const origin = process.env.TEST_BASE_URL || "http://127.0.0.1:3000";
 test.use({ locale: "en-GB", extraHTTPHeaders: { "Accept-Language": "en-GB,en;q=0.9" } });
 
 async function signIn(page: Page) {
-  await page.context().addCookies([{ name: "flowplan-lang", value: "en", url: origin }]);
+  await page.context().addCookies([{ name: "unpause-lang", value: "en", url: origin }]);
   await page.request.post("/api/auth/demo", { headers: { origin } });
   const boot = await (await page.request.get("/api/bootstrap")).json();
   const command = async (data: Record<string, unknown>) => {

@@ -6,8 +6,8 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { Identity, Page } from "../lib/types";
 
-process.env.FLOWPLAN_DATA_DIR = mkdtempSync(join(tmpdir(), "flowplan-calendar-sync-"));
-process.env.APP_URL = "https://flowplan.test";
+process.env.UNPAUSE_DATA_DIR = mkdtempSync(join(tmpdir(), "unpause-calendar-sync-"));
+process.env.APP_URL = "https://unpause.test";
 process.env.GOOGLE_CALENDAR_CLIENT_ID = "google-client";
 process.env.GOOGLE_CALENDAR_CLIENT_SECRET = "google-secret";
 process.env.MS_CALENDAR_CLIENT_ID = "ms-client";
@@ -116,7 +116,7 @@ test("connecting: PKCE, state and nonce are checked; the refresh token is sealed
   const target = new URL(url);
   assert.equal(target.origin + target.pathname, "https://accounts.google.com/o/oauth2/v2/auth");
   assert.equal(target.searchParams.get("code_challenge_method"), "S256");
-  assert.equal(target.searchParams.get("redirect_uri"), "https://flowplan.test/api/calendar-sync/callback/google");
+  assert.equal(target.searchParams.get("redirect_uri"), "https://unpause.test/api/calendar-sync/callback/google");
   assert.equal(target.searchParams.get("access_type"), "offline");
   // A wrong state ends the flow.
   await assert.rejects(sync.finishCalendarConnection(owner, "google", flow, new URLSearchParams({ code: "the-code", state: "forged" })), /Ungültige Antwort/);
@@ -226,8 +226,8 @@ test("Google: records go out, events come in, changes and deletions both ways", 
   const pushed = [...google.events.values()].find((e) => e.summary === "Planung")!;
   assert.equal(pushed.start.dateTime, `${day}T08:00:00Z`);
   assert.equal(pushed.start.timeZone, "Europe/Berlin");
-  assert.equal(pushed.extendedProperties.private.flowplanRow, planning);
-  assert.ok(pushed.description.endsWith(`— Flowplan: https://flowplan.test/#page=${pageId}&row=${planning}`));
+  assert.equal(pushed.extendedProperties.private.unpauseRow, planning);
+  assert.ok(pushed.description.endsWith(`— Unpause: https://unpause.test/#page=${pageId}&row=${planning}`));
 
   // Our own changes coming back change nothing; a second run is quiet.
   result = await sync.syncCalendarMapping(mapping);
@@ -300,7 +300,7 @@ test("Google: a document with angle brackets or tag-like text survives its own e
   }
   assert.deepEqual(await Promise.all(rids.map(html)), before);
   // Real HTML from the calendar is still read as HTML.
-  const event = [...google.events.values()].find((e) => e.extendedProperties.private.flowplanRow === rids[0])!;
+  const event = [...google.events.values()].find((e) => e.extendedProperties.private.unpauseRow === rids[0])!;
   google.touch({ ...event, description: "<p>Neu <b>fett</b></p><ul><li>Punkt</li></ul>" });
   result = await sync.syncCalendarMapping(mapping);
   assert.equal(result.updated, 1);

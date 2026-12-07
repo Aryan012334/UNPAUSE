@@ -20,7 +20,7 @@ async function documentWithText(page: Page, textMenu: "always" | "computer" | "n
   const editor = page.getByLabel("Dokumentinhalt", { exact: true });
   await expect(editor).toBeVisible();
   // A new account's welcome tour.
-  const welcome = page.getByRole("dialog", { name: "Willkommen bei Flowplan" });
+  const welcome = page.getByRole("dialog", { name: "Willkommen bei Unpause" });
   if (await welcome.isVisible()) {
     await page.keyboard.press("Escape");
     await expect(welcome).toBeHidden();
@@ -92,7 +92,7 @@ test("with Always the selection menu follows a touch selection and stays on scre
 });
 
 // #200: by default ("Nur am Computer") a finger selection on a phone shows
-// nothing of Flowplan's own – the system's menu and the docked toolbar (with
+// nothing of Unpause's own – the system's menu and the docked toolbar (with
 // a comment button) take over; a right click still opens the menu.
 test("by default a touch selection on a phone shows no text menu; the toolbar comments, a right click opens the menu", async ({ page }, info) => {
   test.skip(info.project.name !== "mobile", "Touch selection on a phone.");

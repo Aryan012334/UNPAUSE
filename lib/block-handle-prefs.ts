@@ -6,7 +6,7 @@ import { useSyncExternalStore } from "react";
 // the block with the caret). Turned on, every block shows its handle again,
 // as before. For this person on this device (like the line numbers of code
 // blocks); other tabs follow.
-const KEY = "flowplan.block-handles-always";
+const KEY = "unpause.block-handles-always";
 const listeners = new Set<() => void>();
 let cached: boolean | null = null;
 

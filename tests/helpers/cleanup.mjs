@@ -32,10 +32,10 @@ process.on("exit", () => {
   // Only the test's own process: a worker thread that ends (OCR,
   // lib/worker-pool.ts) shares the folder and leaves it alone.
   if (!isMainThread) return;
-  const dir = process.env.FLOWPLAN_DATA_DIR;
+  const dir = process.env.UNPAUSE_DATA_DIR;
   if (!dir) return;
   const path = resolve(dir);
-  if (dirname(path) !== resolve(tmpdir()) || !basename(path).startsWith("flowplan-")) return;
+  if (dirname(path) !== resolve(tmpdir()) || !basename(path).startsWith("unpause-")) return;
   try {
     rmSync(path, { recursive: true, force: true });
   } catch {}

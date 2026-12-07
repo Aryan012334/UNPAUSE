@@ -9,7 +9,7 @@ import { join } from "node:path";
 import { randomUUID } from "node:crypto";
 import type { Identity } from "../lib/types";
 
-process.env.FLOWPLAN_DATA_DIR = mkdtempSync(join(tmpdir(), "flowplan-study-"));
+process.env.UNPAUSE_DATA_DIR = mkdtempSync(join(tmpdir(), "unpause-study-"));
 // A study day starts at 04:00 in the person's zone (lib/study-day.ts). A
 // learning card due in a few minutes, a sibling held back "for today" or the
 // streak belong to the next study day when the tests run just before 04:00

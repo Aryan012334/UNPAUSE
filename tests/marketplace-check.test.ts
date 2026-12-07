@@ -8,8 +8,8 @@ import assert from "node:assert/strict";
 import { mkdtempSync, readdirSync, existsSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-process.env.FLOWPLAN_DATA_DIR = mkdtempSync(join(tmpdir(), "flowplan-marketplace-check-"));
-delete process.env.FLOWPLAN_MARKETPLACE_URL;
+process.env.UNPAUSE_DATA_DIR = mkdtempSync(join(tmpdir(), "unpause-marketplace-check-"));
+delete process.env.UNPAUSE_MARKETPLACE_URL;
 const setup = await import("./helpers/workflow-setup");
 const { owner, viewer, guest, wid, space, act, user, node, chain, workflow } = setup;
 const { one, run } = await import("../lib/db");
@@ -33,7 +33,7 @@ async function snapshot() {
   const counts: Record<string, number> = {};
   for (const t of TABLES) counts[t] = Number((await one<{ n: number }>(`SELECT COUNT(*) n FROM ${t}`))?.n ?? 0);
   const ws = await one<{ theme: string | null; link_rules: string | null }>("SELECT theme,link_rules FROM workspaces WHERE id=?", wid);
-  const uploads = join(process.env.FLOWPLAN_DATA_DIR!, "uploads");
+  const uploads = join(process.env.UNPAUSE_DATA_DIR!, "uploads");
   return { counts, theme: ws?.theme ?? null, rules: ws?.link_rules ?? null, uploads: existsSync(uploads) ? readdirSync(uploads).length : 0 };
 }
 
@@ -129,7 +129,7 @@ test("the dry run catches a broken database template that only fails on insert",
 test("malicious and broken packages are refused with a code, nothing is kept", async () => {
   const token = await tokenFor("read", true);
   const before = await snapshot();
-  const manifest = (extra: Record<string, unknown>) => Buffer.from(JSON.stringify({ format: "flowplan-marketplace-1", kind: "link-rules", title: "x", summary: { de: "x" }, category: "other", tags: [], minVersion: "0.9.4", language: "de", payload: "payload/link-rules.json", ...extra }));
+  const manifest = (extra: Record<string, unknown>) => Buffer.from(JSON.stringify({ format: "unpause-marketplace-1", kind: "link-rules", title: "x", summary: { de: "x" }, category: "other", tags: [], minVersion: "0.9.4", language: "de", payload: "payload/link-rules.json", ...extra }));
   const notZip = await check.checkPackage(token, Buffer.from("not a zip"), { workspaceId: wid });
   assert.equal(notZip.ok, false);
   assert.match(notZip.errors[0].code, /^package_/);
@@ -143,10 +143,10 @@ test("malicious and broken packages are refused with a code, nothing is kept", a
   assert.equal(u.errors[0].code, "package_link_rules");
   const tooBig = await check.checkPackage(token, Buffer.alloc(25 * 1024 * 1024 + 1), { workspaceId: wid });
   assert.equal(tooBig.errors[0].code, "package_too_large");
-  // A workflow with a step type this Flowplan does not know.
+  // A workflow with a step type this Unpause does not know.
   const graph = chain(node("trigger.manual", {}, "Start"));
-  const data = { format: "flowplan.workflow", version: 1, title: "Fremd", graph: { ...graph, nodes: [...graph.nodes, { ...graph.nodes[0], id: "n_shell001", type: "system.shell" }] }, references: {} };
-  const wfPkg = await writeZip(new Map([["template.json", Buffer.from(JSON.stringify({ format: "flowplan-marketplace-1", kind: "workflow", title: "Fremd", summary: { de: "x" }, category: "other", tags: [], minVersion: "0.9.4", language: "de", payload: "payload/workflow.json" }))], ["payload/workflow.json", Buffer.from(JSON.stringify(data))]]));
+  const data = { format: "unpause.workflow", version: 1, title: "Fremd", graph: { ...graph, nodes: [...graph.nodes, { ...graph.nodes[0], id: "n_shell001", type: "system.shell" }] }, references: {} };
+  const wfPkg = await writeZip(new Map([["template.json", Buffer.from(JSON.stringify({ format: "unpause-marketplace-1", kind: "workflow", title: "Fremd", summary: { de: "x" }, category: "other", tags: [], minVersion: "0.9.4", language: "de", payload: "payload/workflow.json" }))], ["payload/workflow.json", Buffer.from(JSON.stringify(data))]]));
   const w = await check.checkPackage(token, wfPkg, { workspaceId: wid }).catch((e) => ({ ok: false, errors: [{ code: `thrown:${(e as Error).message}` }] }));
   assert.equal(w.ok, false, JSON.stringify(w));
   assert.deepEqual(await snapshot(), before);

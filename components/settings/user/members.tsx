@@ -381,8 +381,8 @@ function InviteSheet({ onClose }: { onClose: () => void }) {
         <p className="ws-note">
           {boot.instance?.mail
             ? t(
-                "Die Person bekommt eine Einladung per E-Mail. Mit einem bestehenden Konto sieht sie den Arbeitsbereich beim nächsten Öffnen von Flowplan, sonst nach der Registrierung mit dieser Adresse – auch wenn die Registrierung sonst geschlossen ist.",
-                "The person gets an invitation by e-mail. With an existing account they see the workspace the next time they open Flowplan, otherwise after signing up with this address – even if sign-ups are otherwise closed.",
+                "Die Person bekommt eine Einladung per E-Mail. Mit einem bestehenden Konto sieht sie den Arbeitsbereich beim nächsten Öffnen von Unpause, sonst nach der Registrierung mit dieser Adresse – auch wenn die Registrierung sonst geschlossen ist.",
+                "The person gets an invitation by e-mail. With an existing account they see the workspace the next time they open Unpause, otherwise after signing up with this address – even if sign-ups are otherwise closed.",
               )
             : t(
                 "Auf dieser Instanz werden keine E-Mails verschickt: Kopiere danach unter „Ausstehende Einladungen“ den Link und schick ihn der Person. Wer ihn angemeldet öffnet (oder sich darüber registriert), nimmt die Einladung an.",

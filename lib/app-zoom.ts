@@ -1,7 +1,7 @@
-// Whether the page runs inside the iPhone/iPad/Android app (window.FlowplanApp
+// Whether the page runs inside the iPhone/iPad/Android app (window.UnpauseApp
 // or the app's user agent). Pure, for the tests.
-export function isMobileApp(win: { FlowplanApp?: unknown } | undefined, userAgent: string): boolean {
-  return !!win?.FlowplanApp || /FlowplanMobile\//.test(userAgent);
+export function isMobileApp(win: { UnpauseApp?: unknown } | undefined, userAgent: string): boolean {
+  return !!win?.UnpauseApp || /UnpauseMobile\//.test(userAgent);
 }
 
 // The viewport tag of the app: same as the web one, but pinch-to-zoom is off.

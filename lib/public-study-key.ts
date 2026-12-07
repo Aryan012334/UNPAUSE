@@ -1,6 +1,6 @@
 // Where the practice of a public link keeps its state in the browser
 // (lib/public-study-progress.ts): small, for the page that only browses.
-export const progressKey = (token: string) => `flowplan-study:${token}`;
+export const progressKey = (token: string) => `unpause-study:${token}`;
 // Whether this browser holds ratings or states for the link.
 export function hasProgress(token: string, storage: Pick<Storage, "getItem"> | null) {
   try {

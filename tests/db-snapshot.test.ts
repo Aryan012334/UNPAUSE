@@ -7,7 +7,7 @@ import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
-process.env.FLOWPLAN_DATA_DIR = mkdtempSync(join(tmpdir(), "flowplan-tests-"));
+process.env.UNPAUSE_DATA_DIR = mkdtempSync(join(tmpdir(), "unpause-tests-"));
 const { run, one, id, transaction } = await import("../lib/db");
 const { snapshotDatabase } = await import("../lib/db-snapshot");
 const { loadSqliteFile } = await import("../lib/db-restore");
@@ -20,7 +20,7 @@ test("a snapshot holds every row of a table larger than a batch; a restore bring
   await transaction(async () => {
     for (let i = 0; i < ROWS; i++) await run("INSERT INTO sessions(token,user_id,groups_json,expires) VALUES(?,?,?,?)", `t${String(i).padStart(5, "0")}`, uid, "[]", Date.now() + i);
   });
-  const file = join(process.env.FLOWPLAN_DATA_DIR!, "snapshot.sqlite");
+  const file = join(process.env.UNPAUSE_DATA_DIR!, "snapshot.sqlite");
   await snapshotDatabase(file);
   const copy = new DatabaseSync(file, { readOnly: true });
   try {

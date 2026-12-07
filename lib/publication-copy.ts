@@ -54,7 +54,7 @@ export async function copyPublication(user: Identity, input: unknown) {
     throw new HttpError(403, "Keine Schreibrechte im Zielbereich.");
   const pageIds = new Map<string, string>(),
     fileIds = new Map<string, string>();
-  const dir = resolve(process.env.FLOWPLAN_DATA_DIR || "./data", "uploads");
+  const dir = resolve(process.env.UNPAUSE_DATA_DIR || "./data", "uploads");
   // Copies a file only when the publication itself serves it.
   const copyFile = async (url: string) => {
     const fid = fileIdOf(url) || imageFileId(url);

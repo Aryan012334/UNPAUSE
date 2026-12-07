@@ -26,7 +26,7 @@ export function dropSpace(order: string[], source: string, target: string, place
 // #97 moved folding into the account (lib/sidebar-folds.ts): read once to
 // take it over. Storage may be missing or refuse (private windows, blocked
 // site data).
-export const COLLAPSED_SPACES_KEY = "flowplan-collapsed-spaces";
+export const COLLAPSED_SPACES_KEY = "unpause-collapsed-spaces";
 export function readCollapsedSpaces(): Set<string> {
   try {
     const value = JSON.parse(localStorage.getItem(COLLAPSED_SPACES_KEY) || "[]");

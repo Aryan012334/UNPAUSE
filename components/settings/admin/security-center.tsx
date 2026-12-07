@@ -113,8 +113,8 @@ function Verdict({ d }: { d: Overview }) {
   if (d.setup.addressMissing)
     notes.push(
       t(
-        "Bei den Anmeldungen kommt keine Client-Adresse an – Sperren und Regeln pro Adresse wirken nicht. Prüfe, dass der Reverse-Proxy X-Forwarded-For setzt (FLOWPLAN_TRUSTED_PROXIES).",
-        "Sign-ins arrive without a client address – blocks and per-address rules do not work. Make sure the reverse proxy sets X-Forwarded-For (FLOWPLAN_TRUSTED_PROXIES).",
+        "Bei den Anmeldungen kommt keine Client-Adresse an – Sperren und Regeln pro Adresse wirken nicht. Prüfe, dass der Reverse-Proxy X-Forwarded-For setzt (UNPAUSE_TRUSTED_PROXIES).",
+        "Sign-ins arrive without a client address – blocks and per-address rules do not work. Make sure the reverse proxy sets X-Forwarded-For (UNPAUSE_TRUSTED_PROXIES).",
       ),
     );
   // SMTP/LDAP certificates not verified on purpose (#286).
@@ -129,8 +129,8 @@ function Verdict({ d }: { d: Overview }) {
   if (d.setup.proxyAuthWide?.length)
     notes.push(
       t(
-        `Die Anmeldung über einen Reverse-Proxy vertraut auch ${d.setup.proxyAuthWide.join(", ")} (AUTH_PROXY_TRUSTED_PROXIES) – wer Flowplans Port von dort erreicht, kann sich als beliebige Person ausgeben. Stelle sicher, dass der Port nur über den Proxy erreichbar ist.`,
-        `Sign-in through a reverse proxy also trusts ${d.setup.proxyAuthWide.join(", ")} (AUTH_PROXY_TRUSTED_PROXIES) – anyone who reaches Flowplan's port from there can pose as anyone. Make sure the port is reachable only through the proxy.`,
+        `Die Anmeldung über einen Reverse-Proxy vertraut auch ${d.setup.proxyAuthWide.join(", ")} (AUTH_PROXY_TRUSTED_PROXIES) – wer Unpauses Port von dort erreicht, kann sich als beliebige Person ausgeben. Stelle sicher, dass der Port nur über den Proxy erreichbar ist.`,
+        `Sign-in through a reverse proxy also trusts ${d.setup.proxyAuthWide.join(", ")} (AUTH_PROXY_TRUSTED_PROXIES) – anyone who reaches Unpause's port from there can pose as anyone. Make sure the port is reachable only through the proxy.`,
       ),
     );
   if (!d.setup.webhook && !d.setup.mail)
@@ -775,7 +775,7 @@ function BlockAddress({ address, network, act, busy }: { address: string; networ
 function Addresses({ d, act, busy }: { d: Overview; act: Act; busy: boolean }) {
   const t = useT();
   return (
-    <SettingGroup id="addresses" title={t("Adressen mit Fehlversuchen", "Addresses with failures")} description={t("Die letzten 24 Stunden. Gezeigt wird das Netz; die Adresse selbst speichert Flowplan nicht.", "The last 24 hours. The network is shown; Flowplan does not store the address itself.")}>
+    <SettingGroup id="addresses" title={t("Adressen mit Fehlversuchen", "Addresses with failures")} description={t("Die letzten 24 Stunden. Gezeigt wird das Netz; die Adresse selbst speichert Unpause nicht.", "The last 24 hours. The network is shown; Unpause does not store the address itself.")}>
       <ResponsiveTable
         label={t("Adressen mit Fehlversuchen", "Addresses with failures")}
         rows={d.addresses}
@@ -1096,7 +1096,7 @@ function Setup({ d }: { d: Overview }) {
     credential_stuffing: t(`${th.stuffingAccounts} verschiedene Konten von einer Adresse in ${minutes(th.window)} Minuten`, `${th.stuffingAccounts} different accounts from one address in ${minutes(th.window)} minutes`),
     login_after_failures: t(`Erfolgreiche Anmeldung nach ${th.failuresBeforeSuccess} Fehlversuchen`, `Successful sign-in after ${th.failuresBeforeSuccess} failures`),
     admin_new_device: t("Admin meldet sich mit einem Gerät an, das 90 Tage nicht dabei war", "An admin signs in with a device not seen for 90 days"),
-    impossible_travel: t("Zwei Länder innerhalb von 2 Stunden (braucht FLOWPLAN_COUNTRY_HEADER)", "Two countries within 2 hours (needs FLOWPLAN_COUNTRY_HEADER)"),
+    impossible_travel: t("Zwei Länder innerhalb von 2 Stunden (braucht UNPAUSE_COUNTRY_HEADER)", "Two countries within 2 hours (needs UNPAUSE_COUNTRY_HEADER)"),
     privilege_change: t("Adminrechte vergeben oder entzogen, LDAP/SCIM, Wiederherstellung, Erweiterungen, Domains", "Admin rights granted or removed, LDAP/SCIM, restore, extensions, domains"),
     admin_2fa_off: t("Ein Admin schaltet Zwei-Faktor aus, oder ein anderer Admin setzt es zurück", "An admin turns two-factor off, or another admin resets it"),
     instance_policy_change: t("Registrierung, Demo, Einladungslinks oder Notfallzugriff eingeschaltet, Zwei-Faktor-Pflicht gelockert, SSO-Gruppenzuordnung geändert", "Sign-up, demo, invite links or emergency access switched on, two-factor requirement relaxed, SSO group mapping changed"),
@@ -1127,11 +1127,11 @@ function Setup({ d }: { d: Overview }) {
       <h3 className="security-sub">{t("Wohin die Ereignisse gehen", "Where the events go")}</h3>
       <dl className="security-setup">
         <dt>{t("Log-Zeilen (stdout, JSON)", "Log lines (stdout, JSON)")}</dt>
-        <dd>{on(d.setup.logMode !== "off", d.setup.logMode === "on" ? t("mit Adresse", "with address") : d.setup.logMode === "anonymous" ? t("ohne Adresse", "without address") : t("aus", "off"))} <code>FLOWPLAN_SECURITY_LOG</code></dd>
+        <dd>{on(d.setup.logMode !== "off", d.setup.logMode === "on" ? t("mit Adresse", "with address") : d.setup.logMode === "anonymous" ? t("ohne Adresse", "without address") : t("aus", "off"))} <code>UNPAUSE_SECURITY_LOG</code></dd>
         <dt>OpenTelemetry (OTLP)</dt>
         <dd>{on(!!d.setup.otlp, d.setup.otlp || t("nicht eingerichtet", "not set up"))} <code>OTEL_EXPORTER_OTLP_ENDPOINT</code></dd>
         <dt>Prometheus</dt>
-        <dd>{on(d.setup.prometheus, d.setup.prometheus ? "/api/metrics" : t("aus", "off"))} <code>FLOWPLAN_METRICS_TOKEN</code></dd>
+        <dd>{on(d.setup.prometheus, d.setup.prometheus ? "/api/metrics" : t("aus", "off"))} <code>UNPAUSE_METRICS_TOKEN</code></dd>
         <dt>{t("Webhook für Vorfälle", "Webhook for incidents")}</dt>
         <dd>
           {on(d.setup.webhook, d.setup.webhook ? t("an", "on") : t("aus", "off"))} <a href="#settings/instance/monitoring/alerts">{t("Überwachung → Warnungen", "Monitoring → Alerts")}</a>
@@ -1139,10 +1139,10 @@ function Setup({ d }: { d: Overview }) {
         <dt>{t("E-Mail an Admins", "E-mail to admins")}</dt>
         <dd>{on(d.setup.mail, d.setup.mail ? t("an", "on") : t("kein SMTP", "no SMTP"))}</dd>
         <dt>{t("Land der Anfrage", "Country of the request")}</dt>
-        <dd>{on(d.setup.countryHeader, d.setup.countryHeader ? t("an", "on") : t("aus", "off"))} <code>FLOWPLAN_COUNTRY_HEADER</code></dd>
+        <dd>{on(d.setup.countryHeader, d.setup.countryHeader ? t("an", "on") : t("aus", "off"))} <code>UNPAUSE_COUNTRY_HEADER</code></dd>
         <dt>{t("Aufbewahrung", "Retention")}</dt>
         <dd>
-          {t(`${d.setup.retentionDays} Tage`, `${d.setup.retentionDays} days`)} <code>FLOWPLAN_SECURITY_RETENTION_DAYS</code>
+          {t(`${d.setup.retentionDays} Tage`, `${d.setup.retentionDays} days`)} <code>UNPAUSE_SECURITY_RETENTION_DAYS</code>
         </dd>
       </dl>
     </SettingGroup>

@@ -220,7 +220,7 @@ export function cleanHtml(html: string, transform?: sanitize.Transformer) {
       "*": (tagName, attribs) => {
         const result = transform ? transform(tagName, attribs) : { tagName, attribs };
         if (result.tagName === "div" && isPageBreakStyle(result.attribs.style)) result.attribs = { ...result.attribs, "data-page-break": "", class: "page-break" };
-        // Image occlusion masks only as Flowplan writes them (lib/study-occlusion.ts).
+        // Image occlusion masks only as Unpause writes them (lib/study-occlusion.ts).
         if ("data-occlusion" in result.attribs) {
           const { "data-occlusion": raw, ...rest } = result.attribs;
           const masks = result.tagName === "img" ? occlusionAttribute(raw) : null;

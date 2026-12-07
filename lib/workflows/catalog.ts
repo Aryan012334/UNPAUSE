@@ -407,7 +407,7 @@ export const switchCaseSchema = z.object({ id: z.string().regex(/^[a-z0-9]{1,12}
 const duration = z.object({ amount: z.number().int().min(1).max(100_000), unit: z.enum(["minutes", "hours", "days"]).default("hours") });
 export const durationMs = (d: { amount: number; unit: string }) => d.amount * (d.unit === "minutes" ? 60_000 : d.unit === "hours" ? 3_600_000 : 86_400_000);
 // A URL whose scheme and host are fixed text (§6.6): no placeholder before the path.
-// (http:// only matters with FLOWPLAN_WORKFLOW_HTTP_ALLOW_PRIVATE, see nodes/http.ts.)
+// (http:// only matters with UNPAUSE_WORKFLOW_HTTP_ALLOW_PRIVATE, see nodes/http.ts.)
 export const fixedHost = (url: string) => {
   const m = /^https?:\/\/([^/?#{}\\@\s]+)(?:[/?#]|$)/i.exec(url.trim());
   return m ? m[1].toLowerCase() : null;
@@ -1104,7 +1104,7 @@ export function triggerScope(type: string, config: Record<string, unknown>): str
   if (type === "trigger.journal.day") return String(config.journal || "");
   return "";
 }
-// Nodes that act outside Flowplan's database or wait (no immediate part).
+// Nodes that act outside Unpause's database or wait (no immediate part).
 export const AI_TYPES = new Set(["ai.summarize", "ai.classify", "ai.extract", "ai.prompt"]);
 
 // The catalogue as JSON for the editor and GET /api/workflows/catalog:

@@ -54,8 +54,8 @@ export function cleanPenSettings(raw: unknown, legacyWidth?: unknown): PenSettin
   };
 }
 
-const KEY = "flowplan-board-pen";
-const LEGACY_WIDTH_KEY = "flowplan-board-pen-width";
+const KEY = "unpause-board-pen";
+const LEGACY_WIDTH_KEY = "unpause-board-pen-width";
 export function loadPenSettings(): PenSettings {
   try {
     return cleanPenSettings(JSON.parse(localStorage.getItem(KEY) || "null"), localStorage.getItem(LEGACY_WIDTH_KEY));

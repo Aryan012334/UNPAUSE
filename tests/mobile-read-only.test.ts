@@ -10,8 +10,8 @@ import { join } from "node:path";
 import { randomUUID } from "node:crypto";
 import type { Identity } from "../lib/types";
 
-process.env.FLOWPLAN_DATA_DIR = mkdtempSync(join(tmpdir(), "flowplan-mobile-read-only-"));
-process.env.FLOWPLAN_OCR = "0";
+process.env.UNPAUSE_DATA_DIR = mkdtempSync(join(tmpdir(), "unpause-mobile-read-only-"));
+process.env.UNPAUSE_OCR = "0";
 const { id, one, run } = await import("../lib/db");
 const { bootstrap } = await import("../lib/api");
 const { createWorkspace } = await import("../lib/seed");

@@ -4,7 +4,7 @@ import { randomUUID } from "node:crypto";
 import { join } from "node:path";
 
 const origin = process.env.TEST_BASE_URL || "http://127.0.0.1:3000";
-const database = () => new DatabaseSync(join(process.env.FLOWPLAN_DATA_DIR || join(process.cwd(), "data"), "flowplan.sqlite"));
+const database = () => new DatabaseSync(join(process.env.UNPAUSE_DATA_DIR || join(process.cwd(), "data"), "unpause.sqlite"));
 
 async function demo(page: Page) {
   await page.request.post("/api/auth/demo", { headers: { origin } });

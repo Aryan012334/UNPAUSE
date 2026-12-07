@@ -35,7 +35,7 @@ test("a personal accent and background replace the workspace's look for one pers
   const ownBlue = derivePalette("#0e7490", "light", "cool").blue;
 
   // A second member of the workspace, signed in in a browser of their own.
-  const db = new DatabaseSync(join(process.env.FLOWPLAN_DATA_DIR!, "flowplan.sqlite"));
+  const db = new DatabaseSync(join(process.env.UNPAUSE_DATA_DIR!, "unpause.sqlite"));
   db.exec("PRAGMA busy_timeout=5000;");
   const uid = randomUUID(),
     token = randomBytes(32).toString("hex");
@@ -45,8 +45,8 @@ test("a personal accent and background replace the workspace's look for one pers
   const mobile = info.project.name === "mobile";
   const context = await browser.newContext({ viewport: page.viewportSize(), isMobile: mobile, hasTouch: mobile, colorScheme: "light" });
   try {
-    await context.addCookies([{ name: "flowplan_session", value: token, url: origin }]);
-    await context.addInitScript(() => localStorage.setItem("flowplan-offline-offer", "never"));
+    await context.addCookies([{ name: "unpause_session", value: token, url: origin }]);
+    await context.addInitScript(() => localStorage.setItem("unpause-offline-offer", "never"));
     const other = await context.newPage();
 
     try {

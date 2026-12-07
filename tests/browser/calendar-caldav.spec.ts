@@ -7,14 +7,14 @@ import { CalDavMock } from "../caldav-server-mock";
 // Connect a CalDAV account in the settings (server address, username, app
 // password) against the local mock (#460), then sync a database view with
 // its calendar through "Kalender-Sync". The test server allows 127.0.0.1
-// (FLOWPLAN_CALDAV_ALLOW_PRIVATE in scripts/e2e-server.mjs).
+// (UNPAUSE_CALDAV_ALLOW_PRIVATE in scripts/e2e-server.mjs).
 test("connecting a CalDAV calendar in the settings and syncing a view with it", async ({ browser }, info) => {
-  test.skip(!process.env.FLOWPLAN_DATA_DIR, "FLOWPLAN_DATA_DIR of the test server is required.");
+  test.skip(!process.env.UNPAUSE_DATA_DIR, "UNPAUSE_DATA_DIR of the test server is required.");
   test.skip(info.project.name !== "desktop", "Once is enough.");
   test.setTimeout(120_000);
   const origin = process.env.TEST_BASE_URL || "http://127.0.0.1:3000";
   // Demo accounts do not connect calendars: a real account with a session.
-  const db = new DatabaseSync(join(process.env.FLOWPLAN_DATA_DIR!, "flowplan.sqlite"));
+  const db = new DatabaseSync(join(process.env.UNPAUSE_DATA_DIR!, "unpause.sqlite"));
   db.exec("PRAGMA busy_timeout=5000;");
   const uid = randomUUID(),
     token = randomBytes(32).toString("hex");
@@ -27,7 +27,7 @@ test("connecting a CalDAV calendar in the settings and syncing a view with it", 
   const mock = new CalDavMock(username, password);
   await mock.start();
   const context = await browser.newContext({ locale: "de-DE" });
-  await context.addCookies([{ name: "flowplan_session", value: token, url: origin, httpOnly: true, sameSite: "Lax" }]);
+  await context.addCookies([{ name: "unpause_session", value: token, url: origin, httpOnly: true, sameSite: "Lax" }]);
   const errors: string[] = [];
   try {
     const page = await context.newPage();

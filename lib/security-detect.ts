@@ -5,7 +5,7 @@
 // e-mail and chat apps as each of them chose, from the severity they chose)
 // and to the alert webhook of the monitoring (event "security").
 //
-// Thresholds are deliberately simple and conservative; FLOWPLAN_SECURITY_*
+// Thresholds are deliberately simple and conservative; UNPAUSE_SECURITY_*
 // variables are not needed for normal instances.
 import { id, one, run } from "./db";
 import { securityRules, type SecurityRule } from "./security-kinds";
@@ -273,11 +273,11 @@ export async function openIncident(
   return incident;
 }
 
-const state = globalThis as unknown as { flowplanSecurityReports?: number[] };
+const state = globalThis as unknown as { unpauseSecurityReports?: number[] };
 // At most 30 reports an hour: an attack must not flood the administrators.
 function mayReport(now: number) {
-  const recent = (state.flowplanSecurityReports ?? []).filter((at) => at > now - HOUR);
-  state.flowplanSecurityReports = recent;
+  const recent = (state.unpauseSecurityReports ?? []).filter((at) => at > now - HOUR);
+  state.unpauseSecurityReports = recent;
   if (recent.length >= 30) return false;
   recent.push(now);
   return true;

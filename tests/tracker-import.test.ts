@@ -6,7 +6,7 @@ import { join } from "node:path";
 import Papa from "papaparse";
 import type { Identity } from "../lib/types";
 
-process.env.FLOWPLAN_DATA_DIR = mkdtempSync(join(tmpdir(), "flowplan-tracker-"));
+process.env.UNPAUSE_DATA_DIR = mkdtempSync(join(tmpdir(), "unpause-tracker-"));
 const { id, run, all, one } = await import("../lib/db");
 const { bootstrap, database, rows } = await import("../lib/api");
 const { createWorkspace } = await import("../lib/seed");

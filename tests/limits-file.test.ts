@@ -11,9 +11,9 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { createHash, randomBytes } from "node:crypto";
 import { onPostgres } from "./helpers/backend";
-process.env.FLOWPLAN_DATA_DIR = mkdtempSync(join(tmpdir(), "flowplan-limits-file-"));
-process.env.APP_URL = "https://flowplan.example.test";
-delete process.env.FLOWPLAN_AI;
+process.env.UNPAUSE_DATA_DIR = mkdtempSync(join(tmpdir(), "unpause-limits-file-"));
+process.env.APP_URL = "https://unpause.example.test";
+delete process.env.UNPAUSE_AI;
 const { run, one, all, id } = await import("../lib/db");
 const { identityFromToken } = await import("../lib/auth");
 const { command } = await import("../lib/api");
@@ -33,12 +33,12 @@ async function person(name: string, groups: string[] = []): Promise<Identity> {
   await run("INSERT INTO sessions(token,user_id,groups_json,expires) VALUES(?,?,?,?)", createHash("sha256").update(token).digest("hex"), uid, JSON.stringify(groups), Date.now() + 3600_000);
   return (await identityFromToken(token))!;
 }
-const admin = await person("Ada", ["flowplan-admins"]);
+const admin = await person("Ada", ["unpause-admins"]);
 assert.equal(admin.isAdmin, true);
 const member = await person("Mara");
-// Mara is in the directory group "Flowplan Plus" (pushed over SCIM).
+// Mara is in the directory group "Unpause Plus" (pushed over SCIM).
 const scim = id();
-await run("INSERT INTO scim_groups(id,display_name,version,created_at,updated_at) VALUES(?,?,1,?,?)", scim, "Flowplan Plus", Date.now(), Date.now());
+await run("INSERT INTO scim_groups(id,display_name,version,created_at,updated_at) VALUES(?,?,1,?,?)", scim, "Unpause Plus", Date.now(), Date.now());
 await run("INSERT INTO scim_group_members(group_id,user_id) VALUES(?,?)", scim, member.id);
 
 const MODELS = { haiku: "claude-haiku-4-5", sonnet: "claude-sonnet-4-6", opus: "claude-opus-4-1" };
@@ -61,7 +61,7 @@ const sample = () => ({
   archiveMissing: false,
   plans: [
     {
-      group: "Flowplan Plus",
+      group: "Unpause Plus",
       kind: "plan",
       name_de: "Plus",
       storageMb: 25600,
@@ -72,17 +72,17 @@ const sample = () => ({
       prioritySupport: false,
       order: 1,
       highlight: true,
-      paddle: { name: "Flowplan Plus", taxCategory: "standard" },
+      paddle: { name: "Unpause Plus", taxCategory: "standard" },
       prices: [{ interval: "month", eur: 5, usd: 5 }],
       _ids: { productId: "pro_1" },
     },
-    { group: "Flowplan Pro", kind: "plan", storageMb: 102400, uploadMb: 20480, workspaces: 50, aiActions: 5000, aiModels: "all", aiAfter: "haiku" },
-    { group: "Flowplan +50 GB", kind: "addon", storageMb: 51200, uploadMb: 0, aiActions: 0, aiModels: "haiku" },
+    { group: "Unpause Pro", kind: "plan", storageMb: 102400, uploadMb: 20480, workspaces: 50, aiActions: 5000, aiModels: "all", aiAfter: "haiku" },
+    { group: "Unpause +50 GB", kind: "addon", storageMb: 51200, uploadMb: 0, aiActions: 0, aiModels: "haiku" },
   ],
-  flowplan: {
+  unpause: {
     defaults: { storageMb: 500, uploadMb: 10 },
     aiQuota: { unit: "cost", defaultActions: 30, defaultAfter: "off", instanceCapUsd: 50 },
-    moreLimitsUrl: "https://billing.flowplan.org/preise",
+    moreLimitsUrl: "https://github.com/Aryan012334/UNPAUSE",
   },
 });
 const importFile = async (file: unknown, dryRun: boolean, who: Identity = admin) => (await command(who, { action: "admin.limitsImport", file, dryRun })) as LimitsImportResult;
@@ -111,17 +111,17 @@ test("validation: every error with its JSON path, nothing written", async () => 
   bad.plans[0].aiAfter = "gpt-9";
   bad.plans[1].kind = "premium";
   bad.plans[2].typo = 1;
-  bad.plans.push({ group: "Flowplan Team", kind: "team" }, { group: "Flowplan Team", kind: "team" });
-  bad.flowplan.moreLimitsUrl = "ftp://x";
-  bad.flowplan.aiQuota.period = "decade";
-  bad.flowplan.colour = "blue";
+  bad.plans.push({ group: "Unpause Team", kind: "team" }, { group: "Unpause Team", kind: "team" });
+  bad.unpause.moreLimitsUrl = "ftp://x";
+  bad.unpause.aiQuota.period = "decade";
+  bad.unpause.colour = "blue";
   const r = await importFile(JSON.stringify(bad), true);
   assert.equal(r.ok, false);
   const paths = r.errors.map((e) => `${e.path} ${e.code}`).sort();
   assert.deepEqual(paths, [
-    "flowplan.aiQuota.period invalid",
-    "flowplan.colour unknown_field",
-    "flowplan.moreLimitsUrl invalid_url",
+    "unpause.aiQuota.period invalid",
+    "unpause.colour unknown_field",
+    "unpause.moreLimitsUrl invalid_url",
     "plans[0].storageMb out_of_range",
     "plans[1].kind invalid",
     "plans[2].typo unknown_field",
@@ -141,10 +141,10 @@ test("validation: every error with its JSON path, nothing written", async () => 
   assert.deepEqual(await snapshot(), before);
 });
 
-test("a file exported by flowplan-billing with Creem's plan keys is accepted", async () => {
+test("a file exported by unpause-billing with Creem's plan keys is accepted", async () => {
   const file = sample() as Json;
   delete file.plans[0].paddle;
-  file.plans[0].creem = { name: "Flowplan Plus", description: "", taxCategory: "saas" };
+  file.plans[0].creem = { name: "Unpause Plus", description: "", taxCategory: "saas" };
   const r = await importFile(JSON.stringify(file), true);
   assert.equal(r.ok, true, JSON.stringify(r.errors));
 });
@@ -155,8 +155,8 @@ test("dry run lists every change and writes nothing; applying maps every plan; a
   assert.equal(dry.ok, true, JSON.stringify(dry.errors));
   assert.equal(dry.applied, false);
   assert.deepEqual(await snapshot(), before);
-  assert.ok(dry.changes.some((c) => c.area === "limits" && c.name === "Flowplan Plus" && c.field === "storageMb" && c.after === 25600));
-  assert.ok(dry.changes.some((c) => c.area === "quota" && c.scope === "group" && c.name === "Flowplan Pro" && c.before === null && c.after?.actions === 5000 && c.after.after === MODELS.haiku));
+  assert.ok(dry.changes.some((c) => c.area === "limits" && c.name === "Unpause Plus" && c.field === "storageMb" && c.after === 25600));
+  assert.ok(dry.changes.some((c) => c.area === "quota" && c.scope === "group" && c.name === "Unpause Pro" && c.before === null && c.after?.actions === 5000 && c.after.after === MODELS.haiku));
   assert.ok(dry.changes.some((c) => c.area === "setting" && c.field === "unit" && c.after === "cost"));
   // Pro's 20,480 MB upload is capped at the server's 10,240 MB (10 GB), with a note.
   assert.deepEqual(dry.notes, [{ path: "plans[1].uploadMb", code: "capped", max: 10240 }]);
@@ -167,18 +167,18 @@ test("dry run lists every change and writes nothing; applying maps every plan; a
   // Group limits: the add-on as storage mode "add", without an upload.
   const limits = Object.fromEntries((await all<{ target: string; limits: string }>("SELECT target,limits FROM group_limits")).map((r) => [r.target, JSON.parse(r.limits)]));
   assert.deepEqual(limits, {
-    "dir:Flowplan Plus": { storageMb: 25600, uploadMb: 1024 },
-    "dir:Flowplan Pro": { storageMb: 102400, workspaces: 50, uploadMb: 10240 },
-    "dir:Flowplan +50 GB": { storageMb: 51200, storageMode: "add" },
+    "dir:Unpause Plus": { storageMb: 25600, uploadMb: 1024 },
+    "dir:Unpause Pro": { storageMb: 102400, workspaces: 50, uploadMb: 10240 },
+    "dir:Unpause +50 GB": { storageMb: 51200, storageMode: "add" },
   });
   // AI quota rules in cost: actions × 0.02 USD per month; the add-on has none.
   assert.equal((await quotaSettings()).unit, "cost");
   const rules = Object.fromEntries((await quotaRules()).map((r) => [`${r.scope}|${r.target}`, r]));
-  assert.deepEqual(Object.keys(rules).sort(), ["default|", "group|dir:Flowplan Plus", "group|dir:Flowplan Pro", "instance|"]);
-  assert.deepEqual(rules["group|dir:Flowplan Plus"].limits, { month: 20 });
-  assert.equal(rules["group|dir:Flowplan Plus"].after, MODELS.haiku);
-  assert.equal(rules["group|dir:Flowplan Plus"].afterKind, "anthropic");
-  assert.deepEqual(rules["group|dir:Flowplan Pro"].limits, { month: 100 });
+  assert.deepEqual(Object.keys(rules).sort(), ["default|", "group|dir:Unpause Plus", "group|dir:Unpause Pro", "instance|"]);
+  assert.deepEqual(rules["group|dir:Unpause Plus"].limits, { month: 20 });
+  assert.equal(rules["group|dir:Unpause Plus"].after, MODELS.haiku);
+  assert.equal(rules["group|dir:Unpause Plus"].afterKind, "anthropic");
+  assert.deepEqual(rules["group|dir:Unpause Pro"].limits, { month: 100 });
   assert.deepEqual(rules["default|"].limits, { month: 0.6 });
   assert.equal(rules["default|"].after ?? null, null);
   assert.deepEqual(rules["instance|"].limits, { month: 50 });
@@ -186,15 +186,15 @@ test("dry run lists every change and writes nothing; applying maps every plan; a
   assert.deepEqual(
     (await modelRules()).map((r) => [r.target, r.model, r.kind]),
     [
-      ["dir:Flowplan Plus", MODELS.sonnet, "anthropic"],
-      ["dir:Flowplan Pro", MODELS.opus, "anthropic"],
+      ["dir:Unpause Plus", MODELS.sonnet, "anthropic"],
+      ["dir:Unpause Pro", MODELS.opus, "anthropic"],
     ],
   );
   const s = await instanceSettings();
   assert.equal(s.defaultUserStorageMb, 500);
   assert.equal(s.maxUploadMb, 10);
-  assert.equal(s.moreLimitsUrl, "https://billing.flowplan.org/preise");
-  // Mara (Flowplan Plus) gets the plan's storage.
+  assert.equal(s.moreLimitsUrl, "https://github.com/Aryan012334/UNPAUSE");
+  // Mara (Unpause Plus) gets the plan's storage.
   assert.equal((await userLimitDetails(member.id)).values.storageMb, 25600);
   // Every change is audited.
   assert.equal(Number((await one<{ n: number }>("SELECT COUNT(*) n FROM audit WHERE action='admin.limitsImport'"))!.n), applied.changes.length);
@@ -213,12 +213,12 @@ test("export → import round trip has no changes; workspace groups by name; _sk
   await run("INSERT INTO ai_quota_rules(scope,target,exempt,limits,updated_at) VALUES('role','guest',0,?,?)", JSON.stringify({ day: 1 }), Date.now());
   const file = (await command(admin, { action: "admin.limitsExport" })) as Json;
   assert.equal(file.version, 1);
-  const plus = file.plans.find((p: Json) => p.group === "Flowplan Plus");
-  assert.deepEqual(plus, { group: "Flowplan Plus", kind: "plan", storageMb: 25600, uploadMb: 1024, aiActions: 1000, aiAfter: "haiku", aiModels: "sonnet" });
-  assert.deepEqual(file.plans.find((p: Json) => p.group === "Flowplan Pro").aiModels, "all");
-  assert.deepEqual(file.plans.find((p: Json) => p.group === "Flowplan +50 GB"), { group: "Flowplan +50 GB", kind: "addon", storageMb: 51200 });
-  assert.deepEqual(file.flowplan.groups, [{ workspaceGroup: { workspace: "Agentur", group: "Design" }, kind: "plan", storageMb: 3000 }]);
-  assert.deepEqual(file.flowplan.aiQuota, { period: "month", unit: "cost", costPerAction: 0.02, defaultActions: 30, defaultAfter: "off", instanceCapUsd: 50 });
+  const plus = file.plans.find((p: Json) => p.group === "Unpause Plus");
+  assert.deepEqual(plus, { group: "Unpause Plus", kind: "plan", storageMb: 25600, uploadMb: 1024, aiActions: 1000, aiAfter: "haiku", aiModels: "sonnet" });
+  assert.deepEqual(file.plans.find((p: Json) => p.group === "Unpause Pro").aiModels, "all");
+  assert.deepEqual(file.plans.find((p: Json) => p.group === "Unpause +50 GB"), { group: "Unpause +50 GB", kind: "addon", storageMb: 51200 });
+  assert.deepEqual(file.unpause.groups, [{ workspaceGroup: { workspace: "Agentur", group: "Design" }, kind: "plan", storageMb: 3000 }]);
+  assert.deepEqual(file.unpause.aiQuota, { period: "month", unit: "cost", costPerAction: 0.02, defaultActions: 30, defaultAfter: "off", instanceCapUsd: 50 });
   assert.ok(file._skipped.some((s: string) => s.includes("role guest")));
   const r = await importFile(JSON.stringify(file), true);
   assert.deepEqual([r.ok, r.changes], [true, []]);
@@ -230,7 +230,7 @@ test("one transaction: a failing write leaves everything as it was", async () =>
   const before = await snapshot();
   const file = sample() as Json;
   file.plans[0].storageMb = 30000;
-  file.flowplan.defaults.storageMb = 700;
+  file.unpause.defaults.storageMb = 700;
   // A trigger makes the AI rule's write fail after the limits were written.
   if (onPostgres) {
     await run("CREATE FUNCTION fail_quota_fn() RETURNS trigger LANGUAGE plpgsql AS $f$ BEGIN RAISE EXCEPTION 'boom'; END $f$");
@@ -255,7 +255,7 @@ test("removeMissing: directory groups not in the file lose their limits and rule
   await run("INSERT INTO ai_model_rules(scope,target,model,kind,updated_at) VALUES('group','dir:Old plan',?,'anthropic',?)", MODELS.haiku, Date.now());
   const file = sample() as Json;
   assert.deepEqual((await importFile(file, true)).changes, []);
-  file.flowplan.removeMissing = true;
+  file.unpause.removeMissing = true;
   const r = await importFile(file, false);
   assert.deepEqual(
     r.changes.map((c) => [c.area, "name" in c ? c.name : ""]),
@@ -266,7 +266,7 @@ test("removeMissing: directory groups not in the file lose their limits and rule
   );
   assert.equal(await one("SELECT 1 FROM group_limits WHERE target='dir:Old plan'"), undefined);
   assert.equal(await one("SELECT 1 FROM ai_model_rules WHERE target='dir:Old plan'"), undefined);
-  assert.ok(await one("SELECT 1 FROM group_limits WHERE target='dir:Flowplan Plus'"));
+  assert.ok(await one("SELECT 1 FROM group_limits WHERE target='dir:Unpause Plus'"));
 });
 
 test("changes: before → after; null removes; an add-on with actions gets an AI rule", async () => {
@@ -275,20 +275,20 @@ test("changes: before → after; null removes; an add-on with actions gets an AI
   file.plans[1].aiAfter = "off";
   file.plans[2].aiActions = 500;
   file.plans[2].workspaces = null;
-  file.plans.push({ group: "Flowplan Team", kind: "team", aiModel: MODELS.sonnet });
+  file.plans.push({ group: "Unpause Team", kind: "team", aiModel: MODELS.sonnet });
   const r = await importFile(file, false);
-  const plus = r.changes.find((c) => c.area === "limits" && c.name === "Flowplan Plus");
-  assert.deepEqual(plus, { area: "limits", target: "dir:Flowplan Plus", name: "Flowplan Plus", field: "storageMb", before: 25600, after: 2000 });
-  const pro = r.changes.find((c) => c.area === "quota" && c.name === "Flowplan Pro");
+  const plus = r.changes.find((c) => c.area === "limits" && c.name === "Unpause Plus");
+  assert.deepEqual(plus, { area: "limits", target: "dir:Unpause Plus", name: "Unpause Plus", field: "storageMb", before: 25600, after: 2000 });
+  const pro = r.changes.find((c) => c.area === "quota" && c.name === "Unpause Pro");
   assert.ok(pro && pro.area === "quota" && pro.before?.after === MODELS.haiku && pro.after?.after === null);
-  const addon = (await quotaRules()).find((q) => q.target === "dir:Flowplan +50 GB");
+  const addon = (await quotaRules()).find((q) => q.target === "dir:Unpause +50 GB");
   assert.deepEqual(addon?.limits, { month: 10 });
-  assert.ok((await modelRules()).some((m) => m.target === "dir:Flowplan Team" && m.model === MODELS.sonnet));
+  assert.ok((await modelRules()).some((m) => m.target === "dir:Unpause Team" && m.model === MODELS.sonnet));
   // aiActions null removes the group's rule.
   const remove = sample() as Json;
   remove.plans[0].aiActions = null;
   await importFile(remove, false);
-  assert.equal((await quotaRules()).find((q) => q.target === "dir:Flowplan Plus"), undefined);
+  assert.equal((await quotaRules()).find((q) => q.target === "dir:Unpause Plus"), undefined);
 });
 
 test("AI families need a model of the instance; cost needs the right currency", async () => {
@@ -296,7 +296,7 @@ test("AI families need a model of the instance; cost needs the right currency", 
   await command(admin, { action: "admin.ai", settings: { currency: "EUR" } });
   try {
     const r = await importFile(file, true);
-    assert.deepEqual(r.errors, [{ path: "flowplan.aiQuota.instanceCapUsd", code: "currency_mismatch", allowed: ["instanceCap"], value: "EUR" }]);
+    assert.deepEqual(r.errors, [{ path: "unpause.aiQuota.instanceCapUsd", code: "currency_mismatch", allowed: ["instanceCap"], value: "EUR" }]);
   } finally {
     await command(admin, { action: "admin.ai", settings: { currency: "USD" } });
   }
@@ -306,7 +306,7 @@ test("AI families need a model of the instance; cost needs the right currency", 
     const codes = r.errors.map((e) => `${e.path} ${e.code}`);
     assert.ok(codes.includes("plans[0].aiAfter no_family_model"), codes.join());
     assert.ok(codes.includes("plans[0].aiModels no_family_model"));
-    assert.ok(codes.includes("flowplan.aiQuota.unit no_prices"));
+    assert.ok(codes.includes("unpause.aiQuota.unit no_prices"));
     assert.deepEqual(r.errors.find((e) => e.path === "plans[0].aiAfter")?.allowed, ["llama3"]);
   } finally {
     await command(admin, {
@@ -332,13 +332,13 @@ test("aiTokens: tokens per period directly with the unit tokens, aiActions still
   const costly = sample() as Json;
   costly.plans[0].aiTokens = 5_000_000;
   delete costly.plans[0].aiActions;
-  costly.flowplan.aiQuota.defaultTokens = 150_000;
-  delete costly.flowplan.aiQuota.defaultActions;
+  costly.unpause.aiQuota.defaultTokens = 150_000;
+  delete costly.unpause.aiQuota.defaultActions;
   const refused = await importFile(costly, true);
   assert.equal(refused.ok, false);
   assert.deepEqual(
     refused.errors.map((e) => `${e.path} ${e.code} ${e.value}`).sort(),
-    ["flowplan.aiQuota.defaultTokens tokens_need_unit cost", "plans[0].aiTokens tokens_need_unit cost"],
+    ["unpause.aiQuota.defaultTokens tokens_need_unit cost", "plans[0].aiTokens tokens_need_unit cost"],
   );
   const both = sample() as Json;
   both.plans[0].aiTokens = 5_000_000;
@@ -348,80 +348,80 @@ test("aiTokens: tokens per period directly with the unit tokens, aiActions still
 
   // With the unit tokens: aiTokens without conversion, and it wins over aiActions.
   const file = sample() as Json;
-  file.flowplan.aiQuota = { unit: "tokens", defaultTokens: 150_000, defaultAfter: "off", instanceCapTokens: 900_000_000 };
+  file.unpause.aiQuota = { unit: "tokens", defaultTokens: 150_000, defaultAfter: "off", instanceCapTokens: 900_000_000 };
   file.plans[0].aiTokens = 5_000_000;
   file.plans[1].aiTokens = 20_000_000;
   delete file.plans[1].aiActions;
-  file.plans.push({ group: "Flowplan Old", kind: "plan", aiActions: 200, aiAfter: "off" });
+  file.plans.push({ group: "Unpause Old", kind: "plan", aiActions: 200, aiAfter: "off" });
   const dry = await importFile(file, true);
   assert.equal(dry.ok, true, JSON.stringify(dry.errors));
   assert.deepEqual(dry.notes.filter((n) => n.code !== "capped"), [{ path: "plans[0].aiActions", code: "tokens_win", value: "aiTokens" }]);
-  const plusChange = dry.changes.find((c) => c.area === "quota" && c.name === "Flowplan Plus");
+  const plusChange = dry.changes.find((c) => c.area === "quota" && c.name === "Unpause Plus");
   assert.ok(plusChange?.area === "quota" && plusChange.after?.limit === 5_000_000 && plusChange.after.actions === null, JSON.stringify(plusChange));
   assert.equal((await importFile(file, false)).applied, true);
   const rules = Object.fromEntries((await quotaRules()).map((r) => [`${r.scope}|${r.target}`, r]));
   assert.equal((await quotaSettings()).unit, "tokens");
-  assert.deepEqual(rules["group|dir:Flowplan Plus"].limits, { month: 5_000_000 });
-  assert.deepEqual(rules["group|dir:Flowplan Pro"].limits, { month: 20_000_000 });
+  assert.deepEqual(rules["group|dir:Unpause Plus"].limits, { month: 5_000_000 });
+  assert.deepEqual(rules["group|dir:Unpause Pro"].limits, { month: 20_000_000 });
   // An older file's actions: converted with tokensPerAction (5,000).
-  assert.deepEqual(rules["group|dir:Flowplan Old"].limits, { month: 1_000_000 });
+  assert.deepEqual(rules["group|dir:Unpause Old"].limits, { month: 1_000_000 });
   assert.deepEqual(rules["default|"].limits, { month: 150_000 });
   assert.deepEqual(rules["instance|"].limits, { month: 900_000_000 });
 
   // The export writes aiTokens (and defaultTokens) in the unit tokens; the round trip has no changes.
   const exported = (await command(admin, { action: "admin.limitsExport" })) as Json;
-  const plus = exported.plans.find((p: Json) => p.group === "Flowplan Plus");
+  const plus = exported.plans.find((p: Json) => p.group === "Unpause Plus");
   assert.equal(plus.aiTokens, 5_000_000);
   assert.equal(plus.aiActions, undefined);
-  assert.equal(exported.plans.find((p: Json) => p.group === "Flowplan Old").aiTokens, 1_000_000);
-  assert.equal(exported.flowplan.aiQuota.defaultTokens, 150_000);
-  assert.equal(exported.flowplan.aiQuota.defaultActions, undefined);
-  assert.equal(exported.flowplan.aiQuota.unit, "tokens");
+  assert.equal(exported.plans.find((p: Json) => p.group === "Unpause Old").aiTokens, 1_000_000);
+  assert.equal(exported.unpause.aiQuota.defaultTokens, 150_000);
+  assert.equal(exported.unpause.aiQuota.defaultActions, undefined);
+  assert.equal(exported.unpause.aiQuota.unit, "tokens");
   const again = await importFile(JSON.stringify(exported), true);
   assert.deepEqual([again.ok, again.changes, again.notes], [true, [], []]);
   // aiTokens null removes the rule, as aiActions null does.
   const remove = JSON.parse(JSON.stringify(exported)) as Json;
-  remove.plans.find((p: Json) => p.group === "Flowplan Old").aiTokens = null;
+  remove.plans.find((p: Json) => p.group === "Unpause Old").aiTokens = null;
   await importFile(remove, false);
-  assert.equal((await quotaRules()).find((q) => q.target === "dir:Flowplan Old"), undefined);
+  assert.equal((await quotaRules()).find((q) => q.target === "dir:Unpause Old"), undefined);
 });
 
 test("aiAfterTokens: the limit of the model after the quota, tokens only; export and import round trip", async () => {
   const base = (await command(admin, { action: "admin.limitsExport" })) as Json;
-  assert.equal(base.flowplan.aiQuota.unit, "tokens");
+  assert.equal(base.unpause.aiQuota.unit, "tokens");
   const file = JSON.parse(JSON.stringify(base)) as Json;
-  const plus = file.plans.find((p: Json) => p.group === "Flowplan Plus");
+  const plus = file.plans.find((p: Json) => p.group === "Unpause Plus");
   plus.aiAfter = "haiku";
   plus.aiAfterTokens = 20_000_000;
-  file.flowplan.aiQuota.defaultAfter = "haiku";
-  file.flowplan.aiQuota.defaultAfterTokens = 1_000_000;
+  file.unpause.aiQuota.defaultAfter = "haiku";
+  file.unpause.aiQuota.defaultAfterTokens = 1_000_000;
   const dry = await importFile(file, true);
   assert.equal(dry.ok, true, JSON.stringify(dry.errors));
-  const change = dry.changes.find((c) => c.area === "quota" && c.name === "Flowplan Plus");
+  const change = dry.changes.find((c) => c.area === "quota" && c.name === "Unpause Plus");
   assert.ok(change?.area === "quota" && change.after?.after === MODELS.haiku && change.after.afterLimit === 20_000_000, JSON.stringify(change));
   assert.equal((await importFile(file, false)).applied, true);
   const rules = Object.fromEntries((await quotaRules()).map((r) => [`${r.scope}|${r.target}`, r]));
-  assert.deepEqual(rules["group|dir:Flowplan Plus"].afterLimits, { month: 20_000_000 });
-  assert.equal(rules["group|dir:Flowplan Plus"].after, MODELS.haiku);
+  assert.deepEqual(rules["group|dir:Unpause Plus"].afterLimits, { month: 20_000_000 });
+  assert.equal(rules["group|dir:Unpause Plus"].after, MODELS.haiku);
   assert.deepEqual(rules["default|"].afterLimits, { month: 1_000_000 });
   // Exported again, and a round trip without changes.
   const exported = (await command(admin, { action: "admin.limitsExport" })) as Json;
-  assert.equal(exported.plans.find((p: Json) => p.group === "Flowplan Plus").aiAfterTokens, 20_000_000);
-  assert.equal(exported.flowplan.aiQuota.defaultAfterTokens, 1_000_000);
+  assert.equal(exported.plans.find((p: Json) => p.group === "Unpause Plus").aiAfterTokens, 20_000_000);
+  assert.equal(exported.unpause.aiQuota.defaultAfterTokens, 1_000_000);
   assert.deepEqual((await importFile(JSON.stringify(exported), true)).changes, []);
   // null: unlimited again; "off" drops the limit with the model.
   const open = JSON.parse(JSON.stringify(exported)) as Json;
-  open.plans.find((p: Json) => p.group === "Flowplan Plus").aiAfterTokens = null;
-  open.flowplan.aiQuota.defaultAfter = "off";
+  open.plans.find((p: Json) => p.group === "Unpause Plus").aiAfterTokens = null;
+  open.unpause.aiQuota.defaultAfter = "off";
   await importFile(open, false);
   const after = Object.fromEntries((await quotaRules()).map((r) => [`${r.scope}|${r.target}`, r]));
-  assert.equal(after["group|dir:Flowplan Plus"].afterLimits, undefined);
-  assert.equal(after["group|dir:Flowplan Plus"].after, MODELS.haiku);
+  assert.equal(after["group|dir:Unpause Plus"].afterLimits, undefined);
+  assert.equal(after["group|dir:Unpause Plus"].after, MODELS.haiku);
   assert.equal(after["default|"].after, undefined);
   assert.equal(await one("SELECT 1 x FROM ai_quota_rules WHERE scope='default' AND after_limits IS NOT NULL"), undefined);
   // With the unit cost: an error that explains it.
   const cost = JSON.parse(JSON.stringify(exported)) as Json;
-  cost.flowplan.aiQuota = { unit: "cost", defaultAfter: "haiku", defaultAfterTokens: 5 };
+  cost.unpause.aiQuota = { unit: "cost", defaultAfter: "haiku", defaultAfterTokens: 5 };
   const refused = await importFile(cost, true);
-  assert.ok(refused.errors.some((e) => e.path === "flowplan.aiQuota.defaultAfterTokens" && e.code === "tokens_need_unit"), JSON.stringify(refused.errors));
+  assert.ok(refused.errors.some((e) => e.path === "unpause.aiQuota.defaultAfterTokens" && e.code === "tokens_need_unit"), JSON.stringify(refused.errors));
 });

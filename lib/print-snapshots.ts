@@ -79,7 +79,7 @@ export function cleanPrintView(html: string, marker = "") {
 const escape = (text: string) => text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 // The bar on top with the print button comes from here, not from the view
 // sent: it says whose copy this is, so the address does not pass for a page
-// of Flowplan itself.
+// of Unpause itself.
 function withBar(html: string, marker: string, author: string) {
   const en = /^<!doctype html><html[^>]*\slang="en/i.test(html);
   const t = (de: string, english: string) => (en ? english : de);

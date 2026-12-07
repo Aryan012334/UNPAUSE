@@ -1,4 +1,4 @@
-// Capturing into a database (an inbox): share to Flowplan, the web clipper
+// Capturing into a database (an inbox): share to Unpause, the web clipper
 // and quick capture create a record instead of a page. Each person can pick
 // a default capture database per workspace; the database's default record
 // template applies, so captured records land in the right view.

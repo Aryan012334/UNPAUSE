@@ -87,7 +87,7 @@ function watchKeyboard() {
     shellViewportApplies({
       userAgent: navigator.userAgent,
       maxTouchPoints: navigator.maxTouchPoints || 0,
-      app: isMobileApp(window as unknown as { FlowplanApp?: unknown }, navigator.userAgent),
+      app: isMobileApp(window as unknown as { UnpauseApp?: unknown }, navigator.userAgent),
       standalone: window.matchMedia("(display-mode: standalone)").matches || (navigator as { standalone?: boolean }).standalone === true,
     });
   let shell: number | null = null;

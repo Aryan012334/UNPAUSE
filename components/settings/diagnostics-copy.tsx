@@ -3,7 +3,7 @@
 // the backend part from the server (lib/diagnostics.ts, the instance details
 // only for administrators), the frontend part read here in the browser
 // (lib/diagnostics-text.ts) – shown read-only and copied with one click.
-// Settings → Über Flowplan passes the backend part from the boot data;
+// Settings → Über Unpause passes the backend part from the boot data;
 // without it (Administration → Name & Version) it is fetched once.
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { Check, Copy } from "@phosphor-icons/react";

@@ -13,17 +13,17 @@ import { join } from "node:path";
 import { createECDH, generateKeyPairSync, randomBytes, randomUUID } from "node:crypto";
 import type { Identity } from "../lib/types";
 
-process.env.FLOWPLAN_DATA_DIR = mkdtempSync(join(tmpdir(), "flowplan-push-status-"));
+process.env.UNPAUSE_DATA_DIR = mkdtempSync(join(tmpdir(), "unpause-push-status-"));
 delete process.env.PUSH_RELAY;
 delete process.env.MOBILE_PUSH;
 delete process.env.MOBILE_PUSH_CONTENT;
 delete process.env.WEB_PUSH_PUBLIC_KEY;
 delete process.env.WEB_PUSH_PRIVATE_KEY;
 delete process.env.WEB_PUSH_SUBJECT;
-delete process.env.FLOWPLAN_METRICS;
+delete process.env.UNPAUSE_METRICS;
 
 // A local relay (http is allowed for localhost) whose /healthz answers as
-// the test says, and a local "instance" serving /.well-known/flowplan-push.
+// the test says, and a local "instance" serving /.well-known/unpause-push.
 type Handler = (req: IncomingMessage, res: ServerResponse) => void;
 let relayHandler: Handler = (_req, res) => json(res, 200, { status: "ok" });
 let instanceHandler: Handler = (_req, res) => json(res, 404, { error: "Not found" });
@@ -80,7 +80,7 @@ async function account(name: string, groups: string[] = []) {
   const user = { id: uid, name, email: `${name}@example.test`, groups, isAdmin: false, disabled: 0, created_at: "" } as Identity;
   return { user, token };
 }
-const serveDocument: Handler = async (req, res) => (req.url === "/.well-known/flowplan-push" ? json(res, 200, await pushIdentityDocument()) : json(res, 404, {}));
+const serveDocument: Handler = async (req, res) => (req.url === "/.well-known/unpause-push" ? json(res, 200, await pushIdentityDocument()) : json(res, 404, {}));
 
 beforeEach(() => {
   configure({ PUSH_RELAY_URL: RELAY, APP_URL: INSTANCE });
@@ -113,11 +113,11 @@ test("relay off: every reason, with the address shown but no credentials, and no
   assert.equal((await pushStatus()).relay.url, null);
 
   // APP_URL without https: the relay could never fetch the key.
-  configure({ APP_URL: "http://flowplan.example.test" });
+  configure({ APP_URL: "http://unpause.example.test" });
   s = await pushStatus();
   assert.equal(s.relay.reason, "instance-url");
   assert.equal(s.tone, "warn");
-  assert.equal(s.relay.instance, "http://flowplan.example.test");
+  assert.equal(s.relay.instance, "http://unpause.example.test");
   assert.equal(s.relay.url, DEFAULT_PUSH_RELAY);
   assert.equal(s.relay.official, true);
   assert.equal(s.relay.custom, false);
@@ -131,7 +131,7 @@ test("relay on: reachable with time and version, /.well-known fetched at APP_URL
   assert.equal(s.relay.url, RELAY);
   assert.equal(s.relay.official, false);
   assert.equal(s.relay.instance, INSTANCE);
-  assert.equal(s.relay.wellKnownUrl, `${INSTANCE}/.well-known/flowplan-push`);
+  assert.equal(s.relay.wellKnownUrl, `${INSTANCE}/.well-known/unpause-push`);
   assert.equal(s.relay.health?.ok, true);
   assert.equal(s.relay.health?.httpStatus, 200);
   assert.equal(s.relay.health?.version, "1.4.2");
@@ -192,7 +192,7 @@ test("a redirect is never followed", async () => {
   assert.equal(followed, false);
   // Neither for the key document.
   instanceHandler = (_req, res) => {
-    res.writeHead(301, { Location: "https://elsewhere.example.test/.well-known/flowplan-push" });
+    res.writeHead(301, { Location: "https://elsewhere.example.test/.well-known/unpause-push" });
     res.end();
   };
   assert.equal((await checkWellKnown(INSTANCE, null)).error, "redirect");

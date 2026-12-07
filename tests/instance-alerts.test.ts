@@ -14,8 +14,8 @@ import { createServer } from "node:http";
 import type { AddressInfo } from "node:net";
 import type { Identity } from "../lib/types";
 
-process.env.FLOWPLAN_DATA_DIR = mkdtempSync(join(tmpdir(), "flowplan-instance-alerts-"));
-process.env.FLOWPLAN_WEBHOOK_ALLOW_PRIVATE = "true";
+process.env.UNPAUSE_DATA_DIR = mkdtempSync(join(tmpdir(), "unpause-instance-alerts-"));
+process.env.UNPAUSE_WEBHOOK_ALLOW_PRIVATE = "true";
 const { run, one, all, audit } = await import("../lib/db");
 const { command } = await import("../lib/api");
 const { createWorkspace } = await import("../lib/seed");
@@ -76,7 +76,7 @@ beforeEach(async () => {
   await run("DELETE FROM notifications");
   await run("DELETE FROM notification_prefs");
   received.length = 0;
-  (globalThis as { flowplanSecurityReports?: number[] }).flowplanSecurityReports = [];
+  (globalThis as { unpauseSecurityReports?: number[] }).unpauseSecurityReports = [];
 });
 
 test("removing admin rights is critical: incident, every admin notified, webhook payload", async () => {
@@ -249,20 +249,20 @@ test("the security log modes: the new events leave the address out when anonymou
   const lines: string[] = [];
   const write = process.stdout.write.bind(process.stdout);
   process.stdout.write = ((chunk: string | Uint8Array, ...rest: unknown[]) => {
-    if (String(chunk).includes('"flowplan.security"')) lines.push(String(chunk));
+    if (String(chunk).includes('"unpause.security"')) lines.push(String(chunk));
     else return (write as (...a: unknown[]) => boolean)(chunk, ...rest);
     return true;
   }) as typeof process.stdout.write;
   try {
-    process.env.FLOWPLAN_SECURITY_LOG = "anonymous";
+    process.env.UNPAUSE_SECURITY_LOG = "anonymous";
     events.securityEvent("admin.sso_mapping_changed", { actorId: root.id, address: "203.0.113.9", detail: "added x" });
     await settled(reported("instance_policy_change"));
-    process.env.FLOWPLAN_SECURITY_LOG = "off";
+    process.env.UNPAUSE_SECURITY_LOG = "off";
     events.securityEvent("admin.revoked", { actorId: root.id, address: "203.0.113.9", detail: "local account x" });
     await settled(reported("privilege_change"));
   } finally {
     process.stdout.write = write;
-    delete process.env.FLOWPLAN_SECURITY_LOG;
+    delete process.env.UNPAUSE_SECURITY_LOG;
   }
   assert.equal(lines.length, 1);
   const line = JSON.parse(lines[0]);

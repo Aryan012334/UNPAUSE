@@ -34,7 +34,7 @@ export type EmergencyHolderView = Common & {
 export type EmergencyRewrap = { linkId: string; contactId: string; publicKey: string; spaceId: string; versions: number[] };
 export type EmergencyOverview = {
   enabled: boolean;
-  // FLOWPLAN_EMERGENCY_ACCESS=off: the administration cannot switch it on.
+  // UNPAUSE_EMERGENCY_ACCESS=off: the administration cannot switch it on.
   forcedOff: boolean;
   encryptedSpaces: number;
   mine: EmergencyContactView[];

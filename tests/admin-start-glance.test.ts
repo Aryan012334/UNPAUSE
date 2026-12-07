@@ -8,8 +8,8 @@ import { mkdtempSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
-process.env.FLOWPLAN_DATA_DIR = mkdtempSync(join(tmpdir(), "flowplan-start-glance-"));
-delete process.env.FLOWPLAN_METRICS;
+process.env.UNPAUSE_DATA_DIR = mkdtempSync(join(tmpdir(), "unpause-start-glance-"));
+delete process.env.UNPAUSE_METRICS;
 const { run, id, one } = await import("../lib/db");
 const metrics = await import("../lib/metrics");
 const { accountsGlance, signinsGlance, backupsGlance, monitoringGlance, monitoringStart, forgetMonitoringGlance } = await import("../lib/admin-monitoring");

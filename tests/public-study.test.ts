@@ -23,8 +23,8 @@ import {
 import { hasProgress } from "../lib/public-study-key";
 import { studyDay } from "../lib/study-day";
 
-process.env.FLOWPLAN_DATA_DIR = mkdtempSync(join(tmpdir(), "flowplan-public-study-"));
-process.env.APP_URL = "https://flowplan.example.test";
+process.env.UNPAUSE_DATA_DIR = mkdtempSync(join(tmpdir(), "unpause-public-study-"));
+process.env.APP_URL = "https://unpause.example.test";
 const { id, run, one } = await import("../lib/db");
 const { command, bootstrap } = await import("../lib/api");
 const { createWorkspace } = await import("../lib/seed");
@@ -175,7 +175,7 @@ test("practice: new cards within the deck's limit, ratings fold into the state o
   assert.ok(q.counts.learning + q.counts.review >= 1, "the card studied yesterday is due");
 });
 
-test("practice storage: localStorage under flowplan-study:<token>, memory without it, damaged data ignored", () => {
+test("practice storage: localStorage under unpause-study:<token>, memory without it, damaged data ignored", () => {
   const storage = memoryStorage();
   const store = progressStore("tok", storage);
   assert.equal(store.persistent, true);
@@ -184,7 +184,7 @@ test("practice storage: localStorage under flowplan-study:<token>, memory withou
   deck.reviews.push({ id: randomUUID(), userId: "", pageId: "p", rowId: "a", sub: "", rating: 3, reviewedAt: Date.now(), zone, baseReps: 0 });
   store.write({ v: 1, noted: true, decks: { p: deck } });
   assert.deepEqual([...storage.map.keys()], [progressKey("tok")]);
-  assert.equal(progressKey("tok"), "flowplan-study:tok");
+  assert.equal(progressKey("tok"), "unpause-study:tok");
   assert.equal(store.read().noted, true);
   assert.equal(store.read().decks.p.reviews.length, 1);
   assert.equal(hasProgress("tok", storage), true);

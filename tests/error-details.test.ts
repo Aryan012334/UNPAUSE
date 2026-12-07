@@ -9,7 +9,7 @@ import { join } from "node:path";
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
 import type { AddressInfo } from "node:net";
 
-process.env.FLOWPLAN_DATA_DIR = mkdtempSync(join(tmpdir(), "flowplan-errors-"));
+process.env.UNPAUSE_DATA_DIR = mkdtempSync(join(tmpdir(), "unpause-errors-"));
 const { run, one, all } = await import("../lib/db");
 const details = await import("../lib/error-details");
 const context = await import("../lib/request-context");
@@ -44,7 +44,7 @@ test("scrubbing: no keys, tokens, passwords, e-mail or IP addresses, at most 500
     "login of anna.berg@example.org failed",
     "Authorization: Bearer abcdefghijklmnop",
     "password=hunter2 secret: 's3cr3t'",
-    "postgres://flowplan:geheim@db.internal:5432/flowplan",
+    "postgres://unpause:geheim@db.internal:5432/unpause",
     "token fp_abcdefghijklmnopqrstuv",
     "jwt eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxMjM0NTY3ODkwIn0.dozjgNryP4J3jVmNHl0w5N_XgL0n3I9PlFUP0THsR8U",
     "from 203.0.113.7 and 2001:db8:85a3::8a2e:370:7334",
@@ -235,7 +235,7 @@ test("the database's error code, workers and MCP tools, the caller's role", asyn
 });
 
 test("stack frames: mapped to the source with the build's source map, else the compiled file", () => {
-  const dir = mkdtempSync(join(tmpdir(), "flowplan-maps-"));
+  const dir = mkdtempSync(join(tmpdir(), "unpause-maps-"));
   const chunk = join(dir, "chunk.js");
   writeFileSync(chunk, "function o(){throw new Error('x')}\n");
   // Line 1, column 1 of the chunk is line 1, column 1 of lib/api.ts.
@@ -307,12 +307,12 @@ test("message templates: quoted values, numbers, paths, addresses and hosts beco
     ['invalid input syntax for type uuid: "anna-customer-42"', 'invalid input syntax for type uuid: "…"'],
     ['duplicate key value violates unique constraint "pages_pkey"', 'duplicate key value violates unique constraint "…"'],
     ["ENOENT: no such file or directory, open '/home/anna/data/files/Steuer 2025.pdf'", 'ENOENT: no such file or directory, open "…"'],
-    ["ENOENT: no such file or directory, stat /srv/flowplan/data/report-anna.pdf", "ENOENT: no such file or directory, stat [path]"],
-    ["EACCES: permission denied, mkdir C:\\Users\\anna\\flowplan\\data", "EACCES: permission denied, mkdir [path]"],
+    ["ENOENT: no such file or directory, stat /srv/unpause/data/report-anna.pdf", "ENOENT: no such file or directory, stat [path]"],
+    ["EACCES: permission denied, mkdir C:\\Users\\anna\\unpause\\data", "EACCES: permission denied, mkdir [path]"],
     ["getaddrinfo ENOTFOUND wiki.acme-customer.com", "getaddrinfo ENOTFOUND [url]"],
     ["connect ECONNREFUSED db.internal:5432", "connect ECONNREFUSED [url]"],
     ["fetch failed for https://intranet.acme.de/wiki?page=anna", "fetch failed for [url]"],
-    ["request to flowplan.kunde.example:8443 timed out after 30000 ms", "request to [url] timed out after N ms"],
+    ["request to unpause.kunde.example:8443 timed out after 30000 ms", "request to [url] timed out after N ms"],
     ["t.map is not a function", "t.map is not a function"],
     ["can't use utf8 in v18 for E11000", "can't use utf8 in v18 for E11000"],
     ['the value "cut off in the midd', 'the value "…"'],
@@ -378,13 +378,13 @@ test("file paths: a home directory outside the project is shortened in the view,
 });
 
 test("the public report: no request ids, instance or host names, roles, address or occurrences", () => {
-  process.env.APP_URL = "https://flowplan.acme-customer.com";
+  process.env.APP_URL = "https://unpause.acme-customer.com";
   const group = {
     ...baseGroup,
     fingerprint: "abcdef0123456789abcd",
     signature: details.errorSignature(baseGroup),
     mark: null,
-    message: details.scrubMessage("Cannot read properties of undefined (reading 'title') at flowplan.acme-customer.com for anna@example.com in /home/anna/flowplan/data"),
+    message: details.scrubMessage("Cannot read properties of undefined (reading 'title') at unpause.acme-customer.com for anna@example.com in /home/anna/unpause/data"),
     status: 500,
     count: 7,
     inRange: 3,
@@ -393,14 +393,14 @@ test("the public report: no request ids, instance or host names, roles, address 
     buckets: [] as [number, number][],
     frames: [{ fn: "loadPage", file: "lib/api.ts", line: 12, column: 3, mapped: true }, compiled("Zt", ".next/server/chunks/ssr/[root-of-the-server]__0a1b2c._.js")],
     occurrences: [
-      { at: Date.UTC(2026, 10, 25, 17, 40), requestId: "Req123abc456", status: 500, method: "POST", node: "flowplan-node-7", version: "0.12.1", role: "admin" as const, message: "" },
+      { at: Date.UTC(2026, 10, 25, 17, 40), requestId: "Req123abc456", status: 500, method: "POST", node: "unpause-node-7", version: "0.12.1", role: "admin" as const, message: "" },
       { at: Date.UTC(2026, 10, 24, 9, 0), requestId: "Xyz987qwe654", status: 500, method: "POST", node: "pod-acme-2", version: "0.12.0", role: "member" as const, message: "" },
     ],
   };
   const r = report.publicReport(group, { version: "0.12.1", commit: "0123456789abcdef0123456789abcdef01234567" }, "the last 24 hours");
   const issue = report.githubIssue(r);
   const everything = [JSON.stringify(r), report.publicReportText(r), issue.url, decodeURIComponent(issue.url.replace(/\+/g, " ")), JSON.stringify(issue)].join("\n");
-  for (const leak of ["Req123abc456", "Xyz987qwe654", "flowplan-node-7", "pod-acme-2", "acme-customer", "anna", "admin", "member", "Zt", "[root-of-the-server]", "17:40", "2026-11-24"])
+  for (const leak of ["Req123abc456", "Xyz987qwe654", "unpause-node-7", "pod-acme-2", "acme-customer", "anna", "admin", "member", "Zt", "[root-of-the-server]", "17:40", "2026-11-24"])
     assert.ok(!everything.includes(leak), `${leak} in the public report`);
   assert.equal(r.message, 'Cannot read properties of undefined (reading "…") at [url] for [e-mail] in [path]');
   assert.deepEqual(r.frames, ["loadPage (lib/api.ts:12:3)", "[compiled]"]);
@@ -410,17 +410,17 @@ test("the public report: no request ids, instance or host names, roles, address 
   assert.equal(r.lastSeen, "2026-11-25");
   // The issue: the bug report template, the signature as the last line of its text.
   const url = new URL(issue.url);
-  assert.equal(url.origin + url.pathname, "https://github.com/yannicschuller/flowplan/issues/new");
+  assert.equal(url.origin + url.pathname, "https://github.com/Aryan012334/UNPAUSE/issues/new");
   assert.equal(url.searchParams.get("template"), "bug_report.yml");
   assert.equal(url.searchParams.get("title"), "Server error: TypeError in POST /api/command · row.update");
-  assert.equal(url.searchParams.get("diagnostics"), "Flowplan 0.12.1 (commit 0123456789ab)");
+  assert.equal(url.searchParams.get("diagnostics"), "Unpause 0.12.1 (commit 0123456789ab)");
   assert.equal(url.searchParams.get("what")!.split("\n").at(-1), `Error signature: ${group.signature}`);
   assert.match(url.searchParams.get("logs")!, /at loadPage \(lib\/api\.ts:12:3\)\n {2}at \[compiled\]/);
   // The template's field ids exist.
   const template = readFileSync(join(import.meta.dirname, "../.github/ISSUE_TEMPLATE/bug_report.yml"), "utf8");
   for (const field of Object.keys(issue.fields)) assert.match(template, new RegExp(`\\n\\s+id: ${field}\\n`), field);
   // "Schon gemeldet?": GitHub's issue search for the quoted signature.
-  assert.equal(report.githubSearchUrl(group.signature), `https://github.com/yannicschuller/flowplan/issues?q=%22${group.signature}%22`);
+  assert.equal(report.githubSearchUrl(group.signature), `https://github.com/Aryan012334/UNPAUSE/issues?q=%22${group.signature}%22`);
   // The message at most 200 characters.
   assert.ok(report.publicReport({ ...group, message: "word ".repeat(200) }, { version: "", commit: "" }).message.length <= 200);
   delete process.env.APP_URL;
@@ -435,5 +435,5 @@ test("the issue address is capped: the stack is shortened first, the signature s
   assert.ok(lines > 0 && lines < 40, String(lines));
   assert.match(new URL(issue.url).searchParams.get("what")!, /Error signature: fp-err-v1-[0-9a-f]{16}$/);
   // A short one is not touched.
-  assert.equal(new URL(report.githubIssue(r).url).searchParams.get("logs"), "Stack (Flowplan's code):\n  at [compiled]");
+  assert.equal(new URL(report.githubIssue(r).url).searchParams.get("logs"), "Stack (Unpause's code):\n  at [compiled]");
 });

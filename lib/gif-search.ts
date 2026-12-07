@@ -85,7 +85,7 @@ export function gifSearchUrl(provider: GifProvider, query: string, env: Record<s
   const q = encodeURIComponent(query);
   return provider === "giphy"
     ? `https://api.giphy.com/v1/gifs/search?api_key=${encodeURIComponent(env.GIPHY_API_KEY!.trim())}&q=${q}&limit=24&rating=g&lang=de`
-    : `https://tenor.googleapis.com/v2/search?key=${encodeURIComponent(env.TENOR_API_KEY!.trim())}&q=${q}&limit=24&media_filter=gif,tinygif,mediumgif&contentfilter=medium&client_key=flowplan`;
+    : `https://tenor.googleapis.com/v2/search?key=${encodeURIComponent(env.TENOR_API_KEY!.trim())}&q=${q}&limit=24&media_filter=gif,tinygif,mediumgif&contentfilter=medium&client_key=unpause`;
 }
 export async function searchGifs(query: string): Promise<ImageResult[]> {
   const provider = gifProvider();

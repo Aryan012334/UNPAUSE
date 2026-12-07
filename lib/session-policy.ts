@@ -27,13 +27,13 @@ const bounded = (raw: string | undefined, fallback: number, min: number, max: nu
   return Math.min(max, Math.max(min, Number.isFinite(value) && value > 0 ? value : fallback));
 };
 
-// The apps name themselves in the user agent (FlowplanMobile/…, the iOS and
-// Android app's web view; FlowplanDesktop/…, the desktop app). Their sign-in
+// The apps name themselves in the user agent (UnpauseMobile/…, the iOS and
+// Android app's web view; UnpauseDesktop/…, the desktop app). Their sign-in
 // sheets (ASWebAuthenticationSession, Custom Tab, the system browser) do not:
 // those are browser sessions. Any browser can claim it, so it only decides
 // what the sign-in page shows – the app lifetime needs more
 // (lib/app-devices.ts).
-export const isAppAgent = (agent: string | null | undefined) => /\bFlowplan(Mobile|Desktop)\//.test(agent || "");
+export const isAppAgent = (agent: string | null | undefined) => /\bUnpause(Mobile|Desktop)\//.test(agent || "");
 
 // The effective values, and where each comes from (for the administration).
 export async function sessionSettings(settings?: InstanceSettings) {

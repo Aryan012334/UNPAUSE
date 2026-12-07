@@ -12,7 +12,7 @@ import { HttpError } from "../auth";
 import { pinnedLookup, privateAddress } from "../safe-fetch";
 
 // 502/504: the AI provider (or Ollama) failed – a failing third-party
-// service, counted apart from Flowplan's own errors (#514); `host` where
+// service, counted apart from Unpause's own errors (#514); `host` where
 // the address is known.
 export class AiError extends HttpError {
   constructor(status: number, message: string, host?: string | URL | null) {
@@ -84,7 +84,7 @@ export function aiFetch(raw: string, options: Options): Promise<AiResponse> {
       {
         method: options.method || "POST",
         headers: {
-          "user-agent": "Flowplan-AI/1.0",
+          "user-agent": "Unpause-AI/1.0",
           ...(options.method === "GET" ? {} : { "content-type": "application/json", "content-length": String(Buffer.byteLength(body)) }),
           ...options.headers,
         },

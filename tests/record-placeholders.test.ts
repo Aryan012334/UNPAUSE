@@ -15,7 +15,7 @@ import {
 import { emptyDocument } from "../lib/record-template-apply";
 import { undoFor } from "../lib/undo";
 
-process.env.FLOWPLAN_DATA_DIR = mkdtempSync(join(tmpdir(), "flowplan-placeholders-"));
+process.env.UNPAUSE_DATA_DIR = mkdtempSync(join(tmpdir(), "unpause-placeholders-"));
 const { id, run, one, all } = await import("../lib/db");
 const { command, database, bootstrap } = await import("../lib/api");
 const { createWorkspace } = await import("../lib/seed");

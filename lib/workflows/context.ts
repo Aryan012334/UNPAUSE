@@ -7,7 +7,7 @@
 import { AsyncLocalStorage } from "node:async_hooks";
 
 export type RunContext = { runId: string; pageId: string; depth: number; mode: "live" | "test" | "dry" };
-const store = ((globalThis as { flowplanWorkflowRun?: AsyncLocalStorage<RunContext> }).flowplanWorkflowRun ??= new AsyncLocalStorage<RunContext>());
+const store = ((globalThis as { unpauseWorkflowRun?: AsyncLocalStorage<RunContext> }).unpauseWorkflowRun ??= new AsyncLocalStorage<RunContext>());
 
 export const currentRun = () => store.getStore();
 export const withinRun = <T>(ctx: RunContext, fn: () => T): T => store.run(ctx, fn);

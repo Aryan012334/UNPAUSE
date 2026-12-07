@@ -1,4 +1,4 @@
-// The Helm chart (deploy/helm/flowplan): deploys the current release and
+// The Helm chart (deploy/helm/unpause): deploys the current release and
 // never runs two pods on one SQLite database – several pods only in cluster
 // mode (PostgreSQL, Redis, S3; docs/architecture/database.md §14). These are
 // checks of the chart's sources; the chart itself is linted, rendered with
@@ -8,7 +8,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 
-const dir = "deploy/helm/flowplan";
+const dir = "deploy/helm/unpause";
 const read = (path: string) => readFileSync(`${dir}/${path}`, "utf8");
 const chart = read("Chart.yaml");
 const deployment = read("templates/deployment.yaml");
@@ -39,10 +39,10 @@ test("by default exactly one replica, replaced with Recreate, probes on /api/hea
 
 test("cluster mode: connection strings and shared keys only as Secret references, refused without database, Redis, bucket or keys", () => {
   assert.doesNotMatch(values, /postgres:\/\/[^<…]*@|redis:\/\/:[^<…]/, "no connection string with credentials in values");
-  for (const name of ["DATABASE_URL", "REDIS_URL", "FLOWPLAN_ENCRYPTION_KEY", "WEB_PUSH_PUBLIC_KEY", "WEB_PUSH_PRIVATE_KEY", "DATABASE_SESSION_URL", "S3_ACCESS_KEY_ID", "S3_SECRET_ACCESS_KEY"])
+  for (const name of ["DATABASE_URL", "REDIS_URL", "UNPAUSE_ENCRYPTION_KEY", "WEB_PUSH_PUBLIC_KEY", "WEB_PUSH_PRIVATE_KEY", "DATABASE_SESSION_URL", "S3_ACCESS_KEY_ID", "S3_SECRET_ACCESS_KEY"])
     assert.match(helpers, new RegExp(`- name: ${name}\\n {2}valueFrom:\\n {4}secretKeyRef:`), name);
   for (const required of ["cluster.database.existingSecret", "cluster.redis.existingSecret", "s3.bucket", "cluster.keys.existingSecret"]) assert.match(helpers, new RegExp(`fail "cluster\\.enabled: set ${required.replace(/\./g, "\\.")}`));
-  assert.match(deployment, /include "flowplan.check"/);
+  assert.match(deployment, /include "unpause.check"/);
   // No PVC in cluster mode; the schema Job runs before install and upgrade.
   assert.match(read("templates/pvc.yaml"), /\(not \.Values\.cluster\.enabled\)/);
   const job = read("templates/job-migration.yaml");
@@ -63,29 +63,29 @@ test("no secret is a value of the chart: every password, key and token is a refe
 });
 
 test("the setup token: a Secret of yours, or one the chart generates once and keeps – not in the pods' checksum", () => {
-  assert.match(values, /^setupToken:\n(?: {2}#.*\n)* {2}existingSecret: ""\n {2}key: FLOWPLAN_SETUP_TOKEN$/m);
+  assert.match(values, /^setupToken:\n(?: {2}#.*\n)* {2}existingSecret: ""\n {2}key: UNPAUSE_SETUP_TOKEN$/m);
   // An upgrade keeps the token of the existing Secret instead of a new one.
-  assert.match(helpers, /lookup "v1" "Secret" \.Release\.Namespace \(include "flowplan.setupTokenSecret" \.\)/);
+  assert.match(helpers, /lookup "v1" "Secret" \.Release\.Namespace \(include "unpause.setupTokenSecret" \.\)/);
   assert.match(helpers, /randAlphaNum 40/);
   const secret = read("templates/secret.yaml");
   assert.match(secret, /helm.sh\/resource-policy: keep/);
   assert.doesNotMatch(deployment, /checksum\/secret/);
-  assert.match(deployment, /- name: FLOWPLAN_SETUP_TOKEN\n\s+valueFrom:\n\s+secretKeyRef:\n\s+name: \{\{ include "flowplan.setupTokenSecret" \. \}\}/);
+  assert.match(deployment, /- name: UNPAUSE_SETUP_TOKEN\n\s+valueFrom:\n\s+secretKeyRef:\n\s+name: \{\{ include "unpause.setupTokenSecret" \. \}\}/);
 });
 
-test("the schema Job and the test pod are no Flowplan servers: no selector labels, so neither Service nor PodDisruptionBudget counts them", () => {
+test("the schema Job and the test pod are no Unpause servers: no selector labels, so neither Service nor PodDisruptionBudget counts them", () => {
   const job = read("templates/job-migration.yaml");
   const probe = read("templates/tests/test-health.yaml");
   for (const [name, text] of [["job", job], ["test", probe]] as const) {
-    assert.doesNotMatch(text, /flowplan\.selectorLabels|flowplan\.labels"/, name);
-    assert.match(text, /flowplan\.otherPodLabels/, name);
+    assert.doesNotMatch(text, /unpause\.selectorLabels|unpause\.labels"/, name);
+    assert.match(text, /unpause\.otherPodLabels/, name);
   }
-  assert.match(helpers, /define "flowplan.otherPodLabels"[\s\S]*?app.kubernetes.io\/name: \{\{ printf "%s-%s"/);
+  assert.match(helpers, /define "unpause.otherPodLabels"[\s\S]*?app.kubernetes.io\/name: \{\{ printf "%s-%s"/);
   // The Job gets the whole database configuration and leaves the pods'
   // own check (the advisory lock) on.
-  assert.match(job, /include "flowplan.databaseEnv"/);
-  assert.match(helpers, /define "flowplan.databaseEnv"[\s\S]*DATABASE_SESSION_URL[\s\S]*FLOWPLAN_PG_SCHEMA/);
-  assert.doesNotMatch(helpers + deployment + job, /FLOWPLAN_PG_SCHEMA_AUTO/);
+  assert.match(job, /include "unpause.databaseEnv"/);
+  assert.match(helpers, /define "unpause.databaseEnv"[\s\S]*DATABASE_SESSION_URL[\s\S]*UNPAUSE_PG_SCHEMA/);
+  assert.doesNotMatch(helpers + deployment + job, /UNPAUSE_PG_SCHEMA_AUTO/);
 });
 
 test("Kubernetes defaults: read-only root, scratch volumes, resources of the sizing guide, readiness without Redis, SSE-friendly ingress, graceful stop", () => {
@@ -93,11 +93,11 @@ test("Kubernetes defaults: read-only root, scratch volumes, resources of the siz
   for (const path of ["/tmp", "/app/.next/cache", "/home/node"]) assert.match(deployment, new RegExp(`mountPath: ${path.replace(/\//g, "\\/").replace(/\./g, "\\.")}\\n`));
   assert.match(values, /resources:\n {2}requests:\n {4}cpu: "1"\n {4}memory: 2Gi\n {2}limits:\n {4}memory: 4Gi/);
   assert.match(values, /readyRequire: database,objectStorage/);
-  assert.match(helpers, /- name: FLOWPLAN_READY_REQUIRE\n {2}value: \{\{ \.Values\.cluster\.readyRequire \| quote \}\}/);
+  assert.match(helpers, /- name: UNPAUSE_READY_REQUIRE\n {2}value: \{\{ \.Values\.cluster\.readyRequire \| quote \}\}/);
   const ingress = read("templates/ingress.yaml");
   for (const annotation of ["proxy-buffering\" \"off\"", "proxy-read-timeout\" \"3600\"", "proxy-send-timeout\" \"3600\"", "proxy-body-size"]) assert.ok(ingress.includes(annotation), annotation);
-  assert.match(deployment, /- name: FLOWPLAN_SHUTDOWN_SECONDS\n\s+value: \{\{ include "flowplan.shutdownSeconds" \. \| quote \}\}/);
-  assert.match(helpers, /- name: FLOWPLAN_CACHE_MAX_MB/);
+  assert.match(deployment, /- name: UNPAUSE_SHUTDOWN_SECONDS\n\s+value: \{\{ include "unpause.shutdownSeconds" \. \| quote \}\}/);
+  assert.match(helpers, /- name: UNPAUSE_CACHE_MAX_MB/);
 });
 
 test("the examples and the optional extras exist: small and HA values, ServiceMonitor, NetworkPolicy, values schema", () => {

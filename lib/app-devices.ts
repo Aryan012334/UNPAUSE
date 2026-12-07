@@ -1,5 +1,5 @@
 // Which sign-ins get the lifetime of the desktop and mobile apps (#133,
-// lib/session-policy.ts). The user agent (FlowplanMobile/, FlowplanDesktop/)
+// lib/session-policy.ts). The user agent (UnpauseMobile/, UnpauseDesktop/)
 // alone no longer does: any browser can claim it, and with it would leave
 // the administration's browser lifetime behind. A session is the app's when
 // the app proves it:
@@ -12,7 +12,7 @@
 //   after 1.0.5, desktop after 1.3.0) make a random device key per profile
 //   on first launch, keep it in the system's key store (Keychain/Keystore,
 //   Electron safeStorage) and put it into the instance's page only
-//   (window.FlowplanApp.deviceKey / window.FlowplanDesktop.deviceKey,
+//   (window.UnpauseApp.deviceKey / window.UnpauseDesktop.deviceKey,
 //   lib/native-app.ts). The sign-in form sends it with the password; the
 //   first sign-in of an account on that device registers it (trust on first
 //   use, only after the password – and the code – were right), later ones
@@ -39,7 +39,7 @@ const SECRET = /^[A-Za-z0-9_-]{32,128}$/;
 // Devices kept per account; the one unused longest makes room.
 export const MAX_APP_DEVICES = 50;
 
-const digest = (secret: string) => createHash("sha256").update(`flowplan-app-device:${secret}`).digest();
+const digest = (secret: string) => createHash("sha256").update(`unpause-app-device:${secret}`).digest();
 
 // The key from a sign-in form's body ({ device: { id, secret } }), checked.
 export function appDeviceKey(input: unknown): AppDeviceKey | null {

@@ -13,7 +13,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { randomUUID } from "node:crypto";
 
-process.env.FLOWPLAN_DATA_DIR = mkdtempSync(join(tmpdir(), "flowplan-marketplace-people-"));
+process.env.UNPAUSE_DATA_DIR = mkdtempSync(join(tmpdir(), "unpause-marketplace-people-"));
 const setup = await import("./helpers/workflow-setup");
 const { owner, editor, wid, space, act, node, chain, workflow, user } = setup;
 const { one, all, run } = await import("../lib/db");

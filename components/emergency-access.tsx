@@ -261,8 +261,8 @@ export function EmergencyAccessSettings({ userId, onError }: { userId: string; o
         {confirm && (
           <p>
             {t(
-              `${confirm.holder.name} wird sofort benachrichtigt – in Flowplan, per E-Mail, Push und Chat-App – und erneut vor Ablauf der Wartezeit. Lehnt ${confirm.holder.name} nicht innerhalb von ${confirm.waitDays} Tagen ab, kannst du ihre bzw. seine privaten Bereiche lesen und exportieren. Alles, was du dabei tust, wird protokolliert.`,
-              `${confirm.holder.name} is told right away – in Flowplan, by e-mail, push and chat app – and again before the waiting period ends. Unless ${confirm.holder.name} denies within ${confirm.waitDays} days, you can read and export their private spaces. Everything you do there is logged.`,
+              `${confirm.holder.name} wird sofort benachrichtigt – in Unpause, per E-Mail, Push und Chat-App – und erneut vor Ablauf der Wartezeit. Lehnt ${confirm.holder.name} nicht innerhalb von ${confirm.waitDays} Tagen ab, kannst du ihre bzw. seine privaten Bereiche lesen und exportieren. Alles, was du dabei tust, wird protokolliert.`,
+              `${confirm.holder.name} is told right away – in Unpause, by e-mail, push and chat app – and again before the waiting period ends. Unless ${confirm.holder.name} denies within ${confirm.waitDays} days, you can read and export their private spaces. Everything you do there is logged.`,
             )}
           </p>
         )}
@@ -350,7 +350,7 @@ function EmergencyViewer({ link, onClose, onError }: { link: EmergencyHolderView
     try {
       const r = await fetch(`${base}/export?space=${spaceId}`, { cache: "no-store" });
       if (!r.ok) throw new Error(((await r.json().catch(() => ({}))) as { error?: string }).error || t("Export fehlgeschlagen.", "Export failed."));
-      downloadBlob(`${exportName(name) || "flowplan"}.zip`, await r.blob());
+      downloadBlob(`${exportName(name) || "unpause"}.zip`, await r.blob());
     } catch (e) {
       onError((e as Error).message);
     }
@@ -421,7 +421,7 @@ function EmergencyViewer({ link, onClose, onError }: { link: EmergencyHolderView
               <>
                 <header>
                   <h3>{shown.title}</h3>
-                  <button className="button compact" onClick={() => download(`${exportName(shown.title) || "flowplan"}.md`, shown.markdown, "text/markdown")}>
+                  <button className="button compact" onClick={() => download(`${exportName(shown.title) || "unpause"}.md`, shown.markdown, "text/markdown")}>
                     <DownloadSimple size={14} aria-hidden /> {t("Als Markdown herunterladen", "Download as Markdown")}
                   </button>
                 </header>

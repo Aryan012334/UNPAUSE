@@ -6,11 +6,11 @@ import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { Identity } from "../lib/types";
-process.env.FLOWPLAN_DATA_DIR = mkdtempSync(
-  join(tmpdir(), "flowplan-instance-"),
+process.env.UNPAUSE_DATA_DIR = mkdtempSync(
+  join(tmpdir(), "unpause-instance-"),
 );
 // No shipped draw.io (vendor/drawio, #454), whatever this checkout holds.
-process.env.FLOWPLAN_DRAWIO_DIR = join(process.env.FLOWPLAN_DATA_DIR, "no-drawio");
+process.env.UNPAUSE_DRAWIO_DIR = join(process.env.UNPAUSE_DATA_DIR, "no-drawio");
 const { run, id } = await import("../lib/db");
 const { createWorkspace } = await import("../lib/seed");
 const { command, bootstrap } = await import("../lib/api");
@@ -30,7 +30,7 @@ async function account(name: string, isAdmin = false) {
     id: uid,
     name,
     email: `${name}@example.test`,
-    groups: isAdmin ? ["flowplan-admins"] : [],
+    groups: isAdmin ? ["unpause-admins"] : [],
     isAdmin,
     disabled: 0,
     created_at: "",
@@ -41,8 +41,8 @@ const admin = await account("inst-admin", true),
 const wid = await createWorkspace(person.id, "Eigener");
 
 test("admins configure the instance; stored values override the environment", async () => {
-  process.env.FLOWPLAN_WORKSPACE_QUOTA_MB = "50";
-  process.env.FLOWPLAN_SNAPSHOT_RETENTION_DAYS = "30";
+  process.env.UNPAUSE_WORKSPACE_QUOTA_MB = "50";
+  process.env.UNPAUSE_SNAPSHOT_RETENTION_DAYS = "30";
   assert.equal(await defaultQuotaMb(), 50);
   assert.equal(await retentionDays(), 30);
   const settings = {
@@ -78,9 +78,9 @@ test("admins configure the instance; stored values override the environment", as
     mail: false,
     // No IMPRINT_URL or PRIVACY_URL set.
     legal: {},
-    // No FLOWPLAN_MARKETPLACE_URL: the public marketplace (lib/marketplace-config.ts).
-    marketplace: { origin: "https://marketplace.flowplan.org", version: process.env.FLOWPLAN_VERSION || "" },
-    // Settings → Über Flowplan (no update shown to non-admins), with the
+    // No UNPAUSE_MARKETPLACE_URL: the public marketplace (lib/marketplace-config.ts).
+    marketplace: { origin: "https://github.com/Aryan012334/UNPAUSE", version: process.env.UNPAUSE_VERSION || "" },
+    // Settings → Über Unpause (no update shown to non-admins), with the
     // member view of "Für Bug-Report kopieren" (#630).
     about: { ...aboutInfo(), diagnostics: await backendDiagnostics({ isAdmin: false }) },
   });
@@ -115,6 +115,6 @@ test("admins configure the instance; stored values override the environment", as
       })) as { id: string }
     ).id,
   );
-  delete process.env.FLOWPLAN_WORKSPACE_QUOTA_MB;
-  delete process.env.FLOWPLAN_SNAPSHOT_RETENTION_DAYS;
+  delete process.env.UNPAUSE_WORKSPACE_QUOTA_MB;
+  delete process.env.UNPAUSE_SNAPSHOT_RETENTION_DAYS;
 });

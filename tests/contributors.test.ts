@@ -17,13 +17,13 @@ test("contributors: merged pull requests count, bots, Claude and the release bot
     ],
     [
       { login: "claude", type: "User", contributions: 800 },
-      { login: "yannicschuller", type: "User", contributions: 279 },
+      { login: "aryan012334", type: "User", contributions: 279 },
       { login: "github-actions[bot]", type: "Bot", contributions: 37 },
     ],
   );
-  const logins = order(people, "yannicschuller").map((p: { login: string }) => p.login);
+  const logins = order(people, "aryan012334").map((p: { login: string }) => p.login);
   // The owner first, then by merged pull requests; a closed but unmerged one does not count.
-  assert.deepEqual(logins, ["yannicschuller", "timthinks", "scudong"]);
+  assert.deepEqual(logins, ["aryan012334", "timthinks", "scudong"]);
 });
 
 test("contributors: rendered between the markers, names escaped, the rest of the README kept", () => {

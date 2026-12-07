@@ -1,5 +1,5 @@
 // The "Changed" view of the UI gallery: which screenshots differ from the
-// previous run's (the nightly site, gallery.flowplan.org). Pure functions –
+// previous run's (the nightly site, github.com/Aryan012334/UNPAUSE). Pure functions –
 // the files, downloads and image decoding are in site.ts – so
 // tests/gallery-compare.test.ts can check them without a browser.
 

@@ -33,7 +33,7 @@ export function largeAffine(path: string, pages: number, paragraphs: number, blo
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) await importTwice(process.argv[2]);
 
 async function importTwice(file: string) {
-  process.env.FLOWPLAN_DATA_DIR = mkdtempSync(join(tmpdir(), "flowplan-affine-large-"));
+  process.env.UNPAUSE_DATA_DIR = mkdtempSync(join(tmpdir(), "unpause-affine-large-"));
   const { all, id, one, run } = await import("../../lib/db");
   const { createWorkspace } = await import("../../lib/seed");
   const { bootstrap, command } = await import("../../lib/api");
@@ -57,7 +57,7 @@ async function importTwice(file: string) {
     }
   }
   const upload = () => {
-    const path = join(process.env.FLOWPLAN_DATA_DIR!, `upload-${id()}`);
+    const path = join(process.env.UNPAUSE_DATA_DIR!, `upload-${id()}`);
     copyFileSync(file, path);
     return { name: "large.affine", path };
   };

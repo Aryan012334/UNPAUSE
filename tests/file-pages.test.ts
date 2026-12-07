@@ -10,9 +10,9 @@ import { join } from "node:path";
 import { randomUUID } from "node:crypto";
 import type { Identity } from "../lib/types";
 
-const dir = mkdtempSync(join(tmpdir(), "flowplan-file-pages-"));
-process.env.FLOWPLAN_DATA_DIR = dir;
-process.env.FLOWPLAN_OCR = "0";
+const dir = mkdtempSync(join(tmpdir(), "unpause-file-pages-"));
+process.env.UNPAUSE_DATA_DIR = dir;
+process.env.UNPAUSE_OCR = "0";
 const { id, one, all, run } = await import("../lib/db");
 const { command, bootstrap } = await import("../lib/api");
 const { createWorkspace } = await import("../lib/seed");

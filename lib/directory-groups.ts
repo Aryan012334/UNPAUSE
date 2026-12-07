@@ -9,7 +9,7 @@
 // - A SCIM group of that name exists (the name compared without case, as
 //   SCIM's displayName is unique): a row of scim_group_members with
 //   added_by/added_at (schema 123). It is an ordinary member: SCIM clients
-//   such as flowplan-billing see it in GET /Groups when the person is a SCIM
+//   such as unpause-billing see it in GET /Groups when the person is a SCIM
 //   user (an account the client never provisioned has no SCIM resource to
 //   list), and billing's reconciliation only reports a member without a
 //   grant, it never removes one. A client's PUT/PATCH can remove the members

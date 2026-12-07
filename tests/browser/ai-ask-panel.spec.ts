@@ -55,7 +55,7 @@ async function startMock(): Promise<Mock> {
 // Stored HTML (the server builds the editing state from it) and the search
 // index entry the question finds.
 function write(id: string, title: string, html: string) {
-  const d = new DatabaseSync(join(process.env.FLOWPLAN_DATA_DIR!, "flowplan.sqlite"));
+  const d = new DatabaseSync(join(process.env.UNPAUSE_DATA_DIR!, "unpause.sqlite"));
   d.exec("PRAGMA busy_timeout=5000;");
   d.prepare("UPDATE documents SET html=?,state=NULL,generation=? WHERE page_id=?").run(html, randomUUID(), id);
   d.prepare("DELETE FROM search_index WHERE page_id=? AND row_id=''").run(id);
@@ -91,7 +91,7 @@ async function setup(page: Page, tag: string) {
 }
 
 test("Ask AI is a side panel: the page stays usable while the answer streams", async ({ page }, info) => {
-  test.skip(!process.env.FLOWPLAN_DATA_DIR, "Needs the isolated test data directory");
+  test.skip(!process.env.UNPAUSE_DATA_DIR, "Needs the isolated test data directory");
   test.skip(info.project.name === "mobile", "Desktop run; the phone layout is the next test");
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
@@ -175,7 +175,7 @@ test("Ask AI is a side panel: the page stays usable while the answer streams", a
     await page.keyboard.press("Shift+ArrowLeft");
     const wider = (await panel.boundingBox())!.width;
     expect(wider).toBeGreaterThan(box.width + 40);
-    expect(Number(await page.evaluate(() => localStorage.getItem("flowplan-ask-width")))).toBeGreaterThan(box.width + 40);
+    expect(Number(await page.evaluate(() => localStorage.getItem("unpause-ask-width")))).toBeGreaterThan(box.width + 40);
 
     // Focus mode hides the panel; it comes back afterwards.
     await page.keyboard.press("Control+Alt+KeyZ");
@@ -214,7 +214,7 @@ test("Ask AI is a side panel: the page stays usable while the answer streams", a
 });
 
 test("Ask AI on phones: a bottom sheet minimised to a pill while the answer goes on", async ({ page }, info) => {
-  test.skip(!process.env.FLOWPLAN_DATA_DIR, "Needs the isolated test data directory");
+  test.skip(!process.env.UNPAUSE_DATA_DIR, "Needs the isolated test data directory");
   test.skip(info.project.name !== "mobile", "Phone layout");
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
@@ -276,7 +276,7 @@ test("Ask AI on phones: a bottom sheet minimised to a pill while the answer goes
 const settled = (el: Locator) => el.evaluate((node) => Promise.all(node.getAnimations({ subtree: true }).map((a) => a.finished)));
 
 test("Many sources: the cited ones in view, the others behind a toggle (#180)", async ({ page }, info) => {
-  test.skip(!process.env.FLOWPLAN_DATA_DIR, "Needs the isolated test data directory");
+  test.skip(!process.env.UNPAUSE_DATA_DIR, "Needs the isolated test data directory");
   const phone = info.project.name === "mobile";
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));

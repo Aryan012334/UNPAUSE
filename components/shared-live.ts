@@ -133,7 +133,7 @@ export function useSharedLive({
         if (type === "ready") live.current = true;
         else if (type === "check") void run();
         else if (type === "presence")
-          window.dispatchEvent(new CustomEvent("flowplan:presence", { detail: `guest:${pageId}:${rowId || ""}` }));
+          window.dispatchEvent(new CustomEvent("unpause:presence", { detail: `guest:${pageId}:${rowId || ""}` }));
         else if (type === "revoked") {
           live.current = false;
           source.close();

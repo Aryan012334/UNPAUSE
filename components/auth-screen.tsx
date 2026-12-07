@@ -2,7 +2,7 @@
 // One layout for every page before signing in (#737): the sign-in's column
 // (components/login.tsx) – the mark, a heading in the display face, the
 // instance's name, a line or two – then the page's own content and the
-// same footer with the legal links, the AGPL source and the language.
+// same footer with the legal links, the source and the language.
 // Inside AuthLayout: the panel on the left from 960 px.
 import type { ReactNode } from "react";
 import { BrandMark } from "./brand-mark";
@@ -10,7 +10,7 @@ import { AuthLayout } from "./auth-layout";
 import { useT } from "./i18n";
 import { LegalFooter } from "./legal-footer";
 import type { LegalLinks } from "@/lib/legal-links";
-import { GITHUB_URL, LICENSE_URL } from "@/lib/about";
+import { GITHUB_URL } from "@/lib/about";
 import { serverMessage } from "@/lib/server-message";
 
 // The footer of the sign-in and the other pages before it.
@@ -21,11 +21,8 @@ export function AuthFooter({ legal, sourceUrl = GITHUB_URL }: { legal?: LegalLin
     <footer className="login-footer">
       <div className="login-footer-links">
         {legal && <LegalFooter links={legal} locale="en" />}
-        {/* AGPL-3.0: the licence and the source of what runs here. */}
-        <nav className="legal-footer" aria-label={t("Lizenz und Quellcode", "Licence and source code")}>
-          <a href={LICENSE_URL} rel="noopener license">
-            AGPL-3.0
-          </a>
+        {/* The source of what runs here. */}
+        <nav className="legal-footer" aria-label={t("Quellcode", "Source code")}>
           <a href={sourceUrl} rel="noopener">
             {t("Quellcode", "Source code")}
           </a>
@@ -40,7 +37,7 @@ export type AuthFrame = {
   instanceName?: string;
   // Legal notice and privacy policy of the instance (when set).
   legal?: LegalLinks;
-  // The source of the running code (FLOWPLAN_SOURCE_URL, lib/about.ts).
+  // The source of the running code (UNPAUSE_SOURCE_URL, lib/about.ts).
   sourceUrl?: string;
 };
 

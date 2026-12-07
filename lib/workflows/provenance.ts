@@ -59,7 +59,7 @@ const startsWith = (keys: string[], prefix: string[]) => keys.length >= prefix.l
 const isIdentityPath = (keys: string[]) => (keys[0] === "record" || keys[0] === "page") && (keys.length === 1 || ["id", "url", "link"].includes(keys[1]));
 
 // The first outside origin of the placeholders in `texts` (settings of the
-// node `nodeId`), or null when every value is fixed or comes from Flowplan.
+// node `nodeId`), or null when every value is fixed or comes from Unpause.
 export function untrustedOrigin(graph: WorkflowGraph, nodeId: string, texts: string[]): Origin | null {
   const byId = new Map(graph.nodes.map((n) => [n.id, n]));
   const loops = innermostLoops(graph);

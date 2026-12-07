@@ -9,8 +9,8 @@ import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { randomUUID } from "node:crypto";
-process.env.FLOWPLAN_DATA_DIR = mkdtempSync(join(tmpdir(), "flowplan-directory-groups-"));
-process.env.APP_URL = "https://flowplan.example.com";
+process.env.UNPAUSE_DATA_DIR = mkdtempSync(join(tmpdir(), "unpause-directory-groups-"));
+process.env.APP_URL = "https://unpause.example.com";
 const { run, one, all, id } = await import("../lib/db");
 const { command } = await import("../lib/api");
 const { saveInstanceSettings, instanceSettings } = await import("../lib/instance-settings");
@@ -37,14 +37,14 @@ async function scim(method: string, path: string, body?: unknown) {
   return { status: result.status, body: result.body as Json };
 }
 const PATCH = "urn:ietf:params:scim:api:messages:2.0:PatchOp";
-const LINK = "urn:ietf:params:scim:schemas:extension:flowplan:2.0:User";
+const LINK = "urn:ietf:params:scim:schemas:extension:unpause:2.0:User";
 const groupsOf = async (userId: string) => ((await command(admin, { action: "admin.directoryGroups", userId })) as { groups: DirectoryMembership[]; names: string[]; existing: string[] });
 const add = (userId: string, name: string) => command(admin, { action: "admin.directoryGroupAdd", userId, name }) as Promise<Json>;
 const remove = (userId: string, name: string) => command(admin, { action: "admin.directoryGroupRemove", userId, name }) as Promise<Json>;
 const auditOf = async (action: string, resource: string) => await all<{ actor_id: string; detail: string }>("SELECT actor_id,detail FROM audit WHERE action=? AND resource_id=?", action, resource);
 
 test("name rules: those of a SCIM displayName", () => {
-  assert.equal(directoryGroupName("  Flowplan Plus "), "Flowplan Plus");
+  assert.equal(directoryGroupName("  Unpause Plus "), "Unpause Plus");
   assert.throws(() => directoryGroupName(""), /fehlt/);
   assert.throws(() => directoryGroupName("   "), /fehlt/);
   assert.throws(() => directoryGroupName(42), /fehlt/);
@@ -98,7 +98,7 @@ test("a SCIM group: the hand-made member is a member for SCIM (GET /Groups), mar
   await assert.rejects(remove(kim.id, "Plus"), /nicht in der Gruppe/);
 });
 
-test("an account the SCIM client never provisioned: a member in Flowplan, not listed by SCIM, and kept by the client's PUT and DELETE /Users", async () => {
+test("an account the SCIM client never provisioned: a member in Unpause, not listed by SCIM, and kept by the client's PUT and DELETE /Users", async () => {
   const friend = await person(false, "Friend");
   const group = await scim("POST", "/Groups", { displayName: "Friends", members: [] });
   await add(friend.id, "Friends");

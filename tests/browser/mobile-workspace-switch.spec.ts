@@ -38,7 +38,7 @@ test("switching the workspace in the drawer keeps the drawer open", async ({ pag
   });
   await page.addInitScript(() => {
     try {
-      localStorage.setItem("flowplan-app-promo", "1");
+      localStorage.setItem("unpause-app-promo", "1");
     } catch {}
   });
 

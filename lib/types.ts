@@ -351,7 +351,7 @@ export type Bootstrap = {
   workspace: Workspace;
   // The workspace's look (#196, lib/workspace-theme.ts): accent, background
   // tint, typefaces and the uploaded faces it uses; plainLook: this person
-  // chose Flowplan's own look instead. lookChoice (#796): whose look this
+  // chose Unpause's own look instead. lookChoice (#796): whose look this
   // person sees (shownLook in lib/workspace-theme.ts); personalLook: their
   // own accent and tint (kept while another choice is active).
   look?: import("./workspace-theme").WorkspaceLook;
@@ -492,9 +492,9 @@ export type Bootstrap = {
     mail?: boolean;
     // Legal notice and privacy policy of the operator (IMPRINT_URL, PRIVACY_URL).
     legal?: { imprint?: string; privacy?: string };
-    // The Flowplan Marketplace (lib/marketplace-config.ts); null: switched off.
+    // The Unpause Marketplace (lib/marketplace-config.ts); null: switched off.
     marketplace?: import("./marketplace-config").MarketplaceClientConfig | null;
-    // Settings → Über Flowplan (lib/about.ts); `update` only for administrators.
+    // Settings → Über Unpause (lib/about.ts); `update` only for administrators.
     about?: import("./about").AboutInfo & { diagnostics?: import("./diagnostics-text").BackendDiagnostics; update?: import("./update-check").UpdateStatus | null };
   };
   members: (User & { role: Role; guest?: number })[];

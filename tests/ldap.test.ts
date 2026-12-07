@@ -7,8 +7,8 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { createServer, type Socket } from "node:net";
 import type { Identity } from "../lib/types";
-const dir = mkdtempSync(join(tmpdir(), "flowplan-ldap-"));
-process.env.FLOWPLAN_DATA_DIR = dir;
+const dir = mkdtempSync(join(tmpdir(), "unpause-ldap-"));
+process.env.UNPAUSE_DATA_DIR = dir;
 const { run, id, one } = await import("../lib/db");
 const ldap = await import("../lib/ldap");
 const { ber, tlv, readTlv, children, readInt, decodeFilter, encodeFilter, parseLdapFilter, escapeFilterValue, escapeDnValue, firstRdnValue, userFilter } = ldap;
@@ -19,7 +19,7 @@ type LdapFilter = import("../lib/ldap").LdapFilter;
 type Person = { password?: string; attrs: Record<string, string[]> };
 const BASE = "dc=example,dc=org";
 const directory = new Map<string, Person>();
-const SERVICE = "cn=flowplan,ou=services,dc=example,dc=org";
+const SERVICE = "cn=unpause,ou=services,dc=example,dc=org";
 const NEEDS_TLS = "cn=needs-tls,ou=services,dc=example,dc=org";
 function person(uid: string, extra: Record<string, string[]> = {}, password = "secret-pw") {
   directory.set(`uid=${uid},ou=people,${BASE}`, {
@@ -28,7 +28,7 @@ function person(uid: string, extra: Record<string, string[]> = {}, password = "s
   });
 }
 directory.set(BASE, { attrs: { objectClass: ["domain"], dc: ["example"] } });
-directory.set(SERVICE, { password: "service-pw", attrs: { objectClass: ["person"], cn: ["flowplan"] } });
+directory.set(SERVICE, { password: "service-pw", attrs: { objectClass: ["person"], cn: ["unpause"] } });
 person("alice", { memberOf: [`cn=staff,ou=groups,${BASE}`, `cn=Team\\2C Blue,ou=groups,${BASE}`] });
 person("bob");
 person("locked", { nsAccountLock: ["true"] });
@@ -242,7 +242,7 @@ const AD_IN_CHAIN = "1.2.840.113556.1.4.1941";
 const isLdapError = (e: unknown): e is InstanceType<typeof ldap.LdapError> => e instanceof ldap.LdapError;
 
 test("extensible matches (RFC 4515): Active Directory's in-chain rule, :dn:, rule only – parsed, encoded, decoded", () => {
-  const group = "CN=Flowplan,OU=Groups,DC=example,DC=com";
+  const group = "CN=Unpause,OU=Groups,DC=example,DC=com";
   const nested = parseLdapFilter(`(memberOf:${AD_IN_CHAIN}:=${group})`);
   assert.deepEqual(nested, { type: "extensible", attr: "memberOf", rule: AD_IN_CHAIN, dnAttributes: false, value: Buffer.from(group) });
   // MatchingRuleAssertion [9]: matchingRule [1], type [2], matchValue [3]; dnAttributes [4] only when TRUE.
@@ -289,7 +289,7 @@ test("extensible matches (RFC 4515): Active Directory's in-chain rule, :dn:, rul
 });
 
 test("LDAP_USER_FILTER: checked with {user}, a sign-in name never changes an extensible filter", () => {
-  const template = `(&(objectClass=user)(sAMAccountName={user})(memberOf:${AD_IN_CHAIN}:=CN=Flowplan,OU=Groups,DC=example,DC=com))`;
+  const template = `(&(objectClass=user)(sAMAccountName={user})(memberOf:${AD_IN_CHAIN}:=CN=Unpause,OU=Groups,DC=example,DC=com))`;
   assert.equal(ldap.userFilterProblem(template), null);
   assert.equal(ldap.userFilterProblem("(|(uid={user})(mail={user}))"), null);
   const attack = "*)(uid=*))(|(uid=*";
@@ -421,7 +421,7 @@ test("unreachable server and connection test", async () => {
   await assert.rejects(ldap.LdapConnection.open({ url: "http://x", startTls: false, timeoutMs: 1000 }), /ldap/);
 });
 
-// ---- Flowplan accounts ----
+// ---- Unpause accounts ----
 
 const admin = id();
 await run("INSERT INTO users(id,subject,name,email) VALUES(?,?,?,?)", admin, `local:${admin}`, "Admin", "admin@example.org");
@@ -502,7 +502,7 @@ test("the hourly sync updates groups, disables and enables again", async () => {
     Date.now(),
   );
   // Alice moves from staff to ops.
-  directory.get(`uid=alice,ou=people,${BASE}`)!.attrs.memberOf = [`cn=ops,ou=groups,${BASE}`, "cn=flowplan-admins,ou=groups,dc=example,dc=org"];
+  directory.get(`uid=alice,ou=people,${BASE}`)!.attrs.memberOf = [`cn=ops,ou=groups,${BASE}`, "cn=unpause-admins,ou=groups,dc=example,dc=org"];
   // Bob leaves.
   const bobEntry = directory.get(`uid=bob,ou=people,${BASE}`)!;
   directory.delete(`uid=bob,ou=people,${BASE}`);
@@ -510,7 +510,7 @@ test("the hourly sync updates groups, disables and enables again", async () => {
   assert.equal(first.ok, true, first.error || "");
   assert.equal(first.disabled, 1);
   assert.equal(await role(alice), "owner");
-  assert.deepEqual(JSON.parse((await one<{ groups_json: string }>("SELECT groups_json FROM sessions WHERE user_id=?", alice))!.groups_json).includes("flowplan-admins"), true);
+  assert.deepEqual(JSON.parse((await one<{ groups_json: string }>("SELECT groups_json FROM sessions WHERE user_id=?", alice))!.groups_json).includes("unpause-admins"), true);
   assert.equal((await one<{ is_admin: number }>("SELECT is_admin FROM ldap_accounts WHERE user_id=?", alice))!.is_admin, 1);
   assert.equal(await disabled(bob), 1);
   assert.equal((await ldapStatus()).lastSync?.disabled, 1);

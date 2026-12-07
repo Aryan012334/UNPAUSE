@@ -8,7 +8,7 @@ import { mkdtempSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { createHash, randomBytes } from "node:crypto";
-process.env.FLOWPLAN_DATA_DIR = mkdtempSync(join(tmpdir(), "flowplan-auth-audit-"));
+process.env.UNPAUSE_DATA_DIR = mkdtempSync(join(tmpdir(), "unpause-auth-audit-"));
 const { run, id } = await import("../lib/db");
 const { hash } = await import("../lib/auth");
 const { createDesktopCode, redeemDesktopCode } = await import("../lib/desktop-sign-in");

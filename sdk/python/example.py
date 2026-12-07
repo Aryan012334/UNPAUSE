@@ -1,12 +1,12 @@
 """Creates a record in the first database of your workspace and finds it again.
 
-    FLOWPLAN_URL=https://flowplan.example.com FLOWPLAN_TOKEN=fp_… python3 example.py
+    UNPAUSE_URL=https://unpause.example.com UNPAUSE_TOKEN=fp_… python3 example.py
 """
 import os
 
-from flowplan_client import FlowplanClient, FlowplanError
+from unpause_client import UnpauseClient, UnpauseError
 
-client = FlowplanClient(os.environ.get("FLOWPLAN_URL", "http://localhost:3000"), token=os.environ.get("FLOWPLAN_TOKEN"))
+client = UnpauseClient(os.environ.get("UNPAUSE_URL", "http://localhost:3000"), token=os.environ.get("UNPAUSE_TOKEN"))
 
 try:
     shell = client.bootstrap()
@@ -29,5 +29,5 @@ try:
     print(f"Search found {len(matches)} match(es)")
 
     client.command({"action": "row.delete", "pageId": database["id"], "rowId": created["id"]})
-except FlowplanError as error:
-    print(f"Flowplan answered {error.status}: {error.message}")
+except UnpauseError as error:
+    print(f"Unpause answered {error.status}: {error.message}")

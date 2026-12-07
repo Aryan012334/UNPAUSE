@@ -1,10 +1,10 @@
 // What the scheduled backups share (lib/scheduled-backup.ts for S3 and the
 // data folder, lib/sftp-backup.ts for SFTP): the consistent copy of the
-// database (encrypted with FLOWPLAN_ENCRYPTION_KEY), its name and which old
-// copies go. SQLite: VACUUM INTO, flowplan-….sqlite. PostgreSQL: pg_dump in
-// its custom format, flowplan-….dump (lib/pg-backup.ts) – restored with
+// database (encrypted with UNPAUSE_ENCRYPTION_KEY), its name and which old
+// copies go. SQLite: VACUUM INTO, unpause-….sqlite. PostgreSQL: pg_dump in
+// its custom format, unpause-….dump (lib/pg-backup.ts) – restored with
 // pg_restore on PostgreSQL; without the client tools, or with
-// FLOWPLAN_BACKUP_FORMAT=sqlite, the portable SQLite copy as on SQLite
+// UNPAUSE_BACKUP_FORMAT=sqlite, the portable SQLite copy as on SQLite
 // (lib/db-snapshot.ts; restores on either database).
 import { snapshotDatabase } from "./db-snapshot";
 import { dumpDatabase, pgDumpAvailable } from "./pg-backup";
@@ -14,18 +14,18 @@ import { resolve } from "node:path";
 import { id, run } from "./db";
 import { encryptionEnabled, seal } from "./encryption";
 
-const dataDir = () => resolve(/* turbopackIgnore: true */ process.env.FLOWPLAN_DATA_DIR || "./data");
-// A backup file of its own (flowplan-2026-11-06-03-00.sqlite[.enc], on
-// PostgreSQL flowplan-2026-11-06-03-00.dump[.enc]).
-export const BACKUP_FILE = /^flowplan-[\d-]+\.(sqlite|dump)(\.enc)?$/;
+const dataDir = () => resolve(/* turbopackIgnore: true */ process.env.UNPAUSE_DATA_DIR || "./data");
+// A backup file of its own (unpause-2026-11-06-03-00.sqlite[.enc], on
+// PostgreSQL unpause-2026-11-06-03-00.dump[.enc]).
+export const BACKUP_FILE = /^unpause-[\d-]+\.(sqlite|dump)(\.enc)?$/;
 export type BackupFormat = "sqlite" | "pg_dump";
 export const backupName = (now: number, encrypted: boolean, format: BackupFormat = "sqlite") =>
-  `flowplan-${new Date(now).toISOString().slice(0, 16).replace(/[:T]/g, "-")}.${format === "pg_dump" ? "dump" : "sqlite"}${encrypted ? ".enc" : ""}`;
+  `unpause-${new Date(now).toISOString().slice(0, 16).replace(/[:T]/g, "-")}.${format === "pg_dump" ? "dump" : "sqlite"}${encrypted ? ".enc" : ""}`;
 // pg_dump on PostgreSQL when its tools are there (and not switched off).
 export async function backupFormat(): Promise<BackupFormat> {
-  if (sql.name === "sqlite" || /^sqlite$/i.test(process.env.FLOWPLAN_BACKUP_FORMAT || "")) return "sqlite";
+  if (sql.name === "sqlite" || /^sqlite$/i.test(process.env.UNPAUSE_BACKUP_FORMAT || "")) return "sqlite";
   if (await pgDumpAvailable()) return "pg_dump";
-  console.warn("Backups: pg_dump is missing – the scheduled backup is a SQLite copy (install the PostgreSQL client tools or set FLOWPLAN_PG_BIN).");
+  console.warn("Backups: pg_dump is missing – the scheduled backup is a SQLite copy (install the PostgreSQL client tools or set UNPAUSE_PG_BIN).");
   return "sqlite";
 }
 

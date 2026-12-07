@@ -7,7 +7,7 @@ import { join } from "node:path";
 import type { Identity } from "../lib/types";
 import type { IssueHttpRequest, IssueHttpResponse } from "../lib/issue-sync";
 
-process.env.FLOWPLAN_DATA_DIR = mkdtempSync(join(tmpdir(), "flowplan-issues-"));
+process.env.UNPAUSE_DATA_DIR = mkdtempSync(join(tmpdir(), "unpause-issues-"));
 delete process.env.ISSUE_SYNC_ALLOWED_HOSTS;
 delete process.env.ISSUE_SYNC_ALLOW_PRIVATE;
 const { id, run, one, all } = await import("../lib/db");
@@ -125,7 +125,7 @@ class FakeProvider {
       if (!issue) return ok({ message: "Not Found" }, 404);
       if (match[3]) {
         if (request.method === "POST") {
-          const comment = { id: 5000 + issue.comments.length, author: "flowplan-bot", body: body.body };
+          const comment = { id: 5000 + issue.comments.length, author: "unpause-bot", body: body.body };
           issue.comments.push(comment);
           issue.updated = this.tick();
           return ok(gh ? { id: comment.id, html_url: `https://github.com/${this.repo}/issues/${issue.number}#c${comment.id}` } : { id: comment.id }, 201);
@@ -323,9 +323,9 @@ test("push: record changes update the issue, new records create issues", async (
   assert.equal(github.issues[1].state, "closed");
   assert.ok(!(await one("SELECT 1 FROM issue_sync_queue WHERE row_id=?", rid)));
 
-  const fresh = (await act({ action: "row.create", pageId, cells: { title: "From Flowplan", status: "Doing", owner: owner.id, due: "2026-12-01", notes: "Body" } })).id;
+  const fresh = (await act({ action: "row.create", pageId, cells: { title: "From Unpause", status: "Doing", owner: owner.id, due: "2026-12-01", notes: "Body" } })).id;
   await syncIssues(pageId, { pushOnly: true });
-  const created = github.issues.find((i) => i.title === "From Flowplan")!;
+  const created = github.issues.find((i) => i.title === "From Unpause")!;
   assert.deepEqual(created.labels, ["in progress"]);
   assert.deepEqual(created.assignees, ["Ada-gh"]);
   assert.equal(created.milestone, 4);
@@ -339,14 +339,14 @@ test("push: record changes update the issue, new records create issues", async (
 });
 
 test("comments both ways", async () => {
-  const rid = await rowByTitle(pageId, "From Flowplan");
+  const rid = await rowByTitle(pageId, "From Unpause");
   await act({ action: "comment.create", pageId, rowId: rid, body: "Looks good" }, editor);
   github.requests = [];
   await syncIssues(pageId, { pushOnly: true });
   const posted = github.requests.find((r) => r.method === "POST" && r.url.endsWith("/comments"))!;
-  assert.match(JSON.parse(posted.body!).body, /\*\*bo\*\* \(Flowplan\):\n\nLooks good/);
+  assert.match(JSON.parse(posted.body!).body, /\*\*bo\*\* \(Unpause\):\n\nLooks good/);
   // The pushed comment does not come back as a second comment.
-  const issue = github.issues.find((i) => i.title === "From Flowplan")!;
+  const issue = github.issues.find((i) => i.title === "From Unpause")!;
   issue.comments.push({ id: 9, author: "dev", body: "Thanks" });
   issue.updated = github.tick();
   await syncIssues(pageId);
@@ -606,7 +606,7 @@ class FakeForgejo {
       }
       if (match[3] === "comments") {
         if (request.method === "POST") {
-          const comment = { id: 9000 + issue.comments.length, author: "flowplan-bot", body: body.body };
+          const comment = { id: 9000 + issue.comments.length, author: "unpause-bot", body: body.body };
           issue.comments.push(comment);
           issue.updated = this.tick();
           return ok({ id: comment.id, html_url: `${this.host}/${this.repo}/issues/${issue.number}#issuecomment-${comment.id}`, user: { login: comment.author }, body: comment.body }, 201);
@@ -777,14 +777,14 @@ test("Forgejo/Gitea: record changes go back – labels by ID (missing ones creat
     assert.deepEqual(issue.labels, ["security"]);
     assert.ok(!forge.requests.some((r) => r.method === "POST" && r.url.endsWith("/labels")));
 
-    const fresh = (await act({ action: "row.create", pageId: forgePage, cells: { title: "From Flowplan", status: "Done", owner: editor.id, due: "2026-12-01", tags: ["bug"], notes: "Body" } })).id;
+    const fresh = (await act({ action: "row.create", pageId: forgePage, cells: { title: "From Unpause", status: "Done", owner: editor.id, due: "2026-12-01", tags: ["bug"], notes: "Body" } })).id;
     forge.requests = [];
     await syncIssues(forgePage, { pushOnly: true });
     const post = JSON.parse(forge.requests.find((r) => r.method === "POST" && r.url.endsWith("/issues"))!.body!);
     assert.deepEqual(post.labels, [11]);
     assert.equal(post.milestone, 31);
     assert.ok(!("state" in post));
-    const made = forge.issues.find((i) => i.title === "From Flowplan")!;
+    const made = forge.issues.find((i) => i.title === "From Unpause")!;
     // Created open, then closed in a second step.
     assert.equal(made.state, "closed");
     assert.deepEqual(made.assignees, ["bo"]);
@@ -799,13 +799,13 @@ test("Forgejo/Gitea: record changes go back – labels by ID (missing ones creat
 
 test("Forgejo/Gitea: comments both ways, remote changes win when later", async () =>
   await withForgeHost(async () => {
-    const rid = await rowByTitle(forgePage, "From Flowplan");
+    const rid = await rowByTitle(forgePage, "From Unpause");
     await act({ action: "comment.create", pageId: forgePage, rowId: rid, body: "Looks good" }, editor);
     forge.requests = [];
     await syncIssues(forgePage, { pushOnly: true });
     const posted = forge.requests.find((r) => r.method === "POST" && r.url.endsWith("/comments"))!;
-    assert.match(JSON.parse(posted.body!).body, /\*\*bo\*\* \(Flowplan\):\n\nLooks good/);
-    const issue = forge.issues.find((i) => i.title === "From Flowplan")!;
+    assert.match(JSON.parse(posted.body!).body, /\*\*bo\*\* \(Unpause\):\n\nLooks good/);
+    const issue = forge.issues.find((i) => i.title === "From Unpause")!;
     issue.comments.push({ id: 77, author: "dev", body: "Thanks" });
     issue.updated = forge.tick();
     await syncIssues(forgePage);

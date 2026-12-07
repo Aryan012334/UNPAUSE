@@ -1,4 +1,4 @@
-// Buttons on the push notifications of the apps (flowplan-app): "Done" and
+// Buttons on the push notifications of the apps (unpause-app): "Done" and
 // "Tomorrow" on a task that is due, "Reply" (with text) and "Mark as read"
 // on comments and mentions, "Approve" and "Reject" on a workflow approval
 // (docs/specs/workflows.md §11.8). lib/push.ts names a category per notification
@@ -48,7 +48,7 @@ const writerOf = (user: Identity): Identity => ({ ...user, apiScope: "write" });
 const nowText = () => new Date().toISOString().replace("T", " ").slice(0, 19);
 const unread = async (user: Identity) => Number((await one<{ n: number }>("SELECT COUNT(*) n FROM notifications WHERE user_id=? AND read_at IS NULL AND push_only IS NULL", user.id))?.n || 0);
 const gone = () => new HttpError(404, ct("Benachrichtigung nicht gefunden.", "Notification not found."));
-const changed = () => new HttpError(409, ct("Die Aufgabe gibt es so nicht mehr. Bitte in Flowplan öffnen.", "The task no longer exists as it was. Please open it in Flowplan."));
+const changed = () => new HttpError(409, ct("Die Aufgabe gibt es so nicht mehr. Bitte in Unpause öffnen.", "The task no longer exists as it was. Please open it in Unpause."));
 
 // The day after `today` (the phone's day; without it the server's).
 export function nextDay(today?: string) {

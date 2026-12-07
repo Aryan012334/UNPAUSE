@@ -12,10 +12,10 @@ import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
-process.env.FLOWPLAN_DATA_DIR = mkdtempSync(join(tmpdir(), "flowplan-capture-improve-"));
-process.env.APP_URL = "https://flowplan.example.test";
-delete process.env.FLOWPLAN_ENCRYPTION_KEY;
-delete process.env.FLOWPLAN_AI;
+process.env.UNPAUSE_DATA_DIR = mkdtempSync(join(tmpdir(), "unpause-capture-improve-"));
+process.env.APP_URL = "https://unpause.example.test";
+delete process.env.UNPAUSE_ENCRYPTION_KEY;
+delete process.env.UNPAUSE_AI;
 const { run, one, all, id } = await import("../lib/db");
 const { createWorkspace, createPage } = await import("../lib/seed");
 const { identityFromToken } = await import("../lib/auth");

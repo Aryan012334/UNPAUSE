@@ -1,5 +1,5 @@
 // What an instance tells visitors without a session (issue #41): the API
-// description only with a session or API token (or FLOWPLAN_PUBLIC_API_DOCS),
+// description only with a session or API token (or UNPAUSE_PUBLIC_API_DOCS),
 // never the exact version to visitors, the health check without details
 // unless the metrics token or an administrator asks, no X-Powered-By.
 import { test } from "node:test";
@@ -9,11 +9,11 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { Identity } from "../lib/types";
 
-process.env.FLOWPLAN_DATA_DIR = mkdtempSync(join(tmpdir(), "flowplan-disclosure-"));
-process.env.APP_URL = "https://flowplan.example.test";
-process.env.FLOWPLAN_VERSION = "0.6.0";
-delete process.env.FLOWPLAN_PUBLIC_API_DOCS;
-delete process.env.FLOWPLAN_METRICS_TOKEN;
+process.env.UNPAUSE_DATA_DIR = mkdtempSync(join(tmpdir(), "unpause-disclosure-"));
+process.env.APP_URL = "https://unpause.example.test";
+process.env.UNPAUSE_VERSION = "0.6.0";
+delete process.env.UNPAUSE_PUBLIC_API_DOCS;
+delete process.env.UNPAUSE_METRICS_TOKEN;
 const { run, id } = await import("../lib/db");
 const { hash, cookieName } = await import("../lib/auth");
 const { createApiToken } = await import("../lib/api-tokens");
@@ -30,10 +30,10 @@ async function account(name: string, groups: string[] = []) {
   return { identity, cookie: `theme=dark; ${cookieName}=${session}` };
 }
 const member = await account("member");
-const admin = await account("admin", ["flowplan-admins"]);
+const admin = await account("admin", ["unpause-admins"]);
 const apiToken = (await createApiToken(member.identity, { name: "docs", scope: "read" })).token;
 
-const request = (path: string, headers: Record<string, string> = {}) => new Request(`https://flowplan.example.test${path}`, { headers });
+const request = (path: string, headers: Record<string, string> = {}) => new Request(`https://unpause.example.test${path}`, { headers });
 const openapi = (headers?: Record<string, string>) => openapiRoute.GET(request("/api/openapi.json", headers));
 const health = async (headers?: Record<string, string>) => {
   const response = await healthRoute.GET(request("/api/health", headers));
@@ -74,8 +74,8 @@ test("/api/openapi.json needs a session or an API token by default", async () =>
   }
 });
 
-test("FLOWPLAN_PUBLIC_API_DOCS=true keeps the description public, without the exact version", async () => {
-  process.env.FLOWPLAN_PUBLIC_API_DOCS = "true";
+test("UNPAUSE_PUBLIC_API_DOCS=true keeps the description public, without the exact version", async () => {
+  process.env.UNPAUSE_PUBLIC_API_DOCS = "true";
   try {
     const response = await openapi();
     assert.equal(response.status, 200);
@@ -87,25 +87,25 @@ test("FLOWPLAN_PUBLIC_API_DOCS=true keeps the description public, without the ex
     const signedIn = (await (await openapi({ cookie: member.cookie })).json()) as { info: { version: string } };
     assert.equal(signedIn.info.version, "0.6.0");
   } finally {
-    delete process.env.FLOWPLAN_PUBLIC_API_DOCS;
+    delete process.env.UNPAUSE_PUBLIC_API_DOCS;
   }
 });
 
 test("the public health check answers only what the apps need", async () => {
   const anonymous = await health();
   assert.equal(anonymous.status, 200);
-  // The desktop and mobile apps recognise an instance by service: "flowplan".
-  assert.deepEqual(anonymous.body, { service: "flowplan", status: "ok" });
+  // The desktop and mobile apps recognise an instance by service: "unpause".
+  assert.deepEqual(anonymous.body, { service: "unpause", status: "ok" });
   // Members and API tokens see the same; tokens never administer.
-  assert.deepEqual((await health({ cookie: member.cookie })).body, { service: "flowplan", status: "ok" });
-  assert.deepEqual((await health({ authorization: `Bearer ${apiToken}` })).body, { service: "flowplan", status: "ok" });
+  assert.deepEqual((await health({ cookie: member.cookie })).body, { service: "unpause", status: "ok" });
+  assert.deepEqual((await health({ authorization: `Bearer ${apiToken}` })).body, { service: "unpause", status: "ok" });
 });
 
 test("details with the metrics token or for a signed-in administrator", async () => {
   const details = ["service", "status", "checks", "searchBacklog", "failedPushDeliveries", "objectStorage", "uptimeSeconds", "version", "commit", "builtAt"];
-  // Without FLOWPLAN_METRICS_TOKEN no bearer value unlocks them.
+  // Without UNPAUSE_METRICS_TOKEN no bearer value unlocks them.
   assert.deepEqual(Object.keys((await health({ authorization: "Bearer " })).body), ["service", "status"]);
-  process.env.FLOWPLAN_METRICS_TOKEN = "metrics-token-0123456789";
+  process.env.UNPAUSE_METRICS_TOKEN = "metrics-token-0123456789";
   try {
     const monitored = await health({ authorization: "Bearer metrics-token-0123456789" });
     assert.equal(monitored.status, 200);
@@ -114,23 +114,23 @@ test("details with the metrics token or for a signed-in administrator", async ()
     assert.equal(monitored.body.objectStorage, "off");
     assert.deepEqual(Object.keys((await health({ authorization: "Bearer metrics-token-wrong-value" })).body), ["service", "status"]);
   } finally {
-    delete process.env.FLOWPLAN_METRICS_TOKEN;
+    delete process.env.UNPAUSE_METRICS_TOKEN;
   }
   assert.deepEqual(Object.keys((await health({ cookie: admin.cookie })).body), details);
 });
 
 test("a failing check answers 503 with service and status only", async () => {
-  const previous = process.env.FLOWPLAN_DATA_DIR;
+  const previous = process.env.UNPAUSE_DATA_DIR;
   // The upload directory cannot be created below a file.
   const blocker = join(previous!, "not-a-directory");
   writeFileSync(blocker, "");
-  process.env.FLOWPLAN_DATA_DIR = blocker;
+  process.env.UNPAUSE_DATA_DIR = blocker;
   try {
     const failing = await health();
     assert.equal(failing.status, 503);
-    assert.deepEqual(failing.body, { service: "flowplan", status: "error" });
+    assert.deepEqual(failing.body, { service: "unpause", status: "error" });
   } finally {
-    process.env.FLOWPLAN_DATA_DIR = previous;
+    process.env.UNPAUSE_DATA_DIR = previous;
   }
 });
 

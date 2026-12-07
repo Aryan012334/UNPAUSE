@@ -28,7 +28,7 @@ const A = "11111111-1111-4111-8111-111111111111",
 test("where the swipe is offered: iOS apps that take the choice, Android apps that keep the right edge", () => {
   const ios = { platform: "ios" as const, appTakesChoice: true, appForward: false };
   assert.equal(forwardSwipeSupported(ios), true);
-  // An iOS app from before the choice (no FlowplanApp.edgeSwipe): no.
+  // An iOS app from before the choice (no UnpauseApp.edgeSwipe): no.
   assert.equal(forwardSwipeSupported({ ...ios, appTakesChoice: false }), false);
   // Android: the right edge is the system's back unless the app keeps it.
   assert.equal(forwardSwipeSupported({ platform: "android", appTakesChoice: true, appForward: false }), false);

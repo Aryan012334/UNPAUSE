@@ -15,7 +15,7 @@ async function newComment(page: Page) {
 }
 const origin = process.env.TEST_BASE_URL || "http://127.0.0.1:3000";
 async function fixture(page: Page, browser: Browser) {
-  if (!process.env.FLOWPLAN_DATA_DIR?.startsWith("/tmp/flowplan-inline-e2e."))
+  if (!process.env.UNPAUSE_DATA_DIR?.startsWith("/tmp/unpause-inline-e2e."))
     throw new Error("Use isolated inline-comment data.");
   await page.request.post("/api/auth/demo", { headers: { origin } });
   const boot = await (await page.request.get("/api/bootstrap")).json();
@@ -58,7 +58,7 @@ async function fixture(page: Page, browser: Browser) {
   // Imported here, not at the top: see playwright.config.ts.
   const { htmlState } = await import("../../lib/document-server");
   const db = new DatabaseSync(
-    join(process.env.FLOWPLAN_DATA_DIR, "flowplan.sqlite"),
+    join(process.env.UNPAUSE_DATA_DIR, "unpause.sqlite"),
   );
   db.exec("PRAGMA foreign_keys=ON; PRAGMA busy_timeout=5000;");
   const html =
@@ -105,7 +105,7 @@ async function fixture(page: Page, browser: Browser) {
     hasTouch: test.info().project.name === "mobile",
   });
   await context.addCookies([
-    { name: "flowplan_session", value: token, url: origin },
+    { name: "unpause_session", value: token, url: origin },
   ]);
   const other = await context.newPage(),
     errors: string[] = [];

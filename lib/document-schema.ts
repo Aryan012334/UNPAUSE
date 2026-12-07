@@ -693,7 +693,7 @@ export const FlowTaskItem = TaskItem.extend<FlowTaskItemOptions>({
         },
         renderHTML: (attributes) => statusHtmlAttrs(attributes),
       },
-      // An Obsidian symbol Flowplan has no state for ("[?]", "[!]"): the
+      // An Obsidian symbol Unpause has no state for ("[?]", "[!]"): the
       // task is open and is written back with it (rendered with `status`).
       symbol: {
         default: null,

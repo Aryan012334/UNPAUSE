@@ -1,7 +1,8 @@
-// Where the Flowplan Marketplace lives and whether this instance uses it
-// (docs: Marketplace). FLOWPLAN_MARKETPLACE_URL names the marketplace
-// (default https://marketplace.flowplan.org, "off" switches the feature
-// off); administrators can also switch it off for the instance
+// Where the Unpause Marketplace lives and whether this instance uses it
+// (docs: Marketplace). UNPAUSE_MARKETPLACE_URL names the marketplace
+// (there is no default marketplace, the feature is off until one is named;
+// "off" also switches it off); administrators can also switch it off for
+// the instance
 // (Administration → Erweiterungen & Domains). Off: no buttons, the
 // receiver ignores messages and the routes answer 404.
 //
@@ -11,15 +12,15 @@ import { HttpError } from "./auth";
 import { buildInfo } from "./build-info";
 import { instanceSettings } from "./instance-settings";
 
-export const DEFAULT_MARKETPLACE_URL = "https://marketplace.flowplan.org";
+export const DEFAULT_MARKETPLACE_URL = "";
 // The first version that imports marketplace packages.
 export const MARKETPLACE_SINCE = "0.9.4";
 
-// The origin of FLOWPLAN_MARKETPLACE_URL, or null when it is off or not a
+// The origin of UNPAUSE_MARKETPLACE_URL, or null when it is off or not a
 // usable address (https, http only for localhost).
-export function marketplaceOrigin(raw: string | undefined = process.env.FLOWPLAN_MARKETPLACE_URL): string | null {
+export function marketplaceOrigin(raw: string | undefined = process.env.UNPAUSE_MARKETPLACE_URL): string | null {
   const value = (raw ?? "").trim();
-  if (!value) return DEFAULT_MARKETPLACE_URL;
+  if (!value) return null;
   if (/^(off|false|0|no|none|disabled)$/i.test(value)) return null;
   try {
     const url = new URL(value);

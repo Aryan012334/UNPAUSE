@@ -224,7 +224,7 @@ export function StudyAiCards({
       });
       setAdded(done);
       // An open study view of the deck counts again.
-      window.dispatchEvent(new CustomEvent("flowplan:study-changed", { detail: done.deckId }));
+      window.dispatchEvent(new CustomEvent("unpause:study-changed", { detail: done.deckId }));
     } catch (e) {
       setError((e as Error).message);
     } finally {
@@ -333,7 +333,7 @@ export function StudyAiCards({
                     {pagesText === null
                       ? t("Die Seiten werden gelesen …", "Reading the pages …")
                       : !pagesText.trim()
-                        ? t("Auf diesen Seiten steht kein lesbarer Text (z. B. ein Scan). Mit „Alle Seiten“ nimmt Flowplan den erkannten Text der Datei.", "These pages have no readable text (a scan, for example). With “All pages” Flowplan takes the file’s recognised text.")
+                        ? t("Auf diesen Seiten steht kein lesbarer Text (z. B. ein Scan). Mit „Alle Seiten“ nimmt Unpause den erkannten Text der Datei.", "These pages have no readable text (a scan, for example). With “All pages” Unpause takes the file’s recognised text.")
                         : t(`Seiten ${pages.from}–${pages.to}: ${pagesText.length.toLocaleString()} Zeichen`, `Pages ${pages.from}–${pages.to}: ${pagesText.length.toLocaleString()} characters`)}
                   </p>
                 )}

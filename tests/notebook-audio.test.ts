@@ -9,7 +9,7 @@ import { mkdtempSync, readFileSync, existsSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import type { Identity, Page } from "../lib/types";
-process.env.FLOWPLAN_DATA_DIR = mkdtempSync(join(tmpdir(), "flowplan-nb-audio-"));
+process.env.UNPAUSE_DATA_DIR = mkdtempSync(join(tmpdir(), "unpause-nb-audio-"));
 const { run, id, one } = await import("../lib/db");
 const { createWorkspace } = await import("../lib/seed");
 const { command, bootstrap } = await import("../lib/api");
@@ -71,7 +71,7 @@ test("notebook-audio loads first, as the recordings route does", async () => {
   const out = execFileSync(
     process.execPath,
     ["--import", "tsx", "--input-type=module", "-e", 'await import("./lib/notebook-audio.ts"); const { notebookArchiveSchema } = await import("./lib/notebook.ts"); process.stdout.write(String(notebookArchiveSchema.shape.recordings.safeParse([{ id: "r1", file: "f", name: "a", durationMs: 1 }]).success));'],
-    { cwd: resolve(import.meta.dirname, ".."), env: { ...process.env, FLOWPLAN_DATA_DIR: mkdtempSync(join(tmpdir(), "flowplan-nb-audio-order-")) }, stdio: ["ignore", "pipe", "pipe"] },
+    { cwd: resolve(import.meta.dirname, ".."), env: { ...process.env, UNPAUSE_DATA_DIR: mkdtempSync(join(tmpdir(), "unpause-nb-audio-order-")) }, stdio: ["ignore", "pipe", "pipe"] },
   ).toString();
   assert.equal(out, "true");
 });
@@ -211,13 +211,13 @@ test("upload in chunks, resumed and repeated, then stored as a file of the noteb
   assert.equal(recording.mime, "audio/webm");
   assert.equal(recording.durationMs, 61_500);
   assert.equal(recording.createdByName, "au-editor");
-  const stored = readFileSync(resolve(process.env.FLOWPLAN_DATA_DIR!, "uploads", recording.fileId));
+  const stored = readFileSync(resolve(process.env.UNPAUSE_DATA_DIR!, "uploads", recording.fileId));
   assert.equal(Math.round(webmDurationMs(stored)!), 61_500, "the file knows its length");
   assert.equal(recording.size, stored.length);
   const row = await one<{ name: string; page_id: string; created_by: string }>("SELECT name,page_id,created_by FROM files WHERE id=?", recording.fileId);
   assert.deepEqual(row, { name: "Vorlesung 1.webm", page_id: pid, created_by: editor.id });
   // The staging is gone; a repeated "finish" answers the same.
-  assert.equal(existsSync(resolve(process.env.FLOWPLAN_DATA_DIR!, "tmp", "notebook-audio", rec)), false);
+  assert.equal(existsSync(resolve(process.env.UNPAUSE_DATA_DIR!, "tmp", "notebook-audio", rec)), false);
   assert.equal((await audio.finishRecording(editor, pid, { recId: rec, name: "x", durationMs: 61_500 })).recording.fileId, recording.fileId);
   assert.equal((await audio.recordingUploadStatus(editor, pid, rec)).finished, true);
   await assert.rejects(() => audio.storeRecordingChunk(editor, pid, { recId: rec, offset: 0, type: "audio/webm" }, a), { status: 409 });
@@ -291,7 +291,7 @@ test("limits on the server: size for the length, quota before and at the end, di
   const old = crypto.randomUUID();
   await audio.storeRecordingChunk(owner, pid, { recId: old, offset: 0, type: "audio/webm" }, webm());
   await audio.sweepRecordingUploads(Date.now() + audio.STAGING_TTL_MS + 60_000, true);
-  assert.equal(existsSync(resolve(process.env.FLOWPLAN_DATA_DIR!, "tmp", "notebook-audio", old)), false);
+  assert.equal(existsSync(resolve(process.env.UNPAUSE_DATA_DIR!, "tmp", "notebook-audio", old)), false);
 });
 
 test("a notebook in a journal behind a PIN: recordings only once unlocked", async () => {
@@ -359,7 +359,7 @@ test("a workspace archive brings notebooks back with their recordings", async ()
   const restored = await one<{ id: string }>("SELECT id FROM pages WHERE workspace_id=? AND kind='notebook' AND title='Kurs'", destination);
   const list = (await audio.listRecordings(owner, restored!.id)).recordings;
   assert.deepEqual(list.map((r) => [r.id, r.name, r.durationMs]), [[rec, "Kurs 1", 5000]]);
-  assert.equal(Math.round(webmDurationMs(readFileSync(resolve(process.env.FLOWPLAN_DATA_DIR!, "uploads", list[0].fileId)))!), 5000);
+  assert.equal(Math.round(webmDurationMs(readFileSync(resolve(process.env.UNPAUSE_DATA_DIR!, "uploads", list[0].fileId)))!), 5000);
 });
 
 test("marks on every kind of item; copies into another notebook and stickers drop them, deleting a sheet keeps the recording", async () => {

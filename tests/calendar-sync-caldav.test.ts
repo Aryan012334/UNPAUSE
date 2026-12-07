@@ -2,7 +2,7 @@
 // lib/caldav-client.ts) against the local mock in tests/caldav-server-mock.ts:
 // connecting with discovery, sync-collection and ctag/etag, If-Match /
 // If-None-Match, conflicts, rejected credentials. Real requests through the
-// SSRF-safe transport, to 127.0.0.1 only (FLOWPLAN_CALDAV_ALLOW_PRIVATE).
+// SSRF-safe transport, to 127.0.0.1 only (UNPAUSE_CALDAV_ALLOW_PRIVATE).
 import { nowText } from "../lib/db-driver/dialect";
 import { test, after } from "node:test";
 import assert from "node:assert/strict";
@@ -14,9 +14,9 @@ import type { Identity } from "../lib/types";
 import { Temporal } from "@js-temporal/polyfill";
 import { CalDavMock } from "./caldav-server-mock";
 
-process.env.FLOWPLAN_DATA_DIR = mkdtempSync(join(tmpdir(), "flowplan-calendar-caldav-"));
-process.env.APP_URL = "https://flowplan.test";
-process.env.FLOWPLAN_CALDAV_ALLOW_PRIVATE = "true";
+process.env.UNPAUSE_DATA_DIR = mkdtempSync(join(tmpdir(), "unpause-calendar-caldav-"));
+process.env.APP_URL = "https://unpause.test";
+process.env.UNPAUSE_CALDAV_ALLOW_PRIVATE = "true";
 const { id, run, one, all } = await import("../lib/db");
 const { command, database, bootstrap } = await import("../lib/api");
 const { createWorkspace } = await import("../lib/seed");
@@ -105,7 +105,7 @@ test("iCalendar: time zones, durations, all-day ends, series and attendees", () 
   assert.equal(client.parseIcsEvent(ics(["BEGIN:VTODO", "DTSTART:20261010T080000Z", "END:VTODO"]), "UTC"), null);
   assert.equal(client.parseIcsEvent(ics(["BEGIN:VEVENT", "DTSTART:20261010T080000Z", "STATUS:CANCELLED", "END:VEVENT"]), "UTC")!.cancelled, true);
 
-  // A change keeps what Flowplan does not know: alarm, location, repeat rule, occurrences.
+  // A change keeps what Unpause does not know: alarm, location, repeat rule, occurrences.
   const original = ics([
     "BEGIN:VEVENT",
     "UID:s",
@@ -136,7 +136,7 @@ test("iCalendar: time zones, durations, all-day ends, series and attendees", () 
   assert.match(patched, /BEGIN:VALARM\r\nACTION:DISPLAY\r\nDESCRIPTION:Erinnerung\r\nEND:VALARM/);
   assert.match(patched, /RECURRENCE-ID;TZID=Europe\/Berlin:20261013T100000\r\nDTSTART;TZID=Europe\/Berlin:20261013T120000\r\nSUMMARY:Verschoben/);
   assert.equal(patched.match(/^SUMMARY:/gm)!.length, 2);
-  const fresh = client.newIcsEvent({ title: "Ganztag", description: "x", allDay: true, start: "2026-10-10", end: "2026-10-12" }, { uid: "u1", link: "https://flowplan.test/#page=p", rowId: "r1" });
+  const fresh = client.newIcsEvent({ title: "Ganztag", description: "x", allDay: true, start: "2026-10-10", end: "2026-10-12" }, { uid: "u1", link: "https://unpause.test/#page=p", rowId: "r1" });
   assert.match(fresh, /DTSTART;VALUE=DATE:20261010\r\nDTEND;VALUE=DATE:20261013/);
   assert.ok(fresh.split("\r\n").every((line) => Buffer.byteLength(line) <= 75));
 });
@@ -182,7 +182,7 @@ test("connecting: discovery from the server address, only writable event calenda
   // Credentials in the address, other schemes, and http without the instance's permission.
   await assert.rejects(sync.connectCalDav(owner, { url: `http://u:p@127.0.0.1:1/`, username, password }), /Zugangsdaten/);
   await assert.rejects(sync.connectCalDav(owner, { url: "ftp://dav.example.org/", username, password }), /https/);
-  delete process.env.FLOWPLAN_CALDAV_ALLOW_PRIVATE;
+  delete process.env.UNPAUSE_CALDAV_ALLOW_PRIVATE;
   try {
     await assert.rejects(sync.connectCalDav(owner, { url: mock.origin, username, password }), /https/);
     // https to an internal address: refused before anything is sent.
@@ -190,7 +190,7 @@ test("connecting: discovery from the server address, only writable event calenda
     await assert.rejects(sync.connectCalDav(owner, { url: "https://127.0.0.1:9/", username, password }), /Interne Adressen/);
     assert.equal(mock.requests.length, before);
   } finally {
-    process.env.FLOWPLAN_CALDAV_ALLOW_PRIVATE = "true";
+    process.env.UNPAUSE_CALDAV_ALLOW_PRIVATE = "true";
   }
   assert.ok(!logged.some((line) => line.includes(password)));
 });
@@ -227,8 +227,8 @@ test("sync-collection: records go out, events come in, changes and deletions bot
   assert.equal(item.etag, pushed.etag);
   assert.match(pushed.ics, /SUMMARY:Planung/);
   assert.match(pushed.ics, new RegExp(`DTSTART:${compact(day)}T080000Z`));
-  assert.match(pushed.ics.replace(/\r\n /g, ""), new RegExp(`DESCRIPTION:— Flowplan: https://flowplan.test/#page=${pageId}&row=${planning}`));
-  assert.match(pushed.ics, new RegExp(`X-FLOWPLAN-ROW:${planning}`));
+  assert.match(pushed.ics.replace(/\r\n /g, ""), new RegExp(`DESCRIPTION:— Unpause: https://unpause.test/#page=${pageId}&row=${planning}`));
+  assert.match(pushed.ics, new RegExp(`X-UNPAUSE-ROW:${planning}`));
   // The sync token is kept; a second run only asks for changes and is quiet.
   assert.match((await one<{ sync_token: string }>("SELECT sync_token FROM calendar_sync_mappings WHERE id=?", mapping))!.sync_token, /"token":"s:/);
   mock.requests.length = 0;
@@ -266,7 +266,7 @@ test("sync-collection: records go out, events come in, changes and deletions bot
   assert.equal(result.conflicts, 1);
   assert.equal((await cells(planning)).title, "Dort geändert");
 
-  // Changed in the calendar between Flowplan's read and its write: 412, left for the next run.
+  // Changed in the calendar between Unpause's read and its write: 412, left for the next run.
   await act({ action: "row.update", pageId, rowId: planning, version: await version(planning), cells: { title: "Lokal" } });
   mock.options.afterGet = (cal, file) => {
     mock.options.afterGet = undefined;

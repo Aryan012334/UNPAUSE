@@ -21,8 +21,8 @@ import {
 import { formConfigSchema, validateFormValues } from "../lib/form-settings";
 import type { Field, View, Row, Identity } from "../lib/types";
 import { htmlState, escaped } from "../lib/document-server";
-process.env.FLOWPLAN_DATA_DIR = mkdtempSync(
-  join(tmpdir(), "flowplan-calendar-"),
+process.env.UNPAUSE_DATA_DIR = mkdtempSync(
+  join(tmpdir(), "unpause-calendar-"),
 );
 const { id, run, one } = await import("../lib/db");
 const { command, database, rows, bootstrap } = await import("../lib/api");

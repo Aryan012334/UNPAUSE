@@ -216,21 +216,21 @@ test("customizing the toolbar: preview, dividers, blocks as buttons, customized 
 // The instance's default toolbar (Administration → Instanz): it applies to
 // everyone without their own; their Reset goes back to it.
 test("admins set a default toolbar for everyone without their own", async ({ page, browser }, info) => {
-  test.skip(!process.env.FLOWPLAN_DATA_DIR, "Needs the test server data directory.");
+  test.skip(!process.env.UNPAUSE_DATA_DIR, "Needs the test server data directory.");
   test.skip(info.project.name !== "desktop", "Instance settings are global.");
   test.setTimeout(150_000);
   const { randomUUID, randomBytes, createHash } = await import("node:crypto");
   const { DatabaseSync } = await import("node:sqlite");
   const { join } = await import("node:path");
-  const db = new DatabaseSync(join(process.env.FLOWPLAN_DATA_DIR!, "flowplan.sqlite"));
+  const db = new DatabaseSync(join(process.env.UNPAUSE_DATA_DIR!, "unpause.sqlite"));
   db.exec("PRAGMA foreign_keys=ON; PRAGMA busy_timeout=5000;");
   const uid = randomUUID(),
     token = randomBytes(32).toString("hex");
   db.prepare("INSERT INTO users(id,subject,name,email,onboarded_at) VALUES(?,?,?,?,?)").run(uid, `toolbar-admin:${uid}`, "Leisten Admin", `${uid}@example.test`, Date.now());
-  db.prepare("INSERT INTO sessions(token,user_id,groups_json,expires) VALUES(?,?,?,?)").run(createHash("sha256").update(token).digest("hex"), uid, JSON.stringify(["flowplan-admins"]), Date.now() + 600000);
+  db.prepare("INSERT INTO sessions(token,user_id,groups_json,expires) VALUES(?,?,?,?)").run(createHash("sha256").update(token).digest("hex"), uid, JSON.stringify(["unpause-admins"]), Date.now() + 600000);
   db.close();
   const adminContext = await browser.newContext();
-  await adminContext.addCookies([{ name: "flowplan_session", value: token, url: origin, httpOnly: true, sameSite: "Lax" }]);
+  await adminContext.addCookies([{ name: "unpause_session", value: token, url: origin, httpOnly: true, sameSite: "Lax" }]);
   const admin = await adminContext.newPage();
   const { command, host } = await setup(page);
   try {

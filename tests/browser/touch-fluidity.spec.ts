@@ -34,7 +34,7 @@ const withApp = (page: Page) =>
   page.addInitScript(() => {
     const haptics: string[] = [];
     (window as unknown as { __haptics: string[] }).__haptics = haptics;
-    (window as unknown as { FlowplanApp: unknown }).FlowplanApp = {
+    (window as unknown as { UnpauseApp: unknown }).UnpauseApp = {
       platform: "ios",
       version: "1.2.0",
       refresh: () => {},
@@ -236,7 +236,7 @@ test.describe("touch press feedback", () => {
       isMobile: true,
       hasTouch: true,
       locale: "de-DE",
-      storageState: { cookies: [], origins: [{ origin: new URL(origin).origin, localStorage: [{ name: "flowplan-offline-offer", value: "never" }] }] },
+      storageState: { cookies: [], origins: [{ origin: new URL(origin).origin, localStorage: [{ name: "unpause-offline-offer", value: "never" }] }] },
     });
     const page = await context.newPage();
     const { newPage } = await signIn(page);

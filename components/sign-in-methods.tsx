@@ -72,8 +72,8 @@ export function SignInMethods({ onChanged }: { onChanged?: () => unknown }) {
     setPending({
       title: t("SSO-Konto verbinden", "Connect SSO identity"),
       text: t(
-        "Danach meldest du dich bei deinem Identitätsanbieter an. Das SSO-Konto wird mit diesem Flowplan-Konto verbunden – du kannst dich dann mit beidem anmelden.",
-        "You then sign in with your identity provider. The SSO identity is connected to this Flowplan account – you can then sign in with either.",
+        "Danach meldest du dich bei deinem Identitätsanbieter an. Das SSO-Konto wird mit diesem Unpause-Konto verbunden – du kannst dich dann mit beidem anmelden.",
+        "You then sign in with your identity provider. The SSO identity is connected to this Unpause account – you can then sign in with either.",
       ),
       button: t("Weiter zum Anbieter", "Continue to provider"),
       link: true,

@@ -11,8 +11,8 @@ import { join } from "node:path";
 import { Window } from "happy-dom";
 import { EditorState, TextSelection } from "@tiptap/pm/state";
 import type { Identity } from "../lib/types";
-process.env.FLOWPLAN_DATA_DIR = mkdtempSync(join(tmpdir(), "flowplan-toolbar-pref-"));
-const win = new Window({ url: "https://flowplan.test/" });
+process.env.UNPAUSE_DATA_DIR = mkdtempSync(join(tmpdir(), "unpause-toolbar-pref-"));
+const win = new Window({ url: "https://unpause.test/" });
 const g = globalThis as Record<string, unknown>;
 for (const key of ["window", "document", "navigator", "Node", "HTMLElement", "Element", "getComputedStyle", "MutationObserver", "DOMParser"]) {
   if (!(key in g)) g[key] = key === "window" ? win : (win as unknown as Record<string, unknown>)[key];

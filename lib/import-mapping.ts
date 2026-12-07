@@ -10,13 +10,13 @@
 //   New properties only for whoever may change the database's properties.
 // - No column named like the title property: the first column without a
 //   property of its name fills the title, so the records are not untitled.
-// - Every column named like a property (a CSV exported from Flowplan): the
+// - Every column named like a property (a CSV exported from Unpause): the
 //   step is left out, the import goes ahead as before (mappingNeeded).
 import { foldName } from "./page-properties";
 import { detectColumnType, headerNames } from "./table-database";
 import type { Field, FieldType } from "./types";
 
-// What Flowplan fills in itself: never a column's target.
+// What Unpause fills in itself: never a column's target.
 const COMPUTED = new Set(["formula", "rollup", "created_at", "updated_at", "created_by", "updated_by", "id", "progress", "time"]);
 // The types a new property of an import may have (rows.import checks them).
 export const NEW_FIELD_TYPES = ["text", "number", "date", "checkbox", "url"] as const satisfies readonly FieldType[];

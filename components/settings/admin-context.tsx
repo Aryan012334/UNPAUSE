@@ -28,12 +28,12 @@ export type AdminData = {
   adminGroup: string;
   build?: BuildInfo;
   // A newer release than the running one (lib/update-check.ts), with this
-  // administrator's "Später"; FLOWPLAN_UPDATE_CHECK=off switched the check off.
+  // administrator's "Später"; UNPAUSE_UPDATE_CHECK=off switched the check off.
   update?: UpdateHint | null;
   updateCheckForcedOff?: boolean;
   // APP_URL is plain http on another machine (lib/instance-https.ts).
   plainHttp?: boolean;
-  // The marketplace FLOWPLAN_MARKETPLACE_URL names; null: switched off there.
+  // The marketplace UNPAUSE_MARKETPLACE_URL names; null: switched off there.
   marketplaceOrigin?: string | null;
   userUsage?: {
     id: string;
@@ -80,11 +80,11 @@ export type AdminData = {
   // Effective session lifetimes (lib/session-policy.ts).
   sessionPolicy?: SessionSettings;
   localLogin?: boolean;
-  // FLOWPLAN_EMERGENCY_ACCESS=off (#281): the switch cannot turn it on.
+  // UNPAUSE_EMERGENCY_ACCESS=off (#281): the switch cannot turn it on.
   emergencyForcedOff?: boolean;
-  // FLOWPLAN_DEAD_MAN_SWITCH=off (#282): the switch cannot turn it on.
+  // UNPAUSE_DEAD_MAN_SWITCH=off (#282): the switch cannot turn it on.
   deadManForcedOff?: boolean;
-  // FLOWPLAN_INVITE_LINKS=off (#320): the switch cannot turn them on.
+  // UNPAUSE_INVITE_LINKS=off (#320): the switch cannot turn them on.
   inviteLinksForcedOff?: boolean;
   localAccounts?: Record<string, { admin: boolean; verified: boolean; passkeys: number; totp?: boolean; password?: boolean; invited?: boolean }>;
   // Unconfirmed addresses (#436, lib/unconfirmed-deletion.ts): which

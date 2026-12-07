@@ -7,9 +7,9 @@ import { createHash, randomUUID } from "node:crypto";
 import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-process.env.FLOWPLAN_DATA_DIR = mkdtempSync(join(tmpdir(), "flowplan-block-bodies-"));
-process.env.FLOWPLAN_TRUSTED_PROXIES = "1";
-process.env.APP_URL = "https://flowplan.example.test";
+process.env.UNPAUSE_DATA_DIR = mkdtempSync(join(tmpdir(), "unpause-block-bodies-"));
+process.env.UNPAUSE_TRUSTED_PROXIES = "1";
+process.env.APP_URL = "https://unpause.example.test";
 const { run, id } = await import("../lib/db");
 const events = await import("../lib/security-events");
 const { sessionIdentityFromRequest } = await import("../lib/auth");
@@ -31,11 +31,11 @@ events.invalidateSecurityBlocks();
 
 const post = (path: string, address: string, extra: Record<string, string> = {}) => {
   const body = JSON.stringify({ password: "guess" });
-  return new Request(`https://flowplan.example.test/api/${path}`, {
+  return new Request(`https://unpause.example.test/api/${path}`, {
     method: "POST",
     headers: {
       "x-forwarded-for": address,
-      origin: "https://flowplan.example.test",
+      origin: "https://unpause.example.test",
       "content-type": "application/json",
       "content-length": String(Buffer.byteLength(body)),
       ...extra,
@@ -52,7 +52,7 @@ test("a blocked address gets 403 from the dispatcher for a request with a body",
     assert.equal(await res.text(), "Forbidden");
   }
   // Chunked, without Content-Length.
-  const chunked = new Request("https://flowplan.example.test/api/git/zz", {
+  const chunked = new Request("https://unpause.example.test/api/git/zz", {
     method: "POST",
     headers: { "x-forwarded-for": BLOCKED },
     body: new ReadableStream({ start: (c) => (c.enqueue(new Uint8Array(10)), c.close()) }),
@@ -67,7 +67,7 @@ test("other addresses still reach the handler", async () => {
 });
 
 test("the cookie-only sign-in counts a blocked address as signed out", async () => {
-  const cookie = { cookie: `flowplan_session=${encodeURIComponent(session)}` };
+  const cookie = { cookie: `unpause_session=${encodeURIComponent(session)}` };
   const free = await sessionIdentityFromRequest(post("x", FREE, cookie));
   assert.equal(free?.id, uid);
   assert.equal(await sessionIdentityFromRequest(post("x", BLOCKED, cookie)), null);

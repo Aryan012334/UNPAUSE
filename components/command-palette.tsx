@@ -158,7 +158,7 @@ export function CommandPalette(props: CommandPaletteProps) {
   );
   useEffect(() => {
     try {
-      setNoDays(localStorage.getItem("flowplan:search-no-days") === "1");
+      setNoDays(localStorage.getItem("unpause:search-no-days") === "1");
     } catch {}
   }, []);
   const onOpenedRef = useRef(onOpened);
@@ -240,7 +240,7 @@ export function CommandPalette(props: CommandPaletteProps) {
           toggleNoDays={() =>
             setNoDays((on) => {
               try {
-                localStorage.setItem("flowplan:search-no-days", on ? "0" : "1");
+                localStorage.setItem("unpause:search-no-days", on ? "0" : "1");
               } catch {}
               return !on;
             })

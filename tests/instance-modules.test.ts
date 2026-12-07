@@ -11,10 +11,10 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { Identity } from "../lib/types";
 
-process.env.FLOWPLAN_DATA_DIR = mkdtempSync(join(tmpdir(), "flowplan-instance-modules-"));
-process.env.APP_URL = "https://flowplan.example.test";
-process.env.FLOWPLAN_AI = "on";
-process.env.FLOWPLAN_WORKFLOW_POLL_MS = "50";
+process.env.UNPAUSE_DATA_DIR = mkdtempSync(join(tmpdir(), "unpause-instance-modules-"));
+process.env.APP_URL = "https://unpause.example.test";
+process.env.UNPAUSE_AI = "on";
+process.env.UNPAUSE_WORKFLOW_POLL_MS = "50";
 delete process.env.OIDC_ISSUER;
 const { id, one, all, run, transaction } = await import("../lib/db");
 const { command, bootstrap, database, pageData } = await import("../lib/api");

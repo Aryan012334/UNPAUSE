@@ -10,7 +10,7 @@ keepInstanceAi();
 // draw-block-editor.tsx): sheets, pen input from the browser itself
 // (DevTools protocol, as on a tablet), saving while writing, paper, PDF
 // import and export, and handwriting recognition through a stubbed
-// window.FlowplanApp.recognizeInk (the contract of lib/ink/recognition.ts).
+// window.UnpauseApp.recognizeInk (the contract of lib/ink/recognition.ts).
 test.use({ hasTouch: true });
 
 const origin = process.env.TEST_BASE_URL || "http://127.0.0.1:3000";
@@ -239,9 +239,9 @@ test("drawing block in a document: /zeichnen, the pen draws, it is saved and com
 // "convert" requests with "Hallo Welt", search requests with "Zebrastreifen".
 async function stubRecognition(page: Page) {
   await page.addInitScript(() => {
-    const w = window as unknown as { __inkRequests: unknown[]; FlowplanApp: unknown };
+    const w = window as unknown as { __inkRequests: unknown[]; UnpauseApp: unknown };
     w.__inkRequests = [];
-    w.FlowplanApp = {
+    w.UnpauseApp = {
       platform: "ios",
       version: "test",
       recognizeInk(request: { id: string; strokes: { points: [number, number][] }[] }) {
@@ -250,7 +250,7 @@ async function stubRecognition(page: Page) {
         const ys = request.strokes.flatMap((s) => s.points.map((p) => p[1]));
         const box = [Math.min(...xs), Math.min(...ys), Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys)];
         const text = request.id.startsWith("convert") ? "Hallo Welt" : "Zebrastreifen";
-        setTimeout(() => window.dispatchEvent(new CustomEvent("flowplan:ink-recognized", { detail: { id: request.id, text, lines: [{ text, box }] } })), 30);
+        setTimeout(() => window.dispatchEvent(new CustomEvent("unpause:ink-recognized", { detail: { id: request.id, text, lines: [{ text, box }] } })), 30);
       },
     };
   });

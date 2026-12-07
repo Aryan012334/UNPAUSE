@@ -11,8 +11,8 @@
 // (app/layout.tsx), so German and English pages carry none of them.
 export type Catalog = Record<string, string>;
 // One registry per process or page, whichever bundle reads it.
-const store = globalThis as unknown as { flowplanCatalogs?: Record<string, Catalog>; flowplanCatalogMissing?: (locale: string) => void };
-const catalogs = (store.flowplanCatalogs ??= {});
+const store = globalThis as unknown as { unpauseCatalogs?: Record<string, Catalog>; unpauseCatalogMissing?: (locale: string) => void };
+const catalogs = (store.unpauseCatalogs ??= {});
 
 export function registerCatalog(locale: string, catalog: Catalog) {
   catalogs[locale] = catalog;
@@ -22,7 +22,7 @@ export const registeredCatalog = (locale: string): Catalog | undefined => catalo
 // Told when a text needs a catalogue that is not registered (the server
 // loads it then; lib/i18n-catalogs-server.ts).
 export function setCatalogMissingHandler(handler: (locale: string) => void) {
-  store.flowplanCatalogMissing = handler;
+  store.unpauseCatalogMissing = handler;
 }
 
 type Pattern = { regex: RegExp; translation: string; strict: boolean };
@@ -57,7 +57,7 @@ function prepare(locale: string) {
 export function translateCatalog(locale: string, english: string): string {
   const catalog = catalogs[locale];
   if (!catalog) {
-    if (english) store.flowplanCatalogMissing?.(locale);
+    if (english) store.unpauseCatalogMissing?.(locale);
     return english;
   }
   if (!english) return english;

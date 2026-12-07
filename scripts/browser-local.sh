@@ -34,8 +34,8 @@ fi
 
 # The data folder under the names some specs insist on before they write to
 # the database themselves: e2ee.spec.ts its own, the others the inline one.
-prefix=/tmp/flowplan-inline-e2e
-for a in "${args[@]}"; do case "$a" in *e2ee.spec.ts) prefix=/tmp/flowplan-e2ee-e2e ;; esac; done
+prefix=/tmp/unpause-inline-e2e
+for a in "${args[@]}"; do case "$a" in *e2ee.spec.ts) prefix=/tmp/unpause-e2ee-e2e ;; esac; done
 data=$(mktemp -d "$prefix.XXXXXX")
 port=$(node -e 'const s=require("net").createServer();s.listen(0,"127.0.0.1",()=>{console.log(s.address().port);s.close()})')
 origin="http://127.0.0.1:$port"
@@ -62,12 +62,12 @@ if [ "$mode" = build ]; then
   rm -rf .next-e2e/standalone
   npm run build:e2e
   # The server's own data folder: the one made above.
-  PORT=$port FLOWPLAN_DATA_DIR="$data" APP_URL="$origin" node scripts/e2e-server.mjs > /dev/null 2>&1 &
+  PORT=$port UNPAUSE_DATA_DIR="$data" APP_URL="$origin" node scripts/e2e-server.mjs > /dev/null 2>&1 &
   pid=$!
 else
   rm -rf "$dist"
   # `exec` in the subshell: $! is the server itself, not a shell around it.
-  (APP_URL="$origin" FLOWPLAN_DATA_DIR="$data" FLOWPLAN_DIST_DIR="$dist" NEXT_TELEMETRY_DISABLED=1 \
+  (APP_URL="$origin" UNPAUSE_DATA_DIR="$data" UNPAUSE_DIST_DIR="$dist" NEXT_TELEMETRY_DISABLED=1 \
     exec node node_modules/next/dist/bin/next dev --hostname 127.0.0.1 --port "$port" > "$log" 2>&1) &
   pid=$!
 fi
@@ -89,7 +89,7 @@ if [ -z "${PLAYWRIGHT_CHROMIUM_EXECUTABLE:-}" ] && [ -x /opt/pw-browsers/chromiu
 fi
 status=0
 # One server, started here: not Playwright's servers of TEST_SERVERS.
-env -u TEST_SERVERS TEST_BASE_URL="$origin" FLOWPLAN_DATA_DIR="$data" \
+env -u TEST_SERVERS TEST_BASE_URL="$origin" UNPAUSE_DATA_DIR="$data" \
   npx playwright test "${args[@]}" --repeat-each="$repeat" || status=$?
 echo "Server log: $log"
 exit $status

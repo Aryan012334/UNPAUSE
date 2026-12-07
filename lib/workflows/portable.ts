@@ -310,7 +310,7 @@ export function parseExport(raw: unknown): WorkflowExport {
   const looksLikeGraph = !!raw && typeof raw === "object" && Array.isArray((raw as { nodes?: unknown }).nodes);
   const data = looksLikeGraph ? { format: GRAPH_FORMAT, version: (raw as { version?: number }).version ?? GRAPH_VERSION, graph: raw, references: {} } : raw;
   const version = (data as { version?: unknown } | null)?.version;
-  if (typeof version === "number" && version > GRAPH_VERSION) throw new HttpError(400, "Dieser Workflow stammt aus einer neueren Flowplan-Version.");
+  if (typeof version === "number" && version > GRAPH_VERSION) throw new HttpError(400, "Dieser Workflow stammt aus einer neueren Unpause-Version.");
   const parsed = workflowExportSchema.safeParse(data);
   if (!parsed.success) throw new HttpError(400, "Keine Workflow-Datei.");
   try {

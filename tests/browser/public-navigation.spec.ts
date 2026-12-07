@@ -69,7 +69,7 @@ test("published databases: theme button, back to the view, record title in the p
   await expect(toggle).toHaveAttribute("aria-label", /^Farbschema: dunkel/);
   await toggle.click();
   await expect(toggle).toHaveAttribute("aria-label", /automatisch/);
-  expect(await visitor.evaluate(() => localStorage.getItem("flowplan-theme"))).toBeNull();
+  expect(await visitor.evaluate(() => localStorage.getItem("unpause-theme"))).toBeNull();
 
   // The calendar of another month: the record keeps view and month.
   await visitor.goto(`${origin}/share/${token}?view=calendar&month=${month}`);

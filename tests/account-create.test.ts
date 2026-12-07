@@ -10,11 +10,11 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { Identity } from "../lib/types";
 
-process.env.FLOWPLAN_DATA_DIR = mkdtempSync(join(tmpdir(), "flowplan-account-create-"));
-process.env.APP_URL = "https://flowplan.example.test";
+process.env.UNPAUSE_DATA_DIR = mkdtempSync(join(tmpdir(), "unpause-account-create-"));
+process.env.APP_URL = "https://unpause.example.test";
 delete process.env.SMTP_HOST;
 delete process.env.OIDC_ISSUER;
-delete process.env.FLOWPLAN_LOCAL_LOGIN;
+delete process.env.UNPAUSE_LOCAL_LOGIN;
 const { id, one, all, run } = await import("../lib/db");
 const { command } = await import("../lib/api");
 const { identityFromToken, HttpError } = await import("../lib/auth");
@@ -27,7 +27,7 @@ const sent: { to: string; subject: string; text: string }[] = [];
 mail.setMailSender(async (m) => void sent.push(m));
 const withMail = () => {
   process.env.SMTP_HOST = "smtp.example.test";
-  process.env.SMTP_FROM = "Flowplan <flowplan@example.test>";
+  process.env.SMTP_FROM = "Unpause <unpause@example.test>";
 };
 const withoutMail = () => delete process.env.SMTP_HOST;
 const tokenOf = (url: string) => new URL(url).searchParams.get("token")!;
@@ -81,7 +81,7 @@ test("without e-mail the link comes back; it sets the password once, signs in an
   const created = await createAccount(admin, { name: "Grace Hopper", email: " Grace@Example.TEST ", role: "member" });
   assert.equal(created.email, "grace@example.test");
   assert.equal(created.mailed, false);
-  assert.match(created.url!, /^https:\/\/flowplan\.example\.test\/welcome\?token=/);
+  assert.match(created.url!, /^https:\/\/unpause\.example\.test\/welcome\?token=/);
   const row = (await one<{ password_hash: string; is_admin: number; email_verified: number; verify_required: number }>("SELECT * FROM local_accounts WHERE user_id=?", created.userId))!;
   assert.deepEqual([row.password_hash, row.is_admin, row.email_verified, row.verify_required], ["", 0, 0, 0]);
   // Listed as invited until the password is set.
@@ -202,12 +202,12 @@ test("the activity log records the new account with its address", async () => {
 });
 
 test("not offered while password sign-in is off (SSO only)", async () => {
-  process.env.FLOWPLAN_LOCAL_LOGIN = "false";
+  process.env.UNPAUSE_LOCAL_LOGIN = "false";
   try {
     assert.equal(await status(() => createAccount(admin, { name: "Off", email: "off@example.test" })), 409);
     assert.equal(await one("SELECT 1 FROM users WHERE email='off@example.test'"), undefined);
   } finally {
-    delete process.env.FLOWPLAN_LOCAL_LOGIN;
+    delete process.env.UNPAUSE_LOCAL_LOGIN;
   }
 });
 

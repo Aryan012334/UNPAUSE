@@ -14,10 +14,10 @@ const MB = 1024 * 1024;
 // uploads, and the live changes guests send.
 export const ANONYMOUS_UPLOAD_MB = 200;
 export const GUEST_LIVE_MB = 100;
-// For the whole instance and day; FLOWPLAN_ANONYMOUS_UPLOAD_MB changes it
+// For the whole instance and day; UNPAUSE_ANONYMOUS_UPLOAD_MB changes it
 // (0 = unlimited).
 export function anonymousInstanceMb() {
-  const raw = process.env.FLOWPLAN_ANONYMOUS_UPLOAD_MB;
+  const raw = process.env.UNPAUSE_ANONYMOUS_UPLOAD_MB;
   if (raw === undefined || raw === "") return 1024;
   const n = Number.parseInt(raw, 10);
   return Number.isFinite(n) && n >= 0 ? n : 1024;

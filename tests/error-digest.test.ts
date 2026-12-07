@@ -11,8 +11,8 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { Identity } from "../lib/types";
 
-process.env.FLOWPLAN_DATA_DIR = mkdtempSync(join(tmpdir(), "flowplan-error-digest-"));
-process.env.APP_URL = "https://flowplan.example.test";
+process.env.UNPAUSE_DATA_DIR = mkdtempSync(join(tmpdir(), "unpause-error-digest-"));
+process.env.APP_URL = "https://unpause.example.test";
 const { run, one, all, id } = await import("../lib/db");
 const { hash } = await import("../lib/auth");
 const { requireOpsAdmin } = await import("../lib/admin-ops");
@@ -29,10 +29,10 @@ async function account(name: string, groups: string[] = []) {
   await run("INSERT INTO users(id,subject,name,email) VALUES(?,?,?,?)", uid, `sub-${uid}`, name, `${name}@example.test`);
   const session = `session-${uid}`;
   await run("INSERT INTO sessions(token,user_id,groups_json,expires,created_at) VALUES(?,?,?,?,?)", hash(session), uid, JSON.stringify(groups), Date.now() + 3_600_000, Date.now());
-  const identity: Identity = { id: uid, name, email: `${name}@example.test`, groups, isAdmin: groups.includes("flowplan-admins"), disabled: 0, created_at: "" };
+  const identity: Identity = { id: uid, name, email: `${name}@example.test`, groups, isAdmin: groups.includes("unpause-admins"), disabled: 0, created_at: "" };
   return { identity };
 }
-const admin = await account("admin", ["flowplan-admins"]);
+const admin = await account("admin", ["unpause-admins"]);
 const member = await account("member");
 
 const boom = (message: string, name = "Error") => {
@@ -81,11 +81,11 @@ test("digest: new signatures over the thresholds, worker and job errors always; 
   await fail("worker ai", [now - 5 * HOUR], { kind: "worker" });
   // Never: the specs' failure, a 503 without exception while shutting down.
   await fail("GET /api/e2e/fail", [now - HOUR, now - HOUR + 1, now - HOUR + 2], { name: "E2eTestFailure" });
-  const runtime = globalThis as { flowplanRuntime?: { stopping?: boolean } };
-  const before = runtime.flowplanRuntime;
-  runtime.flowplanRuntime = { ...(before || {}), stopping: true };
+  const runtime = globalThis as { unpauseRuntime?: { stopping?: boolean } };
+  const before = runtime.unpauseRuntime;
+  runtime.unpauseRuntime = { ...(before || {}), stopping: true };
   await fail("GET /api/stopping", [now - HOUR, now - HOUR + 1, now - HOUR + 2], { status: 503, error: undefined });
-  runtime.flowplanRuntime = before;
+  runtime.unpauseRuntime = before;
   // A 503 without exception outside a shutdown counts.
   await fail("GET /api/unavailable", [now - HOUR, now - HOUR + 1, now - HOUR + 2], { status: 503, error: undefined });
   // Older than the window: not counted.
@@ -201,13 +201,13 @@ test("the actions on a signature: administrators in the browser only, validated"
   const mark = view.groups.find((g) => g.signature === signature)!.mark!;
   assert.ok(mark.mutedUntil! > now + 3 * WEEK && mark.reportedAt === null);
   assert.deepEqual(view.digest, { enabled: true });
-  await act({ action: "errors.reported", signature, issueUrl: "https://github.com/yannicschuller/flowplan/issues/600" });
+  await act({ action: "errors.reported", signature, issueUrl: "https://github.com/Aryan012334/UNPAUSE/issues/600" });
   const row = await one<{ reported_at: number; issue_url: string; muted_until: number; first_seen: number; last_seen: number }>("SELECT * FROM error_digest_state WHERE signature=?", signature);
   assert.ok(row!.reported_at >= now && row!.muted_until > now);
-  assert.equal(row!.issue_url, "https://github.com/yannicschuller/flowplan/issues/600");
+  assert.equal(row!.issue_url, "https://github.com/Aryan012334/UNPAUSE/issues/600");
   assert.equal(row!.first_seen, now - 2 * HOUR);
   assert.equal(row!.last_seen, now - HOUR);
-  assert.equal((await digest.errorDetailsView(now, "24h")).groups[0].mark?.issueUrl, "https://github.com/yannicschuller/flowplan/issues/600");
+  assert.equal((await digest.errorDetailsView(now, "24h")).groups[0].mark?.issueUrl, "https://github.com/Aryan012334/UNPAUSE/issues/600");
   // Undone; unmuted.
   await act({ action: "errors.reported", signature, reported: false });
   await act({ action: "errors.mute", signature, weeks: 0 });

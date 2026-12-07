@@ -7,7 +7,7 @@ import { createJavaScriptRegexEngine } from "shiki/engine/javascript";
 // The theme names its colours as CSS variables ("var(--code-token-keyword)");
 // tokens turn them into classes, coloured by app/globals.css in light and
 // dark mode.
-const THEME = "flowplan";
+const THEME = "unpause";
 const highlighter = createHighlighterCoreSync({
   themes: [createCssVariablesTheme({ name: THEME, variablePrefix: "--code-", fontStyle: true })],
   langs: [],

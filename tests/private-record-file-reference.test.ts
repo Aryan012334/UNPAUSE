@@ -9,7 +9,7 @@ import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { Identity } from "../lib/types";
-process.env.FLOWPLAN_DATA_DIR = mkdtempSync(join(tmpdir(), "flowplan-private-file-ref-"));
+process.env.UNPAUSE_DATA_DIR = mkdtempSync(join(tmpdir(), "unpause-private-file-ref-"));
 const { run, id } = await import("../lib/db");
 const { createWorkspace } = await import("../lib/seed");
 const { command, bootstrap, database, pageData } = await import("../lib/api");
@@ -128,8 +128,8 @@ const { mkdirSync, writeFileSync } = await import("node:fs");
 const { one, all } = await import("../lib/db");
 async function stored(u: Identity, name: string) {
   const fid = await upload(u, name);
-  mkdirSync(join(process.env.FLOWPLAN_DATA_DIR!, "uploads"), { recursive: true });
-  writeFileSync(join(process.env.FLOWPLAN_DATA_DIR!, "uploads", fid), "secret bytes");
+  mkdirSync(join(process.env.UNPAUSE_DATA_DIR!, "uploads"), { recursive: true });
+  writeFileSync(join(process.env.UNPAUSE_DATA_DIR!, "uploads", fid), "secret bytes");
   return fid;
 }
 const otherDb = ((await command(owner, { action: "page.create", workspaceId: wid, spaceId: team, title: "Archiv", kind: "database" })) as { id: string }).id;

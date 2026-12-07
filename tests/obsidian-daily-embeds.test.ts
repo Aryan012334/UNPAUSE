@@ -7,7 +7,7 @@ import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { Identity } from "../lib/types";
-process.env.FLOWPLAN_DATA_DIR = mkdtempSync(join(tmpdir(), "flowplan-obsidian-daily-"));
+process.env.UNPAUSE_DATA_DIR = mkdtempSync(join(tmpdir(), "unpause-obsidian-daily-"));
 const { all, one, run, id } = await import("../lib/db");
 const { createWorkspace } = await import("../lib/seed");
 const { bootstrap } = await import("../lib/api");
@@ -91,7 +91,7 @@ test("daily notes become journal days; other notes of the folder stay pages and 
   assert.equal(parseObsidian(vault({ "2026-11-28.md": "x", "B.md": "[[2026-11-28]]" })).pages.find((p) => p.key === "2026-11-28.md")!.journalDate, undefined);
 });
 
-test("templates folder: saved templates with Flowplan's placeholders", () => {
+test("templates folder: saved templates with Unpause's placeholders", () => {
   const report = importReport();
   assert.equal(
     templateVariables("# {{title}}\n{{date}} · {{date:DD.MM.YYYY}} · {{time:HH:mm}} · {{ title }} · {{Projekt}} · <% tp.date.now() %>", "T.md", report),

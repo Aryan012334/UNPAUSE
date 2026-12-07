@@ -6,32 +6,32 @@ import { z } from "zod";
 import { all, audit, run, writeGeneration } from "../db";
 
 const LIMITS = {
-  runsPerMinute: { env: "FLOWPLAN_WORKFLOW_RUNS_PER_MINUTE", fallback: 60, min: 1, max: 1000 },
-  workspaceRunsPerMinute: { env: "FLOWPLAN_WORKFLOW_WORKSPACE_RUNS_PER_MINUTE", fallback: 600, min: 1, max: 10_000 },
-  stepsPerRun: { env: "FLOWPLAN_WORKFLOW_STEPS_PER_RUN", fallback: 200, min: 10, max: 2000 },
-  cascadeDepth: { env: "FLOWPLAN_WORKFLOW_CASCADE_DEPTH", fallback: 5, min: 1, max: 10 },
-  foreachMax: { env: "FLOWPLAN_WORKFLOW_FOREACH_MAX", fallback: 100, min: 1, max: 1000 },
-  aiTokensPerDay: { env: "FLOWPLAN_WORKFLOW_AI_TOKENS_PER_DAY", fallback: 100_000, min: 0, max: 100_000_000 },
-  mailsPerDay: { env: "FLOWPLAN_WORKFLOW_MAILS_PER_DAY", fallback: 100, min: 0, max: 10_000 },
-  runDays: { env: "FLOWPLAN_WORKFLOW_RUN_DAYS", fallback: 30, min: 1, max: 365 },
-  maxWaitDays: { env: "FLOWPLAN_WORKFLOW_MAX_WAIT_DAYS", fallback: 365, min: 1, max: 3650 },
-  activePerWorkspace: { env: "FLOWPLAN_WORKFLOW_ACTIVE_PER_WORKSPACE", fallback: 100, min: 1, max: 10_000 },
-  workers: { env: "FLOWPLAN_WORKFLOW_WORKERS", fallback: 4, min: 1, max: 64 },
+  runsPerMinute: { env: "UNPAUSE_WORKFLOW_RUNS_PER_MINUTE", fallback: 60, min: 1, max: 1000 },
+  workspaceRunsPerMinute: { env: "UNPAUSE_WORKFLOW_WORKSPACE_RUNS_PER_MINUTE", fallback: 600, min: 1, max: 10_000 },
+  stepsPerRun: { env: "UNPAUSE_WORKFLOW_STEPS_PER_RUN", fallback: 200, min: 10, max: 2000 },
+  cascadeDepth: { env: "UNPAUSE_WORKFLOW_CASCADE_DEPTH", fallback: 5, min: 1, max: 10 },
+  foreachMax: { env: "UNPAUSE_WORKFLOW_FOREACH_MAX", fallback: 100, min: 1, max: 1000 },
+  aiTokensPerDay: { env: "UNPAUSE_WORKFLOW_AI_TOKENS_PER_DAY", fallback: 100_000, min: 0, max: 100_000_000 },
+  mailsPerDay: { env: "UNPAUSE_WORKFLOW_MAILS_PER_DAY", fallback: 100, min: 0, max: 10_000 },
+  runDays: { env: "UNPAUSE_WORKFLOW_RUN_DAYS", fallback: 30, min: 1, max: 365 },
+  maxWaitDays: { env: "UNPAUSE_WORKFLOW_MAX_WAIT_DAYS", fallback: 365, min: 1, max: 3650 },
+  activePerWorkspace: { env: "UNPAUSE_WORKFLOW_ACTIVE_PER_WORKSPACE", fallback: 100, min: 1, max: 10_000 },
+  workers: { env: "UNPAUSE_WORKFLOW_WORKERS", fallback: 4, min: 1, max: 64 },
   // Not in the table of §12: further limits of §8.8/§9.10 as constants.
-  testRunsPerMinute: { env: "FLOWPLAN_WORKFLOW_TEST_RUNS_PER_MINUTE", fallback: 10, min: 1, max: 1000 },
-  parallelRuns: { env: "FLOWPLAN_WORKFLOW_PARALLEL_RUNS", fallback: 10, min: 1, max: 100 },
-  runsPerWorkflow: { env: "FLOWPLAN_WORKFLOW_RUNS_KEPT", fallback: 10_000, min: 100, max: 1_000_000 },
+  testRunsPerMinute: { env: "UNPAUSE_WORKFLOW_TEST_RUNS_PER_MINUTE", fallback: 10, min: 1, max: 1000 },
+  parallelRuns: { env: "UNPAUSE_WORKFLOW_PARALLEL_RUNS", fallback: 10, min: 1, max: 100 },
+  runsPerWorkflow: { env: "UNPAUSE_WORKFLOW_RUNS_KEPT", fallback: 10_000, min: 100, max: 1_000_000 },
 } as const;
 const SWITCHES = {
-  enabled: { env: "FLOWPLAN_WORKFLOWS", fallback: true },
-  http: { env: "FLOWPLAN_WORKFLOW_HTTP", fallback: true },
-  httpAllowPrivate: { env: "FLOWPLAN_WORKFLOW_HTTP_ALLOW_PRIVATE", fallback: false },
-  externalMail: { env: "FLOWPLAN_WORKFLOW_EXTERNAL_MAIL", fallback: true },
+  enabled: { env: "UNPAUSE_WORKFLOWS", fallback: true },
+  http: { env: "UNPAUSE_WORKFLOW_HTTP", fallback: true },
+  httpAllowPrivate: { env: "UNPAUSE_WORKFLOW_HTTP_ALLOW_PRIVATE", fallback: false },
+  externalMail: { env: "UNPAUSE_WORKFLOW_EXTERNAL_MAIL", fallback: true },
   // E-mail to outside addresses that come from a placeholder or a property
   // (a form answer, an e-mail's sender, an AI answer), not written in the
   // node: off unless allowed. Instances whose workflows used it before keep
   // it (lib/data-steps.ts, WORKFLOW_DYNAMIC_MAIL_STEP).
-  externalMailDynamic: { env: "FLOWPLAN_WORKFLOW_EXTERNAL_MAIL_DYNAMIC", fallback: false },
+  externalMailDynamic: { env: "UNPAUSE_WORKFLOW_EXTERNAL_MAIL_DYNAMIC", fallback: false },
 } as const;
 export type WorkflowLimitName = keyof typeof LIMITS;
 export type WorkflowSwitchName = keyof typeof SWITCHES;
@@ -49,7 +49,7 @@ export function envLimits(env: Record<string, string | undefined> = process.env)
     (out as Record<string, number>)[name] = env[l.env] && Number.isInteger(n) && n >= l.min && n <= l.max ? n : l.fallback;
   }
   for (const [name, s] of Object.entries(SWITCHES)) (out as Record<string, boolean>)[name] = boolEnv(env[s.env], s.fallback);
-  out.httpHosts = (env.FLOWPLAN_WORKFLOW_HTTP_HOSTS || "").split(",").map((h) => h.trim().toLowerCase()).filter(Boolean);
+  out.httpHosts = (env.UNPAUSE_WORKFLOW_HTTP_HOSTS || "").split(",").map((h) => h.trim().toLowerCase()).filter(Boolean);
   return out;
 }
 
@@ -91,16 +91,16 @@ export async function saveWorkflowLimits(actorId: string, raw: unknown) {
 // Reading the environment and the setting on every round of the queue cost
 // more than the round itself.
 const CACHE_MS = 2_000;
-const cache = globalThis as { flowplanWorkflowLimits?: { at: number; generation: number; value: WorkflowLimits } };
+const cache = globalThis as { unpauseWorkflowLimits?: { at: number; generation: number; value: WorkflowLimits } };
 export async function workflowLimits(options: { cached?: boolean } = {}): Promise<WorkflowLimits> {
-  const hit = cache.flowplanWorkflowLimits;
+  const hit = cache.unpauseWorkflowLimits;
   if (options.cached && hit && hit.generation === writeGeneration() && performance.now() - hit.at < CACHE_MS) return hit.value;
   const generation = writeGeneration();
   const base = envLimits();
   const stored = await storedWorkflowLimits();
   const out = { ...base } as Record<string, unknown>;
   for (const [k, v] of Object.entries(stored)) if (v !== null && v !== undefined) out[k] = v;
-  cache.flowplanWorkflowLimits = { at: performance.now(), generation, value: out as WorkflowLimits };
+  cache.unpauseWorkflowLimits = { at: performance.now(), generation, value: out as WorkflowLimits };
   return out as WorkflowLimits;
 }
 // A workflow's own lower value, never a higher one.

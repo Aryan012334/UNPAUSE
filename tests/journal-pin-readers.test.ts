@@ -11,11 +11,11 @@ import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { Identity } from "../lib/types";
-process.env.FLOWPLAN_DATA_DIR = mkdtempSync(join(tmpdir(), "flowplan-journal-pin-readers-"));
-process.env.APP_URL = "https://flowplan.example.test";
+process.env.UNPAUSE_DATA_DIR = mkdtempSync(join(tmpdir(), "unpause-journal-pin-readers-"));
+process.env.APP_URL = "https://unpause.example.test";
 process.env.SMTP_HOST = "smtp.example.invalid";
 // Only so a 127.0.0.1 dummy webhook target is accepted; nothing listens there.
-process.env.FLOWPLAN_WEBHOOK_ALLOW_PRIVATE = "true";
+process.env.UNPAUSE_WEBHOOK_ALLOW_PRIVATE = "true";
 const { run, id, one, all } = await import("../lib/db");
 const { createWorkspace } = await import("../lib/seed");
 const api = await import("../lib/api");

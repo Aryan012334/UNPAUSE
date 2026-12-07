@@ -14,7 +14,7 @@ export function elementLink(origin: string, pageId: string, itemId: string) {
 }
 
 // An element link: "#item=<id>", "#page=<board>&item=<id>" or a full
-// address of this Flowplan (origin) with that hash. Null otherwise.
+// address of this Unpause (origin) with that hash. Null otherwise.
 export function parseElementLink(raw: string, origin?: string): { pageId?: string; itemId: string } | null {
   const value = raw.trim();
   let hash: string;
@@ -82,7 +82,7 @@ export function mentionHref(target: Mention) {
 }
 
 // What a click on a link does on the board with this page: jump to an
-// element here, open another Flowplan page, or open the web address in a
+// element here, open another Unpause page, or open the web address in a
 // new tab.
 export type LinkTarget =
   | { kind: "item"; itemId: string }

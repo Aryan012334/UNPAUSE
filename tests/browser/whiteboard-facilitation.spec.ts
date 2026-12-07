@@ -12,7 +12,7 @@ const shots = process.env.FACILITATION_SHOTS;
 
 test("two people: private brainstorming, planning poker, gathering and timer music", async ({ page, browser }, info) => {
   test.skip(info.project.name === "mobile", "Two people with mouse gestures; the phone layout has its own test");
-  test.skip(!process.env.FLOWPLAN_DATA_DIR, "Needs the isolated test data directory");
+  test.skip(!process.env.UNPAUSE_DATA_DIR, "Needs the isolated test data directory");
   test.setTimeout(120_000);
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
@@ -40,7 +40,7 @@ test("two people: private brainstorming, planning poker, gathering and timer mus
   await command({ action: "whiteboard.sync", pageId: board.id, generation: data.whiteboard.generation, update: Buffer.from(Y.encodeStateAsUpdate(doc, before)).toString("base64") });
 
   // Mira joins as a second person.
-  const db = new DatabaseSync(join(process.env.FLOWPLAN_DATA_DIR!, "flowplan.sqlite"));
+  const db = new DatabaseSync(join(process.env.UNPAUSE_DATA_DIR!, "unpause.sqlite"));
   const uid = randomUUID(),
     token = randomBytes(32).toString("hex");
   db.prepare("INSERT INTO users(id,subject,name,email,onboarded_at) VALUES(?,?,?,?,?)").run(uid, uid, "Mira Moderation", `${uid}@test.invalid`, Date.now());
@@ -48,7 +48,7 @@ test("two people: private brainstorming, planning poker, gathering and timer mus
   db.prepare("INSERT INTO sessions(token,user_id,groups_json,expires) VALUES(?,?,?,?)").run(createHash("sha256").update(token).digest("hex"), uid, "[]", Date.now() + 3600000);
   db.close();
   const context = await browser.newContext({ viewport: page.viewportSize(), locale: "de-DE" });
-  await context.addCookies([{ name: "flowplan_session", value: token, url: origin }]);
+  await context.addCookies([{ name: "unpause_session", value: token, url: origin }]);
   const mira = await context.newPage();
   mira.on("pageerror", (e) => errors.push(e.message));
 

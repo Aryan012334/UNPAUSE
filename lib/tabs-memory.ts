@@ -10,7 +10,7 @@ import { browserStorage } from "./toggle-memory";
 type StorageLike = Pick<Storage, "getItem" | "setItem" | "removeItem">;
 type Store = Record<string, { tabs: Record<string, number>; at: number }>;
 
-export const TABS_STORAGE_KEY = "flowplan.tabs";
+export const TABS_STORAGE_KEY = "unpause.tabs";
 export const MAX_TABS_DOCUMENTS = 300;
 export const MAX_TABS_BLOCKS = 200;
 const ID = /^[A-Za-z0-9_-]{1,64}$/;

@@ -55,7 +55,7 @@ const DEFAULTS: Settings = {
   names: false,
 };
 // The last choice per database stays in this browser (a convenience only).
-const storeKey = (pageId: string) => `flowplan.qr-labels.${pageId}`;
+const storeKey = (pageId: string) => `unpause.qr-labels.${pageId}`;
 function loadSettings(pageId: string): Settings {
   try {
     const saved = JSON.parse(localStorage.getItem(storeKey(pageId)) || "null") as Partial<Settings> | null;

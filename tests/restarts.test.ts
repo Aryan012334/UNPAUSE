@@ -12,10 +12,10 @@ import { hostname, tmpdir } from "node:os";
 import { join } from "node:path";
 import type { Identity } from "../lib/types";
 
-process.env.FLOWPLAN_DATA_DIR = mkdtempSync(join(tmpdir(), "flowplan-restarts-"));
-delete process.env.FLOWPLAN_LOG_FILE;
-delete process.env.FLOWPLAN_INSTANCE_ID;
-const data = process.env.FLOWPLAN_DATA_DIR;
+process.env.UNPAUSE_DATA_DIR = mkdtempSync(join(tmpdir(), "unpause-restarts-"));
+delete process.env.UNPAUSE_LOG_FILE;
+delete process.env.UNPAUSE_INSTANCE_ID;
+const data = process.env.UNPAUSE_DATA_DIR;
 const logs = join(data, "logs");
 const { run, id, one, all } = await import("../lib/db");
 const { logSecrets, redactLogLine, maskAddresses } = await import("../lib/restarts/redact");
@@ -72,10 +72,10 @@ test("redaction: secret env values, URL credentials, bearer tokens, key=value se
   const secrets = logSecrets({
     S3_SECRET_ACCESS_KEY: "s3-secret-0123456789",
     S3_ACCESS_KEY_ID: "AKIAEXAMPLE42",
-    FLOWPLAN_ENCRYPTION_KEY_FILE: "/run/secrets/flowplan-key",
+    UNPAUSE_ENCRYPTION_KEY_FILE: "/run/secrets/unpause-key",
     SMTP_PASSWORD: "mail-pass-xyz",
     OIDC_CLIENT_SECRET: "on",
-    APP_URL: "https://flowplan.example.org",
+    APP_URL: "https://unpause.example.org",
   });
   assert.deepEqual(secrets.sort(), ["AKIAEXAMPLE42", "mail-pass-xyz", "s3-secret-0123456789"], "only secret names, no paths, no short switches");
   const line = redactLogLine(
@@ -122,9 +122,9 @@ test("the log rotates to .1 at its line limit and its size limit: at most two fi
 });
 
 test("the capture copies this process's stdout and stderr redacted, keeps the original writes, splits partial lines", () => {
-  process.env.FLOWPLAN_CAPTURE_TEST_TOKEN = "capture-secret-abc";
+  process.env.UNPAUSE_CAPTURE_TEST_TOKEN = "capture-secret-abc";
   const c = logFile.installLogCapture();
-  delete process.env.FLOWPLAN_CAPTURE_TEST_TOKEN;
+  delete process.env.UNPAUSE_CAPTURE_TEST_TOKEN;
   assert.ok(c.log, "installed");
   process.stdout.write("restart-test part one ");
   process.stdout.write("and two\n");
@@ -214,7 +214,7 @@ test("taking over runs: this key's at once, another container's only once it end
   writeFileSync(
     join(logs, `app-${own}.log`),
     [
-      `${new Date(now - 50 * MIN).toISOString()} prev01 out Flowplan 0.9.9 started`,
+      `${new Date(now - 50 * MIN).toISOString()} prev01 out Unpause 0.9.9 started`,
       `${new Date(now - 20_000).toISOString()} prev01 err something failed`,
       `${new Date(now - 1000).toISOString()} new999 out this run's line`,
     ].join("\n") + "\n",
@@ -224,7 +224,7 @@ test("taking over runs: this key's at once, another container's only once it end
     [
       `${new Date(now - 2 * HOUR).toISOString()} - litestream older run's line`,
       `${new Date(now - 30 * MIN).toISOString()} - litestream compaction failed`,
-      `${new Date(now - 5000).toISOString()} - start Flowplan container start`,
+      `${new Date(now - 5000).toISOString()} - start Unpause container start`,
       `${new Date(now - 4000).toISOString()} - litestream restoring (the new start)`,
     ].join("\n") + "\n",
   );
@@ -239,7 +239,7 @@ test("taking over runs: this key's at once, another container's only once it end
   const prev = runs.find((r) => r.key === own)!;
   assert.deepEqual(
     prev.lines.map((l) => l.replace(/^\S+ /, "")),
-    ["[out] Flowplan 0.9.9 started", "[litestream] compaction failed", "[err] something failed"],
+    ["[out] Unpause 0.9.9 started", "[litestream] compaction failed", "[err] something failed"],
     "its own lines and Litestream's while it ran – not the new start's",
   );
   assert.equal(existsSync(join(logs, `run-${own}.json`)), false);
@@ -368,7 +368,7 @@ test("the alert: one per incident – a crash at once, two unexpected restarts w
     });
   });
   await new Promise<void>((done) => hook.listen(0, "127.0.0.1", done));
-  process.env.FLOWPLAN_WEBHOOK_ALLOW_PRIVATE = "true";
+  process.env.UNPAUSE_WEBHOOK_ALLOW_PRIVATE = "true";
   const { saveAlertSettings, alertSettingsForAdmin } = await import("../lib/admin-ops");
   const admin = await account("alert-admin-restarts", true);
   const incidents = async () => (await all<{ action: string }>("SELECT action FROM audit WHERE action='instance.restart.incident'")).length;

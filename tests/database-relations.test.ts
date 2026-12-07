@@ -11,8 +11,8 @@ import {
 import { computedCells, queryRows } from "../lib/database";
 import { databaseGroups, groupCellValue } from "../lib/database-groups";
 import type { Field, Row, Identity } from "../lib/types";
-process.env.FLOWPLAN_DATA_DIR = mkdtempSync(
-  join(tmpdir(), "flowplan-rollups-"),
+process.env.UNPAUSE_DATA_DIR = mkdtempSync(
+  join(tmpdir(), "unpause-rollups-"),
 );
 const { id, run } = await import("../lib/db");
 const { command, database, rows, pageData, bootstrap } =

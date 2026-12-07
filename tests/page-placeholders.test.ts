@@ -9,7 +9,7 @@ import { join } from "node:path";
 import type { Identity } from "../lib/types";
 import { placeholderTarget, placeholderDate } from "../lib/record-placeholders";
 
-process.env.FLOWPLAN_DATA_DIR = mkdtempSync(join(tmpdir(), "flowplan-page-placeholders-"));
+process.env.UNPAUSE_DATA_DIR = mkdtempSync(join(tmpdir(), "unpause-page-placeholders-"));
 const { id, one, run } = await import("../lib/db");
 const { command, bootstrap } = await import("../lib/api");
 const { createWorkspace } = await import("../lib/seed");

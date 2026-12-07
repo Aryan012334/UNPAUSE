@@ -32,8 +32,8 @@ import { useT } from "./i18n";
 import { Select } from "./select";
 import { Modal } from "./ui";
 
-const DRAG_TYPE = "application/x-flowplan-record-property";
-const COLLAPSED_PREFIX = "flowplan.record-sections:";
+const DRAG_TYPE = "application/x-unpause-record-property";
+const COLLAPSED_PREFIX = "unpause.record-sections:";
 
 export type RecordArrangementSave = { order: string[]; sections: RecordSection[] };
 

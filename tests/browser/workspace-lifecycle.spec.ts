@@ -368,8 +368,8 @@ test("leaving a workspace transfers private areas and removes the leaving member
   const workspace = await f.command({ action: "workspace.create", name });
   const db = new DatabaseSync(
     join(
-      process.env.FLOWPLAN_DATA_DIR || join(process.cwd(), "data"),
-      "flowplan.sqlite",
+      process.env.UNPAUSE_DATA_DIR || join(process.cwd(), "data"),
+      "unpause.sqlite",
     ),
   );
   db.exec("PRAGMA foreign_keys=ON; PRAGMA busy_timeout=5000;");
@@ -401,7 +401,7 @@ test("leaving a workspace transfers private areas and removes the leaving member
   try {
     await member.addCookies([
       {
-        name: "flowplan_session",
+        name: "unpause_session",
         value: token,
         url: f.origin,
         httpOnly: true,

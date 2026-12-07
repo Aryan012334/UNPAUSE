@@ -4,9 +4,9 @@ import { DatabaseSync } from "node:sqlite";
 import { join } from "node:path";
 
 // Administration → Überwachung → Server with several processes on one host
-// (FLOWPLAN_PROCESSES, lib/server-metrics.ts): every process with its memory
+// (UNPAUSE_PROCESSES, lib/server-metrics.ts): every process with its memory
 // in a table – the one that answered live, the others from their latest
-// row – the container once, and the "Flowplan belegt …" line of the live
+// row – the container once, and the "Unpause belegt …" line of the live
 // panel saying that it is all processes together. The test server is a
 // single process (host ''); two more processes of its host are seeded as
 // rows the way they write them.
@@ -14,7 +14,7 @@ const origin = process.env.TEST_BASE_URL || "http://127.0.0.1:3000";
 const MB = 1024 * 1024;
 
 const db = () => {
-  const d = new DatabaseSync(join(process.env.FLOWPLAN_DATA_DIR!, "flowplan.sqlite"));
+  const d = new DatabaseSync(join(process.env.UNPAUSE_DATA_DIR!, "unpause.sqlite"));
   d.exec("PRAGMA busy_timeout=5000;");
   return d;
 };
@@ -23,13 +23,13 @@ async function signIn(page: Page) {
   const uid = randomUUID(),
     token = randomBytes(32).toString("hex");
   d.prepare("INSERT INTO users(id,subject,name,email,onboarded_at) VALUES(?,?,?,?,?)").run(uid, `monitoring-processes:${uid}`, "Ada Admin", `${uid}@example.test`, Date.now());
-  d.prepare("INSERT INTO sessions(token,user_id,groups_json,expires) VALUES(?,?,?,?)").run(createHash("sha256").update(token).digest("hex"), uid, JSON.stringify(["flowplan-admins"]), Date.now() + 600_000);
+  d.prepare("INSERT INTO sessions(token,user_id,groups_json,expires) VALUES(?,?,?,?)").run(createHash("sha256").update(token).digest("hex"), uid, JSON.stringify(["unpause-admins"]), Date.now() + 600_000);
   d.close();
-  await page.context().addCookies([{ name: "flowplan_session", value: token, url: origin, httpOnly: true, sameSite: "Lax" }]);
+  await page.context().addCookies([{ name: "unpause_session", value: token, url: origin, httpOnly: true, sameSite: "Lax" }]);
   await page.addInitScript(() => {
     try {
-      localStorage.setItem("flowplan-app-promo", "1");
-      localStorage.setItem("flowplan-offline-offer", "never");
+      localStorage.setItem("unpause-app-promo", "1");
+      localStorage.setItem("unpause-offline-offer", "never");
     } catch {}
   });
 }
@@ -51,7 +51,7 @@ const unseed = () => {
 };
 
 test.beforeEach(() => {
-  test.skip(!process.env.FLOWPLAN_DATA_DIR, "FLOWPLAN_DATA_DIR of the test server is required.");
+  test.skip(!process.env.UNPAUSE_DATA_DIR, "UNPAUSE_DATA_DIR of the test server is required.");
 });
 
 test("server details: a row per process with its memory, the container once, the live line says what it counts", async ({ page }, info) => {
@@ -81,7 +81,7 @@ test("server details: a row per process with its memory, the container once, the
       await expect(rows.nth(1)).toContainText("2 Std.");
     }
     // The sentence names the processes together and this one apart – not
-    // "Programmcode und Laufzeit" as if it were all of Flowplan.
+    // "Programmcode und Laufzeit" as if it were all of Unpause.
     const finding = card.locator(".mon-finding");
     await expect(finding).toContainText(/die 3 Prozesse belegen zusammen/);
     await expect(finding).toContainText(/Dieser Prozess \(/);
@@ -92,7 +92,7 @@ test("server details: a row per process with its memory, the container once, the
     await page.goto("about:blank");
     await page.goto(`${origin}/#settings/instance`);
     const people = page.getByRole("region", { name: "Instanz auf einen Blick" }).locator('[data-panel="people"]');
-    await expect(people).toContainText(/Flowplan belegt .+ Arbeitsspeicher \(.*\d Prozesse zusammen/, { timeout: 30_000 });
+    await expect(people).toContainText(/Unpause belegt .+ Arbeitsspeicher \(.*\d Prozesse zusammen/, { timeout: 30_000 });
   } finally {
     unseed();
   }

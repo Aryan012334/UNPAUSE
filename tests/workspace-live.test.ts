@@ -9,7 +9,7 @@ import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { Identity } from "../lib/types";
-process.env.FLOWPLAN_DATA_DIR = mkdtempSync(join(tmpdir(), "flowplan-workspace-live-"));
+process.env.UNPAUSE_DATA_DIR = mkdtempSync(join(tmpdir(), "unpause-workspace-live-"));
 const { id, run } = await import("../lib/db");
 const { bootstrap, command } = await import("../lib/api");
 const { createWorkspace } = await import("../lib/seed");
@@ -156,7 +156,7 @@ test("changes outside commands (documentChanged) and from other instances (bus)"
   assert.deepEqual(memberTab.take(), [{ type: "changed", parts: ["pages"], pages: [tasks] }]);
   ownerTab.take();
   // What another instance saw arrives on the bus.
-  const bus = (globalThis as unknown as { flowplanBus?: { handlers: Map<string, Set<(p: unknown, o: string) => void>> } }).flowplanBus;
+  const bus = (globalThis as unknown as { unpauseBus?: { handlers: Map<string, Set<(p: unknown, o: string) => void>> } }).unpauseBus;
   const handlers = bus?.handlers.get("workspace");
   assert.ok(handlers?.size, "listening on the bus");
   for (const handler of handlers!) handler({ trees: [], people: [member.id], pages: [tasks, secret] }, "other-instance");
@@ -189,7 +189,7 @@ test("the instance's notices: a maintenance or a move reaches every tab, also fr
   assert.deepEqual(parts(ownerTab.take()), ["maintenance"]);
   // From another instance, over the bus.
   await drain();
-  const bus = (globalThis as unknown as { flowplanBus?: { handlers: Map<string, Set<(p: unknown, o: string) => void>> } }).flowplanBus;
+  const bus = (globalThis as unknown as { unpauseBus?: { handlers: Map<string, Set<(p: unknown, o: string) => void>> } }).unpauseBus;
   for (const handler of bus!.handlers.get("workspace")!) handler({ trees: [], people: [], pages: [], notices: true }, "other-instance");
   await settle();
   for (const t of [ownerTab, memberTab, otherTab]) assert.deepEqual(parts(t.take()), ["maintenance"]);

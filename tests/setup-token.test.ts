@@ -3,32 +3,32 @@ import assert from "node:assert/strict";
 import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-process.env.FLOWPLAN_DATA_DIR = mkdtempSync(join(tmpdir(), "flowplan-setup-token-"));
-process.env.APP_URL = "https://flowplan.example.test";
-process.env.FLOWPLAN_SETUP_TOKEN = "  einrichten-2026  ";
+process.env.UNPAUSE_DATA_DIR = mkdtempSync(join(tmpdir(), "unpause-setup-token-"));
+process.env.APP_URL = "https://unpause.example.test";
+process.env.UNPAUSE_SETUP_TOKEN = "  einrichten-2026  ";
 const { run, id } = await import("../lib/db");
 const auth = await import("../lib/local-auth");
 const { adminGroup, adminUserIds } = await import("../lib/auth");
 
 const ana = { name: "Ana", email: "ana@example.test", password: "ein-langes-passwort" };
 
-test("FLOWPLAN_SETUP_TOKEN: the start log names the setup link, never the token (#194)", async () => {
+test("UNPAUSE_SETUP_TOKEN: the start log names the setup link, never the token (#194)", async () => {
   assert.equal(await auth.firstAccount(), true);
   const hint = await auth.setupHint();
-  assert.match(hint, /https:\/\/flowplan\.example\.test\/register\?setup=<your FLOWPLAN_SETUP_TOKEN>/);
+  assert.match(hint, /https:\/\/unpause\.example\.test\/register\?setup=<your UNPAUSE_SETUP_TOKEN>/);
   assert.ok(!hint.includes("einrichten-2026"), "the token stays out of the log");
   // With the token there is nothing to warn about.
   assert.equal(await auth.setupWarning(), "");
   // Without password sign-in the first administrator comes through SSO or LDAP.
-  process.env.FLOWPLAN_LOCAL_LOGIN = "false";
+  process.env.UNPAUSE_LOCAL_LOGIN = "false";
   try {
     assert.equal(await auth.setupHint(), "");
   } finally {
-    delete process.env.FLOWPLAN_LOCAL_LOGIN;
+    delete process.env.UNPAUSE_LOCAL_LOGIN;
   }
 });
 
-test("FLOWPLAN_SETUP_TOKEN: the first account needs the setup link", async () => {
+test("UNPAUSE_SETUP_TOKEN: the first account needs the setup link", async () => {
   assert.equal(await auth.firstAccount(), true);
   // Without or with a wrong token the instance offers no sign-up.
   assert.equal(await auth.signupOpen(), false);
@@ -83,14 +83,14 @@ test("the admin group is matched literally in the admin list", async () => {
 
 test("a setup token with a + also works when the link turned it into a space", async () => {
   const { setupAllowed } = await import("../lib/local-auth");
-  const before = process.env.FLOWPLAN_SETUP_TOKEN;
-  process.env.FLOWPLAN_SETUP_TOKEN = "ab+cd/ef+gh";
+  const before = process.env.UNPAUSE_SETUP_TOKEN;
+  process.env.UNPAUSE_SETUP_TOKEN = "ab+cd/ef+gh";
   try {
     assert.equal(setupAllowed("ab+cd/ef+gh"), true);
     assert.equal(setupAllowed("ab cd/ef gh"), true);
     assert.equal(setupAllowed("ab cd/ef"), false);
     assert.equal(setupAllowed("abxcd/efxgh"), false);
   } finally {
-    process.env.FLOWPLAN_SETUP_TOKEN = before;
+    process.env.UNPAUSE_SETUP_TOKEN = before;
   }
 });

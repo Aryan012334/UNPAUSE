@@ -3,7 +3,7 @@ import { test, expect, type Browser, type Page } from "@playwright/test";
 // The head and the margins of a document page on touch screens.
 // - #643: in the iPad app the title shrank to 16 px with the sidebar hidden –
 //   the app's web view adds `textarea{font-size:max(16px,1em)!important}`
-//   (flowplan-app, src/bridge-script.ts) and only some of the page's sizes
+//   (unpause-app, src/bridge-script.ts) and only some of the page's sizes
 //   for the title had !important. The title has one size whether the
 //   sidebar is shown or not, and a long title wraps instead of being cut off.
 // - #645: on a phone the text has the same margin left and right; the
@@ -15,7 +15,7 @@ const APP_STYLE = "input:not([type=checkbox]):not([type=radio]):not([type=range]
 
 async function asApp(page: Page) {
   await page.addInitScript((css) => {
-    (window as unknown as { FlowplanApp: unknown }).FlowplanApp = { platform: "ios", version: "1.1.9", refresh() {}, haptic() {} };
+    (window as unknown as { UnpauseApp: unknown }).UnpauseApp = { platform: "ios", version: "1.1.9", refresh() {}, haptic() {} };
     const style = document.createElement("style");
     style.textContent = css;
     const add = () => (document.head || document.documentElement).append(style);
@@ -74,7 +74,7 @@ async function ipad(browser: Browser, inApp: boolean) {
     isMobile: true,
     locale: "de-DE",
     extraHTTPHeaders: { "Accept-Language": "de-DE,de;q=0.9" },
-    storageState: { cookies: [], origins: [{ origin, localStorage: [{ name: "flowplan-offline-offer", value: "never" }] }] },
+    storageState: { cookies: [], origins: [{ origin, localStorage: [{ name: "unpause-offline-offer", value: "never" }] }] },
   });
   const page = await context.newPage();
   if (inApp) await asApp(page);

@@ -314,7 +314,7 @@ export async function writeImport(
       for (const record of page.kind === "database" ? page.database?.rows.slice(0, tree.maxRows ?? MAX_IMPORT_ROWS) || [] : [])
         if (record.key && !pageIds.has(record.key) && !records.has(record.key)) records.set(record.key, { pageId: pageIds.get(page.key)!, rowId: id() });
   };
-  // Block ids (#88): every document's blocks get Flowplan ids; a link to
+  // Block ids (#88): every document's blocks get Unpause ids; a link to
   // a block or heading of a page of the import (pageRef with an anchor)
   // becomes a block link, or the page link when nothing matches.
   const sources = new Map(tree.pages.map((page) => [page.key, page]));
@@ -421,7 +421,7 @@ export async function writeImport(
   await progress("create", 0, ordered.length);
   const batches = importRun(user, workspaceId);
   const result = await (async (): Promise<ImportResult> => {
-    const dir = resolve(process.env.FLOWPLAN_DATA_DIR || "./data", "uploads");
+    const dir = resolve(process.env.UNPAUSE_DATA_DIR || "./data", "uploads");
     const existingDays = new Set<string>();
     // The space of each page made here (for its tags and properties).
     const spaces = new Map<string, string>();

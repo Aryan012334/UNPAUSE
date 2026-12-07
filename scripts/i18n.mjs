@@ -118,7 +118,7 @@ if (added && !/^[a-z]{2}(-[A-Z]{2})?$/.test(added)) {
 const write = (path, data) => writeFileSync(path, `${JSON.stringify(data, null, 2)}\n`);
 // "Open||status": the English text is the part before "||" (lib/i18n.ts).
 if (!check) write(join(localesDir, "en.json"), Object.fromEntries(sorted.map((k) => [k, k.split("||")[0]])));
-// The German text next to each key, for translators (translate.flowplan.org
+// The German text next to each key, for translators (translate.github.com/Aryan012334/UNPAUSE
 // shows it beside the English source); "" where the code has none, e.g.
 // English-only tables. Not a catalogue: generated, never edited by hand.
 if (!check) {

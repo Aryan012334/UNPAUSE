@@ -1,7 +1,7 @@
 // "Draw your own cover" (design review): a drawing on the cover's
 // proportions becomes a PNG that is uploaded like any cover image
 // (POST /api/upload, purpose "cover" – same limits and rights). The ink
-// travels inside the PNG as an iTXt chunk (keyword "flowplan-ink"), so the
+// travels inside the PNG as an iTXt chunk (keyword "unpause-ink"), so the
 // drawing can be opened and changed again later; the upload keeps such
 // chunks (lib/upload-safety.ts drops only eXIf). Pure functions: no DOM.
 import type { InkDoc, InkItem } from "./ink/model";
@@ -16,7 +16,7 @@ export const COVER_DRAWING = { width: 1200, height: 400, scale: 2 } as const;
 export const COVER_DRAWING_PAGE = "cover";
 export const COVER_DRAWING_NAME = "cover-drawing.png";
 export const COVER_DRAWING_BACKGROUND = "#ffffff";
-const KEYWORD = "flowplan-ink";
+const KEYWORD = "unpause-ink";
 
 /** Whether an image of the page is a drawn cover (by its file name). */
 export const isCoverDrawing = (name: string | undefined) => !!name && /^cover-drawing.*\.png$/i.test(name);

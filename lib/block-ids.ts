@@ -143,7 +143,7 @@ export function blockLinkHref(target: BlockTarget) {
   return `/#${params}`;
 }
 // A block link as stored ("/#page=…&block=…", "#page=…") or as copied (a
-// full address of this Flowplan, `origin`). Null for anything else.
+// full address of this Unpause, `origin`). Null for anything else.
 export function parseBlockLink(raw: string, origin?: string): BlockTarget | null {
   const value = raw.trim();
   if (!value || value.length > 1000) return null;

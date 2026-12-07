@@ -1,9 +1,9 @@
-# Flowplan highly available at Hetzner Cloud
+# UNPAUSE highly available at Hetzner Cloud
 
 Files for the example on the documentation page **High availability**
-([English](https://docs.flowplan.org/en/high-availability),
-[Deutsch](https://docs.flowplan.org/de/high-availability)): two (or more)
-Flowplan servers in cluster mode behind the Hetzner Load Balancer, Redis and
+([English](https://github.com/Aryan012334/UNPAUSE),
+[Deutsch](https://github.com/Aryan012334/UNPAUSE)): two (or more)
+UNPAUSE servers in cluster mode behind the Hetzner Load Balancer, Redis and
 PostgreSQL in a private network, files in Hetzner Object Storage. The page
 explains every step and the options; this file is the short version.
 
@@ -19,7 +19,7 @@ Internet ── HTTPS ──▶ Hetzner Load Balancer
 
 | File | Server | What |
 | --- | --- | --- |
-| `compose.yaml` | every app server | one Flowplan instance, listening on the private address only, health check on `/api/health/ready` |
+| `compose.yaml` | every app server | one UNPAUSE instance, listening on the private address only, health check on `/api/health/ready` |
 | `redis.yaml` | the Redis server | Redis 7 with a password and no persistence |
 | `postgres.yaml` | the PostgreSQL server | PostgreSQL 16 for the "one database server with backups" option; needs [`../cluster/postgres-init.sh`](../cluster/postgres-init.sh) next to it |
 | `.env.example` | every server | the settings; secrets are empty – generate your own |
@@ -34,14 +34,14 @@ try it out.
    Firewall that lets in only SSH from your address, a private Object
    Storage bucket with S3 credentials, and a load balancer attached to the
    network.
-2. On every server: install Docker, copy this folder to `/opt/flowplan`
+2. On every server: install Docker, copy this folder to `/opt/unpause`
    and `cp .env.example .env`. Each server needs the first section of
    `.env` (`PRIVATE_IP`) and its own section.
 3. Generate the shared keys **once** and put the same values into the
    `.env` of every app server: `openssl rand -base64 32` for
-   `FLOWPLAN_ENCRYPTION_KEY`, `npx web-push generate-vapid-keys` for
+   `UNPAUSE_ENCRYPTION_KEY`, `npx web-push generate-vapid-keys` for
    `WEB_PUSH_PUBLIC_KEY`/`WEB_PUSH_PRIVATE_KEY`, `openssl rand -hex 24`
-   for the passwords and `FLOWPLAN_SETUP_TOKEN`. Keep a copy of the
+   for the passwords and `UNPAUSE_SETUP_TOKEN`. Keep a copy of the
    encryption key apart from the backups.
 4. PostgreSQL server (or use Patroni or a managed service and skip this):
    put `deploy/compose/cluster/postgres-init.sh` from the repository next
@@ -59,7 +59,7 @@ try it out.
 
 ## Updates
 
-Set `FLOWPLAN_VERSION` in `.env` on every app server, then one server
+Set `UNPAUSE_VERSION` in `.env` on every app server, then one server
 after the other:
 
 ```bash
@@ -75,7 +75,7 @@ two versions meanwhile.
 
 ## Active/passive instead
 
-Set `FLOWPLAN_CLUSTER=off` and leave `REDIS_URL` empty: then Flowplan may
+Set `UNPAUSE_CLUSTER=off` and leave `REDIS_URL` empty: then Unpause may
 run on **one** app server at a time – keep the container stopped on the
 other one and start it there only after the first one is stopped (the
 load balancer follows the health check). A second instance against the

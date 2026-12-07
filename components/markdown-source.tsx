@@ -5,7 +5,7 @@
 // state as a version. Replacing the whole document re-anchors text comments
 // and resets the authorship to the applying person; the note says so.
 // Blocks without a Markdown form stand in the text as
-// <!-- flowplan:block N … --> and come back unchanged; a marker removed from
+// <!-- unpause:block N … --> and come back unchanged; a marker removed from
 // the text removes its block, after asking.
 import { useKeyboardHints } from "@/lib/keyboard-hints";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -153,8 +153,8 @@ export function MarkdownSourceView({
         <p className="markdown-source-note muted">
           {source.blocks.length > 0
             ? t(
-                "Blöcke ohne Markdown-Form (z. B. Einbettungen, Whiteboards, verknüpfte Datenbanken, synchronisierte Blöcke, Spalten) stehen als <!-- flowplan:block … --> im Text: verschieben oder löschen geht, ändern nicht. ",
-                "Blocks without a Markdown form (e.g. embeds, whiteboards, linked databases, synced blocks, columns) are in the text as <!-- flowplan:block … -->: you can move or delete them, not change them. ",
+                "Blöcke ohne Markdown-Form (z. B. Einbettungen, Whiteboards, verknüpfte Datenbanken, synchronisierte Blöcke, Spalten) stehen als <!-- unpause:block … --> im Text: verschieben oder löschen geht, ändern nicht. ",
+                "Blocks without a Markdown form (e.g. embeds, whiteboards, linked databases, synced blocks, columns) are in the text as <!-- unpause:block … -->: you can move or delete them, not change them. ",
               )
             : ""}
           {source.lossy.length > 0

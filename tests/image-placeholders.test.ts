@@ -10,8 +10,8 @@ import { join } from "node:path";
 import { crc32, createDeflate } from "node:zlib";
 import type { Identity } from "../lib/types";
 
-const dir = mkdtempSync(join(tmpdir(), "flowplan-placeholders-"));
-process.env.FLOWPLAN_DATA_DIR = dir;
+const dir = mkdtempSync(join(tmpdir(), "unpause-placeholders-"));
+process.env.UNPAUSE_DATA_DIR = dir;
 const { id, one, run } = await import("../lib/db");
 const { command, bootstrap, database } = await import("../lib/api");
 const { createWorkspace } = await import("../lib/seed");

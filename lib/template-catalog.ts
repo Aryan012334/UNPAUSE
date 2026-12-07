@@ -1,4 +1,4 @@
-// Templates that come with Flowplan: shown in the "Vorlagen" dialog and in
+// Templates that come with Unpause: shown in the "Vorlagen" dialog and in
 // the public gallery (/templates), grouped by category. Documents are HTML
 // in the editor's schema; databases bring fields, views and example
 // entries. Dates in examples are relative ("@+3" = in three days) so they
@@ -250,7 +250,7 @@ export const templateCatalog: Record<string, CatalogTemplate> = {
     category: "knowledge",
     icon: "🗂️",
     kind: "database",
-    description: "Karteikarten mit Vorder- und Rückseite, die Flowplan mit Wiederholung in Abständen abfragt – jede Person mit ihrem eigenen Lernstand.",
+    description: "Karteikarten mit Vorder- und Rückseite, die Unpause mit Wiederholung in Abständen abfragt – jede Person mit ihrem eigenen Lernstand.",
     fields: [
       { id: "title", name: "Vorderseite", type: "text" },
       { id: "back", name: "Rückseite", type: "text" },
@@ -280,7 +280,7 @@ export const templateCatalog: Record<string, CatalogTemplate> = {
     category: "personal",
     icon: "🔤",
     kind: "database",
-    description: "Wörter mit Übersetzung, Beispielsatz und Lektion – Flowplan fragt sie in beide Richtungen ab, du tippst die Antwort ein.",
+    description: "Wörter mit Übersetzung, Beispielsatz und Lektion – Unpause fragt sie in beide Richtungen ab, du tippst die Antwort ein.",
     fields: [
       { id: "title", name: "Wort", type: "text" },
       { id: "translation", name: "Übersetzung", type: "text" },
@@ -305,11 +305,11 @@ export const templateCatalog: Record<string, CatalogTemplate> = {
     ],
   },
   shortcuts: {
-    name: "Flowplan-Tastenkürzel",
+    name: "Unpause-Tastenkürzel",
     category: "knowledge",
     icon: "⌨️",
     kind: "database",
-    description: "Lernkarten zu Flowplans Tastenkürzeln: „Was macht ⌘ K?“ und umgekehrt, mit den Tasten für Mac und für Windows und Linux.",
+    description: "Lernkarten zu Unpauses Tastenkürzeln: „Was macht ⌘ K?“ und umgekehrt, mit den Tasten für Mac und für Windows und Linux.",
     fields: [
       { id: "title", name: "Aktion", type: "text" },
       { id: "mac", name: "macOS", type: "text" },
@@ -640,6 +640,23 @@ export const templateCatalog: Record<string, CatalogTemplate> = {
       { cells: { title: "Monitor 27 Zoll", location: "Büro", condition: "Neu", count: 8, price: 320 } },
       { cells: { title: "Beamer", location: "Lager", condition: "Reparatur", count: 1, price: 650 } },
     ],
+  },
+  lecture: {
+    name: "Vorlesungsnotizen",
+    category: "knowledge",
+    icon: "🎓",
+    kind: "document",
+    description: "Strukturierte Notizen für eine Vorlesung oder ein Seminar: Thema, Kernpunkte, Fragen und Nachbereitung.",
+    html:
+      "<h2>Thema</h2><p></p>" +
+      "<h2>Kernpunkte</h2>" +
+      tasks(task(""), task(""), task("")) +
+      "<h2>Definitionen &amp; Begriffe</h2>" +
+      table([["Begriff", "Definition"], ["", ""], ["", ""]]) +
+      "<h2>Fragen &amp; Unklarheiten</h2>" +
+      tasks(task(""), task("")) +
+      "<h2>Nachbereitung</h2>" +
+      callout("<p>Hier festhalten, was zu vertiefen ist – Literatur, Übungsaufgaben, Querverweise.</p>"),
   },
   event: {
     name: "Eventplanung",

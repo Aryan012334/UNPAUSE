@@ -7,10 +7,10 @@ import { join } from "node:path";
 import type { Identity } from "../lib/types";
 
 // "My activity" on the start page (#114, lib/my-activity.ts): pages the
-// person created and edited per week, month or year, from what Flowplan
+// person created and edited per week, month or year, from what Unpause
 // stores anyway – once per page and day, the person's own days, only pages
 // they can still open, never anyone else's numbers.
-process.env.FLOWPLAN_DATA_DIR = mkdtempSync(join(tmpdir(), "flowplan-mine-"));
+process.env.UNPAUSE_DATA_DIR = mkdtempSync(join(tmpdir(), "unpause-mine-"));
 const { all, id, run } = await import("../lib/db");
 const { command, bootstrap } = await import("../lib/api");
 const { createWorkspace } = await import("../lib/seed");

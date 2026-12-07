@@ -9,11 +9,11 @@ import { join } from "node:path";
 // Gruppe, the "Mitglieder" dialog of a directory group lists, adds and
 // removes members; the person's limits follow at once.
 test("directory groups: add and remove in a person's details, and the members dialog", async ({ browser }, info) => {
-  test.skip(!process.env.FLOWPLAN_DATA_DIR, "FLOWPLAN_DATA_DIR of the test server is required.");
+  test.skip(!process.env.UNPAUSE_DATA_DIR, "UNPAUSE_DATA_DIR of the test server is required.");
   test.setTimeout(150_000);
   const errors: string[] = [];
   const origin = process.env.TEST_BASE_URL || "http://127.0.0.1:3000";
-  const db = new DatabaseSync(join(process.env.FLOWPLAN_DATA_DIR!, "flowplan.sqlite"));
+  const db = new DatabaseSync(join(process.env.UNPAUSE_DATA_DIR!, "unpause.sqlite"));
   db.exec("PRAGMA busy_timeout=5000;");
   const session = (groups: string[], name: string, sso = 0) => {
     const uid = randomUUID(),
@@ -31,10 +31,10 @@ test("directory groups: add and remove in a person's details, and the members di
   // Nora signed in through SSO with the group "Staff …".
   const nora = session([ssoGroup], name, 1);
   const olaf = session([], other);
-  const adminSession = session(["flowplan-admins"], `Admin ${stamp}`);
+  const adminSession = session(["unpause-admins"], `Admin ${stamp}`);
   db.prepare("INSERT INTO group_limits(target,limits,updated_at) VALUES(?,?,?)").run(`dir:${group}`, JSON.stringify({ storageMb: 4321 }), Date.now());
   const context = await browser.newContext({ ...mobile, locale: "de-DE" });
-  await context.addCookies([{ name: "flowplan_session", value: adminSession.token, url: origin, httpOnly: true, sameSite: "Lax" }]);
+  await context.addCookies([{ name: "unpause_session", value: adminSession.token, url: origin, httpOnly: true, sameSite: "Lax" }]);
   const page = await context.newPage();
   page.on("pageerror", (e) => errors.push(e.message));
   const scimId = () => (db.prepare("SELECT id FROM scim_groups WHERE display_name=?").get(group) as { id: string } | undefined)?.id;

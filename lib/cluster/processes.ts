@@ -1,41 +1,41 @@
-// Several Flowplan processes behind one port on one host (#383 wave 5,
+﻿// Several UNPAUSE processes behind one port on one host (#383 wave 5,
 // docs/architecture/multi-process.md): the side of each app process.
 //
 // scripts/processes.mjs (the supervisor, `node processes.mjs` next to
-// server.js) starts FLOWPLAN_PROCESSES copies of server.js with node:cluster
+// server.js) starts UNPAUSE_PROCESSES copies of server.js with node:cluster
 // and tells each one who it is in its environment:
-//   FLOWPLAN_PROCESS_INDEX   1 … n
-//   FLOWPLAN_PROCESS_ROLE    "primary" for process 1, "worker" for the rest
-//   FLOWPLAN_PROCESSES_TOTAL n
-//   FLOWPLAN_PROCESS_RESPAWN "1" when it was started again after an exit
+//   UNPAUSE_PROCESS_INDEX   1 â€¦ n
+//   UNPAUSE_PROCESS_ROLE    "primary" for process 1, "worker" for the rest
+//   UNPAUSE_PROCESSES_TOTAL n
+//   UNPAUSE_PROCESS_RESPAWN "1" when it was started again after an exit
 // Process 1 is started alone first, opens (and migrates) the database and
 // says "ready"; only then the others start. It runs everything that must run
-// once per host – the timed jobs, Litestream's checks, the restart history,
+// once per host â€“ the timed jobs, Litestream's checks, the restart history,
 // a staged restore at the start. The others only answer requests.
 //
 // The processes talk through the supervisor over node's IPC channel:
 //   - the bus (lib/cluster/bus.ts): what one process publishes, the others
-//     receive – the same messages and semantics as Redis in cluster mode;
+//     receive â€“ the same messages and semantics as Redis in cluster mode;
 //   - calls answered by the supervisor (shared rate-limit windows, AI slots,
-//     the process table) – callIpc();
+//     the process table) â€“ callIpc();
 //   - questions to the other processes (askPeers/answerPeers).
 // All of it is best effort: no answer in time is an error the caller
 // handles by counting on its own, as a single process does.
 //
-// Without the supervisor (FLOWPLAN_PROCESSES unset or 1, `node server.js`)
+// Without the supervisor (UNPAUSE_PROCESSES unset or 1, `node server.js`)
 // nothing here is active: multiProcess() is false, primaryProcess() true.
 import { clusterMode } from "./config";
 
 type Env = Record<string, string | undefined>;
 
-// This process's number (1 … n), 0 outside a group of processes.
+// This process's number (1 â€¦ n), 0 outside a group of processes.
 export function processIndex(env: Env = process.env): number {
-  const n = Number(env.FLOWPLAN_PROCESS_INDEX);
+  const n = Number(env.UNPAUSE_PROCESS_INDEX);
   return Number.isInteger(n) && n > 0 ? n : 0;
 }
 // How many processes the supervisor runs (1 outside a group).
 export function processTotal(env: Env = process.env): number {
-  const n = Number(env.FLOWPLAN_PROCESSES_TOTAL);
+  const n = Number(env.UNPAUSE_PROCESSES_TOTAL);
   return Number.isInteger(n) && n > 1 ? n : 1;
 }
 // Whether this process is one of several, with the supervisor's channel.
@@ -44,13 +44,13 @@ export function multiProcess(env: Env = process.env): boolean {
 }
 // Whether this process runs the duties of the host (always outside a group).
 export function primaryProcess(env: Env = process.env): boolean {
-  return !multiProcess(env) || env.FLOWPLAN_PROCESS_ROLE === "primary";
+  return !multiProcess(env) || env.UNPAUSE_PROCESS_ROLE === "primary";
 }
 // Started again by the supervisor after it ended (not at the host's start):
-// a staged restore is not applied then – the other processes have the
+// a staged restore is not applied then â€“ the other processes have the
 // database open.
 export function respawnedProcess(env: Env = process.env): boolean {
-  return multiProcess(env) && env.FLOWPLAN_PROCESS_RESPAWN === "1";
+  return multiProcess(env) && env.UNPAUSE_PROCESS_RESPAWN === "1";
 }
 // Whether a staged restore (<data>/restore-pending) may be applied when this
 // process opens the database: always for a single process; with several,
@@ -78,9 +78,9 @@ type State = {
   received: number;
   failed: number;
 };
-const holder = globalThis as unknown as { flowplanProcesses?: State };
+const holder = globalThis as unknown as { unpauseProcesses?: State };
 const state = (): State =>
-  (holder.flowplanProcesses ??= { listening: false, handlers: new Map(), calls: new Map(), answers: new Map(), sequence: 0, sent: 0, received: 0, failed: 0 });
+  (holder.unpauseProcesses ??= { listening: false, handlers: new Map(), calls: new Map(), answers: new Map(), sequence: 0, sent: 0, received: 0, failed: 0 });
 
 function listen() {
   const s = state();
@@ -202,7 +202,7 @@ export type ProcessRow = {
   rss: number | null;
   cpuSeconds: number | null;
 };
-// The supervisor's table of the processes (Administration → Überwachung,
+// The supervisor's table of the processes (Administration â†’ Ãœberwachung,
 // the metrics endpoint); null outside a group or without an answer.
 export async function processTable(): Promise<ProcessRow[] | null> {
   if (!multiProcess()) return null;

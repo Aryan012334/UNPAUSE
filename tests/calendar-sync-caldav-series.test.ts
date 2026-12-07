@@ -1,8 +1,8 @@
 // Repeating CalDAV events in the calendar sync (#460): the RRULE expander
 // (lib/ical-recurrence.ts), occurrences with RDATE, EXDATE and RECURRENCE-ID
 // overrides (lib/caldav-client.ts), and against the local mock: series as
-// single records, an occurrence changed or deleted from Flowplan (override,
-// EXDATE), and FLOWPLAN_CALDAV_ALLOWED_HOSTS.
+// single records, an occurrence changed or deleted from Unpause (override,
+// EXDATE), and UNPAUSE_CALDAV_ALLOWED_HOSTS.
 import { test, after } from "node:test";
 import assert from "node:assert/strict";
 import { mkdtempSync } from "node:fs";
@@ -13,10 +13,10 @@ import { Temporal } from "@js-temporal/polyfill";
 import type { Identity } from "../lib/types";
 import { CalDavMock } from "./caldav-server-mock";
 
-process.env.FLOWPLAN_DATA_DIR = mkdtempSync(join(tmpdir(), "flowplan-caldav-series-"));
-process.env.APP_URL = "https://flowplan.test";
-process.env.FLOWPLAN_CALDAV_ALLOW_PRIVATE = "true";
-delete process.env.FLOWPLAN_CALDAV_ALLOWED_HOSTS;
+process.env.UNPAUSE_DATA_DIR = mkdtempSync(join(tmpdir(), "unpause-caldav-series-"));
+process.env.APP_URL = "https://unpause.test";
+process.env.UNPAUSE_CALDAV_ALLOW_PRIVATE = "true";
+delete process.env.UNPAUSE_CALDAV_ALLOWED_HOSTS;
 const { id, run, one, all } = await import("../lib/db");
 const { command, database, bootstrap } = await import("../lib/api");
 const { createWorkspace } = await import("../lib/seed");
@@ -278,9 +278,9 @@ test("a series in the calendar: occurrences as records, changed or deleted one b
   await act({ action: "calendarSync.unmap", id: mapping });
 });
 
-test("FLOWPLAN_CALDAV_ALLOWED_HOSTS limits connecting and every request", async () => {
+test("UNPAUSE_CALDAV_ALLOWED_HOSTS limits connecting and every request", async () => {
   const host = new URL(mock.origin).hostname;
-  process.env.FLOWPLAN_CALDAV_ALLOWED_HOSTS = "cloud.example.org, *.icloud.com";
+  process.env.UNPAUSE_CALDAV_ALLOWED_HOSTS = "cloud.example.org, *.icloud.com";
   try {
     const before = mock.requests.length;
     await assert.rejects(sync.connectCalDav(owner, { url: mock.origin, username, password }), /nicht freigegeben/);
@@ -289,9 +289,9 @@ test("FLOWPLAN_CALDAV_ALLOWED_HOSTS limits connecting and every request", async 
     const cid = (await one<{ id: string }>("SELECT id FROM calendar_connections WHERE provider='caldav'"))!.id;
     await assert.rejects(sync.listExternalCalendars(owner, cid), /nicht freigegeben/);
     assert.equal(mock.requests.length, before);
-    process.env.FLOWPLAN_CALDAV_ALLOWED_HOSTS = `cloud.example.org, ${host}`;
+    process.env.UNPAUSE_CALDAV_ALLOWED_HOSTS = `cloud.example.org, ${host}`;
     assert.equal((await sync.connectCalDav(owner, { url: mock.origin, username, password })).calendars.length, 1);
   } finally {
-    delete process.env.FLOWPLAN_CALDAV_ALLOWED_HOSTS;
+    delete process.env.UNPAUSE_CALDAV_ALLOWED_HOSTS;
   }
 });

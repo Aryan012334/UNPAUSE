@@ -26,7 +26,7 @@ import {
 import { deriveCards, needsDocument } from "../lib/study-content";
 import { studySettingsSchema } from "../lib/study-schema";
 
-process.env.FLOWPLAN_DATA_DIR = mkdtempSync(join(tmpdir(), "flowplan-study6-"));
+process.env.UNPAUSE_DATA_DIR = mkdtempSync(join(tmpdir(), "unpause-study6-"));
 const { id, run, one } = await import("../lib/db");
 const { command, database, bootstrap } = await import("../lib/api");
 const { createWorkspace } = await import("../lib/seed");

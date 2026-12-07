@@ -24,7 +24,7 @@ export class ModelLoadError extends Error {
 }
 const fail = (problem: LoadProblem) => new ModelLoadError(problem);
 
-// The CAD reader's WebAssembly, served by Flowplan itself (app/occt).
+// The CAD reader's WebAssembly, served by Unpause itself (app/occt).
 export const OCCT_WASM = "/occt/occt-import-js.wasm";
 export const DEFAULT_COLOR = 0x9aa4b8;
 
@@ -126,7 +126,7 @@ async function readGltf(buffer: ArrayBuffer, format: ModelFormat): Promise<Loade
   ]);
   if (format === "gltf") {
     // Only self-contained glTF files (data: URIs): the other files of one
-    // that refers to them (scene.bin, textures) are not in Flowplan with it.
+    // that refers to them (scene.bin, textures) are not in Unpause with it.
     const text = new TextDecoder().decode(buffer);
     try {
       const json = JSON.parse(text) as { buffers?: { uri?: string }[]; images?: { uri?: string }[] };

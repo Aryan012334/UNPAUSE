@@ -4,7 +4,7 @@ import { mkdtempSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { createHash, randomBytes } from "node:crypto";
-process.env.FLOWPLAN_DATA_DIR = mkdtempSync(join(tmpdir(), "flowplan-app-devices-"));
+process.env.UNPAUSE_DATA_DIR = mkdtempSync(join(tmpdir(), "unpause-app-devices-"));
 const { run, all, id } = await import("../lib/db");
 const { provesApp, checkAppDevice, appDeviceKey, MAX_APP_DEVICES } = await import("../lib/app-devices");
 const { sessionTerms } = await import("../lib/session-policy");
@@ -13,8 +13,8 @@ const native = await import("../lib/native-app");
 
 // The app lifetime is bound to a sign-in the app proves (lib/app-devices.ts),
 // not to the user agent, which any browser can send.
-const ANDROID = "Mozilla/5.0 (Linux; Android 15; Pixel 9) AppleWebKit/537.36 Chrome/131.0 Mobile Safari/537.36 FlowplanMobile/1.1.0";
-const DESKTOP = "Mozilla/5.0 (Macintosh) AppleWebKit/537.36 Chrome/130.0 Electron/33.0 Safari/537.36 FlowplanDesktop/1.4.0";
+const ANDROID = "Mozilla/5.0 (Linux; Android 15; Pixel 9) AppleWebKit/537.36 Chrome/131.0 Mobile Safari/537.36 UnpauseMobile/1.1.0";
+const DESKTOP = "Mozilla/5.0 (Macintosh) AppleWebKit/537.36 Chrome/130.0 Electron/33.0 Safari/537.36 UnpauseDesktop/1.4.0";
 const BROWSER = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/131.0 Safari/537.36";
 const DAY = 86_400_000;
 const HOUR = 3_600_000;

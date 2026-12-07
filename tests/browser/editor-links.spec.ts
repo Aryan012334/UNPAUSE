@@ -8,7 +8,7 @@ test("links and mentions in the editor can be clicked", async ({
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
   const origin = process.env.TEST_BASE_URL || "http://127.0.0.1:3000";
-  const dir = process.env.FLOWPLAN_DATA_DIR;
+  const dir = process.env.UNPAUSE_DATA_DIR;
   test.skip(!dir || dir === "./data", "Braucht einen eigenen Datenordner.");
   await page.request.post("/api/auth/demo", { headers: { origin } });
   // A new account would see the introduction first.
@@ -38,7 +38,7 @@ test("links and mentions in the editor can be clicked", async ({
   const html = `<p><a href="#page=${target.id}">Zur Zielseite</a> und <a href="https://example.com/">Extern</a> und <span data-type="mention" data-mention="${boot.user.id}" data-label="${boot.user.name}" class="mention">@${boot.user.name}</span></p>`;
   // Imported here, not at the top: see playwright.config.ts.
   const { htmlState } = await import("../../lib/document-server");
-  const db = new DatabaseSync(join(dir!, "flowplan.sqlite"));
+  const db = new DatabaseSync(join(dir!, "unpause.sqlite"));
   db.prepare(
     "UPDATE documents SET state=?,html=?,generation=? WHERE page_id=?",
   ).run(htmlState(html), html, crypto.randomUUID(), doc.id);
@@ -46,7 +46,7 @@ test("links and mentions in the editor can be clicked", async ({
   await page.goto(`/#page=${doc.id}`);
   const content = page.getByLabel("Dokumentinhalt", { exact: true });
   await expect(content).toContainText("Zur Zielseite");
-  // Web links and Flowplan references look different.
+  // Web links and Unpause references look different.
   const external = await content.getByText("Extern").evaluate((el) => {
     const s = getComputedStyle(el);
     return { line: s.textDecorationLine, border: s.borderTopWidth };

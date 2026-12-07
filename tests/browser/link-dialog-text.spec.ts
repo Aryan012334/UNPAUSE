@@ -24,7 +24,7 @@ async function selectWord(page: Page, paragraph: Locator, word: string) {
 
 test("the link dialog sets and changes the text with the address, in one undo step", async ({ page }, info) => {
   test.skip(info.project.name === "mobile", "selecting with a mouse");
-  const dir = process.env.FLOWPLAN_DATA_DIR;
+  const dir = process.env.UNPAUSE_DATA_DIR;
   test.skip(!dir || dir === "./data", "Braucht einen eigenen Datenordner.");
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
@@ -39,7 +39,7 @@ test("the link dialog sets and changes the text with the address, in one undo st
   const doc = await command({ action: "page.create", workspaceId: boot.workspace.id, spaceId: boot.spaces[0].id, title: `Linktext ${Date.now()}` });
   const html = `<p>Hallo Welt und <a href="https://example.com/">Altlink</a> Ende</p>`;
   const { htmlState } = await import("../../lib/document-server");
-  const db = new DatabaseSync(join(dir!, "flowplan.sqlite"));
+  const db = new DatabaseSync(join(dir!, "unpause.sqlite"));
   db.prepare("UPDATE documents SET state=?,html=?,generation=? WHERE page_id=?").run(htmlState(html), html, crypto.randomUUID(), doc.id);
   db.close();
   await page.goto(`/#page=${doc.id}`);

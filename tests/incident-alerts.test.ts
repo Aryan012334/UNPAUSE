@@ -10,11 +10,11 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { Identity } from "../lib/types";
 
-process.env.FLOWPLAN_DATA_DIR = mkdtempSync(join(tmpdir(), "flowplan-incident-alerts-"));
+process.env.UNPAUSE_DATA_DIR = mkdtempSync(join(tmpdir(), "unpause-incident-alerts-"));
 process.env.APP_URL = "https://flow.example.test";
 process.env.SMTP_HOST = "smtp.example.test";
-process.env.SMTP_FROM = "flowplan@example.test";
-delete process.env.FLOWPLAN_MESSENGER_ALLOW_PRIVATE;
+process.env.SMTP_FROM = "unpause@example.test";
+delete process.env.UNPAUSE_MESSENGER_ALLOW_PRIVATE;
 const { run, one, all, id } = await import("../lib/db");
 const { createWorkspace } = await import("../lib/seed");
 const { command, bootstrap } = await import("../lib/api");
@@ -95,7 +95,7 @@ beforeEach(async () => {
   await run("DELETE FROM notifications");
   await run("DELETE FROM mail_queue");
   await run("DELETE FROM notification_prefs");
-  (globalThis as { flowplanSecurityReports?: number[] }).flowplanSecurityReports = [];
+  (globalThis as { unpauseSecurityReports?: number[] }).unpauseSecurityReports = [];
 });
 
 test("administrators get incidents as their own kind, leading to the incident; others do not", async () => {
@@ -202,13 +202,13 @@ test("upgrading: a channel switched off for security notices stays off for incid
   await run("INSERT INTO notification_prefs(user_id,kind,inbox,push,email,messenger) VALUES(?,?,?,?,?,?)", root.id, "security", 1, 0, 1, 1);
   await run("INSERT INTO notification_prefs(user_id,kind,inbox,push,email,messenger) VALUES(?,?,?,?,?,?)", vera.id, "security", 1, 1, 0, null);
   await run("ALTER TABLE notification_prefs DROP COLUMN min_severity");
-  (globalThis as { flowplanSchema?: number }).flowplanSchema = undefined;
+  (globalThis as { unpauseSchema?: number }).unpauseSchema = undefined;
   assert.deepEqual((await bootstrap(root, wid)).notificationPrefs!.incident, { inbox: true, push: false, email: true, messenger: true });
   assert.deepEqual((await bootstrap(vera, wid)).notificationPrefs!.incident, { inbox: true, push: true, email: false, messenger: true });
   assert.ok(await one("SELECT 1 FROM pragma_table_info('notification_prefs') WHERE name='min_severity'")); // sqlite-only
   // Only once: a later change of "security" does not touch incidents.
   await as(root)({ action: "notification.prefs", kind: "security", inbox: true, push: true, email: true, messenger: true });
-  (globalThis as { flowplanSchema?: number }).flowplanSchema = undefined;
+  (globalThis as { unpauseSchema?: number }).unpauseSchema = undefined;
   assert.equal((await bootstrap(root, wid)).notificationPrefs!.incident.push, false);
   await incident("brute_force_account");
   const [r] = await incidentsOf(root);

@@ -31,7 +31,7 @@ const EXTENSIONS: Record<string, ModelFormat> = {
 export const MODEL_EXTENSIONS = Object.keys(EXTENSIONS).map((ext) => `.${ext}`);
 
 // The type an upload is stored with (registered with IANA, model/*). DXF
-// and DWG are registered as image/vnd.dxf and image/vnd.dwg; Flowplan
+// and DWG are registered as image/vnd.dxf and image/vnd.dwg; Unpause
 // stores them under model/ like the other CAD files, so they are never
 // taken for pictures and are listed with them in the media library.
 export const MODEL_MIMES: Record<ModelFormat, string> = {

@@ -59,7 +59,7 @@ const MAX_ACCOUNTS = 5000;
 
 // Password sign-in (lib/local-auth.ts localLoginEnabled, not imported: that
 // module imports this one).
-const localLogin = () => process.env.FLOWPLAN_LOCAL_LOGIN !== "false";
+const localLogin = () => process.env.UNPAUSE_LOCAL_LOGIN !== "false";
 export const unconfirmedDeletionAvailable = () => !!mailConfig() && localLogin();
 
 type Candidate = {
@@ -183,7 +183,7 @@ const dateText = (due: number, locale: Locale) =>
 async function warningMail(c: Pick<Candidate, "id" | "name" | "email">, due: number, now: number, reminder: boolean) {
   const locale = await userLocale(c.id);
   const t = translate(locale);
-  const instance = (await instanceSettings()).name || "Flowplan";
+  const instance = (await instanceSettings()).name || "Unpause";
   const date = dateText(due, locale);
   const url = await issueKeepLink(c.id, due, now);
   return await queueLinkMail({
@@ -351,13 +351,13 @@ export async function runUnconfirmedDeletions(now = Date.now()) {
   return done;
 }
 
-const runtime = globalThis as unknown as { flowplanUnconfirmedTimer?: ReturnType<typeof setInterval> };
-// Hourly (FLOWPLAN_UNCONFIRMED_CHECK_MS for the browser specs), on the
+const runtime = globalThis as unknown as { unpauseUnconfirmedTimer?: ReturnType<typeof setInterval> };
+// Hourly (UNPAUSE_UNCONFIRMED_CHECK_MS for the browser specs), on the
 // leader only.
 export function startUnconfirmedWorker() {
-  if (runtime.flowplanUnconfirmedTimer) return;
-  const every = Math.max(1000, Number(process.env.FLOWPLAN_UNCONFIRMED_CHECK_MS) || 3600_000);
-  runtime.flowplanUnconfirmedTimer = setInterval(
+  if (runtime.unpauseUnconfirmedTimer) return;
+  const every = Math.max(1000, Number(process.env.UNPAUSE_UNCONFIRMED_CHECK_MS) || 3600_000);
+  runtime.unpauseUnconfirmedTimer = setInterval(
     () =>
       leaderDuty("unconfirmed-accounts", async () => {
         if (await workersPaused()) return;
@@ -369,5 +369,5 @@ export function startUnconfirmedWorker() {
       }),
     every,
   );
-  runtime.flowplanUnconfirmedTimer.unref?.();
+  runtime.unpauseUnconfirmedTimer.unref?.();
 }

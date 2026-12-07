@@ -10,11 +10,11 @@ import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
-process.env.FLOWPLAN_DATA_DIR = mkdtempSync(join(tmpdir(), "flowplan-ai-models-"));
-process.env.APP_URL = "https://flowplan.example.test";
-delete process.env.FLOWPLAN_ENCRYPTION_KEY;
-delete process.env.FLOWPLAN_AI;
-delete process.env.FLOWPLAN_AI_PROVIDER;
+process.env.UNPAUSE_DATA_DIR = mkdtempSync(join(tmpdir(), "unpause-ai-models-"));
+process.env.APP_URL = "https://unpause.example.test";
+delete process.env.UNPAUSE_ENCRYPTION_KEY;
+delete process.env.UNPAUSE_AI;
+delete process.env.UNPAUSE_AI_PROVIDER;
 delete process.env.OLLAMA_URL;
 const { run, id } = await import("../lib/db");
 const { identityFromToken } = await import("../lib/auth");

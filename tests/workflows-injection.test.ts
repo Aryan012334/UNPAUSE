@@ -8,7 +8,7 @@ import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
-process.env.FLOWPLAN_DATA_DIR = mkdtempSync(join(tmpdir(), "flowplan-wf-injection-"));
+process.env.UNPAUSE_DATA_DIR = mkdtempSync(join(tmpdir(), "unpause-wf-injection-"));
 const { one } = await import("../lib/db");
 const { drainWorkflows } = await import("../lib/workflows/queue");
 const { createWorkspace } = await import("../lib/seed");
@@ -61,7 +61,7 @@ test("provenance: outside data choosing recipients or targets is found directly 
   assert.deepEqual(codes(graphOf(chain(manual, http, approve, task))), [`error:untrusted_recipients:${approve.id}:Abruf`, `error:untrusted_target:${task.id}:Abruf`, `error:untrusted_recipients:${task.id}:Abruf`]);
 });
 
-test("provenance: what Flowplan decides stays allowed – ids of created records, fixed values, members, the comment's author", () => {
+test("provenance: what Unpause decides stays allowed – ids of created records, fixed values, members, the comment's author", () => {
   const form = node("trigger.form.submitted", { database: dbId }, "Formular");
   // The record a node creates is chosen by its database, not by the values it writes.
   const create = node("action.record.create", { database: dbId, values: { title: `{{${form.id}.answers.title}}`, owner: "@actor" } }, "Anlegen");
@@ -114,7 +114,7 @@ test("the check: outside data as recipient keeps a workflow from being activated
   const hook = node("trigger.webhook", { mode: "signed" }, "Webhook");
   const hookTell = node("notify.person", { to: [`{{${hook.id}.body.who}}`], title: "Hallo", message: "", channels: ["inbox"] }, "Webhook melden");
   const { pageId: legacy } = await workflow("Vorher aktiviert", chain(old, oldTell));
-  const graph = { format: "flowplan.workflow", version: 1, settings: { timeZone: "UTC", triggerOnOwnChanges: false, limits: {} }, ...chain(hook, hookTell) };
+  const graph = { format: "unpause.workflow", version: 1, settings: { timeZone: "UTC", triggerOnOwnChanges: false, limits: {} }, ...chain(hook, hookTell) };
   const version = (await one<{ active_version_id: string }>("SELECT active_version_id FROM workflows WHERE page_id=?", legacy))!.active_version_id;
   const { run } = await import("../lib/db");
   await run("UPDATE workflow_versions SET graph=? WHERE id=?", JSON.stringify(graph), version);

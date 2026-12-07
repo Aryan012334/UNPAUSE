@@ -74,10 +74,10 @@ export function JournalAiSummary({
               return value === null ? undefined : Number(value);
             };
             setInfo({
-              included: number("X-Flowplan-AI-Included"),
-              total: number("X-Flowplan-AI-Total"),
-              parts: number("X-Flowplan-AI-Parts") || 1,
-              truncated: response.headers.get("X-Flowplan-AI-Truncated") === "1",
+              included: number("X-Unpause-AI-Included"),
+              total: number("X-Unpause-AI-Total"),
+              parts: number("X-Unpause-AI-Parts") || 1,
+              truncated: response.headers.get("X-Unpause-AI-Truncated") === "1",
             });
           },
         },

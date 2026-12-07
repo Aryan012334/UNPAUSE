@@ -8,8 +8,8 @@ import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import * as Y from "yjs";
-process.env.FLOWPLAN_DATA_DIR = mkdtempSync(join(tmpdir(), "flowplan-tabs-block-"));
-process.env.APP_URL = "https://flowplan.example.test";
+process.env.UNPAUSE_DATA_DIR = mkdtempSync(join(tmpdir(), "unpause-tabs-block-"));
+process.env.APP_URL = "https://unpause.example.test";
 const { EditorState, TextSelection } = await import("@tiptap/pm/state");
 const { documentSchema } = await import("../lib/document-schema");
 const { cleanHtml, htmlJson, jsonHtml, htmlState, stateHtml } = await import("../lib/document-server");
@@ -161,7 +161,7 @@ test("Markdown source view: tabs stay Markdown, kept-aside blocks inside them co
   const html =
     '<div data-tabs="true" data-block-id="tabs1234"><section data-tab="true"><h4 class="editor-tab-title">A</h4><div data-tab-body="true"><p>Text</p><div data-columns="true"><div data-column="true"><p>L</p></div><div data-column="true"><p>R</p></div></div></div></section></div>';
   const source = markdownSource(html);
-  assert.match(source.markdown, /^```tabs\ntab: A\nText\n\n<!-- flowplan:block 0 /);
+  assert.match(source.markdown, /^```tabs\ntab: A\nText\n\n<!-- unpause:block 0 /);
   const back = markdownToHtml(source.markdown, (href) => href, { source: true, blocks: (i) => source.blocks[i]?.html ?? null });
   const doc = schema.nodeFromJSON(htmlJson(back));
   const tab = doc.firstChild!.firstChild!;

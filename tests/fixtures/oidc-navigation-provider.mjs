@@ -3,9 +3,9 @@ import { createServer } from "node:http";
 import { generateKeyPairSync, randomUUID, createHash, sign } from "node:crypto";
 import { writeFileSync } from "node:fs";
 const output = process.argv[2];
-if (!output?.startsWith("/tmp/flowplan-oidc-navigation."))
+if (!output?.startsWith("/tmp/unpause-oidc-navigation."))
   throw new Error(
-    "Use an isolated /tmp/flowplan-oidc-navigation.* output file.",
+    "Use an isolated /tmp/unpause-oidc-navigation.* output file.",
   );
 const { privateKey, publicKey } = generateKeyPairSync("rsa", {
   modulusLength: 2048,
@@ -87,7 +87,7 @@ const server = createServer(async (req, res) => {
       name: "OIDC Navigation",
       email: "navigation@example.test",
       email_verified: true,
-      groups: ["flowplan-admins"],
+      groups: ["unpause-admins"],
     };
     const jwt =
       Buffer.from(JSON.stringify({ alg: "RS256", kid: jwk.kid })).toString(

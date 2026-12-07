@@ -10,7 +10,7 @@
 // since the last release tag follow folded away under "All commits".
 // Without the file: one line per commit with a link to it, as before (and a
 // warning – the release still goes out). The same files feed the server's
-// "Neu in Flowplan" dialog (lib/release-notes.ts).
+// "Neu in Unpause" dialog (lib/release-notes.ts).
 //
 // Plain Node.js without dependencies: the workflow runs it before `npm ci`.
 import { execFileSync } from "node:child_process";
@@ -110,7 +110,7 @@ export function changelogSection({ version, date, commits, curated, url }) {
   return `## v${version} – ${date}\n\n${body}\n`;
 }
 
-const HEAD = "# Changelog\n\nAll releases of Flowplan, newest first. Written by the release workflow: the curated notes of release-notes/ where a release has them, and its commits.\n";
+const HEAD = "# Changelog\n\nAll releases of Unpause, newest first. Written by the release workflow: the curated notes of release-notes/ where a release has them, and its commits.\n";
 // CHANGELOG.md with the section on top; a version released again (raised but
 // not yet tagged) gets its section replaced.
 export function updateChangelog(existing, section, version) {
@@ -146,7 +146,7 @@ function main() {
     process.exit(1);
   }
   const git = (...args) => execFileSync("git", args, { encoding: "utf8" }).trim();
-  const repo = (process.env.GITHUB_REPOSITORY || "yannicschuller/flowplan").replace(/\.git$/, "");
+  const repo = (process.env.GITHUB_REPOSITORY || "Aryan012334/UNPAUSE").replace(/\.git$/, "");
   const url = `https://github.com/${repo}`;
   let previous = "";
   try {

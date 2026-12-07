@@ -10,7 +10,7 @@
 // swipe on iOS; past the threshold (or with a flick) it goes forward. On
 // iOS nothing else claims the right edge in the app's web view. On Android
 // the right edge is the system's back gesture: only an app that keeps a
-// strip of it for the page while it asks (FlowplanApp.forwardState, app
+// strip of it for the page while it asks (UnpauseApp.forwardState, app
 // 1.1.11 and newer) gets the swipe there; with an older app the right edge
 // stays the system's back and the page offers nothing.
 //
@@ -36,10 +36,10 @@ export const CHEVRON = 40;
 
 export type ForwardEnv = {
   platform: "ios" | "android" | null;
-  // The app takes the person's choice (FlowplanApp.edgeSwipe).
+  // The app takes the person's choice (UnpauseApp.edgeSwipe).
   appTakesChoice: boolean;
   // The app keeps the right edge for the page while it asks
-  // (FlowplanApp.forwardState; needed on Android only).
+  // (UnpauseApp.forwardState; needed on Android only).
   appForward: boolean;
   pref: EdgeSwipePref;
 };

@@ -6,7 +6,7 @@
 // by the browser and the server (lib/office-preview.ts); nothing here
 // reads a file.
 
-// Larger files are only downloaded. The default; FLOWPLAN_OFFICE_PREVIEW_MB
+// Larger files are only downloaded. The default; UNPAUSE_OFFICE_PREVIEW_MB
 // changes it on the server (lib/office-preview.ts officePreviewLimit()).
 export const OFFICE_PREVIEW_LIMIT = 20 * 1024 * 1024;
 // What one answer of the preview holds at most; the rest is left out

@@ -88,7 +88,7 @@ test("quick capture writes into the due date the server marked", () => {
 
 /* ---------- My tasks, due notifications and widgets ---------- */
 
-process.env.FLOWPLAN_DATA_DIR = mkdtempSync(join(tmpdir(), "flowplan-due-"));
+process.env.UNPAUSE_DATA_DIR = mkdtempSync(join(tmpdir(), "unpause-due-"));
 const { id, run } = await import("../lib/db");
 const { command, database, bootstrap } = await import("../lib/api");
 const { createWorkspace } = await import("../lib/seed");

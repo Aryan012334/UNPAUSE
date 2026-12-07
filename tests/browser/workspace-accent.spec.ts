@@ -3,7 +3,7 @@ import { test, expect, type Page } from "@playwright/test";
 // A workspace's accent beyond text (#277): the mark in the sidebar, the
 // browser tab's icon, default avatars, the info badge of the account
 // ("E-Mail-Konto", "SSO") and the controls in the accent follow it, in
-// light and dark; Flowplan's own look keeps its colours.
+// light and dark; Unpause's own look keeps its colours.
 const ACCENT = "#c2410c";
 
 const css = (page: Page, selector: string, property: string) =>
@@ -36,7 +36,7 @@ test("the accent colours the mark, the tab's icon, default avatars, the info bad
   const workspaceId = boot.workspace.id;
   await command({ action: "workspace.theme", workspaceId, theme: null });
 
-  // Flowplan's own look: its mark, its icon, the pastel avatars.
+  // Unpause's own look: its mark, its icon, the pastel avatars.
   await open(page, "settings/account");
   const badge = page.locator(".account-identity .status-badge.info, .status-badge.info").first();
   await expect(badge).toBeVisible();
@@ -84,7 +84,7 @@ test("the accent colours the mark, the tab's icon, default avatars, the info bad
     expect(hex(await on.evaluate((el) => getComputedStyle(el).backgroundColor))).toBe(p.blue);
   }
 
-  // Back to Flowplan's own look: its icon again.
+  // Back to Unpause's own look: its icon again.
   await command({ action: "workspace.theme", workspaceId, theme: null });
   await page.emulateMedia({ colorScheme: "light" });
   await open(page, "settings/account");

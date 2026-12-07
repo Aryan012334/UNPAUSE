@@ -1,7 +1,7 @@
 // A workspace's look (#196): one accent colour, a background tint and three
 // typefaces (interface, headings, code), set by its owners in Settings →
 // Workspace → Appearance and seen by every member – unless they chose
-// Flowplan's own look for themselves (users.plain_look). Light or dark stays
+// Unpause's own look for themselves (users.plain_look). Light or dark stays
 // each person's choice (lib/theme.ts): the accent's palette is derived for
 // both, in OKLCH, and its lightness moved until text on the accent and the
 // accent as text on the page backgrounds reach WCAG AA (4.5:1). The mark
@@ -148,7 +148,7 @@ function fitLightness(start: Oklch, step: number, ok: (hex: string) => boolean) 
 
 // The accent's colours for one mode on one background tint. Light: the
 // chosen colour itself if it is readable, otherwise darker. Dark: a light
-// version of it (at least the lightness of Flowplan's own dark accent),
+// version of it (at least the lightness of Unpause's own dark accent),
 // lighter still if needed. Text on the accent is white in light mode and
 // the darkest background in dark mode (as in app/globals.css).
 export function derivePalette(accent: string, mode: Mode, background: BackgroundId | string = "standard"): AccentPalette {
@@ -187,11 +187,11 @@ export function derivePalette(accent: string, mode: Mode, background: Background
 
 // ---- The accent beyond text: logo, favicon, default avatars (#277) ----
 
-// Flowplan's ink (--text in light mode), the dark alternative to white.
+// Unpause's ink (--text in light mode), the dark alternative to white.
 export const INK = "#1d1c22";
 const WHITE = "#ffffff";
 
-// Text on a colour: white or Flowplan's ink, whichever reads better. Where
+// Text on a colour: white or Unpause's ink, whichever reads better. Where
 // neither reaches 4.5:1 (mid-tones), the colour's lightness moves away from
 // the ink until it does; the hue stays.
 export function readableOn(color: string): { bg: string; ink: string } {
@@ -203,9 +203,9 @@ export function readableOn(color: string): { bg: string; ink: string } {
 }
 
 // The mark's tile: a gradient from the accent to a slightly lighter,
-// further-turned version of it – the relation of Flowplan's own two stops
+// further-turned version of it – the relation of Unpause's own two stops
 // to its accent (#3b3fd8 → #4146e6 → #6a3fe0). The glyph is white, or ink
-// on a light accent. The same in light and dark (as Flowplan's own mark).
+// on a light accent. The same in light and dark (as Unpause's own mark).
 export type LogoColors = { from: string; to: string; ink: string };
 export const DEFAULT_LOGO: LogoColors = { from: "#4146e6", to: "#6a3fe0", ink: "#fff" };
 export function logoColors(accent: string): LogoColors {
@@ -226,10 +226,10 @@ export function logoSvg({ from, to, ink }: LogoColors = DEFAULT_LOGO) {
   );
 }
 // The colour the mark is drawn from (#591): its own colour if the look has
-// one, else the accent ("Folgt dem Akzent"); null: Flowplan's own mark.
+// one, else the accent ("Folgt dem Akzent"); null: Unpause's own mark.
 export const logoColorOf = (theme: WorkspaceTheme | null | undefined) => theme?.logoColor || theme?.accent || null;
 // The browser tab's icon for a look with an accent or a logo colour (null:
-// Flowplan's own, /icon.svg). Installed apps keep their icons (manifest,
+// Unpause's own, /icon.svg). Installed apps keep their icons (manifest,
 // apple-touch-icon).
 export function faviconHref(theme: WorkspaceTheme | null | undefined) {
   const color = logoColorOf(theme);
@@ -289,15 +289,15 @@ export function parseTheme(raw: unknown): WorkspaceTheme | null {
 
 // Settings → Darstellung & Sprache → "Darstellung in Arbeitsbereichen":
 // whose look one person sees, in every workspace and on all devices – the
-// workspace's (its owners' choice), Flowplan's own, or their own accent and
+// workspace's (its owners' choice), Unpause's own, or their own accent and
 // background tint. Kept in users.plain_look (0, 1, 2; an older version reads
-// 2 as Flowplan's own look) and users.personal_look (the colours, kept while
+// 2 as Unpause's own look) and users.personal_look (the colours, kept while
 // another choice is active). An own look is derived exactly like a
 // workspace's (palette, contrast, the mark follows the accent); it has no
 // typefaces – the personal font (lib/personal-font.ts) stays as it is.
-export type LookChoice = "workspace" | "flowplan" | "own";
-export const LOOK_CHOICES = ["workspace", "flowplan", "own"] as const satisfies readonly LookChoice[];
-export const lookChoiceOf = (plainLook: unknown): LookChoice => (Number(plainLook) === 2 ? "own" : Number(plainLook) ? "flowplan" : "workspace");
+export type LookChoice = "workspace" | "unpause" | "own";
+export const LOOK_CHOICES = ["workspace", "unpause", "own"] as const satisfies readonly LookChoice[];
+export const lookChoiceOf = (plainLook: unknown): LookChoice => (Number(plainLook) === 2 ? "own" : Number(plainLook) ? "unpause" : "workspace");
 export const lookChoiceValue = (choice: LookChoice) => LOOK_CHOICES.indexOf(choice);
 export const personalLookSchema = z.object({ accent: hex, background: z.enum(BACKGROUND_IDS).optional() }).strict();
 export type PersonalLook = z.infer<typeof personalLookSchema>;
@@ -313,10 +313,10 @@ export function parsePersonalLook(raw: unknown): PersonalLook | null {
   }
 }
 // The look a person sees: their own (if chosen) over the workspace's over
-// Flowplan's (null). `lookChoice` absent (an older bootstrap): from plainLook.
+// Unpause's (null). `lookChoice` absent (an older bootstrap): from plainLook.
 export function shownLook(boot: { look?: WorkspaceLook | null; plainLook?: boolean; lookChoice?: LookChoice; personalLook?: PersonalLook | null }): WorkspaceLook | null {
-  const choice = boot.lookChoice ?? (boot.plainLook ? "flowplan" : "workspace");
-  if (choice === "flowplan") return null;
+  const choice = boot.lookChoice ?? (boot.plainLook ? "unpause" : "workspace");
+  if (choice === "unpause") return null;
   if (choice === "own") return boot.personalLook ? { theme: normalizeTheme({ accent: boot.personalLook.accent, background: boot.personalLook.background }), fonts: [] } : null;
   return boot.look ?? null;
 }
@@ -363,7 +363,7 @@ export function themeVariables(theme: WorkspaceTheme | null, mode: Mode, fonts: 
       "--primary-hover": p.accentStrong,
       // Only set by a look: places whose default colour predates #196 and
       // differs a little from --blue write var(--accent, <their colour>),
-      // so Flowplan's own look stays exactly as it was (#277).
+      // so Unpause's own look stays exactly as it was (#277).
       "--accent": p.blue,
       "--accent-soft": p.blueLight,
       "--accent-ink": p.onAccent,

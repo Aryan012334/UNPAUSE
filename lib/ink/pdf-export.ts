@@ -211,7 +211,7 @@ function alphaState(context: InkPdfContext, page: PDFPage, opacity: number) {
     ref = context.pdf.context.register(context.pdf.context.obj({ Type: "ExtGState", CA: key / 100, ca: key / 100 }));
     context.alphas.set(key, ref);
   }
-  return page.node.newExtGState(`FlowplanInkAlpha${key}`, ref);
+  return page.node.newExtGState(`UnpauseInkAlpha${key}`, ref);
 }
 async function embedded(context: InkPdfContext, file: string) {
   if (!context.loadImage) return null;
@@ -258,7 +258,7 @@ async function imageOps(context: InkPdfContext, page: PDFPage, item: InkImage): 
     // The shown part only.
     ops.push(rectangle(n(item.x), n(item.y), n(item.w), n(item.h)), clip(), endPath());
     if (found) {
-      const name = page.node.newXObject("FlowplanInkImage", found.image.ref);
+      const name = page.node.newXObject("UnpauseInkImage", found.image.ref);
       ops.push(concatTransformationMatrix(...imageMatrix(fullBox(item), found.orientation)), drawObject(name));
     } else
       ops.push(
@@ -272,8 +272,8 @@ async function imageOps(context: InkPdfContext, page: PDFPage, item: InkImage): 
 }
 // The standard fonts' names are pdf-lib's StandardFonts values.
 const standard = (face: InkPdfFont) => face as StandardFonts;
-const BASE_KEYS: Partial<Record<InkPdfFont, string>> = { Helvetica: "FlowplanInkFont", "Times-Roman": "FlowplanInkSerif", Courier: "FlowplanInkMono" };
-const fontKey = (face: InkPdfFont) => BASE_KEYS[face] || `FlowplanInk${face.replace(/-/g, "")}`;
+const BASE_KEYS: Partial<Record<InkPdfFont, string>> = { Helvetica: "UnpauseInkFont", "Times-Roman": "UnpauseInkSerif", Courier: "UnpauseInkMono" };
+const fontKey = (face: InkPdfFont) => BASE_KEYS[face] || `UnpauseInk${face.replace(/-/g, "")}`;
 
 // Draws ink onto a page; `matrix` takes page units (top left, y down) to
 // the page's PDF user space. `colors` swaps ink colours (dark paper).
@@ -288,14 +288,14 @@ export async function drawInk(context: InkPdfContext, page: PDFPage, items: InkI
     context.highlighter ??= context.pdf.context.register(
       context.pdf.context.obj({ Type: "ExtGState", CA: HIGHLIGHTER_OPACITY, ca: HIGHLIGHTER_OPACITY, BM: "Multiply" }),
     );
-    return (highlightName ??= page.node.newExtGState("FlowplanInkHighlight", context.highlighter));
+    return (highlightName ??= page.node.newExtGState("UnpauseInkHighlight", context.highlighter));
   };
   if (highlights.length) ops.push(pushGraphicsState(), setGraphicsState(highlightState()), ...highlights.flatMap((h) => strokeOps(h, colors)), popGraphicsState());
   const fontNames: Partial<Record<InkPdfFont, PDFName>> = {};
   let fillState: PDFName | null = null;
   if (items.some((i) => i.type === "pen" && i.shape?.fill)) {
     context.shapeFill ??= context.pdf.context.register(context.pdf.context.obj({ Type: "ExtGState", ca: SHAPE_FILL_OPACITY }));
-    fillState = page.node.newExtGState("FlowplanInkShapeFill", context.shapeFill);
+    fillState = page.node.newExtGState("UnpauseInkShapeFill", context.shapeFill);
   }
   for (const [index, item] of items.entries()) {
     if (item.type === "highlighter" && index >= under) ops.push(pushGraphicsState(), setGraphicsState(highlightState()), ...strokeOps(item, colors), popGraphicsState());

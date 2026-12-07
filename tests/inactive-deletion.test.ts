@@ -3,10 +3,10 @@ import assert from "node:assert/strict";
 import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-process.env.FLOWPLAN_DATA_DIR = mkdtempSync(
-  join(tmpdir(), "flowplan-inactive-delete-"),
+process.env.UNPAUSE_DATA_DIR = mkdtempSync(
+  join(tmpdir(), "unpause-inactive-delete-"),
 );
-process.env.APP_URL = "https://flowplan.example.test";
+process.env.APP_URL = "https://unpause.example.test";
 delete process.env.SMTP_HOST;
 const { id, one, all, run } = await import("../lib/db");
 const { saveInstanceSettings } = await import("../lib/instance-settings");

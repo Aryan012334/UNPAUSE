@@ -1,5 +1,5 @@
 // SQLite, two containers on one data folder (docker/entrypoint.sh): the one
-// waiting for the lock writes .flowplan-waiting, and Administration →
+// waiting for the lock writes .unpause-waiting, and Administration →
 // Überwachung shows it as a warning on both containers
 // (lib/cluster/data-dir-lock.ts, lib/cluster/system.ts) until the file goes
 // or is no longer rewritten. PostgreSQL has its own guard.
@@ -10,11 +10,11 @@ import { hostname, tmpdir } from "node:os";
 import { join } from "node:path";
 import { onPostgres } from "./helpers/backend";
 
-process.env.FLOWPLAN_DATA_DIR = mkdtempSync(join(tmpdir(), "flowplan-data-dir-lock-"));
+process.env.UNPAUSE_DATA_DIR = mkdtempSync(join(tmpdir(), "unpause-data-dir-lock-"));
 const { waitingContainer } = await import("../lib/cluster/data-dir-lock");
 const { SINGLE_INSTANCE_STALE_MS } = await import("../lib/cluster/single-instance");
 const { systemOverview } = await import("../lib/cluster/system");
-const marker = join(process.env.FLOWPLAN_DATA_DIR, ".flowplan-waiting");
+const marker = join(process.env.UNPAUSE_DATA_DIR, ".unpause-waiting");
 
 test("no marker: no warning", { skip: onPostgres && "PostgreSQL" }, async () => {
   rmSync(marker, { force: true });
@@ -23,14 +23,14 @@ test("no marker: no warning", { skip: onPostgres && "PostgreSQL" }, async () => 
 });
 
 test("another container waits: the warning names it, with since and Litestream", { skip: onPostgres && "PostgreSQL" }, async () => {
-  writeFileSync(marker, "since=1763470000\nhost=flowplan-new-abc\nlitestream=1\n");
+  writeFileSync(marker, "since=1763470000\nhost=unpause-new-abc\nlitestream=1\n");
   const w = waitingContainer();
   assert.ok(w);
-  assert.equal(w.host, "flowplan-new-abc");
+  assert.equal(w.host, "unpause-new-abc");
   assert.equal(w.since, 1763470000 * 1000);
   assert.equal(w.litestream, true);
   assert.equal(w.self, false);
-  assert.deepEqual((await systemOverview()).waitingContainer?.host, "flowplan-new-abc");
+  assert.deepEqual((await systemOverview()).waitingContainer?.host, "unpause-new-abc");
 });
 
 test("this container waits (its hostname), without Litestream", { skip: onPostgres && "PostgreSQL" }, () => {
@@ -68,5 +68,5 @@ test("Überwachung shows it with the existing conflict warning and links the doc
   assert.match(warning, /className="mon-note warn" role="alert"/);
   assert.match(warning, /docs\("coolify-and-proxy", "sqlite-ohne-ueberlappung-ausrollen", "roll-out-sqlite-without-overlap"\)/);
   // Same marker name in the entrypoint and the app.
-  assert.match(readFileSync("docker/entrypoint.sh", "utf8"), /WAITING="\$DATA\/\.flowplan-waiting"/);
+  assert.match(readFileSync("docker/entrypoint.sh", "utf8"), /WAITING="\$DATA\/\.unpause-waiting"/);
 });

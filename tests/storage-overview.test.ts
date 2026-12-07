@@ -29,8 +29,8 @@ await new Promise<void>((done) => server.listen(0, "127.0.0.1", done));
 // server gone. unref() lets the process end without it.
 server.unref();
 
-const dir = mkdtempSync(join(tmpdir(), "flowplan-overview-"));
-process.env.FLOWPLAN_DATA_DIR = dir;
+const dir = mkdtempSync(join(tmpdir(), "unpause-overview-"));
+process.env.UNPAUSE_DATA_DIR = dir;
 process.env.S3_ENDPOINT = `http://127.0.0.1:${(server.address() as { port: number }).port}`;
 process.env.S3_BUCKET = "bucket";
 process.env.S3_ACCESS_KEY_ID = "key";
@@ -59,11 +59,11 @@ const photo = await file("image/png", 3000),
 
 test("counts, local breakdown and the bucket by media type", async () => {
   listing = [
-    { key: `flowplan/uploads/${photo}`, size: 3000, modified: "2026-09-26T10:00:00Z" },
-    { key: `flowplan/uploads/${clip}`, size: 9000, modified: "2026-09-26T10:00:00Z" },
-    { key: "flowplan/uploads/verwaist", size: 10, modified: "2026-09-26T10:00:00Z" },
-    { key: "flowplan/db/0000/snapshot.ltx", size: 40000, modified: "2026-09-26T11:00:00Z" },
-    { key: "flowplan/db/0000/wal.ltx", size: 800, modified: "2026-09-26T12:30:00Z" },
+    { key: `unpause/uploads/${photo}`, size: 3000, modified: "2026-09-26T10:00:00Z" },
+    { key: `unpause/uploads/${clip}`, size: 9000, modified: "2026-09-26T10:00:00Z" },
+    { key: "unpause/uploads/verwaist", size: 10, modified: "2026-09-26T10:00:00Z" },
+    { key: "unpause/db/0000/snapshot.ltx", size: 40000, modified: "2026-09-26T11:00:00Z" },
+    { key: "unpause/db/0000/wal.ltx", size: 800, modified: "2026-09-26T12:30:00Z" },
   ];
   const o = await storageOverview();
   assert.equal(o.counts.workspaces, 1);

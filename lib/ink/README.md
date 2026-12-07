@@ -20,7 +20,7 @@ block of documents (`components/ink/draw-block*.tsx`,
 | `lib/ink/clipboard.ts` | The ink clipboard of the tab, shared by all editors (sheet → sheet, notebook → drawing block) |
 | `lib/ink/history.ts` | Undo/redo of whole states |
 | `lib/ink/presets.ts` | Tools, colours, widths and the free width ranges, the 3 favourite pens of earlier versions, text style, recent own colours, Pencil double-tap setting, snap setting (per device, `localStorage`) |
-| `lib/ink/favorites.ts` | Favourite pens: up to 8 of tool (pen, highlighter, text) + colour + width (+ face), add/move/remove, the one in hand; per device (`flowplan-ink-favorites`; taken over once from `flowplan-ink-presets`, which stays for older versions) |
+| `lib/ink/favorites.ts` | Favourite pens: up to 8 of tool (pen, highlighter, text) + colour + width (+ face), add/move/remove, the one in hand; per device (`unpause-ink-favorites`; taken over once from `unpause-ink-presets`, which stays for older versions) |
 | `lib/ink/eraser.ts` | Eraser kinds – whole strokes, parts (`erasePartial` splits strokes), highlighter only – and the partial eraser's size (screen px); per device |
 | `lib/ink/fonts.ts` | Typefaces of text: CSS families with fallbacks, rough advance per face, nearest standard PDF font (also bold/italic cuts) |
 | `lib/ink/text-style.ts` | The look of whole text boxes (face, size, colour, bold, italic, underline, alignment, line height): `withTextLook`/`applyTextLook` (canonical stored form, same list when nothing changes), `sharedTextLook` (null where a selection differs), the anchor and baselines SVG and PDF share |
@@ -62,7 +62,7 @@ block of documents (`components/ink/draw-block*.tsx`,
 
 ```json
 {
-  "format": "flowplan-ink",
+  "format": "unpause-ink",
   "version": 1,
   "unit": "pt",
   "pages": {
@@ -89,7 +89,7 @@ block of documents (`components/ink/draw-block*.tsx`,
   (Instrument Serif), `mono` (JetBrains Mono), `caveat`, `patrick`
   (Patrick Hand); without it Helvetica, as before. Faces are in
   `public/fonts.css` (the browser fetches one only when shown). Exports:
-  SVG names the face with fallbacks (inside Flowplan the face shows; a
+  SVG names the face with fallbacks (inside Unpause the face shows; a
   standalone SVG, EPUB or Word file shows the fallback); PDFs (notebook
   export, "Download with annotations") use the nearest standard PDF font –
   Times for `serif`, Courier for `mono`, Helvetica for the rest, no
@@ -173,7 +173,7 @@ block of documents (`components/ink/draw-block*.tsx`,
   leave pictures alone (they are deleted from their frame); the lasso takes
   them by their centre. At most 200 per page. In exports: SVG `<image>`
   (published pages: the share link's file address; exports leaving
-  Flowplan: data: addresses), PDF: PNG/JPEG embedded once per file (the
+  Unpause: data: addresses), PDF: PNG/JPEG embedded once per file (the
   browser converts other types through a canvas; the server's Markdown
   export embeds PNG/JPEG with their EXIF orientation, others as grey boxes).
 - Older versions drop `image` items when they read ink. So that they do not
@@ -238,16 +238,16 @@ follow mode share the whiteboards' cursor channel
 
 ## Handwriting recognition (iPhone/iPad app)
 
-Feature-detected: only when `window.FlowplanApp.recognizeInk` exists.
+Feature-detected: only when `window.UnpauseApp.recognizeInk` exists.
 
 ```ts
-window.FlowplanApp.recognizeInk({
+window.UnpauseApp.recognizeInk({
   id: string,                                   // e.g. "search-…" or "convert-…"
   width: number, height: number,                // the sheet, block or PDF page in pt
   strokes: [{ points: [[x, y], …] }, …],        // pen strokes only (no highlighter, no text), pt, top left
 });
 // the app answers:
-window.dispatchEvent(new CustomEvent("flowplan:ink-recognized", {
+window.dispatchEvent(new CustomEvent("unpause:ink-recognized", {
   detail: { id, text: string, lines: [{ text: string, box: [x, y, w, h] }] },   // boxes in the same pt
 }));
 ```

@@ -178,7 +178,7 @@ test("text and links shared from another app become a page", async ({ page }) =>
     url: "",
   });
   await page.goto(`/share-target?${query}`);
-  await expect(page.getByRole("heading", { name: "In Flowplan speichern" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "In Unpause speichern" })).toBeVisible();
   await expect(page.getByLabel("Geteilter Inhalt")).toContainText("example.com/artikel");
   // "Als Seite" chosen: a default capture database of the workspace – set by
   // notes-databases.spec.ts on the same server – makes "Als Eintrag" the
@@ -190,7 +190,7 @@ test("text and links shared from another app become a page", async ({ page }) =>
   await expect(editor).toContainText("Schau dir das an:");
   await expect(editor.locator('a[href="https://example.com/artikel"]')).toBeVisible();
   await expect(page.locator(".page-title, h1").first()).toBeVisible();
-  // The manifest registers Flowplan as a share target.
+  // The manifest registers Unpause as a share target.
   const manifest = await (await page.request.get("/manifest.webmanifest")).json();
   expect(manifest.share_target.action).toBe("/share-target");
 });

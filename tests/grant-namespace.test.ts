@@ -8,7 +8,7 @@ import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { Identity } from "../lib/types";
-process.env.FLOWPLAN_DATA_DIR = mkdtempSync(join(tmpdir(), "flowplan-grant-namespace-"));
+process.env.UNPAUSE_DATA_DIR = mkdtempSync(join(tmpdir(), "unpause-grant-namespace-"));
 const { id, run, one, all, db } = await import("../lib/db");
 const { command, pageData, bootstrap } = await import("../lib/api");
 const { createWorkspace } = await import("../lib/seed");
@@ -198,7 +198,7 @@ test("the schema migration adds the columns to an existing database and keeps it
   // Back to the grants table of schema 99.
   const d = db();
   d.exec("DROP TRIGGER grants_resource_kind; DROP INDEX grants_workspace; ALTER TABLE grants DROP COLUMN resource_kind; ALTER TABLE grants DROP COLUMN workspace_id; PRAGMA user_version=99;");
-  (globalThis as { flowplanSchema?: number }).flowplanSchema = undefined;
+  (globalThis as { unpauseSchema?: number }).unpauseSchema = undefined;
   db();
   const columns = (d.prepare("PRAGMA table_info(grants)").all() as { name: string }[]).map((c) => c.name);
   assert.deepEqual(columns, ["resource_id", "user_id", "group_id", "role", "resource_kind", "workspace_id"]);

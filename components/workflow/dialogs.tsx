@@ -148,7 +148,7 @@ export function ActivateDialog({
               )}
             </ul>
             {(() => {
-              // What leaves Flowplan (§9.1): hosts, e-mail, chat, AI.
+              // What leaves Unpause (§9.1): hosts, e-mail, chat, AI.
               const hosts = [...new Set(graph.nodes.filter((n) => n.type === "http.request" && !n.disabled).map((n) => /^https?:\/\/([^/?#{}]+)/i.exec(String(n.config.url || ""))?.[1] || "?"))];
               const mails = graph.nodes.some((n) => n.type === "notify.email" && !n.disabled);
               const chat = graph.nodes.some((n) => n.type === "notify.chat" && !n.disabled);

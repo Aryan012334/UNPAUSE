@@ -23,7 +23,7 @@ function error(e: unknown) {
         e instanceof HttpError
           ? e.message
           : e instanceof z.ZodError
-            ? "Das Archiv entspricht nicht dem unterstützten Flowplan-Format."
+            ? "Das Archiv entspricht nicht dem unterstützten Unpause-Format."
             : "Sicherung konnte nicht verarbeitet werden.",
     },
     {
@@ -40,11 +40,11 @@ export async function GET(req: Request) {
         .string()
         .uuid()
         .parse(new URL(req.url).searchParams.get("workspace"));
-    const stream = await trackStream(user, "archive", "Flowplan", await exportArchiveStream(user, wid));
+    const stream = await trackStream(user, "archive", "Unpause", await exportArchiveStream(user, wid));
     return new Response(Readable.toWeb(stream) as ReadableStream, {
       headers: {
         "Content-Type": "application/zip",
-        "Content-Disposition": `attachment; filename="flowplan-${new Date().toISOString().slice(0, 10)}.zip"`,
+        "Content-Disposition": `attachment; filename="unpause-${new Date().toISOString().slice(0, 10)}.zip"`,
         "Cache-Control": "private, no-store",
       },
     });
@@ -53,7 +53,7 @@ export async function GET(req: Request) {
   }
 }
 export async function POST(req: Request) {
-  const dir = resolve(process.env.FLOWPLAN_DATA_DIR || "./data", "tmp");
+  const dir = resolve(process.env.UNPAUSE_DATA_DIR || "./data", "tmp");
   const file = resolve(dir, `upload-${randomUUID()}.zip`);
   try {
     await checkOrigin(req);
@@ -83,7 +83,7 @@ export async function POST(req: Request) {
       Readable.fromWeb(req.body.pipeThrough(limit) as never),
       createWriteStream(file, { flags: "wx" }),
     );
-    return Response.json(await trackJob(user, "archive", "Flowplan", () => importArchive(user, wid, file)));
+    return Response.json(await trackJob(user, "archive", "Unpause", () => importArchive(user, wid, file)));
   } catch (e) {
     return error(e);
   } finally {

@@ -145,10 +145,10 @@ export function hasLinkedBlocks(node: Node) {
   });
   return linked;
 }
-export const BLOCK_SELECTION_META = "flowplanBlockSelection";
+export const BLOCK_SELECTION_META = "unpauseBlockSelection";
 // Where moved blocks came from, for the slide animation, and where they
 // went, so comment anchors can follow them (lib/comment-positions.ts).
-export const BLOCK_MOVE_META = "flowplanBlockMove";
+export const BLOCK_MOVE_META = "unpauseBlockMove";
 function finish(tr: Transaction, start: number, content?: Fragment, lead?: { pos: number; content: Fragment }) {
   tr.doc.check();
   const positions: number[] = [];

@@ -11,8 +11,8 @@ const origin = process.env.TEST_BASE_URL || "http://127.0.0.1:3000";
 const MARKER = `E2EE-Marker-${randomBytes(6).toString("hex")}`;
 
 function dataDir() {
-  const dir = process.env.FLOWPLAN_DATA_DIR || "";
-  if (!/^\/tmp\/flowplan-e2ee-e2e\.[A-Za-z0-9]+$/.test(dir)) throw new Error("The E2EE test requires its isolated data directory.");
+  const dir = process.env.UNPAUSE_DATA_DIR || "";
+  if (!/^\/tmp\/unpause-e2ee-e2e\.[A-Za-z0-9]+$/.test(dir)) throw new Error("The E2EE test requires its isolated data directory.");
   return dir;
 }
 async function person(browser: Browser, db: DatabaseSync, name: string, workspace: string, role: string) {
@@ -28,7 +28,7 @@ async function person(browser: Browser, db: DatabaseSync, name: string, workspac
     Date.now() + 3600000,
   );
   const context = await browser.newContext({ locale: "de-DE", viewport: { width: 1440, height: 1000 } });
-  await context.addCookies([{ name: "flowplan_session", value: token, url: origin }]);
+  await context.addCookies([{ name: "unpause_session", value: token, url: origin }]);
   return { id: uid, page: await context.newPage(), context };
 }
 async function setUpKeys(page: Page, passphrase: string) {
@@ -48,7 +48,7 @@ test("two people edit an encrypted page live; the server stores ciphertext only"
   const dir = dataDir();
   // The server creates its tables on the first request.
   await (await browser.newContext()).request.get(`${origin}/api/bootstrap`);
-  const db = new DatabaseSync(join(dir, "flowplan.sqlite"));
+  const db = new DatabaseSync(join(dir, "unpause.sqlite"));
   db.exec("PRAGMA foreign_keys=ON; PRAGMA busy_timeout=5000;");
   const workspace = randomUUID();
   db.prepare("INSERT INTO workspaces(id,name) VALUES(?,?)").run(workspace, "Verschlüsselt");
@@ -170,10 +170,10 @@ test("two people edit an encrypted page live; the server stores ciphertext only"
   const updates = db.prepare("SELECT count(*) n FROM e2ee_updates WHERE page_id=?").get(pageId) as { n: number };
   expect(updates.n).toBeGreaterThan(0);
   db.exec("PRAGMA wal_checkpoint(PASSIVE)");
-  for (const name of readdirSync(dir).filter((n) => n.startsWith("flowplan.sqlite")))
+  for (const name of readdirSync(dir).filter((n) => n.startsWith("unpause.sqlite")))
     expect(readFileSync(join(dir, name)).includes(MARKER), `${name} contains plaintext`).toBe(false);
   for (const name of ["alice ihr langer satz", "bob sein langer satz"])
-    for (const file of readdirSync(dir).filter((n) => n.startsWith("flowplan.sqlite"))) expect(readFileSync(join(dir, file)).includes(name)).toBe(false);
+    for (const file of readdirSync(dir).filter((n) => n.startsWith("unpause.sqlite"))) expect(readFileSync(join(dir, file)).includes(name)).toBe(false);
 
   // A space with encrypted titles: the sidebar shows the title, the server
   // stores the placeholder and ciphertext.

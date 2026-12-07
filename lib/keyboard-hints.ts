@@ -19,7 +19,7 @@ export type HintEnvironment = {
   touchOnly: boolean;
   // (any-pointer: fine): a mouse or trackpad is attached as well.
   finePointer: boolean;
-  // Inside the iPhone/iPad/Android app (window.FlowplanApp or its user agent).
+  // Inside the iPhone/iPad/Android app (window.UnpauseApp or its user agent).
   mobileApp: boolean;
   // A hardware keyboard was used in this session.
   hardwareKeyboard: boolean;
@@ -47,15 +47,15 @@ export type KeyboardHints = {
 };
 
 const SERVER: KeyboardHints = { visible: true, mac: false };
-const STORE_KEY = "flowplan:hardware-keyboard";
+const STORE_KEY = "unpause:hardware-keyboard";
 let state: KeyboardHints = SERVER;
 let installed = false;
 let hardware = false;
 const listeners = new Set<() => void>();
 
 function mobileApp() {
-  const w = window as unknown as { FlowplanApp?: unknown };
-  return !!w.FlowplanApp || /FlowplanMobile\//.test(navigator.userAgent);
+  const w = window as unknown as { UnpauseApp?: unknown };
+  return !!w.UnpauseApp || /UnpauseMobile\//.test(navigator.userAgent);
 }
 const media = (query: string) => typeof matchMedia === "function" && matchMedia(query).matches;
 

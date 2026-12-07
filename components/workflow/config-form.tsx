@@ -1240,8 +1240,8 @@ function HookBox({ ctx, t, mode }: { ctx: FormContext; t: T; mode: "signed" | "t
               </div>
               <small className="muted">
                 {t(
-                  "Header X-Flowplan-Timestamp (Unix-Sekunden) und X-Flowplan-Signature: sha256=HMAC-SHA256(Geheimnis, Zeitstempel + \".\" + Inhalt). Gilt nur aktiviert.",
-                  "Headers X-Flowplan-Timestamp (Unix seconds) and X-Flowplan-Signature: sha256=HMAC-SHA256(secret, timestamp + \".\" + body). Works once activated.",
+                  "Header X-Unpause-Timestamp (Unix-Sekunden) und X-Unpause-Signature: sha256=HMAC-SHA256(Geheimnis, Zeitstempel + \".\" + Inhalt). Gilt nur aktiviert.",
+                  "Headers X-Unpause-Timestamp (Unix seconds) and X-Unpause-Signature: sha256=HMAC-SHA256(secret, timestamp + \".\" + body). Works once activated.",
                 )}
               </small>
             </div>

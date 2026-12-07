@@ -10,11 +10,11 @@ import { mkdtempSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
-process.env.FLOWPLAN_DATA_DIR = mkdtempSync(join(tmpdir(), "flowplan-dormant-"));
-process.env.APP_URL = "https://flowplan.example.test";
+process.env.UNPAUSE_DATA_DIR = mkdtempSync(join(tmpdir(), "unpause-dormant-"));
+process.env.APP_URL = "https://unpause.example.test";
 delete process.env.SMTP_HOST;
 delete process.env.OIDC_ISSUER;
-delete process.env.FLOWPLAN_LOCAL_LOGIN;
+delete process.env.UNPAUSE_LOCAL_LOGIN;
 delete process.env.LDAP_URL;
 const { id, one, all, run } = await import("../lib/db");
 const { HttpError } = await import("../lib/auth");
@@ -31,7 +31,7 @@ const DAY = 86400_000;
 const PASSWORD = "a-long-password";
 const withMail = () => {
   process.env.SMTP_HOST = "smtp.example.test";
-  process.env.SMTP_FROM = "Flowplan <flowplan@example.test>";
+  process.env.SMTP_FROM = "Unpause <unpause@example.test>";
 };
 const withoutMail = () => delete process.env.SMTP_HOST;
 const mails = async () => await all<{ recipient: string; subject: string; text: string }>("SELECT recipient,subject,text FROM mail_queue ORDER BY seq");
@@ -139,7 +139,7 @@ test("a dormant account: the right password sends a link, never a session; a wro
     assert.equal(mail.recipient, nora.email);
     assert.match(mail.subject, /wieder aktivieren/);
     const url = linkIn(mail.text);
-    assert.match(url, /^https:\/\/flowplan\.example\.test\/reactivate\?token=[A-Za-z0-9_-]{43}$/);
+    assert.match(url, /^https:\/\/unpause\.example\.test\/reactivate\?token=[A-Za-z0-9_-]{43}$/);
     // Signing in again at once sends no second mail (the link still works).
     await dormant.dormantSignIn(userId, "en");
     assert.equal((await mails()).length, before + 1);

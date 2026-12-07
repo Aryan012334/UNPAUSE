@@ -186,7 +186,7 @@ export function optionAttributes(options: Partial<CodeBlockOptions>): Record<str
 //   ```ts showLineNumbers{10}            (rehype-pretty-code)
 //   ```ts showLineNumbers=10             (Docusaurus' start number)
 //   ```py hl_lines="3 4 5" linenums="10" (MkDocs)
-// plus Flowplan's own view=…, collapsed and collapsedLines=….
+// plus Unpause's own view=…, collapsed and collapsedLines=….
 export function parseFenceMeta(meta: string | null | undefined): Partial<CodeBlockOptions> {
   const options: Partial<CodeBlockOptions> = {};
   const text = String(meta || "").slice(0, 1000);

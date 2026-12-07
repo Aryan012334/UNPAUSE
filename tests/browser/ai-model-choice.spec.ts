@@ -58,7 +58,7 @@ async function shoot(page: Page, name: string) {
 }
 
 test("a group with 'Bis Opus – frei wählbar': its member picks the model in the AI panel and in the settings", async ({ page }, info) => {
-  test.skip(!process.env.FLOWPLAN_DATA_DIR, "Needs the isolated test data directory");
+  test.skip(!process.env.UNPAUSE_DATA_DIR, "Needs the isolated test data directory");
   const phone = info.project.name === "mobile";
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
@@ -86,7 +86,7 @@ test("a group with 'Bis Opus – frei wählbar': its member picks the model in t
   });
   await command({ action: "ai.settings", enabled: true, instanceModel: null });
   // A group of the workspace with the person in it.
-  const db = new DatabaseSync(join(process.env.FLOWPLAN_DATA_DIR!, "flowplan.sqlite"));
+  const db = new DatabaseSync(join(process.env.UNPAUSE_DATA_DIR!, "unpause.sqlite"));
   db.exec("PRAGMA busy_timeout=5000;");
   const group = randomUUID(),
     groupName = `Pro ${Date.now()}`;
@@ -163,7 +163,7 @@ test("a group with 'Bis Opus – frei wählbar': its member picks the model in t
 // marks Haiku as the default and it is checked; back on the most capable,
 // Opus is.
 test("the default of a choice: a new one starts on the smallest model, the picker marks it", async ({ page }, info) => {
-  test.skip(!process.env.FLOWPLAN_DATA_DIR, "Needs the isolated test data directory");
+  test.skip(!process.env.UNPAUSE_DATA_DIR, "Needs the isolated test data directory");
   test.skip(info.project.name === "mobile", "The limits table is the desktop's");
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
@@ -190,7 +190,7 @@ test("the default of a choice: a new one starts on the smallest model, the picke
     },
   });
   await command({ action: "ai.settings", enabled: true, instanceModel: null });
-  const db = new DatabaseSync(join(process.env.FLOWPLAN_DATA_DIR!, "flowplan.sqlite"));
+  const db = new DatabaseSync(join(process.env.UNPAUSE_DATA_DIR!, "unpause.sqlite"));
   db.exec("PRAGMA busy_timeout=5000;");
   const group = randomUUID(),
     groupName = `Lite ${Date.now()}`;

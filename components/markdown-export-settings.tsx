@@ -1,6 +1,6 @@
 "use client";
 // Administration → Markdown- & Git-Export: the readable copy outside
-// Flowplan. Chosen pages and databases go as Markdown ZIPs next to the
+// Unpause. Chosen pages and databases go as Markdown ZIPs next to the
 // backups; space owners can push their space into a Git repository; the
 // instance-wide Git export (EXPORT_GIT_*) is deprecated.
 import { useEffect, useMemo, useState } from "react";
@@ -273,7 +273,7 @@ export function MarkdownExportSettings({
         description={
           git.configured
             ? t("Läuft weiter, wird aber durch den Git-Export der Bereiche ersetzt.", "Keeps working but is replaced by the Git export of spaces.")
-            : `${t("Nicht eingerichtet. Mit EXPORT_GIT_URL und EXPORT_GIT_TOKEN überträgt Flowplan jeden Export in ein Git-Repository (Forgejo, Gitea, GitHub, GitLab).", "Not set up. With EXPORT_GIT_URL and EXPORT_GIT_TOKEN Flowplan pushes every export into a Git repository (Forgejo, Gitea, GitHub, GitLab).")} ${t("Besser ist der Git-Export der Bereiche.", "The Git export of spaces is the better choice.")}`
+            : `${t("Nicht eingerichtet. Mit EXPORT_GIT_URL und EXPORT_GIT_TOKEN überträgt Unpause jeden Export in ein Git-Repository (Forgejo, Gitea, GitHub, GitLab).", "Not set up. With EXPORT_GIT_URL and EXPORT_GIT_TOKEN Unpause pushes every export into a Git repository (Forgejo, Gitea, GitHub, GitLab).")} ${t("Besser ist der Git-Export der Bereiche.", "The Git export of spaces is the better choice.")}`
         }
         actions={
           git.configured ? <StatusBadge tone={git.problem || git.last?.error ? "error" : "warn"}>{t("Veraltet", "Deprecated")}</StatusBadge> : <StatusBadge tone="off">{t("Aus", "Off")}</StatusBadge>
@@ -291,8 +291,8 @@ export function MarkdownExportSettings({
               description={
                 git.importChanges
                   ? t(
-                      "Änderungen im Repository übernimmt Flowplan vorher (Einträge über ihre flowplan.id, Dokumente über die Kennung im Dateinamen; der vorige Stand bleibt als Version).",
-                      "Changes made in the repository are taken over first (records by their flowplan.id, documents by the id in their file name; the previous state stays as a version).",
+                      "Änderungen im Repository übernimmt Unpause vorher (Einträge über ihre unpause.id, Dokumente über die Kennung im Dateinamen; der vorige Stand bleibt als Version).",
+                      "Changes made in the repository are taken over first (records by their unpause.id, documents by the id in their file name; the previous state stays as a version).",
                     )
                   : t(
                       "Änderungen im Repository werden nicht übernommen (EXPORT_GIT_IMPORT=true schaltet das ein).",

@@ -1,6 +1,6 @@
 // Curated release notes (#223): the files in release-notes/, the release
 // script (scripts/release-notes.mjs: GitHub release and CHANGELOG.md), which
-// versions "Neu in Flowplan" shows for a person (lib/release-notes.ts,
+// versions "Neu in Unpause" shows for a person (lib/release-notes.ts,
 // lib/user-update-notes.ts) and the setting with its three levels.
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -9,7 +9,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { Identity } from "../lib/types";
 import type { ReleaseNotes } from "../lib/update-notes-pref";
-process.env.FLOWPLAN_DATA_DIR = mkdtempSync(join(tmpdir(), "flowplan-release-notes-"));
+process.env.UNPAUSE_DATA_DIR = mkdtempSync(join(tmpdir(), "unpause-release-notes-"));
 const { run, id, one } = await import("../lib/db");
 const { createWorkspace } = await import("../lib/seed");
 const { command, bootstrap } = await import("../lib/api");
@@ -70,7 +70,7 @@ test("broken notes are refused by both checks", () => {
 });
 
 test("a broken or wrongly named file is left out by the server, the rest still shows", () => {
-  const dir = mkdtempSync(join(tmpdir(), "flowplan-notes-dir-"));
+  const dir = mkdtempSync(join(tmpdir(), "unpause-notes-dir-"));
   writeFileSync(join(dir, "1.0.0.json"), JSON.stringify({ features: [item("Good one")] }));
   writeFileSync(join(dir, "1.0.1.json"), "{ not json");
   writeFileSync(join(dir, "next.json"), JSON.stringify({ features: [item("No version")] }));
@@ -233,7 +233,7 @@ test("commands: profile.updateNotes and releaseNotes.list, validated, in the boo
   assert.ok(commandActionNames.includes("releaseNotes.list"));
 });
 
-const URL_ = "https://github.com/example/flowplan";
+const URL_ = "https://github.com/example/unpause";
 const COMMITS = [
   { sha: "a".repeat(40), subject: "Tasks: five states (#201)" },
   { sha: "b".repeat(40), subject: "Links with [brackets]" },
@@ -284,7 +284,7 @@ test("release script with a curated file: English sections, issue links, the com
 });
 
 test("release script reads and checks the version's file", () => {
-  const dir = mkdtempSync(join(tmpdir(), "flowplan-notes-script-"));
+  const dir = mkdtempSync(join(tmpdir(), "unpause-notes-script-"));
   assert.equal(script.readCurated("1.2.4", dir), null, "no file: null (the workflow warns)");
   writeFileSync(join(dir, "1.2.4.json"), JSON.stringify({ fixes: [item("Fine")] }));
   assert.deepEqual(script.readCurated("1.2.4", dir), { fixes: [item("Fine")] });

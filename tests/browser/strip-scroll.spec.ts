@@ -69,12 +69,12 @@ async function expectNoVerticalScroll(page: Page, where: string, expected: strin
 }
 
 function adminSession() {
-  const d = new DatabaseSync(join(process.env.FLOWPLAN_DATA_DIR!, "flowplan.sqlite"));
+  const d = new DatabaseSync(join(process.env.UNPAUSE_DATA_DIR!, "unpause.sqlite"));
   d.exec("PRAGMA busy_timeout=5000;");
   const uid = randomUUID(),
     token = randomBytes(32).toString("hex");
   d.prepare("INSERT INTO users(id,subject,name,email,onboarded_at) VALUES(?,?,?,?,?)").run(uid, `strip-admin:${uid}`, "Strip Admin", `${uid}@example.test`, Date.now());
-  d.prepare("INSERT INTO sessions(token,user_id,groups_json,expires) VALUES(?,?,?,?)").run(createHash("sha256").update(token).digest("hex"), uid, JSON.stringify(["flowplan-admins"]), Date.now() + 600000);
+  d.prepare("INSERT INTO sessions(token,user_id,groups_json,expires) VALUES(?,?,?,?)").run(createHash("sha256").update(token).digest("hex"), uid, JSON.stringify(["unpause-admins"]), Date.now() + 600000);
   d.close();
   return token;
 }
@@ -82,12 +82,12 @@ function adminSession() {
 for (const scheme of ["light", "dark"] as const) {
   test(`sideways strips do not scroll vertically (${scheme})`, async ({ page }, info) => {
     test.skip(info.project.name !== "mobile", "The strips scroll on a phone.");
-    test.skip(!process.env.FLOWPLAN_DATA_DIR, "FLOWPLAN_DATA_DIR of the test server is required.");
+    test.skip(!process.env.UNPAUSE_DATA_DIR, "UNPAUSE_DATA_DIR of the test server is required.");
     test.setTimeout(180_000);
     const errors: string[] = [];
     page.on("pageerror", (e) => errors.push(e.message));
     await page.emulateMedia({ colorScheme: scheme });
-    await page.context().addCookies([{ name: "flowplan_session", value: adminSession(), url: origin, httpOnly: true, sameSite: "Lax" }]);
+    await page.context().addCookies([{ name: "unpause_session", value: adminSession(), url: origin, httpOnly: true, sameSite: "Lax" }]);
     const command = async (data: Record<string, unknown>) => {
       const response = await page.request.post("/api/command", { headers: { origin }, data });
       expect(response.ok(), await response.text()).toBe(true);

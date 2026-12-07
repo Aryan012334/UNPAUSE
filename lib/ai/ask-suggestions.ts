@@ -15,7 +15,7 @@ export type AskSuggestion =
   | { kind: "due"; pageId: string; title: string }
   // „Was steht in „X“?“ – a page looked at recently, found by the search.
   | { kind: "recent"; pageId: string; title: string }
-  // A question about Flowplan itself, answered from the help.
+  // A question about Unpause itself, answered from the help.
   | { kind: "help" };
 
 export const ASK_SUGGESTIONS_MAX = 4;

@@ -1,8 +1,8 @@
 // Installation details for bug reports (#630): one line to paste into an
 // issue, e.g.
-//   "Flowplan 0.12.1 (beta, build 28c0c38, built 2026-11-27T12:10Z,
+//   "Unpause 0.12.1 (beta, build 28c0c38, built 2026-11-27T12:10Z,
 //    Node.js v26.13.1, docker-compose, SQLite, local disk, single instance)
-//    · Frontend: iPhone, iOS 27.0.1, Flowplan app 1.1.7"
+//    · Frontend: iPhone, iOS 27.0.1, Unpause app 1.1.7"
 //
 // The backend part comes from the server (lib/diagnostics.ts), filtered by
 // the reader's rights: everyone signed in sees version, channel, build and
@@ -11,7 +11,7 @@
 // browser (user agent, the apps' bridges) and never leaves it, except in
 // the text the person copies themselves.
 //
-// No server-only imports: Settings → Über Flowplan builds the text in the
+// No server-only imports: Settings → Über Unpause builds the text in the
 // page. Nothing personal goes in: no host names, addresses, URLs or e-mail
 // addresses (the install method, a free text, passes cleanInstallMethod).
 import { detectOS, type DeviceOS } from "./device-os";
@@ -35,17 +35,17 @@ export type BackendDiagnostics = {
   databaseVersion?: number | null;
   storage?: "local" | "s3";
   mode?: "single" | "cluster";
-  // FLOWPLAN_INSTALL_METHOD when set (cleaned), otherwise what was detected
+  // UNPAUSE_INSTALL_METHOD when set (cleaned), otherwise what was detected
   // ("kubernetes", "docker", "podman", "no container").
   installMethod?: string;
   installMethodSource?: "setting" | "detected";
-  // The backend line: "Flowplan …".
+  // The backend line: "Unpause …".
   text: string;
 };
 
 export const INSTALL_METHOD_MAX = 40;
 
-// FLOWPLAN_INSTALL_METHOD is free text ("docker-compose", "coolify",
+// UNPAUSE_INSTALL_METHOD is free text ("docker-compose", "coolify",
 // "helm" …). Only letters, digits, spaces and . _ + - / stay; words that
 // look like an address (IP, host name, e-mail, URL) are dropped, so a value
 // like "docker on nas.example.org" cannot put a host into a bug report.
@@ -79,7 +79,7 @@ export function databaseLabel(kind: BackendDiagnostics["database"], major?: numb
   return kind === "sqlite" ? "SQLite" : "";
 }
 
-// "Flowplan 0.12.1 (beta, build 28c0c38, built 2026-11-27T12:10Z, …)",
+// "Unpause 0.12.1 (beta, build 28c0c38, built 2026-11-27T12:10Z, …)",
 // the backend line (#642: no "Backend: " in front).
 export function backendSummary(d: Omit<BackendDiagnostics, "text" | "scope">) {
   const details = [
@@ -92,12 +92,12 @@ export function backendSummary(d: Omit<BackendDiagnostics, "text" | "scope">) {
     d.storage === "s3" ? "S3 storage" : d.storage === "local" ? "local disk" : "",
     d.mode === "cluster" ? "cluster" : d.mode === "single" ? "single instance" : "",
   ].filter(Boolean);
-  return `Flowplan ${d.version || "(version unknown)"}${details.length ? ` (${details.join(", ")})` : ""}`;
+  return `Unpause ${d.version || "(version unknown)"}${details.length ? ` (${details.join(", ")})` : ""}`;
 }
 
 // No "Backend: " label in front: iOS takes text that starts with "word:" for
-// a URL and pastes it lowercased and percent-encoded ("backend:%20Flowplan",
-// #642). "Flowplan <version>" says what it is anyway.
+// a URL and pastes it lowercased and percent-encoded ("backend:%20Unpause",
+// #642). "Unpause <version>" says what it is anyway.
 export const backendLine = (d: Omit<BackendDiagnostics, "text" | "scope">) => backendSummary(d);
 
 // ---- The frontend, read in the browser ----
@@ -109,9 +109,9 @@ export type ClientHints = {
   // navigator.platform
   platform?: string;
   maxTouchPoints?: number;
-  // window.FlowplanApp (iPhone, iPad, Android; lib/native-app.ts).
+  // window.UnpauseApp (iPhone, iPad, Android; lib/native-app.ts).
   app?: { platform?: unknown; version?: unknown } | null;
-  // window.FlowplanDesktop (flowplan-desktop).
+  // window.UnpauseDesktop (unpause-desktop).
   desktop?: { version?: unknown; os?: unknown } | null;
 };
 
@@ -122,7 +122,7 @@ export type ClientDiagnostics = {
   os: string;
   // "Firefox 140", "Chrome 141", "Safari 18.2", "Edge 141"; "" inside the apps.
   browser: string;
-  // "Flowplan app 1.1.7", "Flowplan desktop 1.3.14"; "" in a browser.
+  // "Unpause app 1.1.7", "Unpause desktop 1.3.14"; "" in a browser.
   app: string;
 };
 
@@ -177,11 +177,11 @@ export function clientDiagnostics(hints: ClientHints): ClientDiagnostics {
   let os = detectOS({ uaPlatform: hints.uaPlatform, platform: hints.platform, userAgent: ua, maxTouchPoints: hints.maxTouchPoints });
   // The iPad app asks for desktop pages ("Macintosh"); its bridge knows better.
   if (bridge?.platform === "ios" && os === "macos") os = "ipados";
-  const mobileVersion = versionOf(/\bFlowplanMobile\/([\w.+-]{1,20})/.exec(ua)?.[1]) || versionOf(bridge?.version);
-  const desktopVersion = versionOf(/\bFlowplanDesktop\/([\w.+-]{1,20})/.exec(ua)?.[1]) || versionOf(hints.desktop?.version);
-  const inMobileApp = !!bridge || /\bFlowplanMobile\//.test(ua);
-  const inDesktopApp = !inMobileApp && (!!hints.desktop || /\bFlowplanDesktop\//.test(ua));
-  const app = inMobileApp ? `Flowplan app ${mobileVersion}`.trim() : inDesktopApp ? `Flowplan desktop ${desktopVersion}`.trim() : "";
+  const mobileVersion = versionOf(/\bUnpauseMobile\/([\w.+-]{1,20})/.exec(ua)?.[1]) || versionOf(bridge?.version);
+  const desktopVersion = versionOf(/\bUnpauseDesktop\/([\w.+-]{1,20})/.exec(ua)?.[1]) || versionOf(hints.desktop?.version);
+  const inMobileApp = !!bridge || /\bUnpauseMobile\//.test(ua);
+  const inDesktopApp = !inMobileApp && (!!hints.desktop || /\bUnpauseDesktop\//.test(ua));
+  const app = inMobileApp ? `Unpause app ${mobileVersion}`.trim() : inDesktopApp ? `Unpause desktop ${desktopVersion}`.trim() : "";
   const device = os === "ios" ? (/\biPod\b/.test(ua) ? "iPod" : "iPhone") : os === "ipados" ? "iPad" : os === "android" ? androidModel(ua) : "";
   const version = osVersion(os, ua);
   return {
@@ -193,7 +193,7 @@ export function clientDiagnostics(hints: ClientHints): ClientDiagnostics {
   };
 }
 
-// "iPhone, iOS 27.0.1, Flowplan app 1.1.7" · "Firefox 140, macOS".
+// "iPhone, iOS 27.0.1, Unpause app 1.1.7" · "Firefox 140, macOS".
 export function clientSummary(c: ClientDiagnostics) {
   const parts = c.app ? [c.device, c.os, c.app, c.browser] : [c.browser, c.device, c.os];
   return parts.filter(Boolean).join(", ") || "unknown";
@@ -210,13 +210,13 @@ export function diagnosticsText(backend: Pick<BackendDiagnostics, "text">, clien
 export function currentClientHints(): ClientHints {
   if (typeof navigator === "undefined") return {};
   const nav = navigator as Navigator & { userAgentData?: { platform?: string } };
-  const host = typeof window === "undefined" ? undefined : (window as unknown as { FlowplanApp?: ClientHints["app"]; FlowplanDesktop?: ClientHints["desktop"] });
+  const host = typeof window === "undefined" ? undefined : (window as unknown as { UnpauseApp?: ClientHints["app"]; UnpauseDesktop?: ClientHints["desktop"] });
   return {
     userAgent: nav.userAgent,
     uaPlatform: nav.userAgentData?.platform,
     platform: nav.platform,
     maxTouchPoints: nav.maxTouchPoints,
-    app: host?.FlowplanApp ?? null,
-    desktop: host?.FlowplanDesktop ?? null,
+    app: host?.UnpauseApp ?? null,
+    desktop: host?.UnpauseDesktop ?? null,
   };
 }

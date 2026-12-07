@@ -140,7 +140,7 @@ export async function processWorkflowSchedules(now = Date.now()) {
   return emitted;
 }
 
-const holder = globalThis as { flowplanWorkflowSchedule?: ReturnType<typeof setInterval>; flowplanWorkflowRetentionDay?: string };
+const holder = globalThis as { unpauseWorkflowSchedule?: ReturnType<typeof setInterval>; unpauseWorkflowRetentionDay?: string };
 // Whether the schedules' round runs: not while the instance moves, nor
 // while workflows are switched off for it (#386) – no schedule fires; once
 // on again, only the latest slot missed fires (as after a restart).
@@ -148,7 +148,7 @@ export async function workflowSchedulesPaused() {
   return (await workersPaused()) || (await moduleOff("workflows"));
 }
 export function startWorkflowSchedules() {
-  if (holder.flowplanWorkflowSchedule) return;
+  if (holder.unpauseWorkflowSchedule) return;
   const tick = () => leaderDuty("workflow-schedules", async () => {
     // Cluster mode: the leader only (lib/cluster/leader.ts).
     if (await workflowSchedulesPaused()) return;
@@ -156,15 +156,15 @@ export function startWorkflowSchedules() {
       await processWorkflowSchedules();
       await flushNotices();
       const day = new Date().toISOString().slice(0, 10);
-      if (holder.flowplanWorkflowRetentionDay !== day) {
-        holder.flowplanWorkflowRetentionDay = day;
+      if (holder.unpauseWorkflowRetentionDay !== day) {
+        holder.unpauseWorkflowRetentionDay = day;
         await workflowRetention();
       }
     } catch (error) {
       console.error("Workflow schedules failed", error);
     }
   });
-  holder.flowplanWorkflowSchedule = setInterval(tick, 60_000);
-  holder.flowplanWorkflowSchedule.unref?.();
+  holder.unpauseWorkflowSchedule = setInterval(tick, 60_000);
+  holder.unpauseWorkflowSchedule.unref?.();
   setTimeout(tick, 15_000).unref?.();
 }

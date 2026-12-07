@@ -40,7 +40,7 @@ test("OIDC discovery, PKCE, signed ID token and nonce verification", async () =>
       let text = "";
       for await (const chunk of req) text += chunk;
       const body = new URLSearchParams(text);
-      assert.equal(body.get("client_id"), "flowplan-test");
+      assert.equal(body.get("client_id"), "unpause-test");
       assert.equal(body.get("client_secret"), "test-only-secret");
       if (
         createHash("sha256")
@@ -55,11 +55,11 @@ test("OIDC discovery, PKCE, signed ID token and nonce verification", async () =>
         claims = {
           iss: issuer,
           sub: "test-user",
-          aud: "flowplan-test",
+          aud: "unpause-test",
           iat: now,
           exp: now + 300,
           nonce,
-          groups: ["flowplan-admins"],
+          groups: ["unpause-admins"],
           name: "Test Admin",
           email: "admin@example.test",
           email_verified: true,
@@ -92,7 +92,7 @@ test("OIDC discovery, PKCE, signed ID token and nonce verification", async () =>
   assert.ok(address && typeof address !== "string");
   issuer = `http://127.0.0.1:${address.port}`;
   process.env.OIDC_ISSUER = issuer;
-  process.env.OIDC_CLIENT_ID = "flowplan-test";
+  process.env.OIDC_CLIENT_ID = "unpause-test";
   process.env.OIDC_CLIENT_SECRET = "test-only-secret";
   process.env.OIDC_ALLOW_LOCAL_HTTP = "true";
   try {
@@ -119,7 +119,7 @@ test("OIDC discovery, PKCE, signed ID token and nonce verification", async () =>
       expectedNonce: nonce,
       idTokenExpected: true,
     });
-    assert.deepEqual(extractGroups(tokens.claims()!), ["flowplan-admins"]);
+    assert.deepEqual(extractGroups(tokens.claims()!), ["unpause-admins"]);
     await assert.rejects(() =>
       oidc.authorizationCodeGrant(c, callback, {
         pkceCodeVerifier: verifier,
@@ -182,7 +182,7 @@ test("OIDC with an HS256-only provider (Authentik without a signing key)", async
       const data =
         Buffer.from(JSON.stringify({ alg, typ: "JWT" })).toString("base64url") +
         "." +
-        Buffer.from(JSON.stringify({ iss: issuer, sub: "authentik-user", aud: "flowplan-test", iat: now, exp: now + 300, nonce, groups: ["flowplan-admins"] })).toString("base64url");
+        Buffer.from(JSON.stringify({ iss: issuer, sub: "authentik-user", aud: "unpause-test", iat: now, exp: now + 300, nonce, groups: ["unpause-admins"] })).toString("base64url");
       const sig = createHmac("sha256", "test-only-secret").update(data).digest("base64url");
       res.end(JSON.stringify({ access_token: "test-access", token_type: "Bearer", id_token: data + "." + sig }));
     } else {
@@ -195,7 +195,7 @@ test("OIDC with an HS256-only provider (Authentik without a signing key)", async
   assert.ok(address && typeof address !== "string");
   issuer = `http://127.0.0.1:${address.port}`;
   process.env.OIDC_ISSUER = issuer;
-  process.env.OIDC_CLIENT_ID = "flowplan-test";
+  process.env.OIDC_CLIENT_ID = "unpause-test";
   process.env.OIDC_CLIENT_SECRET = "test-only-secret";
   process.env.OIDC_ALLOW_LOCAL_HTTP = "true";
   try {
@@ -207,7 +207,7 @@ test("OIDC with an HS256-only provider (Authentik without a signing key)", async
     const grant = () => oidc.authorizationCodeGrant(c, callback, { pkceCodeVerifier: verifier, expectedState: state, expectedNonce: nonce, idTokenExpected: true });
     const tokens = await grant();
     assert.equal(tokens.claims()!.sub, "authentik-user");
-    assert.deepEqual(extractGroups(tokens.claims()!), ["flowplan-admins"]);
+    assert.deepEqual(extractGroups(tokens.claims()!), ["unpause-admins"]);
     // Another algorithm than the provider announces is still refused, and
     // the log names why.
     alg = "none";

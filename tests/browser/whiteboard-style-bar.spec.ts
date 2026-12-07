@@ -62,7 +62,7 @@ async function openAt(page: Page, boardId: string, url: string, view: { x: numbe
       localStorage.setItem(key, value);
     } catch {}
   }, [
-    `flowplan-board-view:${boardId}`,
+    `unpause-board-view:${boardId}`,
     JSON.stringify(view),
   ] as const);
   await page.goto("about:blank");

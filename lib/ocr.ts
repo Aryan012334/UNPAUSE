@@ -3,7 +3,7 @@ import { join, resolve } from "node:path";
 
 // Text recognition for scanned PDFs and images. The language data ships
 // with the app and is never downloaded at runtime: German, English, French
-// and Simplified Chinese. FLOWPLAN_OCR_LANGS chooses the languages that are
+// and Simplified Chinese. UNPAUSE_OCR_LANGS chooses the languages that are
 // loaded, e.g. "fra,eng" or "chi_sim,eng"; the first one is the main
 // language. Every extra language costs memory and time per page (Chinese
 // most: about 100 MB more), so the default stays German and English.
@@ -14,7 +14,7 @@ const isLanguage = (value: string): value is Language =>
   (OCR_LANGUAGES as readonly string[]).includes(value);
 // Unknown codes are ignored (they also name files); nothing valid left
 // means the default.
-export function ocrLanguages(setting = process.env.FLOWPLAN_OCR_LANGS): Language[] {
+export function ocrLanguages(setting = process.env.UNPAUSE_OCR_LANGS): Language[] {
   const chosen = [
     ...new Set(
       (setting || "")
@@ -27,10 +27,10 @@ export function ocrLanguages(setting = process.env.FLOWPLAN_OCR_LANGS): Language
 }
 type Worker = Awaited<ReturnType<typeof import("tesseract.js").createWorker>>;
 const runtime = globalThis as typeof globalThis & {
-  flowplanOcr?: Promise<Worker>;
+  unpauseOcr?: Promise<Worker>;
 };
 function languageDir(languages: Language[]) {
-  const dir = resolve(/*turbopackIgnore: true*/ process.env.FLOWPLAN_DATA_DIR || "./data", "ocr");
+  const dir = resolve(/*turbopackIgnore: true*/ process.env.UNPAUSE_DATA_DIR || "./data", "ocr");
   mkdirSync(dir, { recursive: true });
   // Bundlers rewrite require.resolve, so the packages are found through the
   // app's node_modules (the same layout in development and standalone).
@@ -55,7 +55,7 @@ function languageDir(languages: Language[]) {
   return dir;
 }
 async function worker() {
-  runtime.flowplanOcr ??= (async () => {
+  runtime.unpauseOcr ??= (async () => {
     const { createWorker } = await import("tesseract.js");
     const languages = ocrLanguages();
     const dir = languageDir(languages);
@@ -75,9 +75,9 @@ async function worker() {
     return ocr;
   })();
   try {
-    return await runtime.flowplanOcr;
+    return await runtime.unpauseOcr;
   } catch (error) {
-    runtime.flowplanOcr = undefined;
+    runtime.unpauseOcr = undefined;
     throw error;
   }
 }
@@ -89,7 +89,7 @@ export async function ocrImage(image: Buffer) {
     .trim();
 }
 export async function stopOcr() {
-  const current = runtime.flowplanOcr;
-  runtime.flowplanOcr = undefined;
+  const current = runtime.unpauseOcr;
+  runtime.unpauseOcr = undefined;
   if (current) await (await current).terminate();
 }

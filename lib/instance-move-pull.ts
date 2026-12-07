@@ -15,12 +15,12 @@ import { request as httpsRequest } from "node:https";
 import { resolve } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 
-export const MOVE_FORMAT = "flowplan-move-1";
+export const MOVE_FORMAT = "unpause-move-1";
 export const MOVE_TOKEN_PREFIX = "fpmove_";
 // The files of the data folder that move with the instance besides the
 // database and uploads/: the Web Push keys (existing browser subscriptions
 // stay valid) and the generated key for stored secrets (when neither
-// FLOWPLAN_ENCRYPTION_KEY nor FLOWPLAN_SECRETS_KEY is set).
+// UNPAUSE_ENCRYPTION_KEY nor UNPAUSE_SECRETS_KEY is set).
 export const MOVE_EXTRAS = ["web-push-keys.json", "secrets.key"];
 export const UPLOAD_NAME = /^[A-Za-z0-9_-]{1,100}$/;
 export const INCOMING_DIR = "move-incoming";
@@ -93,7 +93,7 @@ function send(source: MoveSource, path: string, init: { method?: string; body?: 
         timeout: init.timeoutMs ?? source.timeoutMs ?? 60_000,
         headers: {
           authorization: `Bearer ${source.token}`,
-          "user-agent": "Flowplan-Move/1",
+          "user-agent": "Unpause-Move/1",
           accept: "application/json, application/octet-stream",
           ...(init.range ? { range: `bytes=${init.range}-` } : {}),
           ...(init.body !== undefined ? { "content-type": "application/json", "content-length": String(Buffer.byteLength(init.body)) } : {}),
@@ -135,7 +135,7 @@ export async function moveJson<T>(source: MoveSource, path: string, init: { meth
     const message = (data as { error?: unknown } | null)?.error;
     throw new MoveError(typeof message === "string" ? message : `Die Quelle antwortet mit ${status}.`, status);
   }
-  if (data === null) throw new MoveError("Die Quelle antwortet nicht wie eine Flowplan-Instanz.");
+  if (data === null) throw new MoveError("Die Quelle antwortet nicht wie eine Unpause-Instanz.");
   return data as T;
 }
 
@@ -253,7 +253,7 @@ async function withRetries<T>(fn: () => Promise<T>, signal?: AbortSignal, attemp
   }
 }
 
-// Pulls everything into `staging` (<data>/move-incoming): flowplan.sqlite,
+// Pulls everything into `staging` (<data>/move-incoming): unpause.sqlite,
 // uploads/<id>, extras/<name>. Run again after an interruption or for the
 // final sync: only what is new, changed or incomplete is fetched, and files
 // the source no longer has leave the staging folder.
@@ -320,7 +320,7 @@ export async function pullInstance(source: MoveSource, staging: string, options:
     }, options.signal);
     progress.bytesDone += file.size - counted;
   };
-  const database = resolve(staging, "flowplan.sqlite");
+  const database = resolve(staging, "unpause.sqlite");
   if (state.snapshot?.id !== manifest.snapshot.id || !state.snapshot.done || !existsSync(database)) {
     if (state.snapshot?.id !== manifest.snapshot.id) rmSync(`${database}.part`, { force: true });
     rmSync(database, { force: true });
@@ -386,9 +386,9 @@ export async function pullInstance(source: MoveSource, staging: string, options:
 }
 
 export type MoveSummary = { createdAt: string; users: number; workspaces: number; pages: number; files: number; source: string; kind: "move" };
-// The pulled database must be intact and look like a Flowplan database.
+// The pulled database must be intact and look like a Unpause database.
 export function checkStagedDatabase(staging: string, manifest: Pick<MoveManifest, "createdAt">, source: string): MoveSummary {
-  const path = resolve(staging, "flowplan.sqlite");
+  const path = resolve(staging, "unpause.sqlite");
   if (!existsSync(path)) throw new MoveError("Die Datenbank der Quelle fehlt noch.");
   const db = new DatabaseSync(path, { readOnly: true });
   try {
@@ -407,7 +407,7 @@ export function checkStagedDatabase(staging: string, manifest: Pick<MoveManifest
     };
   } catch (error) {
     if (error instanceof MoveError) throw error;
-    throw new MoveError("Die übertragene Datenbank ist keine gültige Flowplan-Datenbank.");
+    throw new MoveError("Die übertragene Datenbank ist keine gültige Unpause-Datenbank.");
   } finally {
     db.close();
   }
@@ -423,8 +423,8 @@ export function stageMove(dataDir: string, staging: string, summary: MoveSummary
   for (const name of MOVE_EXTRAS) if (existsSync(resolve(staging, "extras", name))) renameSync(resolve(staging, "extras", name), resolve(staging, name));
   rmSync(resolve(staging, "extras"), { recursive: true, force: true });
   rmSync(resolve(staging, "state.json"), { force: true });
-  rmSync(resolve(staging, "flowplan.sqlite.part"), { force: true });
-  pauseMovedWorkflows(resolve(staging, "flowplan.sqlite"));
+  rmSync(resolve(staging, "unpause.sqlite.part"), { force: true });
+  pauseMovedWorkflows(resolve(staging, "unpause.sqlite"));
   writeFileSync(resolve(staging, "MOVE"), summary.source);
   writeFileSync(resolve(staging, "READY"), JSON.stringify(summary));
   rmSync(pending, { recursive: true, force: true });

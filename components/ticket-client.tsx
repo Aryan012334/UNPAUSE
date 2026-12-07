@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 import { LOCALE_TAG } from "@/lib/locale-tag";
 import { useState } from "react";
 import { serverMessage } from "@/lib/server-message";
@@ -20,7 +20,7 @@ export default function TicketClient({ token, initial }: { token: string; initia
   return (
     <main className="public-page ticket-page">
       <a href="/" className="public-brand">
-        flowplan
+        UNPAUSE
       </a>
       <p className="ticket-kicker">{ticket.title}</p>
       <h1>{ticket.subject || t("Deine Anfrage", "Your request")}</h1>
@@ -32,7 +32,7 @@ export default function TicketClient({ token, initial }: { token: string; initia
           {ticket.status.map((s) => (
             <div key={s.id}>
               <dt>{s.name}</dt>
-              <dd>{s.value || "–"}</dd>
+              <dd>{s.value || "â€“"}</dd>
             </div>
           ))}
         </dl>
@@ -87,7 +87,7 @@ export default function TicketClient({ token, initial }: { token: string; initia
             </p>
           )}
           <button className="button primary" disabled={busy || !body.trim()}>
-            {busy ? t("Wird gesendet …", "Sending …") : t("Antwort senden", "Send reply")}
+            {busy ? t("Wird gesendet â€¦", "Sending â€¦") : t("Antwort senden", "Send reply")}
           </button>
         </form>
       </section>
@@ -106,8 +106,8 @@ export default function TicketClient({ token, initial }: { token: string; initia
       )}
       <p className="muted ticket-note">
         {t(
-          "Behalte diesen Link für dich – wer ihn hat, kann die Anfrage sehen und beantworten.",
-          "Keep this link to yourself – anyone who has it can see and answer the request.",
+          "Behalte diesen Link fÃ¼r dich â€“ wer ihn hat, kann die Anfrage sehen und beantworten.",
+          "Keep this link to yourself â€“ anyone who has it can see and answer the request.",
         )}
       </p>
     </main>

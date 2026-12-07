@@ -232,7 +232,7 @@ export async function auditExport(input: unknown) {
     `SELECT a.created_at,u.name,u.email,a.action,a.resource_id,a.detail FROM audit a LEFT JOIN users u ON u.id=a.actor_id ${where.length ? `WHERE ${where.join(" AND ")}` : ""} ORDER BY a.created_at DESC LIMIT 200000`,
     ...args,
   );
-  const name = `flowplan-audit-${from || "start"}-${to || localDay(Date.now())}`;
+  const name = `unpause-audit-${from || "start"}-${to || localDay(Date.now())}`;
   if (format === "json")
     return {
       name: `${name}.json`,
@@ -288,7 +288,7 @@ export const alertEvents = ["backup_failed", "storage_high", "worker_error", "lo
 export type AlertEvent = (typeof alertEvents)[number];
 type StoredAlerts = { url: string; events: AlertEvent[]; secret: string; version?: number };
 const ALERTS_KEY = "opsAlerts";
-const allowPrivate = () => process.env.FLOWPLAN_WEBHOOK_ALLOW_PRIVATE === "true";
+const allowPrivate = () => process.env.UNPAUSE_WEBHOOK_ALLOW_PRIVATE === "true";
 
 async function storedAlerts(): Promise<(StoredAlerts & { plainSecret: string }) | null> {
   const stored = await readSetting<StoredAlerts>(ALERTS_KEY);
@@ -311,7 +311,7 @@ export async function alertSettingsForAdmin() {
   return {
     url: stored?.url || "",
     events: stored?.events || [...alertEvents],
-    // Shown to administrators to verify the X-Flowplan-Signature header.
+    // Shown to administrators to verify the X-Unpause-Signature header.
     secret: stored?.plainSecret || "",
     sent: await all<{ event: string; day: string; sent_at: number; status: number | null; error: string | null }>(
       "SELECT event,day,sent_at,status,error FROM ops_alerts ORDER BY sent_at DESC LIMIT 10",
@@ -396,15 +396,15 @@ async function deliver(config: { url: string; plainSecret: string }, event: Aler
     title: alertTitle(event),
     detail,
     ...extra,
-    instance: (await instanceSettings()).name || "Flowplan",
+    instance: (await instanceSettings()).name || "Unpause",
     url: process.env.APP_URL || "",
     at: new Date(now).toISOString(),
   });
   const headers: Record<string, string> = {
     "Content-Type": "application/json",
-    "User-Agent": "Flowplan-Alerts",
-    "X-Flowplan-Event": `ops.${event}`,
-    "X-Flowplan-Signature": `sha256=${createHmac("sha256", config.plainSecret).update(body).digest("hex")}`,
+    "User-Agent": "Unpause-Alerts",
+    "X-Unpause-Event": `ops.${event}`,
+    "X-Unpause-Signature": `sha256=${createHmac("sha256", config.plainSecret).update(body).digest("hex")}`,
   };
   try {
     const answer = await safeSend(config.url, body, headers, { allowPrivate: allowPrivate() });
@@ -523,11 +523,11 @@ export async function saveMaintenance(actorId: string, input: unknown, now = Dat
 
 /* ---------- Worker ---------- */
 
-const runtime = globalThis as unknown as { flowplanOpsTimer?: ReturnType<typeof setInterval>; flowplanOpsSwept?: number };
+const runtime = globalThis as unknown as { unpauseOpsTimer?: ReturnType<typeof setInterval>; unpauseOpsSwept?: number };
 // Every ten minutes: counters written, health alerts checked; once a day the
 // old counters go.
 export function startOpsWorker() {
-  if (runtime.flowplanOpsTimer) return;
+  if (runtime.unpauseOpsTimer) return;
   const tick = async () => {
     const now = Date.now();
     // Every instance writes its own counters; the sweeps and the alerts
@@ -546,11 +546,11 @@ export function startOpsWorker() {
         // (lib/importers/batches.ts).
         await (await import("./importers/batches")).sweepAbandonedImports(now);
         await (await import("./print-snapshots")).sweepPrintSnapshots(now, { orphans: true });
-        if (now - (runtime.flowplanOpsSwept ?? 0) >= DAY) {
+        if (now - (runtime.unpauseOpsSwept ?? 0) >= DAY) {
           await sweepOpsEvents(now);
           // Security events after their retention (lib/security-events.ts).
           await sweepSecurityEvents(now);
-          runtime.flowplanOpsSwept = now;
+          runtime.unpauseOpsSwept = now;
         }
       } catch (error) {
         console.error("Operations sweep failed", error);
@@ -559,6 +559,6 @@ export function startOpsWorker() {
     });
   };
   setTimeout(tick, 120_000).unref?.();
-  runtime.flowplanOpsTimer = setInterval(tick, 10 * 60_000);
-  runtime.flowplanOpsTimer.unref?.();
+  runtime.unpauseOpsTimer = setInterval(tick, 10 * 60_000);
+  runtime.unpauseOpsTimer.unref?.();
 }

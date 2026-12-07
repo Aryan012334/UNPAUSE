@@ -5,14 +5,14 @@ import { test, expect, type Page } from "@playwright/test";
 // the handle, or anywhere while its content is at the top. Touches are real
 // touch events (Chrome DevTools Protocol), as a finger sends them.
 
-// As in the app (flowplan-app's bridge): window.FlowplanApp is there, so the
-// page installs window.FlowplanNavigation and reports whether back would do
+// As in the app (unpause-app's bridge): window.UnpauseApp is there, so the
+// page installs window.UnpauseNavigation and reports whether back would do
 // something.
 async function setup(page: Page) {
   await page.addInitScript(() => {
     const states: boolean[] = [];
     (window as unknown as { __backStates: boolean[] }).__backStates = states;
-    (window as unknown as { FlowplanApp: unknown }).FlowplanApp = {
+    (window as unknown as { UnpauseApp: unknown }).UnpauseApp = {
       platform: "android",
       version: "1.0.0",
       refresh: () => {},
@@ -82,7 +82,7 @@ test("a sheet stands on the bottom edge; a short pull springs back, a long one c
   await expect(sheet).toBeHidden();
   // Closing by dragging is closing: the app hears that back has nothing
   // left to close, as after Escape.
-  expect(await page.evaluate(() => (window as unknown as { FlowplanNavigation: { canGoBack: () => boolean } }).FlowplanNavigation.canGoBack())).toBe(false);
+  expect(await page.evaluate(() => (window as unknown as { UnpauseNavigation: { canGoBack: () => boolean } }).UnpauseNavigation.canGoBack())).toBe(false);
   await expect.poll(() => page.evaluate(() => (window as unknown as { __backStates: boolean[] }).__backStates.at(-1))).toBe(false);
 });
 
@@ -145,7 +145,7 @@ test("Android's predictive back previews the top sheet and closes it on commit",
   const sheet = await openNewPage(page);
   type Nav = { backProgress: (phase: string, progress?: number, edge?: string) => boolean; back: () => boolean };
   const progress = (phase: string, value = 0) =>
-    page.evaluate(([p, v]) => (window as unknown as { FlowplanNavigation: Nav }).FlowplanNavigation.backProgress(p as string, v as number, "left"), [phase, value] as const);
+    page.evaluate(([p, v]) => (window as unknown as { UnpauseNavigation: Nav }).UnpauseNavigation.backProgress(p as string, v as number, "left"), [phase, value] as const);
   expect(await progress("start")).toBe(true);
   await progress("progress", 0.6);
   // It sinks and shrinks a little.
@@ -159,6 +159,6 @@ test("Android's predictive back previews the top sheet and closes it on commit",
   await progress("start");
   await progress("progress", 0.9);
   await progress("commit");
-  expect(await page.evaluate(() => (window as unknown as { FlowplanNavigation: Nav }).FlowplanNavigation.back())).toBe(true);
+  expect(await page.evaluate(() => (window as unknown as { UnpauseNavigation: Nav }).UnpauseNavigation.back())).toBe(true);
   await expect(sheet).toBeHidden();
 });

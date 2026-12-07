@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-process.env.FLOWPLAN_DATA_DIR = mkdtempSync(join(tmpdir(), "flowplan-statement-cache-"));
+process.env.UNPAUSE_DATA_DIR = mkdtempSync(join(tmpdir(), "unpause-statement-cache-"));
 const { one, all, run, db, reopenDatabase, transaction } = await import("../lib/db");
 
 // lib/db.ts keeps the prepared statements of one/all/run per connection.
@@ -30,7 +30,7 @@ test("a schema change is seen by statements prepared before it", async () => {
   assert.deepEqual(await one("SELECT * FROM cache_probe WHERE id=?", "r0"), { id: "r0", n: 0, label: "x" });
   // Also when migrate() runs again (the schema number is reset by tests and
   // after a restore).
-  (globalThis as { flowplanSchema?: number }).flowplanSchema = undefined;
+  (globalThis as { unpauseSchema?: number }).unpauseSchema = undefined;
   db();
   assert.deepEqual(Object.keys((await one("SELECT * FROM cache_probe WHERE id=?", "r0"))!), ["id", "n", "label"]);
 });

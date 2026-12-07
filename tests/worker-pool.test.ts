@@ -10,9 +10,9 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import * as Y from "yjs";
 import type { Identity } from "../lib/types";
-process.env.FLOWPLAN_DATA_DIR = mkdtempSync(join(tmpdir(), "flowplan-worker-pool-"));
-process.env.APP_URL = "https://flowplan.example.test";
-process.env.FLOWPLAN_WORKERS = "2";
+process.env.UNPAUSE_DATA_DIR = mkdtempSync(join(tmpdir(), "unpause-worker-pool-"));
+process.env.APP_URL = "https://unpause.example.test";
+process.env.UNPAUSE_WORKERS = "2";
 const { run, id, one, all, transaction } = await import("../lib/db");
 const { createWorkspace } = await import("../lib/seed");
 const { command, database } = await import("../lib/api");
@@ -50,8 +50,8 @@ const root = await page("Wurzel"),
   table = await page("Tabelle", "database", root),
   board = await page("Skizze", "whiteboard", root),
   unopened = await page("Leer", "whiteboard", root);
-mkdirSync(join(process.env.FLOWPLAN_DATA_DIR!, "uploads"), { recursive: true });
-writeFileSync(join(process.env.FLOWPLAN_DATA_DIR!, "uploads", fid), png);
+mkdirSync(join(process.env.UNPAUSE_DATA_DIR!, "uploads"), { recursive: true });
+writeFileSync(join(process.env.UNPAUSE_DATA_DIR!, "uploads", fid), png);
 await run("INSERT INTO files(id,page_id,name,mime,size,created_by) VALUES(?,?,?,?,?,?)", fid, root, "bild.png", "image/png", png.length, owner.id);
 const long = Array.from({ length: 400 }, (_, i) => `<p>Absatz ${i} mit <strong>fett</strong> und <a href="https://example.org/${i}">Link</a>.</p>`).join("");
 await write(
@@ -82,11 +82,11 @@ async function zipText(bytes: Buffer) {
   return Object.fromEntries([...entries].map(([name, data]) => [name, /\.(png|jpe?g|gif|webp|pdf)$/.test(name) ? data.toString("base64") : stamp(data.toString("utf8"))]));
 }
 async function inThread<T>(fn: () => Promise<T>): Promise<T> {
-  process.env.FLOWPLAN_WORKERS = "0";
+  process.env.UNPAUSE_WORKERS = "0";
   try {
     return await fn();
   } finally {
-    process.env.FLOWPLAN_WORKERS = "2";
+    process.env.UNPAUSE_WORKERS = "2";
   }
 }
 async function inWorker<T>(fn: () => Promise<T>): Promise<T> {
@@ -97,15 +97,15 @@ async function inWorker<T>(fn: () => Promise<T>): Promise<T> {
 }
 const audits = async (action: string) => (await all<{ actor_id: string }>("SELECT actor_id FROM audit WHERE action=?", action)).length;
 
-test("the number of threads follows FLOWPLAN_WORKERS, else the cores minus one", () => {
+test("the number of threads follows UNPAUSE_WORKERS, else the cores minus one", () => {
   assert.equal(pool.workerCount({}, 8), 7);
   assert.equal(pool.workerCount({}, 2), 1);
   assert.equal(pool.workerCount({}, 1), 1);
-  assert.equal(pool.workerCount({ FLOWPLAN_WORKERS: "3" }, 8), 3);
-  assert.equal(pool.workerCount({ FLOWPLAN_WORKERS: "0" }, 8), 0);
-  assert.equal(pool.workerCount({ FLOWPLAN_WORKERS: "1000" }, 8), 32);
-  assert.equal(pool.workerCount({ FLOWPLAN_WORKERS: "zwei" }, 4), 3);
-  assert.equal(pool.workerCount({ FLOWPLAN_WORKERS: "-1" }, 4), 3);
+  assert.equal(pool.workerCount({ UNPAUSE_WORKERS: "3" }, 8), 3);
+  assert.equal(pool.workerCount({ UNPAUSE_WORKERS: "0" }, 8), 0);
+  assert.equal(pool.workerCount({ UNPAUSE_WORKERS: "1000" }, 8), 32);
+  assert.equal(pool.workerCount({ UNPAUSE_WORKERS: "zwei" }, 4), 3);
+  assert.equal(pool.workerCount({ UNPAUSE_WORKERS: "-1" }, 4), 3);
 });
 
 test("every moved export gives in the worker what it gives on the request thread", async () => {
@@ -144,7 +144,7 @@ test("reading an import gives the same tree in the worker", async () => {
   assert.deepEqual(there, here);
   // An upload on disk is read by the worker itself; its attachments stay in
   // the ZIP until written (#673), with the same bytes.
-  const file = join(process.env.FLOWPLAN_DATA_DIR!, "upload.zip");
+  const file = join(process.env.UNPAUSE_DATA_DIR!, "upload.zip");
   writeFileSync(file, bytes);
   assert.deepEqual(plain(await inWorker(() => parseImportOffThread("handbuch.zip", { path: file }, "obsidian"))), here);
   // A broken file fails as on the request thread: 400.
@@ -223,9 +223,9 @@ const job = (what: object, here: () => Promise<unknown> = async () => "here", ti
 
 test("the queue is bounded, a job over its time ends its thread, a write runs on the request thread", async (t) => {
   await pool.resetWorkerPool(fake);
-  process.env.FLOWPLAN_WORKERS = "1";
+  process.env.UNPAUSE_WORKERS = "1";
   t.after(async () => {
-    process.env.FLOWPLAN_WORKERS = "2";
+    process.env.UNPAUSE_WORKERS = "2";
     await pool.resetWorkerPool();
   });
   // Results come back with Buffers, audit entries are written here.
@@ -254,9 +254,9 @@ test("the queue is bounded, a job over its time ends its thread, a write runs on
 
 test("on shutdown waiting jobs are refused with 503, the running one may finish", async (t) => {
   await pool.resetWorkerPool(fake);
-  process.env.FLOWPLAN_WORKERS = "1";
+  process.env.UNPAUSE_WORKERS = "1";
   t.after(async () => {
-    process.env.FLOWPLAN_WORKERS = "2";
+    process.env.UNPAUSE_WORKERS = "2";
     await pool.resetWorkerPool();
   });
   const running = job({ sleep: 150, echo: "fertig" });
@@ -276,14 +276,14 @@ test("without a worker script the jobs run on the request thread", async (t) => 
   assert.equal(await job({ echo: "x" }, async () => "hier"), "hier");
   assert.equal(pool.workerPoolState().broken, true);
   assert.equal(await job({ echo: "y" }, async () => "wieder hier"), "wieder hier");
-  // FLOWPLAN_WORKERS=0: no thread at all.
+  // UNPAUSE_WORKERS=0: no thread at all.
   await pool.resetWorkerPool(fake);
-  process.env.FLOWPLAN_WORKERS = "0";
+  process.env.UNPAUSE_WORKERS = "0";
   try {
     assert.equal(await job({ echo: "z" }, async () => "aus"), "aus");
     assert.equal(pool.workerPoolState().started, 0);
   } finally {
-    process.env.FLOWPLAN_WORKERS = "2";
+    process.env.UNPAUSE_WORKERS = "2";
   }
 });
 
@@ -291,9 +291,9 @@ test("without a worker script the jobs run on the request thread", async (t) => 
 // here at once – it never waits for a thread to start or behind a job.
 test("ifFree: only a started, free thread; otherwise here, and a thread is started while the loop is busy", async (t) => {
   await pool.resetWorkerPool(fake);
-  process.env.FLOWPLAN_WORKERS = "1";
+  process.env.UNPAUSE_WORKERS = "1";
   t.after(async () => {
-    process.env.FLOWPLAN_WORKERS = "2";
+    process.env.UNPAUSE_WORKERS = "2";
     pool.markLoopBusy(false);
     await pool.resetWorkerPool();
   });
@@ -384,9 +384,9 @@ test("MCP query_database gives in a worker thread what it gives on the request t
 // request was aborted leaves the queue.
 test("one account's jobs are capped; others, the instance and aborted requests", async (t) => {
   await pool.resetWorkerPool(fake);
-  process.env.FLOWPLAN_WORKERS = "1";
+  process.env.UNPAUSE_WORKERS = "1";
   t.after(async () => {
-    process.env.FLOWPLAN_WORKERS = "2";
+    process.env.UNPAUSE_WORKERS = "2";
     await pool.resetWorkerPool();
   });
   const mine = (what: object, options: { owner?: string; signal?: AbortSignal } = {}) => pool.offThread<unknown>("export.docx", [what], async () => "here", options);

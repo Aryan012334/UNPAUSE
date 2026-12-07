@@ -4,7 +4,7 @@ import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { Identity } from "../lib/types";
-process.env.FLOWPLAN_DATA_DIR = mkdtempSync(join(tmpdir(), "flowplan-ocr-"));
+process.env.UNPAUSE_DATA_DIR = mkdtempSync(join(tmpdir(), "unpause-ocr-"));
 const { writeZip } = await import("../lib/archive");
 const { officeText, officeKind } = await import("../lib/office-text");
 const { ocrImage, stopOcr } = await import("../lib/ocr");
@@ -93,7 +93,7 @@ test("the background extraction makes Office files and scans searchable", async 
       title: "Ablage",
     })) as { id: string }
   ).id;
-  const dir = join(process.env.FLOWPLAN_DATA_DIR!, "uploads");
+  const dir = join(process.env.UNPAUSE_DATA_DIR!, "uploads");
   mkdirSync(dir, { recursive: true });
   const attach = async (name: string, mime: string, data: Buffer) => {
     const fid = id();
@@ -124,8 +124,8 @@ test("the background extraction makes Office files and scans searchable", async 
   while (await extractPendingFileTexts());
   const titles = async (q: string) =>
     (await searchWorkspace(owner, wid, q, { kind: "file" })).map((r) => r.title);
-  // Scans are only searchable with text recognition (FLOWPLAN_OCR=0 turns it off).
-  if (process.env.FLOWPLAN_OCR === "0")
+  // Scans are only searchable with text recognition (UNPAUSE_OCR=0 turns it off).
+  if (process.env.UNPAUSE_OCR === "0")
     t.diagnostic("Texterkennung abgeschaltet – Scan-Suche nicht geprüft.");
   else assert.deepEqual(await titles("Wartungsvertrag"), ["scan.pdf"]);
   assert.deepEqual(await titles("Kündigungsbestätigung"), ["brief.docx"]);

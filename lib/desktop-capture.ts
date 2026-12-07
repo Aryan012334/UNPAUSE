@@ -1,4 +1,4 @@
-// Quick capture of the desktop app (flowplan-desktop), with the person's
+// Quick capture of the desktop app (unpause-desktop), with the person's
 // browser session like the web app:
 //
 //   GET  /api/capture/targets  where a capture can go: the inbox, every

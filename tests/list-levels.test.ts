@@ -5,7 +5,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { LIST_LEVELS, listLevelCss, listMarker } from "../lib/list-levels";
 // The export modules open the database: a folder of their own.
-process.env.FLOWPLAN_DATA_DIR = mkdtempSync(join(tmpdir(), "flowplan-list-levels-"));
+process.env.UNPAUSE_DATA_DIR = mkdtempSync(join(tmpdir(), "unpause-list-levels-"));
 const { PRINT_STYLE } = await import("../lib/export-pdf");
 const { EPUB_STYLE } = await import("../lib/export-epub");
 

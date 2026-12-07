@@ -14,7 +14,7 @@ type T = (de: string, en: string) => string;
 export async function sheetAsDatabase(src: string, t: T, choice = { sheet: 0, header: true }, done?: () => void) {
   try {
     const created = await api<{ id: string; title: string; rows: number; truncated: boolean }>(`${src}/sheet`, choice);
-    window.dispatchEvent(new Event("flowplan:pages-changed"));
+    window.dispatchEvent(new Event("unpause:pages-changed"));
     done?.();
     window.location.hash = `page=${created.id}`;
     showToast({

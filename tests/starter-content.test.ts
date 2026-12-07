@@ -9,7 +9,7 @@ import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { Identity } from "../lib/types";
-process.env.FLOWPLAN_DATA_DIR = mkdtempSync(join(tmpdir(), "flowplan-starter-"));
+process.env.UNPAUSE_DATA_DIR = mkdtempSync(join(tmpdir(), "unpause-starter-"));
 const { one, all, run, id } = await import("../lib/db");
 const { createWorkspace, ensureWorkspace } = await import("../lib/seed");
 const { command, database } = await import("../lib/api");
@@ -49,8 +49,8 @@ await act(admin, {
 // A file the guide shows.
 const fid = id(),
   bytes = Buffer.from("starter attachment");
-mkdirSync(join(process.env.FLOWPLAN_DATA_DIR!, "uploads"), { recursive: true });
-writeFileSync(join(process.env.FLOWPLAN_DATA_DIR!, "uploads", fid), bytes);
+mkdirSync(join(process.env.UNPAUSE_DATA_DIR!, "uploads"), { recursive: true });
+writeFileSync(join(process.env.UNPAUSE_DATA_DIR!, "uploads", fid), bytes);
 await run("INSERT INTO files(id,page_id,name,mime,size,created_by) VALUES(?,?,?,?,?,?)", fid, guide.id, "welcome.txt", "text/plain", bytes.length, admin.id);
 const html = `<h2>Welcome aboard</h2><p><a href="/#page=${child.id}">First week</a> <a href="/api/files/${fid}">Attachment</a></p>`;
 await run("UPDATE documents SET html=?,state=? WHERE page_id=?", html, htmlState(html), guide.id);
@@ -77,7 +77,7 @@ const titles = async (workspace: string) => (await pagesOf(workspace)).map((p) =
 test("without a chosen space new accounts get the built-in pages", async () => {
   const fresh = await user("Fresh");
   await ensureWorkspace(fresh.id);
-  assert.deepEqual(await titles(await personal(fresh.id)), ["Meeting-Notizen", "Produkt-Roadmap", "Team-Handbuch", "Willkommen bei Flowplan"]);
+  assert.deepEqual(await titles(await personal(fresh.id)), ["Meeting-Notizen", "Produkt-Roadmap", "Team-Handbuch", "Willkommen bei Unpause"]);
 });
 
 test("only readable, unencrypted spaces can be chosen, and the chooser is the saving admin", async () => {
@@ -112,8 +112,8 @@ test("a new account gets a copy of the space: nested pages, databases, files –
   const ws = await personal(newcomer.id);
   const pages = await pagesOf(ws);
   // Welcome page first, then the space's pages; no built-in examples.
-  assert.equal(pages.filter((p) => !p.parent_id)[0].title, "Willkommen bei Flowplan");
-  assert.deepEqual(pages.map((p) => p.title).sort(), ["Day one", "First week", "Ideas", "Onboarding tasks", "Start here", "Willkommen bei Flowplan"]);
+  assert.equal(pages.filter((p) => !p.parent_id)[0].title, "Willkommen bei Unpause");
+  assert.deepEqual(pages.map((p) => p.title).sort(), ["Day one", "First week", "Ideas", "Onboarding tasks", "Start here", "Willkommen bei Unpause"]);
   assert.ok(pages.every((p) => p.created_by === newcomer.id));
   const byTitle = (t: string) => pages.find((p) => p.title === t)!;
   // Nesting.
@@ -135,7 +135,7 @@ test("a new account gets a copy of the space: nested pages, databases, files –
   const file = (await one<{ id: string; created_by: string }>("SELECT id,created_by FROM files WHERE page_id=?", byTitle("Start here").id))!;
   assert.notEqual(file.id, fid);
   assert.equal(file.created_by, newcomer.id);
-  assert.equal(readFileSync(join(process.env.FLOWPLAN_DATA_DIR!, "uploads", file.id), "utf8"), "starter attachment");
+  assert.equal(readFileSync(join(process.env.UNPAUSE_DATA_DIR!, "uploads", file.id), "utf8"), "starter attachment");
   const copiedHtml = (await one<{ html: string }>("SELECT html FROM documents WHERE page_id=?", byTitle("Start here").id))!.html;
   assert.match(copiedHtml, new RegExp(`/api/files/${file.id}`));
   assert.match(copiedHtml, new RegExp(`#page=${byTitle("First week").id}`));
@@ -180,7 +180,7 @@ test("a gone space or a failing copy falls back to the built-in pages", async ()
     await run("INSERT INTO pages(id,workspace_id,space_id,parent_id,title,kind,created_by,position,icon) VALUES(?,?,?,?,?,?,?,?,?)", broken, wid, onboarding.id, null, "Broken", "database", admin.id, 99, "file");
     const failing = await user("Failing");
     await ensureWorkspace(failing.id);
-    assert.deepEqual(await titles(await personal(failing.id)), ["Meeting-Notizen", "Produkt-Roadmap", "Team-Handbuch", "Willkommen bei Flowplan"]);
+    assert.deepEqual(await titles(await personal(failing.id)), ["Meeting-Notizen", "Produkt-Roadmap", "Team-Handbuch", "Willkommen bei Unpause"]);
     assert.ok(errors.some((e) => e.includes("Starter content")));
     // Nothing of the failed copy is left.
     assert.equal((await all("SELECT 1 FROM pages WHERE workspace_id=? AND title='Start here'", await personal(failing.id))).length, 0);
@@ -190,7 +190,7 @@ test("a gone space or a failing copy falls back to the built-in pages", async ()
     assert.equal((await starterSpaceStatus())?.problem, "space gone");
     const late = await user("Late");
     await ensureWorkspace(late.id);
-    assert.deepEqual(await titles(await personal(late.id)), ["Meeting-Notizen", "Produkt-Roadmap", "Team-Handbuch", "Willkommen bei Flowplan"]);
+    assert.deepEqual(await titles(await personal(late.id)), ["Meeting-Notizen", "Produkt-Roadmap", "Team-Handbuch", "Willkommen bei Unpause"]);
     assert.ok(errors.filter((e) => e.includes("space gone")).length >= 1);
   } finally {
     console.error = original;
@@ -202,7 +202,7 @@ test("demo accounts keep their own examples", async () => {
   // lib/demo.ts builds its workspace with createWorkspace, not ensureWorkspace.
   const demo = await user("Demo");
   const ws = await createWorkspace(demo.id, "Demo");
-  assert.deepEqual(await titles(ws), ["Willkommen bei Flowplan"]);
+  assert.deepEqual(await titles(ws), ["Willkommen bei Unpause"]);
 });
 
 test("choosing none goes back to the built-in pages", async () => {

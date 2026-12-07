@@ -122,7 +122,7 @@ export async function aiStatistics(now = Date.now(), days = 30, people = true) {
     // and tokens per workflow and day (lib/workflows/limits.ts). There is no
     // limit per workspace.
     limits: {
-      requestsPerPersonHour: Math.max(1, Number(process.env.FLOWPLAN_AI_REQUESTS_PER_HOUR) || 300),
+      requestsPerPersonHour: Math.max(1, Number(process.env.UNPAUSE_AI_REQUESTS_PER_HOUR) || 300),
       workflowTokensPerDay: limits?.aiTokensPerDay ?? null,
       quota: { unit: quotaUnit, instance: instanceLimits(rules), person: rules.find((r) => r.scope === "default")?.limits ?? null, rules: rules.length },
     },

@@ -56,7 +56,7 @@ export function contentSecurityPolicy(nonce: string | null, dev: boolean, plugin
 }
 
 // The app itself (/, where the editor runs) may frame draw.io (DRAWIO_URL,
-// lib/drawio.ts); no other page needs it. The draw.io Flowplan ships is on
+// lib/drawio.ts); no other page needs it. The draw.io Unpause ships is on
 // this origin, which 'self' allows already (#454).
 export function editorFrameOrigins(path: string): string[] {
   if (path !== "/") return [];

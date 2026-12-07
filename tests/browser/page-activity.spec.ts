@@ -5,7 +5,7 @@ import { randomUUID } from "node:crypto";
 import { openPageMenu, phoneTopBar } from "./page-top-bar";
 
 test("follow a page, see changes since the last visit and recently viewed pages", async ({ page }, info) => {
-  test.skip(!process.env.FLOWPLAN_DATA_DIR, "Needs the test server data directory.");
+  test.skip(!process.env.UNPAUSE_DATA_DIR, "Needs the test server data directory.");
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
   const origin = process.env.TEST_BASE_URL || "http://127.0.0.1:3000";
@@ -52,7 +52,7 @@ test("follow a page, see changes since the last visit and recently viewed pages"
   }
 
   // Someone else changes the page while we are away.
-  const db = new DatabaseSync(join(process.env.FLOWPLAN_DATA_DIR!, "flowplan.sqlite"));
+  const db = new DatabaseSync(join(process.env.UNPAUSE_DATA_DIR!, "unpause.sqlite"));
   db.exec("PRAGMA busy_timeout=5000;");
   const kim = randomUUID();
   db.prepare("INSERT INTO users(id,subject,name,email,onboarded_at) VALUES(?,?,?,?,?)").run(kim, kim, "Kim Weber", `${kim}@example.test`, Date.now());

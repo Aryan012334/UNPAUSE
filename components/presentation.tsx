@@ -26,7 +26,7 @@ export type PresenterMessage =
   | { type: "index"; index: number }
   | { type: "go"; index: number }
   | { type: "end" };
-export const presenterChannel = (id: string) => `flowplan-presenter-${id}`;
+export const presenterChannel = (id: string) => `unpause-presenter-${id}`;
 
 const escapeHtml = (text: string) => text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
@@ -203,7 +203,7 @@ export function Presentation({ html, title, onClose }: { html: string; title: st
   }, [printing]);
   const openPresenter = () => {
     const url = `/presenter?deck=${encodeURIComponent(deckId.current)}`;
-    const view = window.open(url, "flowplan-presenter", "popup,width=1100,height=720");
+    const view = window.open(url, "unpause-presenter", "popup,width=1100,height=720");
     if (!view) location.assign(url);
   };
   const reducedMotion = prefersReducedMotion();

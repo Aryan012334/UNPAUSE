@@ -399,7 +399,7 @@ test("a 3D file block survives cleaning and saving as a document", async () => {
   const moved = new Y.Doc();
   Y.applyUpdate(moved, htmlState(`<div data-model="/api/files/${id}" data-title="a.stl"><a href="/api/files/${other}">a.stl</a></div>`));
   assert.match(stateHtml(moved), new RegExp(`data-model="/api/files/${other}"`));
-  // … and only Flowplan files become 3D blocks.
+  // … and only Unpause files become 3D blocks.
   const foreign = new Y.Doc();
   Y.applyUpdate(foreign, htmlState(`<div data-model="https://example.com/x.stl" data-title="x.stl"><a href="https://example.com/x.stl">x.stl</a></div>`));
   assert.doesNotMatch(stateHtml(foreign), /data-model=/);

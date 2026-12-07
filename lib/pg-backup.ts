@@ -1,19 +1,19 @@
 // Backups of a PostgreSQL instance with pg_dump (custom format), restored
 // with pg_restore (docs/architecture/database.md, §3 "Backups"). The
 // scheduled backups and "Back up now" use them on PostgreSQL
-// (lib/backup-copy.ts): flowplan-….dump[.enc], encrypted, kept and uploaded
+// (lib/backup-copy.ts): unpause-….dump[.enc], encrypted, kept and uploaded
 // like the SQLite copies. The portable SQLite file (lib/db-snapshot.ts)
 // stays the format of the instance backup (ZIP) and the instance move –
 // it restores on either database.
 //
-// What a dump holds: the instance's schema (FLOWPLAN_PG_SCHEMA), without
+// What a dump holds: the instance's schema (UNPAUSE_PG_SCHEMA), without
 // what is rebuilt from the data – the search index and pgvector's table
 // and trigger (lib/search-store.ts, lib/ai/vector-store.ts). So a dump
 // restores on a server without pg_trgm or pgvector, and it is smaller.
 // Extensions live outside the schema (lib/pg-extensions.ts).
 //
 // The client tools must be at least the server's major version (pg_dump
-// refuses newer servers): FLOWPLAN_PG_BIN names their folder; otherwise
+// refuses newer servers): UNPAUSE_PG_BIN names their folder; otherwise
 // PATH and the usual Debian/Ubuntu folders (/usr/lib/postgresql/<n>/bin),
 // the newest that fits. The Docker image brings them (Dockerfile).
 import { spawn } from "node:child_process";
@@ -68,7 +68,7 @@ async function versionOf(path: string) {
 // Every pg_dump/pg_restore found, newest first.
 function candidates(tool: Tool) {
   const dirs = [
-    ...(process.env.FLOWPLAN_PG_BIN ? [process.env.FLOWPLAN_PG_BIN] : []),
+    ...(process.env.UNPAUSE_PG_BIN ? [process.env.UNPAUSE_PG_BIN] : []),
     ...(process.env.PATH || "").split(delimiter).filter(Boolean),
   ];
   for (const base of ["/usr/lib/postgresql", "/usr/local/pgsql"])
@@ -82,11 +82,11 @@ export async function pgTool(tool: Tool, serverMajor: number) {
   const key = `${tool}:${serverMajor}`;
   if (found.has(key)) return found.get(key)!;
   let best: { path: string; version: number } | null = null;
-  const own = process.env.FLOWPLAN_PG_BIN ? resolve(process.env.FLOWPLAN_PG_BIN, tool) : null;
+  const own = process.env.UNPAUSE_PG_BIN ? resolve(process.env.UNPAUSE_PG_BIN, tool) : null;
   for (const path of candidates(tool)) {
     const version = await versionOf(path);
     if (version < serverMajor) continue;
-    // FLOWPLAN_PG_BIN when it fits; else the newest.
+    // UNPAUSE_PG_BIN when it fits; else the newest.
     if (path === own) {
       best = { path, version };
       break;
@@ -134,7 +134,7 @@ export async function requireTool(tool: Tool) {
   const found = await pgTool(tool, server);
   if (!found)
     throw new Error(
-      `${tool} for PostgreSQL ${server} or newer is missing (install the PostgreSQL client tools, or set FLOWPLAN_PG_BIN to their folder).`,
+      `${tool} for PostgreSQL ${server} or newer is missing (install the PostgreSQL client tools, or set UNPAUSE_PG_BIN to their folder).`,
     );
   return found.path;
 }
@@ -234,7 +234,7 @@ function parseToc(list: string): TocEntry[] {
     });
 }
 
-// What a Flowplan dump may hold: the objects Flowplan makes itself – its
+// What a Unpause dump may hold: the objects Unpause makes itself – its
 // tables (lib/db-driver/postgres-schema.json) with their data, keys,
 // indexes and identity sequences; the trigger functions and triggers
 // translated from SQLite (lib/db-driver/pg-triggers.ts), pgvector's
@@ -245,7 +245,7 @@ function parseToc(list: string): TocEntry[] {
 // a default privilege …) refuses the dump: a restore loads the data only
 // and makes the schema from this code (restoreDump), so such objects
 // would not come back anyway – and an archive that carries them was not
-// made by Flowplan.
+// made by Unpause.
 const EXTENSIONS = new Set(["pg_trgm", "vector"]);
 const STORAGE_FUNCTIONS = ["storage_queue_file()"];
 const STORAGE_TRIGGERS = ["storage_file_insert", "storage_file_delete"];
@@ -296,20 +296,20 @@ function ownEntry(e: TocEntry, source: string, own: ReturnType<typeof ownObjects
       return false;
   }
 }
-// A dump with objects Flowplan does not make (above): refused.
+// A dump with objects Unpause does not make (above): refused.
 export class ForeignObjectsError extends Error {}
-// The schema of a Flowplan dump (one schema with flowplan_meta); with
-// `strict`, every entry must be one of Flowplan's own.
+// The schema of a Unpause dump (one schema with unpause_meta); with
+// `strict`, every entry must be one of Unpause's own.
 function dumpSchema(entries: TocEntry[], strict: boolean) {
   const schemas = new Set(entries.filter((e) => e.type === "TABLE").map((e) => e.schema));
-  if (schemas.size !== 1 || !entries.some((e) => e.type === "TABLE" && e.name === "flowplan_meta")) throw new Error("not a Flowplan database dump");
+  if (schemas.size !== 1 || !entries.some((e) => e.type === "TABLE" && e.name === "unpause_meta")) throw new Error("not a Unpause database dump");
   const source = [...schemas][0];
   if (strict) {
     const own = ownObjects();
     const foreign = entries.filter((e) => !ownEntry(e, source, own));
     if (foreign.length)
       throw new ForeignObjectsError(
-        `the dump holds objects Flowplan does not make: ${foreign
+        `the dump holds objects Unpause does not make: ${foreign
           .slice(0, 5)
           .map((e) => `${e.type} ${e.schema} ${e.words.slice(0, -1).join(" ")}`.slice(0, 120))
           .join("; ")}${foreign.length > 5 ? ` (+${foreign.length - 5})` : ""}`,
@@ -353,14 +353,14 @@ function unescapeCopy(field: string): string | null {
 
 export type DumpSummary = { schema: string; version: number; users: number; workspaces: number; pages: number; fileIds: string[] };
 // What a setup restore and Administration's restore show and check before
-// they stage a dump: that it holds only Flowplan's own objects (else
-// ForeignObjectsError), its schema, the Flowplan schema version it was made
+// they stage a dump: that it holds only Unpause's own objects (else
+// ForeignObjectsError), its schema, the Unpause schema version it was made
 // with, a few counts and the files it refers to.
 export async function dumpSummary(path: string, options: { strict?: boolean } = {}): Promise<DumpSummary> {
   const schema = dumpSchema(await toc(path), options.strict !== false);
   const summary: DumpSummary = { schema, version: 0, users: 0, workspaces: 0, pages: 0, fileIds: [] };
-  await copyRows(path, schema, ["flowplan_meta", "users", "workspaces", "pages", "files"], (table, columns, fields) => {
-    if (table === "flowplan_meta") {
+  await copyRows(path, schema, ["unpause_meta", "users", "workspaces", "pages", "files"], (table, columns, fields) => {
+    if (table === "unpause_meta") {
       if (/^sqlite_schema$/.test(fields[columns.indexOf("key")] ?? "")) summary.version = Number(fields[columns.indexOf("value")]) || 0;
     } else if (table === "files") {
       const id = fields[columns.indexOf("id")];
@@ -375,7 +375,7 @@ export async function dumpSummary(path: string, options: { strict?: boolean } = 
 const SCHEMA = () => pgSchemaJson();
 // The version table ensurePostgresSchema makes besides the translated ones.
 const META_TABLE: PgSchema["tables"][number] = {
-  name: "flowplan_meta",
+  name: "unpause_meta",
   columns: ["key", "value"].map((name) => ({ name, type: "text", notNull: true, default: null, identity: false })),
   primaryKey: ["key"],
   uniques: [],
@@ -433,9 +433,9 @@ async function schemaSql(schema: PgSchema) {
 // Replaces the instance's data with a dump. Nothing of the dump but its
 // rows is run: no definition of a table, function, trigger or anything
 // else – a dump is an upload (Administration, the setup screen) and its
-// SQL would run as Flowplan's database role. So:
-//  1. the dump is checked: a Flowplan dump (one schema with flowplan_meta)
-//     of this or an older version, holding only Flowplan's own objects
+// SQL would run as Unpause's database role. So:
+//  1. the dump is checked: a Unpause dump (one schema with unpause_meta)
+//     of this or an older version, holding only Unpause's own objects
 //     (dumpSchema; not with `strict: false`, for the state saved before a
 //     restore, which comes back only on a failure);
 //  2. in one transaction (psql, loadData): the instance's schema is emptied
@@ -447,7 +447,7 @@ async function schemaSql(schema: PgSchema) {
 //     their numbers; then the foreign keys (checked) and the triggers from
 //     this code, so none fired while the rows came in. Anything else in
 //     pg_restore's output refuses the dump and nothing changes.
-// A dump of another schema's name (an instance with FLOWPLAN_PG_SCHEMA
+// A dump of another schema's name (an instance with UNPAUSE_PG_SCHEMA
 // restoring a backup of one in `public`, or the other way round) loads the
 // same way: the COPY statements name the instance's schema. Afterwards the
 // caller brings the schema to this version's rows (seed, version) and
@@ -460,7 +460,7 @@ export async function restoreDump(path: string, options: { newestVersion: number
   const source = dumpSchema(entries, strict);
   const target = postgresSchema();
   const { version } = await dumpSummary(path, { strict });
-  if (version > options.newestVersion) throw new Error(`the dump comes from a newer Flowplan version (schema ${version}, this one ${options.newestVersion})`);
+  if (version > options.newestVersion) throw new Error(`the dump comes from a newer Unpause version (schema ${version}, this one ${options.newestVersion})`);
   const own = ownObjects();
   const list = entries
     .filter((e) => (e.type === "TABLE DATA" && own.tables.has(e.name) && !DERIVED_TABLES.includes(e.name)) || e.type === "SEQUENCE SET")
@@ -558,10 +558,10 @@ async function loadData(o: { pgRestore: string; psql: string; path: string; list
       "SET lock_timeout = 0;",
       `SELECT pg_catalog.set_config('search_path', ${literal(quoteIdent(o.target))}, false);`,
       // Cluster mode: one restore at a time (as lib/db-restore.ts loadSqliteFile).
-      "SELECT pg_advisory_xact_lock(hashtextextended('flowplan:restore',0));",
+      "SELECT pg_advisory_xact_lock(hashtextextended('unpause:restore',0));",
       ...o.before,
       // The version row the schema got: the dump brings its own.
-      "DELETE FROM flowplan_meta;",
+      "DELETE FROM unpause_meta;",
       "",
     ].join("\n"),
   );
@@ -584,7 +584,7 @@ async function loadData(o: { pgRestore: string; psql: string; path: string; list
       const head = COPY_HEAD.exec(line);
       if (head) {
         const table = tables.get(unquote(head[2]));
-        if (unquote(head[1]) !== o.source || !table) throw new ForeignObjectsError(`the dump writes into a table Flowplan does not have: ${line.slice(0, 120)}`);
+        if (unquote(head[1]) !== o.source || !table) throw new ForeignObjectsError(`the dump writes into a table Unpause does not have: ${line.slice(0, 120)}`);
         const names = (head[3].match(new RegExp(IDENT, "g")) ?? []).map(unquote);
         if (new Set(names).size !== names.length) throw new ForeignObjectsError(`a COPY of the dump names a column twice: ${line.slice(0, 120)}`);
         const have = new Set(table.columns.map((c) => c.name));
@@ -600,7 +600,7 @@ async function loadData(o: { pgRestore: string; psql: string; path: string; list
         sequences.set(unquote(name[2]), setval[3] === "true" ? value : value - 1n);
         continue;
       }
-      throw new ForeignObjectsError(`the dump holds a statement Flowplan does not write: ${line.slice(0, 120)}`);
+      throw new ForeignObjectsError(`the dump holds a statement Unpause does not write: ${line.slice(0, 120)}`);
     }
     if (copy && !writerDone) throw new ForeignObjectsError("the dump ends inside a COPY");
   } catch (error) {

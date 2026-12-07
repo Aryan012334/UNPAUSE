@@ -47,7 +47,7 @@ async function openApp(page: Page) {
 
 async function setTheme(page: Page, theme: "light" | "dark") {
   await page.evaluate((value) => {
-    localStorage.setItem("flowplan-theme", value);
+    localStorage.setItem("unpause-theme", value);
     document.documentElement.dataset.theme = value;
   }, theme);
   await expect.poll(() => page.evaluate(() => getComputedStyle(document.body).backgroundColor)).toBe(theme === "light" ? "rgb(252, 251, 248)" : "rgb(22, 21, 27)");

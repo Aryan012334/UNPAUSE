@@ -133,7 +133,7 @@ export function requireAffineMemory(docBytes: number, heap: () => HeapStats = ge
   if (need > free * 0.9)
     throw new HttpError(
       413,
-      `Für diesen AFFiNE-Arbeitsbereich reicht der Arbeitsspeicher des Servers nicht: der Import braucht etwa ${Math.ceil(need / MB)} MB, frei sind ${Math.floor(free / MB)} MB. Mehr Arbeitsspeicher für Flowplan (NODE_OPTIONS=--max-old-space-size=…) hilft, oder den Arbeitsbereich in AFFiNE aufteilen.`,
+      `Für diesen AFFiNE-Arbeitsbereich reicht der Arbeitsspeicher des Servers nicht: der Import braucht etwa ${Math.ceil(need / MB)} MB, frei sind ${Math.floor(free / MB)} MB. Mehr Arbeitsspeicher für Unpause (NODE_OPTIONS=--max-old-space-size=…) hilft, oder den Arbeitsbereich in AFFiNE aufteilen.`,
     );
 }
 const TEXT_ID = "$blocksuite:internal:text$";
@@ -432,7 +432,7 @@ function explorerIcons(rows: Record<string, unknown>[]) {
   }
   return icons;
 }
-// The value of a property as Flowplan takes it, or undefined. AFFiNE stores
+// The value of a property as Unpause takes it, or undefined. AFFiNE stores
 // every value as text (checkbox "true"/"false", date "YYYY-MM-DD").
 export function propertyValue(type: string, raw: unknown): string | number | boolean | undefined {
   if (raw === null || raw === undefined || raw === "") return undefined;
@@ -494,7 +494,7 @@ function readSqlite(input: Buffer | string): Sqlite {
     if (typeof input === "string") path = input;
     else {
       // node:sqlite opens files only.
-      dir = mkdtempSync(join(tmpdir(), "flowplan-affine-"));
+      dir = mkdtempSync(join(tmpdir(), "unpause-affine-"));
       path = join(dir, "workspace.affine");
       writeFileSync(path, input, { mode: 0o600 });
     }

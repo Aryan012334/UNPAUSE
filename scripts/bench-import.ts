@@ -20,8 +20,8 @@ const NOTES = arg("notes", 2000),
   IMAGES = arg("images", 300),
   ROUNDS = arg("rounds", 3);
 
-const dir = mkdtempSync(join(tmpdir(), "flowplan-bench-import-"));
-process.env.FLOWPLAN_DATA_DIR = dir;
+const dir = mkdtempSync(join(tmpdir(), "unpause-bench-import-"));
+process.env.UNPAUSE_DATA_DIR = dir;
 const postgres = /^postgres(ql)?:\/\//i.test(process.env.DATABASE_URL || "");
 if (postgres) await (await import("../tests/helpers/postgres-backend")).preparePostgres(process.env.DATABASE_URL!);
 await import("../lib/i18n-catalogs-server");

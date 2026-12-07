@@ -22,15 +22,15 @@ const pkg = JSON.parse(readFileSync("./package.json", "utf8")) as { version: str
 // sends it with client-side navigations and reloads the page instead of
 // navigating when the server's id differs. It must be the same for every
 // instance of one image, so it is fixed at build time:
-// FLOWPLAN_DEPLOYMENT_ID (build argument of the Dockerfile; "off": none),
+// UNPAUSE_DEPLOYMENT_ID (build argument of the Dockerfile; "off": none),
 // else NEXT_DEPLOYMENT_ID, else v<version>-<commit> when the commit is
 // known (GIT_COMMIT/SOURCE_COMMIT or the checkout), else none. Not for the
 // development server. Next.js does not route by it: a file an instance does
-// not have is still a 404 – Flowplan's own check of the build (X-Flowplan-
+// not have is still a 404 – Unpause's own check of the build (X-Unpause-
 // Build, lib/stale-copy.ts) heals such a page.
 function deploymentId(): string | undefined {
   if (process.env.NODE_ENV === "development") return undefined;
-  const given = (process.env.FLOWPLAN_DEPLOYMENT_ID || process.env.NEXT_DEPLOYMENT_ID || "").trim();
+  const given = (process.env.UNPAUSE_DEPLOYMENT_ID || process.env.NEXT_DEPLOYMENT_ID || "").trim();
   if (given.toLowerCase() === "off") return undefined;
   const commit = gitCommit().trim().slice(0, 12);
   const id = given || (commit ? `v${pkg.version}-${commit}` : "");
@@ -51,16 +51,16 @@ const lanHost = privateLanHost();
 
 // The browser specs' build (lib/e2e-build.ts, scripts/build-e2e.mjs) takes
 // the demo sign-in. Never in an image: every image build sets
-// FLOWPLAN_CHANNEL (docker.yml), and the two together stop the build.
-const e2eBuild = process.env.FLOWPLAN_E2E_BUILD === "1";
-if (e2eBuild && process.env.FLOWPLAN_CHANNEL)
-  throw new Error("FLOWPLAN_E2E_BUILD=1 is for the browser specs' build only, not for an image (FLOWPLAN_CHANNEL is set).");
+// UNPAUSE_CHANNEL (docker.yml), and the two together stop the build.
+const e2eBuild = process.env.UNPAUSE_E2E_BUILD === "1";
+if (e2eBuild && process.env.UNPAUSE_CHANNEL)
+  throw new Error("UNPAUSE_E2E_BUILD=1 is for the browser specs' build only, not for an image (UNPAUSE_CHANNEL is set).");
 
 const config: NextConfig = {
-  ...(lanHost ? { allowedDevOrigins: [lanHost] } : {}),
-  // The CI checks types; image builds there set FLOWPLAN_SKIP_TYPECHECK=1 so
+  ...(lanHost ? { allowedDevOrigins: [lanHost, "localhost", "127.0.0.1"] } : {}),
+  // The CI checks types; image builds there set UNPAUSE_SKIP_TYPECHECK=1 so
   // the check does not run again per architecture.
-  typescript: { ignoreBuildErrors: process.env.FLOWPLAN_SKIP_TYPECHECK === "1" },
+  typescript: { ignoreBuildErrors: process.env.UNPAUSE_SKIP_TYPECHECK === "1" },
   output: "standalone",
   ...(deployment
     ? {
@@ -75,22 +75,22 @@ const config: NextConfig = {
   // No "X-Powered-By: Next.js": visitors learn nothing about the stack (#41).
   poweredByHeader: false,
   env: {
-    FLOWPLAN_VERSION: pkg.version,
-    FLOWPLAN_COMMIT: gitCommit(),
+    UNPAUSE_VERSION: pkg.version,
+    UNPAUSE_COMMIT: gitCommit(),
     // The deployment id above ("" without one): the offline copy's file list
     // names the app's files as the page asks for them (lib/offline-assets-server.ts).
-    FLOWPLAN_DEPLOYMENT_ID: deployment || "",
-    FLOWPLAN_BUILT_AT: new Date().toISOString(),
-    // "beta" or "release" from the image build (Settings → Über Flowplan).
-    FLOWPLAN_CHANNEL: process.env.FLOWPLAN_CHANNEL || "",
+    UNPAUSE_DEPLOYMENT_ID: deployment || "",
+    UNPAUSE_BUILT_AT: new Date().toISOString(),
+    // "beta" or "release" from the image build (Settings → Über Unpause).
+    UNPAUSE_CHANNEL: process.env.UNPAUSE_CHANNEL || "",
     // Always defined, also as "" – then the server's code holds the literal,
     // not a lookup of the variable at runtime (lib/e2e-build.ts).
-    FLOWPLAN_E2E_BUILD: e2eBuild ? "1" : "",
+    UNPAUSE_E2E_BUILD: e2eBuild ? "1" : "",
   },
   // A second development server (e.g. for isolated browser tests) needs its
   // own build directory.
-  ...(process.env.FLOWPLAN_DIST_DIR
-    ? { distDir: process.env.FLOWPLAN_DIST_DIR }
+  ...(process.env.UNPAUSE_DIST_DIR
+    ? { distDir: process.env.UNPAUSE_DIST_DIR }
     : {}),
   turbopack: {
     root: process.cwd(),
@@ -192,7 +192,7 @@ const config: NextConfig = {
       "./node_modules/@typst-wasm/fonts/dist/files/DejaVuSansMono*.ttf",
       // The PostgreSQL schema, read from its file (lib/db-driver/pg-schema-file.ts).
       "./lib/db-driver/postgres-schema.json",
-      // The curated release notes for "Neu in Flowplan" (#223, lib/release-notes.ts).
+      // The curated release notes for "Neu in Unpause" (#223, lib/release-notes.ts).
       "./release-notes/*.json",
     ],
   },
@@ -203,7 +203,7 @@ const config: NextConfig = {
   // viewer (the server uses legacy/build), and the sources and the data
   // folder of the checkout (file access with a runtime path makes the
   // tracing take whole folders; the server runs the compiled chunks and its
-  // own FLOWPLAN_DATA_DIR).
+  // own UNPAUSE_DATA_DIR).
   outputFileTracingExcludes: {
     "next-server": ["**/node_modules/sharp/**/*", "**/node_modules/@img/**/*"],
     "/*": [
@@ -240,11 +240,11 @@ const config: NextConfig = {
       "./node_modules/idb-keyval/**/*",
     ],
   },
-  // The documentation is its own site (github.com/yannicschuller/flowplan-docs).
+  // The documentation is its own site (github.com/Aryan012334/UNPAUSE-docs).
   async redirects() {
     return [
-      { source: "/docs", destination: "https://docs.flowplan.org", permanent: true },
-      { source: "/docs/:slug*", destination: "https://docs.flowplan.org/:slug*", permanent: true },
+      { source: "/docs", destination: "https://github.com/Aryan012334/UNPAUSE", permanent: true },
+      { source: "/docs/:slug*", destination: "https://github.com/Aryan012334/UNPAUSE", permanent: true },
     ];
   },
   async headers() {

@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 // The shape library: searchable sets of flowchart, BPMN, UML, ERD, org
 // chart, network, cloud and wireframe shapes, plus the timeline element.
 // A side panel next to the board (it stays open while shapes are added);
@@ -14,7 +14,7 @@ import { LibraryPreview } from "./library-shape";
 import { timelineDraft } from "./timeline-item";
 import type { BoardApi } from "./board-context";
 
-export const LIBRARY_DRAG_TYPE = "application/x-flowplan-shape";
+export const LIBRARY_DRAG_TYPE = "application/x-unpause-shape";
 type T = (de: string, en: string) => string;
 
 // Inserts a library shape (or "timeline"); large containers (pools,
@@ -90,7 +90,7 @@ export function ShapeLibrary({ board, onClose }: { board: BoardApi; onClose: () 
           type="search"
           autoFocus={!board.dock}
           aria-label={t("Formen suchen", "Search shapes")}
-          placeholder={t("Formen suchen, z. B. Entscheidung, Server, Button …", "Search shapes, e.g. decision, server, button …")}
+          placeholder={t("Formen suchen, z. B. Entscheidung, Server, Button â€¦", "Search shapes, e.g. decision, server, button â€¦")}
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           onKeyDown={(e) => {
@@ -132,8 +132,8 @@ export function ShapeLibrary({ board, onClose }: { board: BoardApi; onClose: () 
       </div>
       <p className="wb-lib-note muted">
         {t(
-          "Alle Formen und Symbole sind für Flowplan gezeichnet (keine Herstellerlogos). Texte per Doppelklick bearbeiten; Abschnitte mit einer Zeile „--“ trennen.",
-          "All shapes and icons are drawn for Flowplan (no vendor logos). Double-click to edit texts; separate compartments with a line “--”.",
+          "Alle Formen und Symbole sind fÃ¼r Unpause gezeichnet (keine Herstellerlogos). Texte per Doppelklick bearbeiten; Abschnitte mit einer Zeile â€ž--â€œ trennen.",
+          "All shapes and icons are drawn for UNPAUSE (no vendor logos). Double-click to edit texts; separate compartments with a line â€œ--â€.",
         )}
       </p>
     </>
@@ -157,7 +157,7 @@ export function ShapeLibrary({ board, onClose }: { board: BoardApi; onClose: () 
     >
       <div className="wb-lib-head">
         <strong>{t("Formenbibliothek", "Shape library")}</strong>
-        <button type="button" aria-label={t("Formenbibliothek schließen", "Close shape library")} onClick={onClose}>
+        <button type="button" aria-label={t("Formenbibliothek schlieÃŸen", "Close shape library")} onClick={onClose}>
           <X size={16} />
         </button>
       </div>

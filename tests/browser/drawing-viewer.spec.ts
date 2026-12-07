@@ -7,9 +7,9 @@ import { dxfPlan, fakeDwg } from "../helpers/drawing-fixtures";
 // a red 100 × 50 mm room, furniture, text, a hatch) is drawn, its layers
 // go on and off, zoom and fit change the scale, and two clicks near the
 // room's corners snap to them and measure 100 mm; the paper turns dark. A
-// DWG file loads LibreDWG's WebAssembly from Flowplan's own origin – a
+// DWG file loads LibreDWG's WebAssembly from Unpause's own origin – a
 // file it cannot read says so and suggests exporting a DXF (a real DWG
-// drawing with FLOWPLAN_DWG_SAMPLE).
+// drawing with UNPAUSE_DWG_SAMPLE).
 
 // How many pixels of the canvas are strongly red (the room) and dark.
 async function picture(canvas: Locator) {
@@ -59,7 +59,7 @@ test("DXF and DWG drawings open the drawing viewer: layers, fit, measuring, pape
   const dwg = await upload("Altbau.dwg", fakeDwg("AC1032"));
   expect(dxf.mime).toBe("model/vnd.dxf");
   expect(dwg.mime).toBe("model/vnd.dwg");
-  const sample = process.env.FLOWPLAN_DWG_SAMPLE ? await upload("Muster.dwg", readFileSync(process.env.FLOWPLAN_DWG_SAMPLE)) : null;
+  const sample = process.env.UNPAUSE_DWG_SAMPLE ? await upload("Muster.dwg", readFileSync(process.env.UNPAUSE_DWG_SAMPLE)) : null;
   const data = await (await page.request.get(`/api/pages/${p.id}`)).json();
   const { htmlState } = await import("../../lib/document-server");
   const block = (url: string, name: string) => `<div data-model="${url}" data-title="${name}" class="model-block"><a href="${url}">${name}</a></div>`;
@@ -141,7 +141,7 @@ test("DXF and DWG drawings open the drawing viewer: layers, fit, measuring, pape
   await page.keyboard.press("Escape");
   await expect(viewer).toHaveCount(0);
 
-  // DWG: LibreDWG from Flowplan's own origin; this file is no real drawing.
+  // DWG: LibreDWG from Unpause's own origin; this file is no real drawing.
   const wasm = page.waitForResponse((r) => r.url() === new URL("/libredwg/wasm/libredwg-web.wasm", origin).href);
   const reader = page.waitForResponse((r) => r.url() === new URL("/libredwg/dist/libredwg-web.js", origin).href);
   await editor.getByRole("button", { name: "Zeichnung „Altbau.dwg“ öffnen" }).click();

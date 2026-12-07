@@ -80,7 +80,7 @@ export function QuickCapture({
   useEffect(() => {
     if (!targets || targets.databases.length) return;
     try {
-      const last = localStorage.getItem(`flowplan-capture:${workspaceId}`);
+      const last = localStorage.getItem(`unpause-capture:${workspaceId}`);
       if (last) setDatabase(last);
     } catch {}
   }, [targets, workspaceId]);
@@ -91,7 +91,7 @@ export function QuickCapture({
       const rowId = crypto.randomUUID();
       const result = (await mutate({ action: "capture.record", pageId: database, rowId, title, text })) as { offline?: boolean } | null;
       try {
-        localStorage.setItem(`flowplan-capture:${workspaceId}`, database);
+        localStorage.setItem(`unpause-capture:${workspaceId}`, database);
       } catch {}
       if (makeDefault && !result?.offline) await rememberCaptureTarget(workspaceId, database, targets).catch(() => undefined);
       onSaved(database, rowId, !!result?.offline);

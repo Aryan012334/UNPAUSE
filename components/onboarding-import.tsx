@@ -3,7 +3,7 @@
 // "Woher kommst du?" with where to find the export in that tool, a file
 // picker and the import into the person's first space (the existing
 // imports, components/import-client.ts), and "So heißt das hier" – the
-// tool's terms and Flowplan's (lib/migration-glossary.ts).
+// tool's terms and Unpause's (lib/migration-glossary.ts).
 import { useRef, useState } from "react";
 import { ArrowRight, CheckCircle, Equals, Minus, Sparkle, UploadSimple, WarningCircle } from "@phosphor-icons/react";
 import { MIGRATION_SOURCES, migrationSource, type MigrationSource } from "@/lib/migration-sources";
@@ -186,14 +186,14 @@ export function TermsTable({ source }: { source: Exclude<OnboardingSource, "fres
     <>
       <div className="onboarding-terms-wrap">
         <table className="onboarding-terms">
-          <caption className="sr-only">{t(`Begriffe aus ${tool.name} und in Flowplan`, `Terms in ${tool.name} and in Flowplan`)}</caption>
+          <caption className="sr-only">{t(`Begriffe aus ${tool.name} und in Unpause`, `Terms in ${tool.name} and in Unpause`)}</caption>
           <thead>
             <tr>
               <th scope="col">{tool.name}</th>
               <th scope="col">
                 <span className="sr-only">{t("Entspricht", "Matches")}</span>
               </th>
-              <th scope="col">Flowplan</th>
+              <th scope="col">UNPAUSE</th>
             </tr>
           </thead>
           <tbody>

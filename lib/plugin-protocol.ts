@@ -1,11 +1,11 @@
 // Block extensions ("Block-Erweiterungen"): the manifest a plugin publishes
-// as flowplan-plugin.json and the postMessage protocol between a plugin
+// as unpause-plugin.json and the postMessage protocol between a plugin
 // block's sandboxed frame and the page around it. Shared by the server
 // (registration, lib/plugins.ts) and the browser (components/plugin-block.ts),
 // so it holds no server imports.
 import { z } from "zod";
 
-export const MANIFEST_FILE = "flowplan-plugin.json";
+export const MANIFEST_FILE = "unpause-plugin.json";
 // Stored block data (JSON in the block's attributes) and the searchable text
 // a plugin may hand over with it.
 export const MAX_BLOCK_DATA = 64 * 1024;
@@ -133,7 +133,7 @@ export function clampFrameHeight(height: unknown, maxHeight = MAX_FRAME_HEIGHT) 
 
 // ---- postMessage protocol ----
 
-export const PROTOCOL = "flowplan-plugin/1";
+export const PROTOCOL = "unpause-plugin/1";
 // A fresh random nonce per frame; every message of the plugin repeats it.
 export const NONCE_PATTERN = /^[A-Za-z0-9_-]{16,64}$/;
 export function createNonce() {

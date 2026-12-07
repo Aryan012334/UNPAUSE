@@ -20,7 +20,7 @@ const value = (cookie: string) => cookie.slice(LAYOUT_COOKIE.length + 1).split("
 // first paint with, so only well-formed numbers are taken.
 test("layout cookie round-trips the sidebar and ask panel widths", () => {
   const cookie = layoutCookie({ sidebar: 312.4, ask: 500, askPinned: true, collapsed: false });
-  assert.match(cookie, /^flowplan-layout=312\.500\.1\.0; path=\/; max-age=31536000; samesite=lax$/);
+  assert.match(cookie, /^unpause-layout=312\.500\.1\.0; path=\/; max-age=31536000; samesite=lax$/);
   assert.deepEqual(parseLayout(value(cookie)), { sidebar: 312, ask: 500, askPinned: true, collapsed: false });
   assert.deepEqual(parseLayout(value(layoutCookie({ sidebar: null, ask: null, askPinned: false, collapsed: false }))), {
     sidebar: null,
@@ -107,21 +107,21 @@ test("the device's layout: localStorage's record first, then the cookie, then th
   const record = memory({ [LAYOUT_KEY]: "0.0.0.0", [SIDEBAR_COLLAPSED_KEY]: "1" });
   writeStoredLayout({ sidebar: 312, ask: null, askPinned: true, collapsed: true }, record);
   assert.equal(record.getItem(LAYOUT_KEY), "312.0.1.1");
-  assert.deepEqual(deviceLayout("flowplan-layout=280.0.0.0", record), { sidebar: 312, ask: null, askPinned: true, collapsed: true });
+  assert.deepEqual(deviceLayout("unpause-layout=280.0.0.0", record), { sidebar: 312, ask: null, askPinned: true, collapsed: true });
   writeStoredLayout(defaults, record);
-  assert.deepEqual(deviceLayout("flowplan-layout=280.0.0.1", record), defaults);
+  assert.deepEqual(deviceLayout("unpause-layout=280.0.0.1", record), defaults);
   // Storage blocked or without the record (before #641): the cookie, among
   // other cookies, with the spaces browsers join them with.
-  const stored = memory({ [SIDEBAR_COLLAPSED_KEY]: "1", [SIDEBAR_WIDTH_KEY]: "300", "flowplan-ask-width": "500", "flowplan-ask-pinned": "1" });
+  const stored = memory({ [SIDEBAR_COLLAPSED_KEY]: "1", [SIDEBAR_WIDTH_KEY]: "300", "unpause-ask-width": "500", "unpause-ask-pinned": "1" });
   for (const store of [stored, memory({ [LAYOUT_KEY]: "nonsense" }), null])
-    assert.deepEqual(deviceLayout("theme=dark; flowplan-layout=280.0.0.1; other=1", store), {
+    assert.deepEqual(deviceLayout("theme=dark; unpause-layout=280.0.0.1; other=1", store), {
       sidebar: 280,
       ask: null,
       askPinned: false,
       collapsed: true,
     });
   // No cookie (or a broken one): the single values in localStorage.
-  for (const cookies of ["", "theme=dark", "flowplan-layout=nonsense", "x-flowplan-layout=280.0.0.0"])
+  for (const cookies of ["", "theme=dark", "unpause-layout=nonsense", "x-unpause-layout=280.0.0.0"])
     assert.deepEqual(deviceLayout(cookies, stored), { sidebar: 300, ask: 500, askPinned: true, collapsed: true }, cookies);
   assert.deepEqual(deviceLayout("", memory()), defaults);
   const blocked = () => {

@@ -111,7 +111,7 @@ export async function PublishedPage(props: PublishedPageProps) {
     return (
       <main className="public-page share-gate">
         <a href="/" className="public-brand">
-          flowplan <span className="muted">/ {t("Geteilte Seite", "Shared page")}</span>
+          unpause <span className="muted">/ {t("Geteilte Seite", "Shared page")}</span>
         </a>
         <section className="share-gate-card">
           {state === "expired" ? (
@@ -176,7 +176,7 @@ async function renderPublishedPage({
     return (
       <main className="public-page">
         <a className="public-brand" href="/">
-          flowplan
+          unpause
         </a>
         <h1>{page.title || t("Ohne Titel", "Untitled")}</h1>
         <p>{t("Diese Seite ist nicht verfügbar: Seiten dieser Art sind auf dieser Instanz ausgeschaltet.", "This page is not available: pages of this kind are switched off on this instance.")}</p>
@@ -337,7 +337,7 @@ async function renderPublishedPage({
           </a>
         ) : (
           <a href="/" className="public-brand">
-            {customHost ? root.title : "flowplan"}{" "}
+            {customHost ? root.title : "UNPAUSE"}{" "}
             {!customHost && <span className="muted">/ {t("Geteilte Seite", "Shared page")}</span>}
           </a>
         )}
@@ -681,7 +681,7 @@ async function renderPublishedPage({
       />
       {theme?.footer && <footer className="public-theme-footer">{theme.footer}</footer>}
       {!theme?.hideBranding && (
-        <footer className="home-footnote">{t("Mit Flowplan veröffentlicht", "Published with Flowplan")}</footer>
+        <footer className="home-footnote">{t("Mit Unpause veröffentlicht", "Published with Unpause")}</footer>
       )}
     </main>
   );
@@ -810,7 +810,7 @@ async function PublicFiles({
 
 // The study view of a shared deck (lib/shared-study.ts): its cards in parts
 // of 100 to browse, practice in the browser, and for a signed-in member of
-// the workspace "In Flowplan lernen" (not on a custom domain, which has no
+// the workspace "In Unpause lernen" (not on a custom domain, which has no
 // session of the app): the deck in the app on this view with the session
 // started, the person's own learning state (#340).
 const BROWSE_PART = 100;

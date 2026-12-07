@@ -6,7 +6,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { AddressInfo } from "node:net";
 import type { Identity } from "../lib/types";
-process.env.FLOWPLAN_DATA_DIR = mkdtempSync(join(tmpdir(), "flowplan-notion-api-"));
+process.env.UNPAUSE_DATA_DIR = mkdtempSync(join(tmpdir(), "unpause-notion-api-"));
 const { all, one, run, id } = await import("../lib/db");
 const { createWorkspace } = await import("../lib/seed");
 const { bootstrap, rows } = await import("../lib/api");
@@ -444,9 +444,9 @@ test("as a background job: done with the result; the token is nowhere in the dat
     const content = JSON.stringify(await all(`SELECT * FROM "${name}"`), (_, v) => (Buffer.isBuffer(v) || v instanceof Uint8Array ? Buffer.from(v).toString("latin1") : v));
     assert.ok(!content.includes(TOKEN) && !content.includes("T0k3nS3cr3t"), `token in table ${name}`);
   }
-  for (const path of filesBelow(process.env.FLOWPLAN_DATA_DIR!)) assert.ok(!readFileSync(path).includes("T0k3nS3cr3t"), `token in ${path}`);
+  for (const path of filesBelow(process.env.UNPAUSE_DATA_DIR!)) assert.ok(!readFileSync(path).includes("T0k3nS3cr3t"), `token in ${path}`);
   // The downloaded files' temporary folder is gone.
-  assert.ok(!filesBelow(process.env.FLOWPLAN_DATA_DIR!).some((p) => /notion-[0-9a-f-]{36}/.test(p)));
+  assert.ok(!filesBelow(process.env.UNPAUSE_DATA_DIR!).some((p) => /notion-[0-9a-f-]{36}/.test(p)));
 });
 
 test("an editor of the target space only; nothing chosen is refused", async () => {

@@ -14,12 +14,12 @@ import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
-process.env.FLOWPLAN_DATA_DIR = mkdtempSync(join(tmpdir(), "flowplan-ai-page-context-"));
-process.env.APP_URL = "https://flowplan.example.test";
-process.env.FLOWPLAN_AI_REQUESTS_PER_HOUR = "100000";
-delete process.env.FLOWPLAN_AI;
-delete process.env.FLOWPLAN_AI_FEATURES;
-delete process.env.FLOWPLAN_ENCRYPTION_KEY;
+process.env.UNPAUSE_DATA_DIR = mkdtempSync(join(tmpdir(), "unpause-ai-page-context-"));
+process.env.APP_URL = "https://unpause.example.test";
+process.env.UNPAUSE_AI_REQUESTS_PER_HOUR = "100000";
+delete process.env.UNPAUSE_AI;
+delete process.env.UNPAUSE_AI_FEATURES;
+delete process.env.UNPAUSE_ENCRYPTION_KEY;
 const { run, one, id } = await import("../lib/db");
 const { createWorkspace, createPage } = await import("../lib/seed");
 const { identityFromToken } = await import("../lib/auth");
@@ -76,7 +76,7 @@ const author = { id: ben.id, name: "Ben (KI)" };
 
 // Twelve Docker Compose pages – more than the eight candidates the prompt
 // offers by handle – and pages that must not be linked.
-const SERVICES = ["n8n", "Flowplan", "fredy", "openwebui", "it-tools", "Mailflow", "Pocketid", "Paperless", "Immich", "Vaultwarden", "Uptime Kuma", "Gitea"];
+const SERVICES = ["n8n", "Unpause", "fredy", "openwebui", "it-tools", "Mailflow", "Pocketid", "Paperless", "Immich", "Vaultwarden", "Uptime Kuma", "Gitea"];
 const servicePages = new Map<string, string>();
 for (const name of SERVICES) {
   const page = await createPage(wid, space, admin.id, name === "it-tools" ? "🛠️ IT-Tools" : name === "Pocketid" ? "PocketID" : name);
@@ -164,7 +164,7 @@ test("plain titles resolve only to one page the person and the AI may read", asy
 });
 
 test("list items: whole item, bold start or text before a dash; links and code stay as they are", () => {
-  const markdown = ["- n8n", "- **Gitea** – Git", "- Immich – Fotos", "- [Flowplan](https://flowplan.org)", "- `fredy`", "```", "- Paperless", "```", "Kein Listeneintrag: Mailflow"].join("\n");
+  const markdown = ["- n8n", "- **Gitea** – Git", "- Immich – Fotos", "- [Unpause](https://github.com/Aryan012334/UNPAUSE)", "- `fredy`", "```", "- Paperless", "```", "Kein Listeneintrag: Mailflow"].join("\n");
   assert.deepEqual(listTitleCandidates(markdown), ["n8n", "Gitea", "Immich – Fotos", "Immich"]);
   const out = applyTitleLinks(
     markdown,
@@ -175,9 +175,9 @@ test("list items: whole item, bold start or text before a dash; links and code s
     ],
     [{ handle: "P1", pageId: servicePages.get("n8n")!, title: "n8n" }],
   );
-  assert.equal(out.markdown.split("\n")[0], "- [n8n](flowplan:P1)", "an offered page keeps its handle");
-  assert.equal(out.markdown.split("\n")[1], "- **[Gitea](flowplan:P2)** – Git");
-  assert.equal(out.markdown.split("\n")[2], "- [Immich](flowplan:P3) – Fotos");
+  assert.equal(out.markdown.split("\n")[0], "- [n8n](unpause:P1)", "an offered page keeps its handle");
+  assert.equal(out.markdown.split("\n")[1], "- **[Gitea](unpause:P2)** – Git");
+  assert.equal(out.markdown.split("\n")[2], "- [Immich](unpause:P3) – Fotos");
   assert.equal(out.markdown.split("\n")[6], "- Paperless", "code stays code");
   assert.deepEqual(out.targets.map((t) => t.handle), ["P1", "P2", "P3"]);
   // Handles beyond P99 work.
@@ -205,7 +205,7 @@ test("conversational preambles and sign-offs never reach the document", () => {
 
 // ---- #135: "Diese Seite" ----
 
-const COMPOSE = "services:\n  db:\n    image: postgres:15\n  app:\n    image: flowplan\n    ports:\n      - 3000:3000";
+const COMPOSE = "services:\n  db:\n    image: postgres:15\n  app:\n    image: unpause\n    ports:\n      - 3000:3000";
 const stack = await createPage(wid, space, admin.id, "Compose Stack");
 await html(
   stack,

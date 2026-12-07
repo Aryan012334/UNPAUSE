@@ -5,6 +5,6 @@
 // into memory keep a lower limit of their own (IN_MEMORY_FILE_MB).
 export const MAX_UPLOAD_MB = 10240;
 // Per file for what is read into memory as a whole (files inside a
-// Flowplan archive, Anki packages, attachments fetched by the Notion and
+// Unpause archive, Anki packages, attachments fetched by the Notion and
 // BookStack imports, whiteboard imports): the former maximum of 1 GB.
 export const IN_MEMORY_FILE_MB = 1024;

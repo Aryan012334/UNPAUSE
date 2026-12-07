@@ -7,11 +7,11 @@ import { join } from "node:path";
 import { execFileSync, spawn } from "node:child_process";
 import { randomBytes } from "node:crypto";
 import type { Identity } from "../lib/types";
-process.env.FLOWPLAN_DATA_DIR = mkdtempSync(join(tmpdir(), "flowplan-space-git-"));
-process.env.APP_URL = "https://flowplan.example.test";
+process.env.UNPAUSE_DATA_DIR = mkdtempSync(join(tmpdir(), "unpause-space-git-"));
+process.env.APP_URL = "https://unpause.example.test";
 delete process.env.SPACE_GIT_EXPORT;
 delete process.env.SPACE_GIT_ALLOWED_HOSTS;
-delete process.env.FLOWPLAN_GIT_ALLOW_HTTP;
+delete process.env.UNPAUSE_GIT_ALLOW_HTTP;
 const { run, one, id } = await import("../lib/db");
 const { createWorkspace } = await import("../lib/seed");
 const { command, bootstrap, pageData } = await import("../lib/api");
@@ -48,7 +48,7 @@ const secretRow = String((await as(ada)({ action: "row.create", pageId: budget, 
 await as(ada)({ action: "row.access", pageId: budget, rowId: secretRow, access: "private", grants: [] });
 await as(ben)({ action: "row.create", pageId: budget, cells: { title: "Saatgut" } });
 
-const copyOf = (spaceId: string) => join(process.env.FLOWPLAN_DATA_DIR!, "git-export", "spaces", spaceId);
+const copyOf = (spaceId: string) => join(process.env.UNPAUSE_DATA_DIR!, "git-export", "spaces", spaceId);
 const save = async (user: Identity, spaceId: string, b: Record<string, unknown>) => await as(user)({ action: "space.gitExport", spaceId, enabled: true, ...b });
 
 test("the Git export of spaces is off unless the administrator turns it on", async () => {
@@ -151,7 +151,7 @@ test("the token is stored sealed for this space and never shown again", async ()
 // A Git server for the test, in a process of its own (needs git's
 // http-backend, which comes with git on Linux).
 const backend = "/usr/lib/git-core/git-http-backend";
-const repos = mkdtempSync(join(tmpdir(), "flowplan-space-git-remote-"));
+const repos = mkdtempSync(join(tmpdir(), "unpause-space-git-remote-"));
 let port = 0;
 if (existsSync(backend)) {
   execFileSync("git", ["init", "--bare", "-q", "-b", "main", join(repos, "space.git")]);
@@ -161,19 +161,19 @@ if (existsSync(backend)) {
   after(() => gitServer.kill());
 }
 const clone = () => {
-  const dir = mkdtempSync(join(tmpdir(), "flowplan-space-git-clone-"));
-  execFileSync("git", ["clone", "-q", `http://flowplan:secret-token@127.0.0.1:${port}/space.git`, dir]);
+  const dir = mkdtempSync(join(tmpdir(), "unpause-space-git-clone-"));
+  execFileSync("git", ["clone", "-q", `http://unpause:secret-token@127.0.0.1:${port}/space.git`, dir]);
   return dir;
 };
 const local = () => {
   // https only in production; the test server speaks http on localhost.
-  process.env.FLOWPLAN_GIT_ALLOW_HTTP = "1";
+  process.env.UNPAUSE_GIT_ALLOW_HTTP = "1";
   process.env.SPACE_GIT_ALLOWED_HOSTS = "127.0.0.1";
 };
 
 test("one commit per run, only when something changed, with what the owner may read", { skip: !existsSync(backend) && "git http-backend missing" }, async () => {
   local();
-  await save(ben, projects, { url: `http://127.0.0.1:${port}/space.git`, username: "flowplan", token: "secret-token", history: true });
+  await save(ben, projects, { url: `http://127.0.0.1:${port}/space.git`, username: "unpause", token: "secret-token", history: true });
   const first = await runSpaceGitExport(ben, projects);
   assert.ok(first.available);
   assert.equal(first.last?.error, null, String(first.last?.error));
@@ -210,7 +210,7 @@ test("one commit per run, only when something changed, with what the owner may r
   assert.ok(!existsSync(join(dir, shedDir)));
   const log = execFileSync("git", ["-C", dir, "log", "--format=%s"], { encoding: "utf8" }).trim().split("\n");
   assert.equal(log.length, 2);
-  assert.match(log[0], /^Flowplan export/);
+  assert.match(log[0], /^Unpause export/);
   // The remote URL in the working copy carries no token.
   assert.doesNotMatch(readFileSync(join(copyOf(projects), ".git", "config"), "utf8"), /secret-token/);
 });
@@ -238,11 +238,11 @@ test("an attachment above 10 MB is synced, not refused like a foreign import", {
   const page = String((await as(ben)({ action: "page.create", spaceId: archive, title: "Handbuch", kind: "document" })).id);
   const fid = id(),
     size = 11 * 1024 * 1024;
-  mkdirSync(join(process.env.FLOWPLAN_DATA_DIR!, "uploads"), { recursive: true });
-  writeFileSync(join(process.env.FLOWPLAN_DATA_DIR!, "uploads", fid), randomBytes(size));
+  mkdirSync(join(process.env.UNPAUSE_DATA_DIR!, "uploads"), { recursive: true });
+  writeFileSync(join(process.env.UNPAUSE_DATA_DIR!, "uploads", fid), randomBytes(size));
   await run("INSERT INTO files(id,page_id,name,mime,size,created_by) VALUES(?,?,?,?,?,?)", fid, page, "scan.pdf", "application/pdf", size, ben.id);
   await write(page, `<p>Siehe <a href="/api/files/${fid}">scan.pdf</a></p>`);
-  await save(ben, archive, { url: `http://127.0.0.1:${port}/big.git`, username: "flowplan", token: "secret-token" });
+  await save(ben, archive, { url: `http://127.0.0.1:${port}/big.git`, username: "unpause", token: "secret-token" });
   try {
     const status = await runSpaceGitExport(ben, archive);
     assert.equal(status.last?.error, null, String(status.last?.error));
@@ -253,7 +253,7 @@ test("an attachment above 10 MB is synced, not refused like a foreign import", {
   } finally {
     await as(ben)({ action: "space.gitExport", spaceId: archive, enabled: false });
     rmSync(join(repos, "big.git"), { recursive: true, force: true });
-    rmSync(join(process.env.FLOWPLAN_DATA_DIR!, "uploads", fid), { force: true });
+    rmSync(join(process.env.UNPAUSE_DATA_DIR!, "uploads", fid), { force: true });
   }
 });
 
@@ -263,9 +263,9 @@ test("a repository saved while a run was in progress starts from a fresh copy", 
   execFileSync("git", ["config", "--file", join(repos, "other.git", "config"), "http.receivepack", "true"]);
   // As left behind by a run: the copy of space.git with a file that is no
   // part of the export, kept while the settings already name other.git.
-  const stale = mkdtempSync(join(tmpdir(), "flowplan-space-git-stale-"));
+  const stale = mkdtempSync(join(tmpdir(), "unpause-space-git-stale-"));
   cpSync(copyOf(projects), stale, { recursive: true });
-  await save(ben, projects, { url: `http://127.0.0.1:${port}/other.git`, username: "flowplan", token: "secret-token" });
+  await save(ben, projects, { url: `http://127.0.0.1:${port}/other.git`, username: "unpause", token: "secret-token" });
   assert.ok(!existsSync(copyOf(projects)), "a new address removes the copy when nothing runs");
   cpSync(stale, copyOf(projects), { recursive: true });
   writeFileSync(join(copyOf(projects), "leftover.txt"), "from the old repository\n");
@@ -273,14 +273,14 @@ test("a repository saved while a run was in progress starts from a fresh copy", 
   assert.ok(status.available);
   assert.equal(status.last?.error, null, String(status.last?.error));
   assert.equal(status.last?.pushed, true);
-  const dir = mkdtempSync(join(tmpdir(), "flowplan-space-git-clone-"));
-  execFileSync("git", ["clone", "-q", `http://flowplan:secret-token@127.0.0.1:${port}/other.git`, dir]);
+  const dir = mkdtempSync(join(tmpdir(), "unpause-space-git-clone-"));
+  execFileSync("git", ["clone", "-q", `http://unpause:secret-token@127.0.0.1:${port}/other.git`, dir]);
   assert.ok(!existsSync(join(dir, "leftover.txt")), "leftovers of the old copy are not pushed");
   assert.ok(!existsSync(join(dir, "LICENSE")), "nor files of the old repository");
   assert.ok(existsSync(join(dir, `Garten-${garden.slice(0, 8)}`, "index.md")));
   assert.match(readFileSync(join(copyOf(projects), ".git", "config"), "utf8"), /other\.git/);
   // Back to the first repository for the tests that follow.
-  await save(ben, projects, { url: `http://127.0.0.1:${port}/space.git`, username: "flowplan", token: "secret-token" });
+  await save(ben, projects, { url: `http://127.0.0.1:${port}/space.git`, username: "unpause", token: "secret-token" });
   const back = await runSpaceGitExport(ben, projects);
   assert.ok(back.available && back.last?.error === null, String(back.available && back.last?.error));
 });
@@ -293,7 +293,7 @@ test("the scheduler runs spaces whose interval has passed", { skip: !existsSync(
   const [result] = await runDueSpaceGitExports(at + 86400_000);
   assert.equal(result.error, null);
   // Weekly: a day later is too early.
-  await save(ben, projects, { url: `http://127.0.0.1:${port}/space.git`, username: "flowplan", frequency: "weekly" });
+  await save(ben, projects, { url: `http://127.0.0.1:${port}/space.git`, username: "unpause", frequency: "weekly" });
   assert.deepEqual(await runDueSpaceGitExports(at + 2 * 86400_000), []);
   const overview = await spaceGitOverview();
   assert.equal(overview.spaces, 1);
@@ -303,7 +303,7 @@ test("the scheduler runs spaces whose interval has passed", { skip: !existsSync(
 // A configured export with a working copy, as after a run.
 async function configured(owner: Identity, spaceId: string) {
   process.env.SPACE_GIT_ALLOWED_HOSTS = "git.example.org";
-  await save(owner, spaceId, { url: "https://git.example.org/x/notes.git", username: "flowplan", token: "t0ken-value" });
+  await save(owner, spaceId, { url: "https://git.example.org/x/notes.git", username: "unpause", token: "t0ken-value" });
   mkdirSync(join(copyOf(spaceId), ".git"), { recursive: true });
   writeFileSync(join(copyOf(spaceId), "index.md"), "# Copy\n");
 }
@@ -316,7 +316,7 @@ test("turning it off removes the token and the working copy", async () => {
   assert.ok(existsSync(copyOf(projects)));
   await as(ben)({ action: "space.gitExport", spaceId: projects, enabled: false });
   await gone(projects);
-  assert.equal(readdirSync(join(process.env.FLOWPLAN_DATA_DIR!, "git-export", "spaces")).length, 0);
+  assert.equal(readdirSync(join(process.env.UNPAUSE_DATA_DIR!, "git-export", "spaces")).length, 0);
 });
 
 test("a new owner, the trash, leaving, becoming a guest or deleting the account end it", async () => {
@@ -382,7 +382,7 @@ test("an export whose owner lost the space ends at the next run", async () => {
   await run("INSERT INTO members VALUES(?,?,?)", wid, eve.id, "editor");
   const eveSpace = String((await as(eve)({ action: "space.create", name: "Eve" })).id);
   await configured(eve, eveSpace);
-  // Changed behind Flowplan's back, without the trigger's column.
+  // Changed behind Unpause's back, without the trigger's column.
   if (onPostgres) await run("ALTER TABLE spaces DISABLE TRIGGER space_git_owner");
   else await run("DROP TRIGGER space_git_owner"); // sqlite-only
   try {

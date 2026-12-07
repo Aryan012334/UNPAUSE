@@ -1,5 +1,5 @@
 // Configurable widgets, Live Activities and Shortcuts of the mobile apps
-// (flowplan-app), on top of the device token of lib/mobile-devices.ts:
+// (unpause-app), on top of the device token of lib/mobile-devices.ts:
 //
 //   GET  /api/mobile/widgets/options?kind=…   what a widget instance can be set to
 //   POST /api/mobile/widgets/data             the data of all configured widgets at once

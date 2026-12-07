@@ -1,5 +1,5 @@
 // Formulas that ended up as text (\[ … \], $$ … $$, \( … \)) – e.g. pasted
-// before Flowplan understood them – become real formulas: a paragraph of
+// before Unpause understood them – become real formulas: a paragraph of
 // only display formulas turns into formula blocks, everything else into
 // inline formulas. Marks and other content around them stay.
 import type { EditorState, Transaction } from "@tiptap/pm/state";

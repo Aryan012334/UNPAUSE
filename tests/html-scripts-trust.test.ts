@@ -11,8 +11,8 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { Identity } from "../lib/types";
 
-const dir = mkdtempSync(join(tmpdir(), "flowplan-html-trust-"));
-process.env.FLOWPLAN_DATA_DIR = dir;
+const dir = mkdtempSync(join(tmpdir(), "unpause-html-trust-"));
+process.env.UNPAUSE_DATA_DIR = dir;
 const { run, id, one } = await import("../lib/db");
 const { command, bootstrap } = await import("../lib/api");
 const { createWorkspace } = await import("../lib/seed");
@@ -113,16 +113,16 @@ test("a changed file asks again", async () => {
 test("an instance with scripts off ignores it and refuses new ones", async () => {
   const fid = await file("aus.html", PAGE);
   await allow(anna, fid);
-  const saved = process.env.FLOWPLAN_HTML_PREVIEW_SCRIPTS;
-  process.env.FLOWPLAN_HTML_PREVIEW_SCRIPTS = "0";
+  const saved = process.env.UNPAUSE_HTML_PREVIEW_SCRIPTS;
+  process.env.UNPAUSE_HTML_PREVIEW_SCRIPTS = "0";
   try {
     assert.equal(await htmlScriptsRemembered(anna, fid), false);
     // No header at all: the viewer offers neither the button nor the box.
     assert.equal(await head(anna, fid), null);
     await refused(allow(anna, await file("neu.html", PAGE)), 409);
   } finally {
-    if (saved === undefined) delete process.env.FLOWPLAN_HTML_PREVIEW_SCRIPTS;
-    else process.env.FLOWPLAN_HTML_PREVIEW_SCRIPTS = saved;
+    if (saved === undefined) delete process.env.UNPAUSE_HTML_PREVIEW_SCRIPTS;
+    else process.env.UNPAUSE_HTML_PREVIEW_SCRIPTS = saved;
   }
   assert.equal(await head(anna, fid), "yes", "on again: remembered as before");
   await allow(anna, fid, false);
@@ -170,7 +170,7 @@ test("the settings list and clear; at most 500 files, the oldest dropped", async
   assert.equal(kept.length, HTML_SCRIPTS_MAX);
   assert.equal(kept.at(-1)?.id, b);
   assert.ok(!kept.some((e) => e.id === many[0].id), "the oldest dropped");
-  // Values written outside Flowplan read leniently.
+  // Values written outside Unpause read leniently.
   assert.deepEqual(htmlScriptsEntries("nonsense"), []);
   assert.deepEqual(htmlScriptsEntries(JSON.stringify([{ id: "x", hash: "y", at: 1 }, { id: b, hash: "b".repeat(64), at: 2 }])), [{ id: b, hash: "b".repeat(64), at: 2 }]);
 });

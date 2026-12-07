@@ -113,8 +113,8 @@ export function issueText(t: T, e: FileIssue): string {
       return t(`${where}: die KI-Preise der Instanz sind in ${e.value} – nimm ${list}`, `${where}: the instance's AI prices are in ${e.value} – use ${list}`);
     case "tokens_need_unit":
       return t(
-        `${where}: Tokens gelten nur, wenn die KI-Kontingente in Tokens zählen (jetzt: Kosten) – setze „flowplan.aiQuota.unit“ auf „tokens“ oder gib die Grenze als Kosten an (aiActions mit costPerAction)`,
-        `${where}: tokens only apply when the AI quotas count in tokens (now: cost) – set “flowplan.aiQuota.unit” to “tokens” or give the limit as cost (aiActions with costPerAction)`,
+        `${where}: Tokens gelten nur, wenn die KI-Kontingente in Tokens zählen (jetzt: Kosten) – setze „unpause.aiQuota.unit“ auf „tokens“ oder gib die Grenze als Kosten an (aiActions mit costPerAction)`,
+        `${where}: tokens only apply when the AI quotas count in tokens (now: cost) – set “unpause.aiQuota.unit” to “tokens” or give the limit as cost (aiActions with costPerAction)`,
       );
     case "tokens_win":
       return t(`${where}: ${e.value} ist ebenfalls angegeben und gilt – dieser Wert wird nicht verwendet`, `${where}: ${e.value} is given too and applies – this value is not used`);
@@ -156,7 +156,7 @@ export function LimitsFile() {
       const url = URL.createObjectURL(new Blob([json + "\n"], { type: "application/json" }));
       const a = document.createElement("a");
       a.href = url;
-      a.download = `flowplan-limits-${new Date().toISOString().slice(0, 10)}.json`;
+      a.download = `unpause-limits-${new Date().toISOString().slice(0, 10)}.json`;
       a.click();
       setTimeout(() => URL.revokeObjectURL(url), 1000);
     });
@@ -221,7 +221,7 @@ export function LimitsFile() {
             spellCheck={false}
             autoComplete="off"
             value={text}
-            placeholder={'{ "version": 1, "plans": [ … ], "flowplan": { … } }'}
+            placeholder={'{ "version": 1, "plans": [ … ], "unpause": { … } }'}
             onChange={(e) => {
               setText(e.currentTarget.value);
               setApplied(null);

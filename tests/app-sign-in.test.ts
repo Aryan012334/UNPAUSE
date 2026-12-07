@@ -4,9 +4,9 @@ import { APP_SIGN_IN_WAIT_MS, appSignInAction, appVersionOf, startAppSignIn, wat
 import { appSignInReportLine, resetAppSignInReports } from "../lib/app-sign-in-report";
 
 // #109: "Mit SSO anmelden" in the Android app did nothing at all.
-const android = "Mozilla/5.0 (Linux; Android 15; SM-X710 Build/AP3A; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/141.0 Safari/537.36 FlowplanMobile/1.0.5";
-const iphone = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 FlowplanMobile/1.0.5";
-const desktop = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0 Electron/38.0 Safari/537.36 FlowplanDesktop/1.1.0";
+const android = "Mozilla/5.0 (Linux; Android 15; SM-X710 Build/AP3A; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/141.0 Safari/537.36 UnpauseMobile/1.0.5";
+const iphone = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 UnpauseMobile/1.0.5";
+const desktop = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0 Electron/38.0 Safari/537.36 UnpauseDesktop/1.1.0";
 
 function fakeEnv(agent: string, app?: { signIn?: (via: "sso" | null) => void }) {
   const listeners = new Map<string, Set<(event: Event) => void>>();
@@ -68,7 +68,7 @@ test("bridge: the app is asked directly, and its answer ends the wait", () => {
   const results: (AppSignInFailure | null)[] = [];
   assert.equal(startAppSignIn("sso", (f) => results.push(f), env), "bridge");
   assert.deepEqual(calls, ["sso"]);
-  fire("flowplan:sign-in", { status: "opened" });
+  fire("unpause:sign-in", { status: "opened" });
   assert.deepEqual(results, [null]);
   assert.equal(reports.length, 0);
   assert.equal([...listeners.values()].reduce((n, set) => n + set.size, 0), 0, "listeners are gone");
@@ -78,7 +78,7 @@ test("bridge: a failure the app reports is shown and logged", () => {
   const { env, fire, reports } = fakeEnv(android, { signIn: () => {} });
   const results: (AppSignInFailure | null)[] = [];
   startAppSignIn(null, (f) => results.push(f), env);
-  quiet(() => fire("flowplan:sign-in", { status: "failed", stage: "bridge/challenge", error: "ExpoCrypto unavailable" }));
+  quiet(() => fire("unpause:sign-in", { status: "failed", stage: "bridge/challenge", error: "ExpoCrypto unavailable" }));
   assert.deepEqual(results, [{ reason: "failed", stage: "bridge/challenge", error: "ExpoCrypto unavailable" }]);
   assert.deepEqual(reports, [
     { via: "passkey", how: "bridge", reason: "failed", detail: "bridge/challenge: ExpoCrypto unavailable", app: "1.0.5", platform: "android" },

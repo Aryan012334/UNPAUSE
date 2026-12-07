@@ -131,7 +131,7 @@ export default function SheetToTable({
       setError(serverMessage((e as Error).message));
       return;
     }
-    window.dispatchEvent(new Event("flowplan:pages-changed"));
+    window.dispatchEvent(new Event("unpause:pages-changed"));
     onClose();
     const open = () => {
       window.location.hash = `page=${created.id}`;

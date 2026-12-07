@@ -11,7 +11,7 @@ import type { ResolvedPos } from "@tiptap/pm/model";
 // The skin tone last chosen in the emoji picker (components/emoji-picker.tsx),
 // which the suggestions use (lib/emoji-rank.ts): "1" to "5", none for the
 // default one.
-export const EMOJI_TONE_KEY = "flowplan.emoji-tone";
+export const EMOJI_TONE_KEY = "unpause.emoji-tone";
 export function rememberEmojiTone(tone: number | null) {
   try {
     if (tone) localStorage.setItem(EMOJI_TONE_KEY, String(tone));

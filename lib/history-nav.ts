@@ -195,7 +195,7 @@ const navigationApi = (): NavigationLike | null => {
   return nav && typeof nav.entries === "function" && typeof nav.traverseTo === "function" ? nav : null;
 };
 
-const TRAIL_KEY = "flowplan-history-trail";
+const TRAIL_KEY = "unpause-history-trail";
 const TITLES_KEY = HISTORY_TITLES_KEY;
 const hereUrl = () => `${location.pathname}${location.hash}`;
 function readTrail(): Trail | null {
@@ -401,7 +401,7 @@ export function rememberedTitle(step: string): StepTitle | null {
   }
 }
 
-// The desktop app (flowplan-desktop, preload.js): its menu items "Back" and
+// The desktop app (unpause-desktop, preload.js): its menu items "Back" and
 // "Forward" (⌘[ / ⌘] on the Mac), the trackpad's swipe and the mouse's side
 // buttons (app-command on Windows and Linux) come as commands; the page
 // says whether there is a step, for the menu items. Once per page: the

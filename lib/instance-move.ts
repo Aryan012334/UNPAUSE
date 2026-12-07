@@ -64,8 +64,8 @@ import {
 } from "./instance-move-pull";
 
 export const MOVE_TOKEN_HOURS = 24;
-const dataDir = () => resolve(/* turbopackIgnore: true */ process.env.FLOWPLAN_DATA_DIR || "./data");
-export const movePrivateAllowed = () => process.env.FLOWPLAN_MOVE_ALLOW_PRIVATE === "true";
+const dataDir = () => resolve(/* turbopackIgnore: true */ process.env.UNPAUSE_DATA_DIR || "./data");
+export const movePrivateAllowed = () => process.env.UNPAUSE_MOVE_ALLOW_PRIVATE === "true";
 
 async function readSetting<T>(key: string): Promise<T | null> {
   const row = await one<{ value: string }>("SELECT value FROM instance_settings WHERE key=?", key);
@@ -173,11 +173,11 @@ export async function setMoveRedirect(user: Identity, on: boolean) {
 
 /* ---------- Source: the token's endpoints ---------- */
 
-const limits = globalThis as unknown as { flowplanMoveFailures?: Map<string, number[]> };
+const limits = globalThis as unknown as { unpauseMoveFailures?: Map<string, number[]> };
 const FAIL_WINDOW = 15 * 60_000,
   FAIL_MAX = 10;
 function recentFailures(address: string, now: number) {
-  const map = (limits.flowplanMoveFailures ??= new Map<string, number[]>());
+  const map = (limits.unpauseMoveFailures ??= new Map<string, number[]>());
   const list = (map.get(address) || []).filter((at: number) => at > now - FAIL_WINDOW);
   map.set(address, list);
   return list;
@@ -244,12 +244,12 @@ export async function createSnapshot() {
 }
 // SHA-256 of the uploads, kept while name, size and time stay the same: the
 // final sync after the first copy hashes only what changed.
-const hashes = globalThis as unknown as { flowplanMoveHashes?: Map<string, { size: number; mtime: number; sha256: string }> };
+const hashes = globalThis as unknown as { unpauseMoveHashes?: Map<string, { size: number; mtime: number; sha256: string }> };
 // fromBucket: uploads in cache mode – a file only in the bucket is hashed
 // from a temporary download (an upload's content never changes under its
 // name, so its hash is kept by name).
 async function hashedFiles(dir: string, names: string[], fromBucket = false) {
-  const cache = (hashes.flowplanMoveHashes ??= new Map());
+  const cache = (hashes.unpauseMoveHashes ??= new Map());
   const out: MoveFile[] = [];
   const queue = names.slice();
   const worker = async () => {
@@ -381,19 +381,19 @@ export function serveMoveFile(source: string | { fd: number; size: number }, ran
 // Exact names and prefixes the move compares. Values are never sent: each
 // one is an HMAC keyed with the move token, so the report says only
 // "same", "different" or "missing" and cannot be looked up without it.
-// Prefixes only where every such name is Flowplan's (a container also
+// Prefixes only where every such name is Unpause's (a container also
 // carries other variables).
 const NAMES = [
   "APP_URL",
-  "FLOWPLAN_ENCRYPTION_KEY",
-  "FLOWPLAN_ENCRYPTION_KEY_FILE",
-  "FLOWPLAN_ENCRYPTION_KEY_PREVIOUS",
-  "FLOWPLAN_SECRETS_KEY",
-  "FLOWPLAN_SECRETS_KEY_FILE",
-  "FLOWPLAN_LITESTREAM",
+  "UNPAUSE_ENCRYPTION_KEY",
+  "UNPAUSE_ENCRYPTION_KEY_FILE",
+  "UNPAUSE_ENCRYPTION_KEY_PREVIOUS",
+  "UNPAUSE_SECRETS_KEY",
+  "UNPAUSE_SECRETS_KEY_FILE",
+  "UNPAUSE_LITESTREAM",
   "LITESTREAM_SSE_C_KEY",
-  "FLOWPLAN_LOCAL_LOGIN",
-  "FLOWPLAN_TRUSTED_PROXIES",
+  "UNPAUSE_LOCAL_LOGIN",
+  "UNPAUSE_TRUSTED_PROXIES",
   "PLUGIN_ALLOWED_ORIGINS",
   "DRAWIO_URL",
   "PUSH_RELAY",
@@ -411,17 +411,17 @@ const NAMES = [
   "INBOUND_MAIL_DOMAIN",
   "INBOUND_MAIL_AUTHSERV_ID",
 ];
-const PREFIXES = ["OIDC_", "S3_", "SMTP_", "APNS_", "WEB_PUSH_", "FLOWPLAN_AI", "WHISPER_", "LDAP_", "GOOGLE_CALENDAR_", "MS_CALENDAR_", "INBOUND_IMAP_"];
+const PREFIXES = ["OIDC_", "S3_", "SMTP_", "APNS_", "WEB_PUSH_", "UNPAUSE_AI", "WHISPER_", "LDAP_", "GOOGLE_CALENDAR_", "MS_CALENDAR_", "INBOUND_IMAP_"];
 export const MOVE_ENV_GROUPS: { id: string; match: (name: string) => boolean }[] = [
   { id: "oidc", match: (n) => n.startsWith("OIDC_") },
-  { id: "s3", match: (n) => n.startsWith("S3_") || n === "FLOWPLAN_LITESTREAM" || n === "LITESTREAM_SSE_C_KEY" },
+  { id: "s3", match: (n) => n.startsWith("S3_") || n === "UNPAUSE_LITESTREAM" || n === "LITESTREAM_SSE_C_KEY" },
   { id: "smtp", match: (n) => n.startsWith("SMTP_") },
   { id: "push", match: (n) => /^(APNS_|PUSH_RELAY|WEB_PUSH_|MOBILE_PUSH)/.test(n) },
-  { id: "ai", match: (n) => /^(FLOWPLAN_AI|OLLAMA_|WHISPER_)/.test(n) },
+  { id: "ai", match: (n) => /^(UNPAUSE_AI|OLLAMA_|WHISPER_)/.test(n) },
   { id: "other", match: () => true },
 ];
 const comparedName = (name: string) => NAMES.includes(name) || PREFIXES.some((p) => name.startsWith(p));
-export const envSalt = (token: string) => createHash("sha256").update("flowplan-move-env\0").update(token).digest();
+export const envSalt = (token: string) => createHash("sha256").update("unpause-move-env\0").update(token).digest();
 export type EnvReport = {
   appUrl: string;
   schema: number;
@@ -460,7 +460,7 @@ export function comparePreflight(source: EnvReport, target: EnvReport): Prefligh
   // Version: a database from newer code than the target's cannot be opened safely.
   if (source.schema && target.schema && source.schema > target.schema) items.push({ id: "schema", level: "error", code: "schema.older", source: String(source.schema), target: String(target.schema) });
   else items.push({ id: "schema", level: "ok", code: source.schema < target.schema ? "schema.newer" : "schema.same", source: String(source.schema), target: String(target.schema) });
-  // FLOWPLAN_ENCRYPTION_KEY: backups, the objects in S3 and the stored secrets.
+  // UNPAUSE_ENCRYPTION_KEY: backups, the objects in S3 and the stored secrets.
   const enc = source.encryption.current;
   if (!enc && !target.encryption.current) items.push({ id: "encryption", level: "ok", code: "encryption.none" });
   else if (enc && target.encryption.current === enc) items.push({ id: "encryption", level: "ok", code: "encryption.same" });
@@ -482,7 +482,7 @@ export function comparePreflight(source: EnvReport, target: EnvReport): Prefligh
       : { id: "url", level: "warn", code: "url.differs", source: source.appUrl, target: target.appUrl },
   );
   const names = [...new Set([...Object.keys(source.vars), ...Object.keys(target.vars)])].filter(
-    (n) => !/^(APP_URL|FLOWPLAN_ENCRYPTION_KEY.*|FLOWPLAN_SECRETS_KEY.*)$/.test(n),
+    (n) => !/^(APP_URL|UNPAUSE_ENCRYPTION_KEY.*|UNPAUSE_SECRETS_KEY.*)$/.test(n),
   );
   const done = new Set<string>();
   for (const group of MOVE_ENV_GROUPS) {
@@ -560,7 +560,7 @@ type Incoming = {
   manifestCreatedAt?: string;
 };
 type Job = { kind: "copy" | "final"; progress: MoveProgress | null; controller: AbortController; promise: Promise<void> };
-const jobs = globalThis as unknown as { flowplanMoveJob?: Job | null };
+const jobs = globalThis as unknown as { unpauseMoveJob?: Job | null };
 const incoming = async () => await readSetting<Incoming>(INCOMING_KEY);
 const stagingDir = () => resolve(dataDir(), INCOMING_DIR);
 
@@ -575,7 +575,7 @@ export async function instanceContent() {
 }
 
 // The source's address, refused when it is internal (unless
-// FLOWPLAN_MOVE_ALLOW_PRIVATE=true: home servers in the LAN or a VPN).
+// UNPAUSE_MOVE_ALLOW_PRIVATE=true: home servers in the LAN or a VPN).
 function moveSource(url: string, token: string): MoveSource {
   const allowPrivate = movePrivateAllowed();
   let base: string;
@@ -587,7 +587,7 @@ function moveSource(url: string, token: string): MoveSource {
   const host = new URL(base).hostname.replace(/^\[|\]$/g, "");
   if (!allowPrivate && isIP(host) && privateAddress(host)) {
     securityEvent("blocked.ssrf", { detail: host });
-    throw new HttpError(400, "Interne Adressen sind nur mit FLOWPLAN_MOVE_ALLOW_PRIVATE=true erlaubt.");
+    throw new HttpError(400, "Interne Adressen sind nur mit UNPAUSE_MOVE_ALLOW_PRIVATE=true erlaubt.");
   }
   return { url: base, token, lookup: pinnedLookup(allowPrivate), allowHttp: allowPrivate };
 }
@@ -599,12 +599,12 @@ function asHttp(e: unknown) {
   // errors (#514).
   if (e instanceof MoveError) return e.status >= 400 && e.status < 500 ? new HttpError(e.status === 401 ? 400 : e.status, e.message) : new HttpError(502, e.message, { service: "instance-move" });
   const message = (e as Error)?.message || "";
-  return new HttpError(502, /Interne Adressen/.test(message) ? "Interne Adressen sind nur mit FLOWPLAN_MOVE_ALLOW_PRIVATE=true erlaubt." : `Die Quelle ist nicht erreichbar: ${message}`);
+  return new HttpError(502, /Interne Adressen/.test(message) ? "Interne Adressen sind nur mit UNPAUSE_MOVE_ALLOW_PRIVATE=true erlaubt." : `Die Quelle ist nicht erreichbar: ${message}`);
 }
 
 export async function moveTargetStatus() {
   const state = await incoming();
-  const job = jobs.flowplanMoveJob;
+  const job = jobs.unpauseMoveJob;
   return {
     allowPrivate: movePrivateAllowed(),
     content: await instanceContent(),
@@ -625,7 +625,7 @@ export async function moveTargetStatus() {
 function runJob(kind: Job["kind"], state: Incoming) {
   const controller = new AbortController();
   const job: Job = { kind, progress: null, controller, promise: Promise.resolve() };
-  jobs.flowplanMoveJob = job;
+  jobs.unpauseMoveJob = job;
   job.promise = (async () => {
     try {
       const { manifest } = await pullInstance(fromIncoming(state), stagingDir(), { signal: controller.signal, onProgress: (p) => (job.progress = p) });
@@ -637,13 +637,13 @@ function runJob(kind: Job["kind"], state: Incoming) {
         if (await incoming()) await writeSetting(INCOMING_KEY, { ...(await incoming()), error: message });
       }
     } finally {
-      if (jobs.flowplanMoveJob === job) jobs.flowplanMoveJob = null;
+      if (jobs.unpauseMoveJob === job) jobs.unpauseMoveJob = null;
     }
   })();
   return job;
 }
 const busy = () => {
-  if (jobs.flowplanMoveJob) throw new HttpError(409, "Die Übertragung läuft bereits.");
+  if (jobs.unpauseMoveJob) throw new HttpError(409, "Die Übertragung läuft bereits.");
 };
 
 export async function startIncoming(user: Identity, input: unknown) {
@@ -732,9 +732,9 @@ export async function applyIncoming(user: Identity) {
   return { summary, notified };
 }
 export async function cancelIncoming(user: Identity) {
-  const job = jobs.flowplanMoveJob;
+  const job = jobs.unpauseMoveJob;
   job?.controller.abort();
-  jobs.flowplanMoveJob = null;
+  jobs.unpauseMoveJob = null;
   rmSync(stagingDir(), { recursive: true, force: true });
   const state = await incoming();
   await writeSetting(INCOMING_KEY, null);
@@ -742,7 +742,7 @@ export async function cancelIncoming(user: Identity) {
   return await moveTargetStatus();
 }
 // Waits for a running transfer (tests, the command line).
-export const moveJobDone = () => jobs.flowplanMoveJob?.promise ?? Promise.resolve();
+export const moveJobDone = () => jobs.unpauseMoveJob?.promise ?? Promise.resolve();
 
 /* ---------- Step-up before the token is shown ---------- */
 

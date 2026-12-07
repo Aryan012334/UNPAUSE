@@ -2,7 +2,7 @@
 // (#384): DXF with dxf-parser (MIT, lib/drawing-dxf.ts), DWG with
 // LibreDWG compiled to WebAssembly (@mlightcad/libredwg-web, GPL-3.0,
 // lib/drawing-dwg.ts). LibreDWG is not bundled: its files are served from
-// Flowplan's own origin (app/libredwg) and imported only when the first
+// Unpause's own origin (app/libredwg) and imported only when the first
 // DWG file is opened. Both end in the scene of lib/drawing-scene.ts.
 import { buildScene, sceneTransferables } from "@/lib/drawing-scene";
 import { decodeDxf, isBinaryDxf, readDxf } from "@/lib/drawing-dxf";

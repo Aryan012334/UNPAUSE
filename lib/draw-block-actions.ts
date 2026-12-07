@@ -37,7 +37,7 @@ export function drawBlockChange(state: EditorState, pos: number, action: DrawBlo
 // new drawing block. The resize handle is hidden while drawing; the tip says
 // where it is after Done. Storage that fails counts as "already shown" – a
 // tip that cannot be remembered would come with every new block.
-export const HEIGHT_TIP_KEY = "flowplan-draw-height-tip";
+export const HEIGHT_TIP_KEY = "unpause-draw-height-tip";
 export const HEIGHT_TIP_MS = 5000;
 type TipStorage = Pick<Storage, "getItem" | "setItem">;
 // `storage` is a getter: reading window.localStorage itself can throw.

@@ -36,13 +36,13 @@ export function requestArea(url: string | undefined): CpuArea {
   return "api";
 }
 
-const holder = globalThis as unknown as { flowplanRequestMetrics?: boolean };
+const holder = globalThis as unknown as { unpauseRequestMetrics?: boolean };
 type Message = { request: IncomingMessage; response: ServerResponse };
 type Started = { at: number; route: string | null; done?: () => void; stream?: boolean; context?: RequestContext };
 
 export function startRequestMetrics() {
-  if (holder.flowplanRequestMetrics) return;
-  holder.flowplanRequestMetrics = true;
+  if (holder.unpauseRequestMetrics) return;
+  holder.unpauseRequestMetrics = true;
   const started = new WeakMap<object, Started>();
   diagnosticsChannel.subscribe("http.server.request.start", (message) => {
     const { request, response } = message as Message;

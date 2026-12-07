@@ -265,8 +265,8 @@ export default function UsersSection() {
           <>
             {" "}
             {t(
-              "Konten mit E-Mail und Passwort sind auf dieser Instanz ausgeschaltet (FLOWPLAN_LOCAL_LOGIN=false): Neue Personen kommen über SSO, deshalb gibt es hier kein „Konto anlegen“.",
-              "Accounts with e-mail and password are turned off on this instance (FLOWPLAN_LOCAL_LOGIN=false): new people come through SSO, so there is no “Create account” here.",
+              "Konten mit E-Mail und Passwort sind auf dieser Instanz ausgeschaltet (UNPAUSE_LOCAL_LOGIN=false): Neue Personen kommen über SSO, deshalb gibt es hier kein „Konto anlegen“.",
+              "Accounts with e-mail and password are turned off on this instance (UNPAUSE_LOCAL_LOGIN=false): new people come through SSO, so there is no “Create account” here.",
             )}
           </>
         )}
@@ -1505,8 +1505,8 @@ function UserDrawer({
             label={t("Neuigkeiten nach Updates", "What’s new after updates")}
             htmlFor={`update-notes-${u.id}`}
             hint={t(
-              `Ob ${u.name} nach einem Update einmal „Neu in Flowplan“ sieht. Instanz-Standard: ${notesLabels[data.settings.updateNotesDefault]}. Die Person kann es unter Darstellung & Sprache selbst ändern.`,
-              `Whether ${u.name} sees “New in Flowplan” once after an update. Instance default: ${notesLabels[data.settings.updateNotesDefault]}. The person can change it under Appearance & language.`,
+              `Ob ${u.name} nach einem Update einmal „Neu in Unpause“ sieht. Instanz-Standard: ${notesLabels[data.settings.updateNotesDefault]}. Die Person kann es unter Darstellung & Sprache selbst ändern.`,
+              `Whether ${u.name} sees “New in Unpause” once after an update. Instance default: ${notesLabels[data.settings.updateNotesDefault]}. The person can change it under Appearance & language.`,
             )}
           >
             <Select

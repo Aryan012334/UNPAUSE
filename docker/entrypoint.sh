@@ -1,11 +1,11 @@
 #!/bin/sh
-# Flowplan container start. Applies a pending instance restore, then runs the
+# Unpause container start. Applies a pending instance restore, then runs the
 # app. With S3_BUCKET set, Litestream first restores the database from the
 # bucket when none exists yet and then replicates every change to it.
 set -eu
-DATA="${FLOWPLAN_DATA_DIR:-/app/data}"
+DATA="${UNPAUSE_DATA_DIR:-/app/data}"
 
-# Who runs Flowplan (#193), like the linuxserver.io images: the image starts
+# Who runs Unpause (#193), like the linuxserver.io images: the image starts
 # as root, and before anything else (restore, move, Litestream, node) the
 # entrypoint gives the data folder to PUID:PGID (default 1000:1000, the user
 # node) if it belongs to someone else, and runs itself again as that user
@@ -46,15 +46,15 @@ if [ "$(id -u)" = 0 ]; then
   export HOME
   exec setpriv --reuid="$uid" --regid="$gid" --clear-groups -- "$0" "$@"
 fi
-# Several Flowplan processes behind the one port (FLOWPLAN_PROCESSES, #383,
+# Several Unpause processes behind the one port (UNPAUSE_PROCESSES, #383,
 # docs/architecture/multi-process.md): processes.mjs supervises them; unset
 # or 1 starts server.js itself, exactly as before.
 app_main=server.js
 # Uploads of several gigabytes take longer than Node.js's 5 minutes for a
-# whole request: request-timeout.mjs sets FLOWPLAN_REQUEST_TIMEOUT instead.
+# whole request: request-timeout.mjs sets UNPAUSE_REQUEST_TIMEOUT instead.
 node_flags=
 if [ -f request-timeout.mjs ]; then node_flags="--import ./request-timeout.mjs"; fi
-case "${FLOWPLAN_PROCESSES:-1}" in
+case "${UNPAUSE_PROCESSES:-1}" in
   1 | "") ;;
   *) if [ -f processes.mjs ]; then app_main=processes.mjs; fi ;;
 esac
@@ -89,18 +89,18 @@ if [ -z "${APP_URL:-}" ]; then
     export APP_URL
   fi
 fi
-DB="$DATA/flowplan.sqlite"
+DB="$DATA/unpause.sqlite"
 mkdir -p "$DATA" 2>/dev/null || true
 # A host folder mounted as the data directory must belong to the user
-# Flowplan runs as; otherwise SQLite fails over and over with "unable to
+# Unpause runs as; otherwise SQLite fails over and over with "unable to
 # open database file". Say so once and stop instead.
 if ! { [ -d "$DATA" ] && [ -w "$DATA" ] && touch "$DATA/.write-test" 2>/dev/null && rm -f "$DATA/.write-test"; }; then
   owner="$(stat -c %u:%g "$DATA" 2>/dev/null || echo "UID:GID")"
-  echo "Flowplan cannot write to its data folder $DATA (running as UID $(id -u), GID $(id -g); the folder belongs to $owner)." >&2
-  echo "Either run Flowplan as the folder's owner: user: \"$owner\" in Compose (docker run --user $owner)," >&2
-  echo "or let Flowplan take the folder: PUID and PGID without user: (it then runs as that user, never as root)," >&2
-  echo "or give the folder to UID 1000: sudo chown -R 1000:1000 /path/to/flowplan-data, or use a named Docker volume." >&2
-  echo "See https://docs.flowplan.org/en/coolify-and-proxy#volume-permissions" >&2
+  echo "Unpause cannot write to its data folder $DATA (running as UID $(id -u), GID $(id -g); the folder belongs to $owner)." >&2
+  echo "Either run Unpause as the folder's owner: user: \"$owner\" in Compose (docker run --user $owner)," >&2
+  echo "or let Unpause take the folder: PUID and PGID without user: (it then runs as that user, never as root)," >&2
+  echo "or give the folder to UID 1000: sudo chown -R 1000:1000 /path/to/unpause-data, or use a named Docker volume." >&2
+  echo "See https://github.com/Aryan012334/UNPAUSE" >&2
   exit 1
 fi
 
@@ -128,7 +128,7 @@ LITESTREAM=
 # fails (a full disk) only the file stops, tee goes on. Litestream starts
 # with SIGPIPE ignored, so a copy that is gone never ends it. PID 1, the
 # signals and the exit code stay Litestream's (exec path) or the shell's
-# (supervise). Nothing of this when FLOWPLAN_LOG_FILE=off, $DATA/logs is
+# (supervise). Nothing of this when UNPAUSE_LOG_FILE=off, $DATA/logs is
 # not writable, or awk, mkfifo, tee -p or /dev/fd are missing.
 # Limit: on the exec path Litestream is PID 1; when it exits, the kernel
 # ends the copying processes with it, so its very last line at a stop can
@@ -200,7 +200,7 @@ BEGIN {
     if (u ~ /TOKEN|SECRET|PASSWORD|PASSWD|KEY|CREDENTIAL/ && u !~ /_(FILE|PATH|DIR)$/ && length(v) >= 6 && v !~ /^(true|false|on|off)$/) secret[++nsecret] = v
   }
   for (i = 1; i <= nsecret; i++) for (j = i + 1; j <= nsecret; j++) if (length(secret[j]) > length(secret[i])) { t = secret[i]; secret[i] = secret[j]; secret[j] = t }
-  if (mark) { out = iso(clock()) " - start Flowplan container start"; print out >> file; fflush(file); lines++; bytes += length(out) + 1 }
+  if (mark) { out = iso(clock()) " - start Unpause container start"; print out >> file; fflush(file); lines++; bytes += length(out) + 1 }
 }
 {
   line = $0; sub(/\r$/, "", line)
@@ -217,7 +217,7 @@ BEGIN {
 # Opens fd 6: what is written to it reaches the container's stdout and the
 # file. ls_log_on=1 when it works; nothing changes when it does not.
 ls_log_open() {
-  if [ -n "$ls_log_on" ] || [ "${FLOWPLAN_LOG_FILE:-on}" = off ]; then return 0; fi
+  if [ -n "$ls_log_on" ] || [ "${UNPAUSE_LOG_FILE:-on}" = off ]; then return 0; fi
   ls_dir="$DATA/logs"
   # The app runs as "sh $0 --exec-app" (Litestream splits -exec at
   # spaces); awk hands the file name to mv in double quotes.
@@ -225,7 +225,7 @@ ls_log_open() {
   [ -f "$0" ] || return 0
   mkdir -p "$ls_dir" 2> /dev/null || true
   if ! { [ -d "$ls_dir" ] && [ -w "$ls_dir" ]; }; then
-    echo "Flowplan: $ls_dir is not writable; Litestream's output is not saved there." >&2
+    echo "Unpause: $ls_dir is not writable; Litestream's output is not saved there." >&2
     return 0
   fi
   { command -v awk && command -v mkfifo; } > /dev/null 2>&1 || return 0
@@ -235,7 +235,7 @@ ls_log_open() {
   # lines would wait until Litestream ends.
   ls_awk_line=
   if awk -W interactive 'BEGIN { exit 0 }' < /dev/null > /dev/null 2>&1; then ls_awk_line="-W interactive"; fi
-  ls_fifo="$(mktemp -d "${TMPDIR:-/tmp}/flowplan-log.XXXXXX" 2> /dev/null)" || return 0
+  ls_fifo="$(mktemp -d "${TMPDIR:-/tmp}/unpause-log.XXXXXX" 2> /dev/null)" || return 0
   if ! mkfifo -m 600 "$ls_fifo/litestream" 2> /dev/null; then
     rm -rf "$ls_fifo"
     return 0
@@ -269,29 +269,29 @@ ls_run() {
   if [ -n "$ls_log_on" ]; then "$@" >&6 2>&6 6>&-; else "$@"; fi
 }
 
-if [ -z "$POSTGRES" ] && [ -n "${S3_BUCKET:-}" ] && [ "${FLOWPLAN_LITESTREAM:-on}" != "off" ]; then LITESTREAM=1; fi
+if [ -z "$POSTGRES" ] && [ -n "${S3_BUCKET:-}" ] && [ "${UNPAUSE_LITESTREAM:-on}" != "off" ]; then LITESTREAM=1; fi
 
 # One container per SQLite data folder. A rollout with overlap (Coolify's
 # rolling update, docker compose up while the old container still runs, two
-# services on one volume) starts a second Flowplan on the same folder; two
+# services on one volume) starts a second Unpause on the same folder; two
 # Litestream processes on one database then break its replication state
-# (.flowplan.sqlite-litestream: lost .ltx.tmp renames, LTX files with a bad
+# (.unpause.sqlite-litestream: lost .ltx.tmp renames, LTX files with a bad
 # checksum that block compaction for good). So every container takes an
-# exclusive flock on $DATA/.flowplan.lock, held on fd 9 for its whole life:
+# exclusive flock on $DATA/.unpause.lock, held on fd 9 for its whole life:
 # fd 9 is inherited by Litestream and node, and the lock (one open file
 # description) only goes back when the last of them has exited.
 #   Lock free: as before (restore, then Litestream with the app as its child).
 #   Lock held: no second Litestream, no restore, no instance restore swap.
 #     The app starts anyway (a rolling update's healthcheck passes and the
 #     old container gets stopped), the entrypoint stays as the supervisor,
-#     writes $DATA/.flowplan-waiting (Administration → Überwachung shows it,
+#     writes $DATA/.unpause-waiting (Administration → Überwachung shows it,
 #     lib/cluster/data-dir-lock.ts) and starts `litestream replicate` once
 #     the lock is free. A pending instance restore, or a database that does
 #     not exist yet while Litestream is on (the other container may be
 #     restoring it), waits for the lock before the app starts.
 # PostgreSQL has its own guard (lib/cluster/single-instance.ts).
-LOCK="$DATA/.flowplan.lock"
-WAITING="$DATA/.flowplan-waiting"
+LOCK="$DATA/.unpause.lock"
+WAITING="$DATA/.unpause-waiting"
 OVERLAP=
 ME="$(uname -n 2>/dev/null || echo unknown)"
 waiting_since=
@@ -312,10 +312,10 @@ unmark_waiting() {
 overlap_warning() {
   {
     echo "=========================================================================="
-    echo "Flowplan: ANOTHER CONTAINER IS USING THE DATA FOLDER $DATA."
-    echo "  It holds $LOCK. Two Flowplan containers on one SQLite database must not overlap:"
+    echo "Unpause: ANOTHER CONTAINER IS USING THE DATA FOLDER $DATA."
+    echo "  It holds $LOCK. Two Unpause containers on one SQLite database must not overlap:"
     echo "  roll out with stop-then-start (no rolling update with overlap) and never run two"
-    echo "  containers on the same volume. See https://docs.flowplan.org/en/coolify-and-proxy#roll-out-sqlite-without-overlap"
+    echo "  containers on the same volume. See https://github.com/Aryan012334/UNPAUSE"
     if [ -n "$LITESTREAM" ]; then
       echo "  This container serves, but Litestream replication waits until the other one has"
       echo "  stopped and the lock is free; it then starts here by itself."
@@ -329,7 +329,7 @@ overlap_warning() {
 # Litestream state"): `touch $DATA/litestream-reset` and a restart run
 # `litestream reset` here, with the lock held and before Litestream
 # replicates. It removes only the local LTX files
-# (.flowplan.sqlite-litestream/ltx), never the database; Litestream then
+# (.unpause.sqlite-litestream/ltx), never the database; Litestream then
 # takes the bucket's last position and writes a full snapshot unless the
 # WAL still continues it.
 # With "remote" as the marker's first line (written by the app when the
@@ -355,7 +355,7 @@ litestream_reset_if_asked() {
           echo "=========================================================================="
           echo "Litestream: DELETING THE REPLICA IN THE BUCKET FAILED. Nothing was reset;"
           echo "  $DATA/litestream-reset stays and the repair is tried again on the next start."
-          echo "  Flowplan starts normally, Litestream replicates as before."
+          echo "  Unpause starts normally, Litestream replicates as before."
           echo "=========================================================================="
         } >&2
         return 0
@@ -376,8 +376,8 @@ litestream_reset_if_asked() {
 # this shell's PID), for the app's reading of Litestream's memory
 # (lib/litestream-memory.ts); without it the app looks for it in /proc.
 mark_replicating() {
-  { printf 'since=%s\nhost=%s\n' "$(date +%s)" "$ME" && if [ -n "${1:-}" ]; then printf 'pid=%s\n' "$1"; fi; } > "$DATA/.flowplan-replicating.$$" 2>/dev/null \
-    && mv -f "$DATA/.flowplan-replicating.$$" "$DATA/.flowplan-replicating" 2>/dev/null || rm -f "$DATA/.flowplan-replicating.$$" 2>/dev/null || true
+  { printf 'since=%s\nhost=%s\n' "$(date +%s)" "$ME" && if [ -n "${1:-}" ]; then printf 'pid=%s\n' "$1"; fi; } > "$DATA/.unpause-replicating.$$" 2>/dev/null \
+    && mv -f "$DATA/.unpause-replicating.$$" "$DATA/.unpause-replicating" 2>/dev/null || rm -f "$DATA/.unpause-replicating.$$" 2>/dev/null || true
 }
 if [ -z "$POSTGRES" ]; then
   if ! command -v flock > /dev/null 2>&1; then
@@ -402,7 +402,7 @@ if [ -n "$OVERLAP" ]; then
   # the other container's Litestream restore in progress: these wait for
   # the lock before anything starts.
   if [ -f "$DATA/restore-pending/READY" ] || { [ -n "$LITESTREAM" ] && [ ! -e "$DB" ]; }; then
-    echo "Flowplan waits for $LOCK before it starts (a pending restore, or no database yet)." >&2
+    echo "Unpause waits for $LOCK before it starts (a pending restore, or no database yet)." >&2
     trap 'STOP=143' TERM
     trap 'STOP=130' INT
     until flock -n 9; do
@@ -414,7 +414,7 @@ if [ -n "$OVERLAP" ]; then
     trap - TERM INT
     unmark_waiting
     OVERLAP=
-    echo "Flowplan: the other container has stopped; starting normally."
+    echo "Unpause: the other container has stopped; starting normally."
   fi
 fi
 
@@ -428,7 +428,7 @@ fi
 # and restarted with backoff while the app keeps running.
 supervise() {
   replicate="$1"
-  restart_min="${FLOWPLAN_LITESTREAM_RESTART_SECONDS:-5}"
+  restart_min="${UNPAUSE_LITESTREAM_RESTART_SECONDS:-5}"
   locked=
   ls_pid=
   ls_started=0
@@ -451,12 +451,12 @@ supervise() {
         locked=1
         unmark_waiting
         if [ -n "$replicate" ]; then
-          echo "Flowplan: the other container has stopped and released $DATA; Litestream starts replicating now."
+          echo "Unpause: the other container has stopped and released $DATA; Litestream starts replicating now."
           ls_log_open
           if [ -z "$signal" ]; then litestream_reset_if_asked; fi
           mark_replicating
         else
-          echo "Flowplan: the other container has stopped and released $DATA."
+          echo "Unpause: the other container has stopped and released $DATA."
         fi
       elif [ $((now - MARKED_AT)) -ge 30 ]; then
         mark_waiting
@@ -511,12 +511,12 @@ supervise() {
   exit "$app_code"
 }
 
-if [ -z "$OVERLAP" ] && [ -z "$POSTGRES" ] && [ -f "$DATA/restore-pending/READY" ] && [ ! -f "$DATA/restore-pending/flowplan.dump" ]; then
+if [ -z "$OVERLAP" ] && [ -z "$POSTGRES" ] && [ -f "$DATA/restore-pending/READY" ] && [ ! -f "$DATA/restore-pending/unpause.dump" ]; then
   kind=pre-restore
   if [ -f "$DATA/restore-pending/MOVE" ]; then kind=pre-move; fi
   previous="$DATA/$kind-$(date -u +%Y-%m-%dT%H-%M-%S)"
   mkdir -p "$previous"
-  for name in flowplan.sqlite flowplan.sqlite-wal flowplan.sqlite-shm .flowplan.sqlite-litestream uploads; do
+  for name in unpause.sqlite unpause.sqlite-wal unpause.sqlite-shm .unpause.sqlite-litestream uploads; do
     if [ -e "$DATA/$name" ]; then mv "$DATA/$name" "$previous/$name"; fi
   done
   if [ "$kind" = pre-move ]; then
@@ -527,7 +527,7 @@ if [ -z "$OVERLAP" ] && [ -z "$POSTGRES" ] && [ -f "$DATA/restore-pending/READY"
       fi
     done
   fi
-  mv "$DATA/restore-pending/flowplan.sqlite" "$DB"
+  mv "$DATA/restore-pending/unpause.sqlite" "$DB"
   if [ -d "$DATA/restore-pending/uploads" ]; then
     mv "$DATA/restore-pending/uploads" "$DATA/uploads"
   else
@@ -542,32 +542,32 @@ fi
 
 # Litestream replicates the SQLite file: not with PostgreSQL (single
 # container or cluster mode), whose backups are the database's own.
-if [ -n "$POSTGRES" ]; then FLOWPLAN_LITESTREAM=off; fi
+if [ -n "$POSTGRES" ]; then UNPAUSE_LITESTREAM=off; fi
 
 if [ -n "$LITESTREAM" ]; then
   S3_REGION="${S3_REGION:-us-east-1}"
   S3_ENDPOINT="${S3_ENDPOINT:-https://s3.$S3_REGION.amazonaws.com}"
-  S3_PREFIX="${S3_PREFIX-flowplan}"
-  FLOWPLAN_DB="$DB"
+  S3_PREFIX="${S3_PREFIX-unpause}"
+  UNPAUSE_DB="$DB"
   # Optional: the provider encrypts the replica (SSE-C, needs https and a
   # provider that supports it). Litestream 0.5 cannot encrypt by itself.
   LITESTREAM_SSE_C_KEY="${LITESTREAM_SSE_C_KEY:-}"
-  FLOWPLAN_LITESTREAM_ACTIVE=1
-  FLOWPLAN_LITESTREAM_SSE_C=0
-  if [ -n "$LITESTREAM_SSE_C_KEY" ]; then FLOWPLAN_LITESTREAM_SSE_C=1; fi
+  UNPAUSE_LITESTREAM_ACTIVE=1
+  UNPAUSE_LITESTREAM_SSE_C=0
+  if [ -n "$LITESTREAM_SSE_C_KEY" ]; then UNPAUSE_LITESTREAM_SSE_C=1; fi
   # How much Litestream logs (its own LOG_LEVEL): "warn" leaves out the
   # routine lines of every compaction and keeps warnings and errors.
-  case "$(printf '%s' "${FLOWPLAN_LITESTREAM_LOG_LEVEL:-}" | tr '[:upper:]' '[:lower:]')" in
+  case "$(printf '%s' "${UNPAUSE_LITESTREAM_LOG_LEVEL:-}" | tr '[:upper:]' '[:lower:]')" in
     "") ;;
     debug | info | warn | error)
-      LOG_LEVEL="$(printf '%s' "$FLOWPLAN_LITESTREAM_LOG_LEVEL" | tr '[:upper:]' '[:lower:]')"
+      LOG_LEVEL="$(printf '%s' "$UNPAUSE_LITESTREAM_LOG_LEVEL" | tr '[:upper:]' '[:lower:]')"
       export LOG_LEVEL
       ;;
-    *) echo "FLOWPLAN_LITESTREAM_LOG_LEVEL=$FLOWPLAN_LITESTREAM_LOG_LEVEL is ignored: use debug, info, warn or error." >&2 ;;
+    *) echo "UNPAUSE_LITESTREAM_LOG_LEVEL=$UNPAUSE_LITESTREAM_LOG_LEVEL is ignored: use debug, info, warn or error." >&2 ;;
   esac
-  export S3_REGION S3_ENDPOINT S3_PREFIX FLOWPLAN_DB LITESTREAM_SSE_C_KEY FLOWPLAN_LITESTREAM_ACTIVE FLOWPLAN_LITESTREAM_SSE_C
-  if { [ -n "${FLOWPLAN_ENCRYPTION_KEY:-}" ] || [ -n "${FLOWPLAN_ENCRYPTION_KEY_FILE:-}" ]; } && [ "$FLOWPLAN_LITESTREAM_SSE_C" = 0 ]; then
-    echo "Hinweis: Litestream legt die Datenbank unverschlüsselt in den Bucket. FLOWPLAN_LITESTREAM=off und stündliche verschlüsselte Sicherungen vermeiden das (siehe Doku)."
+  export S3_REGION S3_ENDPOINT S3_PREFIX UNPAUSE_DB LITESTREAM_SSE_C_KEY UNPAUSE_LITESTREAM_ACTIVE UNPAUSE_LITESTREAM_SSE_C
+  if { [ -n "${UNPAUSE_ENCRYPTION_KEY:-}" ] || [ -n "${UNPAUSE_ENCRYPTION_KEY_FILE:-}" ]; } && [ "$UNPAUSE_LITESTREAM_SSE_C" = 0 ]; then
+    echo "Hinweis: Litestream legt die Datenbank unverschlüsselt in den Bucket. UNPAUSE_LITESTREAM=off und stündliche verschlüsselte Sicherungen vermeiden das (siehe Doku)."
   fi
   if [ -n "$OVERLAP" ]; then supervise 1; fi
   # The lock is held here: only now may the restore write the database.

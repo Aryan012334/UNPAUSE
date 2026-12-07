@@ -10,8 +10,8 @@ import { join } from "node:path";
 import { execFileSync, spawn } from "node:child_process";
 import type { Identity, Page } from "../lib/types";
 import { findAsync } from "../lib/each-async";
-process.env.FLOWPLAN_DATA_DIR = mkdtempSync(join(tmpdir(), "flowplan-journal-export-"));
-process.env.APP_URL = "https://flowplan.example.test";
+process.env.UNPAUSE_DATA_DIR = mkdtempSync(join(tmpdir(), "unpause-journal-export-"));
+process.env.APP_URL = "https://unpause.example.test";
 const { run, one, all, id } = await import("../lib/db");
 const { createWorkspace } = await import("../lib/seed");
 const { command, bootstrap } = await import("../lib/api");
@@ -66,7 +66,7 @@ test("a journal's days are exported as <journal folder>/YYYY/MM/YYYY-MM-DD.md wi
   assert.deepEqual(names, ["2026/09/2026-09-30.md", "2026/10/2026-10-26.md", "2026/10/2026-10-27.md", "index.md"]);
   const day = files.get("2026/10/2026-10-27.md")!.toString("utf8");
   // Named in German when it was created; exported in the export's language.
-  assert.match(day, /^---\nflowplan:\n {2}id: [0-9a-f-]{36}\n {2}date: "?2026-10-27"?\n---\n\n# Tuesday, 27 October 2026\n/);
+  assert.match(day, /^---\nunpause:\n {2}id: [0-9a-f-]{36}\n {2}date: "?2026-10-27"?\n---\n\n# Tuesday, 27 October 2026\n/);
   assert.match(day, /\[gestern\]\(<?2026-10-26\.md>?\)/);
   // The journal lists its days with the new paths.
   assert.match(files.get("index.md")!.toString("utf8"), /\(<?2026\/10\/2026-10-27\.md>?\)/);
@@ -115,7 +115,7 @@ test("the ZIP import turns exported days into the days of a journal again", asyn
   assert.deepEqual(restoredDays.map((d) => d.icon), ["day", "day", "day"]);
   assert.equal(restoredDays[2].title, "Dienstag, 27. Oktober 2026");
   assert.match(await html(restoredDays[2].id), /Kürbissuppe/);
-  assert.doesNotMatch(await html(restoredDays[2].id), /flowplan|2026-10-27/, "the frontmatter does not land in the text");
+  assert.doesNotMatch(await html(restoredDays[2].id), /unpause|2026-10-27/, "the frontmatter does not land in the text");
   // The link between days points to the imported day.
   assert.match(await html(restoredDays[2].id), new RegExp(`#page=${restoredDays[1].id}`));
   // No folder pages "2026" or "10", and the journal does not list its days in its text.
@@ -128,7 +128,7 @@ test("the ZIP import turns exported days into the days of a journal again", asyn
 
 // A Git server for the test (git's http-backend).
 const backend = "/usr/lib/git-core/git-http-backend";
-const repos = mkdtempSync(join(tmpdir(), "flowplan-journal-remote-"));
+const repos = mkdtempSync(join(tmpdir(), "unpause-journal-remote-"));
 let port = 0;
 if (existsSync(backend)) {
   execFileSync("git", ["init", "--bare", "-q", "-b", "main", join(repos, "notes.git")]);
@@ -138,9 +138,9 @@ if (existsSync(backend)) {
   after(() => gitServer.kill());
 }
 const git = (dir: string, ...args: string[]) => execFileSync("git", ["-C", dir, "-c", "user.name=Ben", "-c", "user.email=ben@example.test", ...args]).toString();
-const remote = () => `http://flowplan:secret-token@127.0.0.1:${port}/notes.git`;
+const remote = () => `http://unpause:secret-token@127.0.0.1:${port}/notes.git`;
 const clone = () => {
-  const dir = mkdtempSync(join(tmpdir(), "flowplan-journal-clone-"));
+  const dir = mkdtempSync(join(tmpdir(), "unpause-journal-clone-"));
   execFileSync("git", ["clone", "-q", remote(), dir]);
   return dir;
 };
@@ -149,10 +149,10 @@ test("Git: a repository with the old day paths keeps working, the new paths come
   process.env.EXPORT_GIT_URL = `http://127.0.0.1:${port}/notes.git`;
   process.env.EXPORT_GIT_TOKEN = "secret-token";
   process.env.EXPORT_GIT_IMPORT = "true";
-  process.env.FLOWPLAN_GIT_ALLOW_HTTP = "1";
+  process.env.UNPAUSE_GIT_ALLOW_HTTP = "1";
   await setMarkdownExport(admin, [journal, house]);
-  // What an earlier Flowplan pushed: every day as pages/<title>-<id>.md.
-  const old = mkdtempSync(join(tmpdir(), "flowplan-journal-old-"));
+  // What an earlier Unpause pushed: every day as pages/<title>-<id>.md.
+  const old = mkdtempSync(join(tmpdir(), "unpause-journal-old-"));
   execFileSync("git", ["clone", "-q", remote(), old]);
   const folder = exportFolder({ id: journal, title: "Tagebuch" });
   mkdirSync(join(old, folder, "pages"), { recursive: true });
@@ -160,7 +160,7 @@ test("Git: a repository with the old day paths keeps working, the new paths come
   const oldDay = join(old, folder, "pages", `Montag, 26. Oktober 2026-${days.get("2026-10-26")}.md`);
   writeFileSync(oldDay, "# Montag, 26. Oktober 2026\n\nLaub gerecht.\n");
   git(old, "add", "-A");
-  git(old, "commit", "-qm", "Flowplan export (old layout)");
+  git(old, "commit", "-qm", "Unpause export (old layout)");
   git(old, "push", "-q", "origin", "HEAD:main");
   const oldCommit = git(old, "rev-parse", "HEAD").trim();
   await run(
@@ -199,7 +199,7 @@ test("Git: a repository with the old day paths keeps working, the new paths come
   assert.equal(status.error, null, String(status.error));
   assert.equal(status.imported, 2);
   assert.match(await html(days.get("2026-10-27")!), /Kürbissuppe mit Ingwer/);
-  assert.doesNotMatch(await html(days.get("2026-10-27")!), /flowplan:|Dienstag/, "frontmatter and heading stay out");
+  assert.doesNotMatch(await html(days.get("2026-10-27")!), /unpause:|Dienstag/, "frontmatter and heading stay out");
   assert.match(await html(logDay), /trocknet/);
   assert.equal(await dayCount(journal), before);
 

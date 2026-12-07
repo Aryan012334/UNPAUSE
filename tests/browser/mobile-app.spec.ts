@@ -1,7 +1,7 @@
 import { test, expect, type Page } from "@playwright/test";
 
-// The page as the mobile app shows it: the app puts window.FlowplanApp into
-// its web view (flowplan-app, src/bridge-script.ts). Here a stand-in records
+// The page as the mobile app shows it: the app puts window.UnpauseApp into
+// its web view (unpause-app, src/bridge-script.ts). Here a stand-in records
 // what the page asks of it.
 async function asApp(page: Page) {
   await page.addInitScript(() => {
@@ -11,7 +11,7 @@ async function asApp(page: Page) {
       settings: 0,
     };
     (window as unknown as { __app: typeof calls }).__app = calls;
-    (window as unknown as { FlowplanApp: unknown }).FlowplanApp = {
+    (window as unknown as { UnpauseApp: unknown }).UnpauseApp = {
       platform: "ios",
       version: "1.0.0",
       refresh: () => calls.refresh++,
@@ -78,7 +78,7 @@ test("the app registers for the session, reads its summary and leaves again", as
 test("in the app, push settings point to the app settings", async ({ page }) => {
   await asApp(page);
   await page.goto("/#settings/notifications");
-  await expect(page.getByText("Die Flowplan-App erhält keine Benachrichtigungen")).toBeVisible();
+  await expect(page.getByText("Die Unpause-App erhält keine Benachrichtigungen")).toBeVisible();
   await page.getByRole("button", { name: "App-Einstellungen öffnen" }).click();
   expect((await app(page)).settings).toBe(1);
 

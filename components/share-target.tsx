@@ -75,10 +75,10 @@ export function ShareTarget({ title, text, url }: { title: string; text: string;
     <main className="share-target">
       <header>
         <BrandMark size={28} />
-        <h1>{t("In Flowplan speichern", "Save to Flowplan")}</h1>
+        <h1>{t("In Unpause speichern", "Save to Unpause")}</h1>
       </header>
       {nothing ? (
-        <p className="muted">{t("Es wurde nichts geteilt. Teile einen Text oder Link aus einer anderen App an Flowplan.", "Nothing was shared. Share a text or link from another app to Flowplan.")}</p>
+        <p className="muted">{t("Es wurde nichts geteilt. Teile einen Text oder Link aus einer anderen App an Unpause.", "Nothing was shared. Share a text or link from another app to Unpause.")}</p>
       ) : (
         <form
           onSubmit={async (e) => {
@@ -100,7 +100,7 @@ export function ShareTarget({ title, text, url }: { title: string; text: string;
               if (as === "record" && makeDefault) await rememberCaptureTarget(workspace, database, targets).catch(() => undefined);
               const target = r as { id: string; rowId?: string };
               // Opened from the bookmarklet: close the small window again.
-              if (window.opener && window.name === "flowplan") {
+              if (window.opener && window.name === "unpause") {
                 window.close();
                 return;
               }

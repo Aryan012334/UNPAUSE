@@ -9,7 +9,7 @@ import { existsSync, mkdtempSync, readdirSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { Identity } from "../lib/types";
-process.env.FLOWPLAN_DATA_DIR = mkdtempSync(join(tmpdir(), "flowplan-workspace-theme-"));
+process.env.UNPAUSE_DATA_DIR = mkdtempSync(join(tmpdir(), "unpause-workspace-theme-"));
 const { run, id, one } = await import("../lib/db");
 const { createWorkspace } = await import("../lib/seed");
 const { command, bootstrap } = await import("../lib/api");
@@ -64,10 +64,10 @@ test("every derived palette reaches 4.5:1 for text on the accent and the accent 
 });
 
 test("a readable accent stays as picked in light mode; unreadable ones are adjusted and say so", () => {
-  const flowplan = theme.derivePalette("#3b3fd8", "light");
-  assert.equal(flowplan.blue, "#3b3fd8");
-  assert.equal(flowplan.adjusted, false);
-  assert.equal(flowplan.onAccent, "#ffffff");
+  const unpause = theme.derivePalette("#3b3fd8", "light");
+  assert.equal(unpause.blue, "#3b3fd8");
+  assert.equal(unpause.adjusted, false);
+  assert.equal(unpause.onAccent, "#ffffff");
   const black = theme.derivePalette("#000000", "light");
   assert.equal(black.blue, "#000000");
   assert.equal(black.adjusted, false);
@@ -110,10 +110,10 @@ test("default avatars: white or dark initials on the accent, whichever reaches 4
   }
 });
 
-test("the mark and the tab's icon in the accent; Flowplan's own is public/icon.svg (#277)", () => {
+test("the mark and the tab's icon in the accent; Unpause's own is public/icon.svg (#277)", () => {
   assert.equal(theme.logoSvg(), readFileSync("public/icon.svg", "utf8").trim(), "logoSvg() draws public/icon.svg");
   assert.equal(theme.faviconHref(null), null);
-  assert.equal(theme.faviconHref({ fonts: { ui: "inter" } }), null, "no accent, Flowplan's icon");
+  assert.equal(theme.faviconHref({ fonts: { ui: "inter" } }), null, "no accent, Unpause's icon");
   const green = theme.faviconHref({ accent: "#15803d" })!;
   assert.match(green, /^data:image\/svg\+xml,/);
   const svg = decodeURIComponent(green.slice("data:image/svg+xml,".length));
@@ -121,7 +121,7 @@ test("the mark and the tab's icon in the accent; Flowplan's own is public/icon.s
   assert.equal(svg, theme.logoSvg(colors));
   assert.ok(svg.includes(`stop-color="${colors.from}"`) && svg.includes(`stop-color="${colors.to}"`));
   assert.ok(!/[<>"]/.test(green.slice(5)), "the data URL is encoded");
-  // Flowplan's accent gives Flowplan's mark (within rounding).
+  // Unpause's accent gives Unpause's mark (within rounding).
   const own = theme.logoColors("#3b3fd8");
   assert.ok(theme.contrast(own.from, theme.DEFAULT_LOGO.from) < 1.05 && theme.contrast(own.to, theme.DEFAULT_LOGO.to) < 1.05, JSON.stringify(own));
   assert.equal(own.ink, "#ffffff");
@@ -160,7 +160,7 @@ test("the text colours keep their contrast on every background preset", () => {
       for (const [name, colour] of Object.entries(text[mode]))
         for (const bg of ["bg", "surface", "sidebar"] as const)
           assert.ok(theme.contrast(colour, preset[mode][bg]) >= 4.5, `${preset.id} ${mode} ${name} on ${bg}`);
-  // "Standard" is Flowplan's own (app/globals.css).
+  // "Standard" is Unpause's own (app/globals.css).
   const css = readFileSync("app/globals.css", "utf8");
   const standard = theme.backgroundPreset("standard");
   for (const [key, value] of Object.entries(standard.light)) assert.ok(css.slice(0, 2000).includes(`--${key}: ${value};`), `light ${key}`);
@@ -346,12 +346,12 @@ test("a look may use only the workspace's own uploaded faces; deleting one reset
   const after = (await command(owner, { action: "workspace.font.delete", workspaceId: wid, fontId: own.id })) as import("../lib/workspace-theme").WorkspaceLook;
   assert.deepEqual(after.theme, { accent: "#7c3aed", fonts: { mono: "fira-code" } });
   assert.ok(!after.fonts.some((f) => f.id === own.id));
-  // Back to Flowplan's own look.
+  // Back to Unpause's own look.
   await command(owner, { action: "workspace.theme", workspaceId: wid, theme: null });
   assert.equal((await one<{ theme: string | null }>("SELECT theme FROM workspaces WHERE id=?", wid))?.theme, null);
 });
 
-test("each person may choose Flowplan's own look", async () => {
+test("each person may choose Unpause's own look", async () => {
   assert.deepEqual(await command(editor, { action: "profile.plainLook", plain: true }), { plainLook: true });
   assert.equal((await bootstrap(editor, wid)).plainLook, true);
   assert.equal((await bootstrap(owner, wid)).plainLook, false, "only for that person");
@@ -379,7 +379,7 @@ test("members and guests fetch the workspace's faces, nobody else; publications 
   await command(owner, { action: "page.publish", pageId: pid, enabled: true });
   const token = (await one<{ public_token: string }>("SELECT public_token FROM pages WHERE id=?", pid))!.public_token;
   const fetchFont = async (fontId: string) =>
-    await shareFontRoute.GET(new Request(`https://flowplan.example.test/api/share/${token}/fonts/${fontId}`), { params: Promise.resolve({ token, fontId }) });
+    await shareFontRoute.GET(new Request(`https://unpause.example.test/api/share/${token}/fonts/${fontId}`), { params: Promise.resolve({ token, fontId }) });
   const served = await fetchFont(own.id);
   assert.equal(served.status, 200);
   assert.equal(Buffer.from(await served.arrayBuffer()).length, inter.length);
@@ -399,12 +399,12 @@ test("the look and its uploaded faces travel in the workspace archive", async ()
   await command(owner, { action: "workspace.theme", workspaceId: wid, theme: { accent: "#be123c", background: "neutral", fonts: { ui: `custom:${face.id}`, mono: "source-code-pro" } } });
   const zip = await exportArchive(owner, wid);
   const entries = await readZip(zip);
-  const manifest = JSON.parse(entries.get("flowplan.json")!.toString("utf8"));
+  const manifest = JSON.parse(entries.get("unpause.json")!.toString("utf8"));
   assert.equal(manifest.look.theme.accent, "#be123c");
   assert.ok(manifest.look.fonts.some((f: { id: string }) => f.id === face.id));
   assert.ok(entries.has(`fonts/${face.id}`));
   // Guests export only their pages: no look.
-  const guestManifest = JSON.parse((await readZip(await exportArchive(guest, wid))).get("flowplan.json")!.toString("utf8"));
+  const guestManifest = JSON.parse((await readZip(await exportArchive(guest, wid))).get("unpause.json")!.toString("utf8"));
   assert.equal(guestManifest.look, undefined);
   // Into a new workspace of an owner: taken over, the face with a new id.
   const target = await createWorkspace(editor.id, "Ziel");

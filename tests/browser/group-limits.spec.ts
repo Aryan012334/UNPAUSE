@@ -10,11 +10,11 @@ import { join } from "node:path";
 // panel says where it comes from. A second group is an add-on
 // ("Zusätzlich (Add-on)"): its storage comes on top, and both are named.
 test("limits per group: set by an administrator, shown to a member", async ({ browser }, info) => {
-  test.skip(!process.env.FLOWPLAN_DATA_DIR, "FLOWPLAN_DATA_DIR of the test server is required.");
+  test.skip(!process.env.UNPAUSE_DATA_DIR, "UNPAUSE_DATA_DIR of the test server is required.");
   test.setTimeout(150_000);
   const errors: string[] = [];
   const origin = process.env.TEST_BASE_URL || "http://127.0.0.1:3000";
-  const db = new DatabaseSync(join(process.env.FLOWPLAN_DATA_DIR!, "flowplan.sqlite"));
+  const db = new DatabaseSync(join(process.env.UNPAUSE_DATA_DIR!, "unpause.sqlite"));
   db.exec("PRAGMA busy_timeout=5000;");
   const session = (groups: string[], name: string) => {
     const uid = randomUUID(),
@@ -26,7 +26,7 @@ test("limits per group: set by an administrator, shown to a member", async ({ br
   const mobile = info.project.name === "mobile" ? { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true } : {};
   const open = async (token: string) => {
     const context = await browser.newContext({ ...mobile, locale: "de-DE" });
-    await context.addCookies([{ name: "flowplan_session", value: token, url: origin, httpOnly: true, sameSite: "Lax" }]);
+    await context.addCookies([{ name: "unpause_session", value: token, url: origin, httpOnly: true, sameSite: "Lax" }]);
     const p = await context.newPage();
     p.on("pageerror", (e) => errors.push(e.message));
     return { context, page: p };
@@ -43,7 +43,7 @@ test("limits per group: set by an administrator, shown to a member", async ({ br
   const scimAddon = randomUUID();
   db.prepare("INSERT INTO scim_groups(id,display_name,version,created_at,updated_at) VALUES(?,?,1,?,?)").run(scimAddon, addon, Date.now(), Date.now());
   db.prepare("INSERT INTO scim_group_members(group_id,user_id) VALUES(?,?)").run(scimAddon, member.uid);
-  const adminSession = session(["flowplan-admins"], `Admin ${stamp}`);
+  const adminSession = session(["unpause-admins"], `Admin ${stamp}`);
   const admin = await open(adminSession.token);
   const me = await open(member.token);
   try {

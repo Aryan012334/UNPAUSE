@@ -3,19 +3,19 @@
 // instead of the workspace's look, in every workspace – saved on the server,
 // validated, delivered with the bootstrap, derived like a workspace's look
 // (WCAG AA in light and dark) and only for that person. Precedence: own look
-// (if chosen) > the workspace's > Flowplan's.
+// (if chosen) > the workspace's > Unpause's.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { mkdtempSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { Identity } from "../lib/types";
-process.env.FLOWPLAN_DATA_DIR = mkdtempSync(join(tmpdir(), "flowplan-personal-look-"));
+process.env.UNPAUSE_DATA_DIR = mkdtempSync(join(tmpdir(), "unpause-personal-look-"));
 const { run, id, one } = await import("../lib/db");
 const { createWorkspace } = await import("../lib/seed");
 const { command, bootstrap } = await import("../lib/api");
 const look = await import("../lib/workspace-theme");
-const { widgetThemes, FLOWPLAN_THEME } = await import("../lib/mobile-widget-theme");
+const { widgetThemes, UNPAUSE_THEME } = await import("../lib/mobile-widget-theme");
 const { commandActions } = await import("../lib/openapi");
 const { SETTINGS_SECTIONS } = await import("../lib/settings-sections");
 
@@ -29,21 +29,21 @@ const rejects = async (fn: () => Promise<unknown>) =>
 
 const workspaceLook = { theme: { accent: "#be123c", background: "sepia" as const, logoColor: "#15803d", fonts: { ui: "lora" } }, fonts: [] };
 
-test("precedence: the own look (if chosen) over the workspace's over Flowplan's", () => {
+test("precedence: the own look (if chosen) over the workspace's over Unpause's", () => {
   const own = { accent: "#0e7490", background: "cool" as const };
   assert.equal(look.shownLook({ look: workspaceLook }), workspaceLook, "nothing chosen: the workspace's");
   assert.equal(look.shownLook({ look: workspaceLook, plainLook: true }), null, "an older bootstrap: plainLook alone");
   assert.equal(look.shownLook({ look: workspaceLook, lookChoice: "workspace", personalLook: own }), workspaceLook, "kept colours do not apply");
-  assert.equal(look.shownLook({ look: workspaceLook, lookChoice: "flowplan", plainLook: true, personalLook: own }), null);
+  assert.equal(look.shownLook({ look: workspaceLook, lookChoice: "unpause", plainLook: true, personalLook: own }), null);
   // The own look: accent and tint only – the workspace's typefaces and logo
   // colour do not come along; the mark follows the own accent.
   assert.deepEqual(look.shownLook({ look: workspaceLook, lookChoice: "own", personalLook: own }), { theme: { accent: "#0e7490", background: "cool" }, fonts: [] });
   assert.deepEqual(look.shownLook({ look: null, lookChoice: "own", personalLook: { accent: "#0E7490" } }), { theme: { accent: "#0e7490" }, fonts: [] }, "also where the workspace has none");
   assert.equal(look.logoColorOf(look.shownLook({ look: workspaceLook, lookChoice: "own", personalLook: own })?.theme), "#0e7490");
-  assert.equal(look.shownLook({ look: workspaceLook, lookChoice: "own", personalLook: null }), null, "no colours: Flowplan's");
+  assert.equal(look.shownLook({ look: workspaceLook, lookChoice: "own", personalLook: null }), null, "no colours: Unpause's");
 
   assert.deepEqual(look.LOOK_CHOICES.map(look.lookChoiceValue), [0, 1, 2]);
-  assert.deepEqual([0, 1, 2, null, "2", 7].map(look.lookChoiceOf), ["workspace", "flowplan", "own", "workspace", "own", "flowplan"]);
+  assert.deepEqual([0, 1, 2, null, "2", 7].map(look.lookChoiceOf), ["workspace", "unpause", "own", "workspace", "own", "unpause"]);
 });
 
 test("the own colours are derived like a workspace's: AA contrast in light and dark on every tint", () => {
@@ -98,17 +98,17 @@ test("each person saves their own look; it is validated, delivered with the boot
   const own = await createWorkspace(ben.id, "Bens");
   assert.equal(look.shownLook(await bootstrap(ben, own))?.theme?.accent, "#0e7490");
 
-  // Flowplan's own look and back to the workspace's keep the colours.
+  // Unpause's own look and back to the workspace's keep the colours.
   await command(ben, { action: "profile.plainLook", plain: true });
   boot = await bootstrap(ben, wid);
-  assert.deepEqual([boot.lookChoice, boot.plainLook, look.shownLook(boot)], ["flowplan", true, null]);
+  assert.deepEqual([boot.lookChoice, boot.plainLook, look.shownLook(boot)], ["unpause", true, null]);
   assert.deepEqual(boot.personalLook, { accent: "#0e7490", background: "cool" });
   await command(ben, { action: "profile.plainLook", plain: false });
   assert.equal((await bootstrap(ben, wid)).lookChoice, "workspace");
-  // A value written outside Flowplan: Flowplan's look rather than the workspace's.
+  // A value written outside Unpause: Unpause's look rather than the workspace's.
   await run("UPDATE users SET plain_look=2,personal_look=? WHERE id=?", "nonsense", ben.id);
   boot = await bootstrap(ben, wid);
-  assert.deepEqual([boot.lookChoice, boot.plainLook, boot.personalLook], ["flowplan", true, null]);
+  assert.deepEqual([boot.lookChoice, boot.plainLook, boot.personalLook], ["unpause", true, null]);
   // null forgets the colours and leaves an own look.
   await command(ben, { action: "profile.personalLook", look: { accent: "#7c3aed" } });
   assert.deepEqual(await command(ben, { action: "profile.personalLook", look: null }), { lookChoice: "workspace", plainLook: false, personalLook: null });
@@ -124,7 +124,7 @@ test("widgets of the apps use the own accent", async () => {
   await command(cara, { action: "profile.personalLook", look: { accent: "#0e7490", background: "sepia" } });
   assert.equal(await accent(), look.derivePalette("#0e7490", "light", "sepia").blue);
   await command(cara, { action: "profile.plainLook", plain: true });
-  assert.equal(await accent(), FLOWPLAN_THEME.accent);
+  assert.equal(await accent(), UNPAUSE_THEME.accent);
 });
 
 test("the command is documented in the API; the setting is found and the app renders the shown look", () => {

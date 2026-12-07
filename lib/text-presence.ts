@@ -11,8 +11,8 @@ type Entry = {
   at: number;
   source: "member" | "guest";
 };
-const hub = globalThis as unknown as { flowplanTextPresence?: Map<string, Map<string, Entry>> };
-const documents = (hub.flowplanTextPresence ??= new Map());
+const hub = globalThis as unknown as { unpauseTextPresence?: Map<string, Map<string, Entry>> };
+const documents = (hub.unpauseTextPresence ??= new Map());
 
 export const presencePrefix = (pageId: string, rowId?: string | null) => `${pageId}:${rowId || ""}`;
 
@@ -26,9 +26,9 @@ function sweep(prefix: string, now: number) {
 
 // Cluster mode: every instance keeps the cursors of every instance (they
 // live seconds; lib/cluster/bus.ts carries each change).
-const bus = globalThis as unknown as { flowplanTextPresenceBus?: boolean };
-if (!bus.flowplanTextPresenceBus) {
-  bus.flowplanTextPresenceBus = true;
+const bus = globalThis as unknown as { unpauseTextPresenceBus?: boolean };
+if (!bus.unpauseTextPresenceBus) {
+  bus.unpauseTextPresenceBus = true;
   onBus("text-presence", (payload) => {
     const { prefix, entry } = payload as { prefix: string; entry: Omit<Entry, "at"> | { id: string; text: null } };
     if (typeof prefix === "string" && entry && typeof entry.id === "string") store(prefix, entry, Date.now());

@@ -12,8 +12,8 @@ import {
   type Conflict,
   type QueuedChange,
 } from "../lib/offline-queue";
-process.env.FLOWPLAN_DATA_DIR = mkdtempSync(
-  join(tmpdir(), "flowplan-offline-queue-"),
+process.env.UNPAUSE_DATA_DIR = mkdtempSync(
+  join(tmpdir(), "unpause-offline-queue-"),
 );
 const row = (id: string, cells: Record<string, unknown>, version = 1): Row => ({
   id,

@@ -26,7 +26,7 @@ const zone = () => {
     return "UTC";
   }
 };
-const VIEW_KEY = "flowplan:collection-view";
+const VIEW_KEY = "unpause:collection-view";
 // One page of results; a refresh fetches everything loaded so far at once
 // (up to the server's maximum per request).
 const PAGE = 500,

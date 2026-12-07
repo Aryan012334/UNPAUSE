@@ -132,6 +132,12 @@ export function ResumePanel({ onClose, onRestored }: ResumePanelProps) {
             editorDraft: restored.checkpoint.context.editorDraft,
             editorDraftOmitted: restored.checkpoint.context.editorDraftOmitted,
             scroll: restored.checkpoint.context.scroll,
+            databaseId: restored.checkpoint.context.databaseId,
+            viewId: restored.checkpoint.context.viewId,
+            selectedRecordId: restored.checkpoint.context.selectedRecordId,
+            filters: restored.checkpoint.context.filters,
+            sorting: restored.checkpoint.context.sorting,
+            panels: restored.checkpoint.context.panels,
             createdAt: Date.now(),
           }));
         } catch {}

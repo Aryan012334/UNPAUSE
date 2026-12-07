@@ -6,7 +6,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { EditorState, TextSelection, type Transaction } from "@tiptap/pm/state";
 import type { Node } from "@tiptap/pm/model";
-process.env.FLOWPLAN_DATA_DIR = mkdtempSync(join(tmpdir(), "flowplan-task-bulk-"));
+process.env.UNPAUSE_DATA_DIR = mkdtempSync(join(tmpdir(), "unpause-task-bulk-"));
 const { documentSchema } = await import("../lib/document-schema");
 const { tidyTaskStatus } = await import("../lib/task-status-commands");
 const { checkSubtasks } = await import("../lib/task-subtasks");

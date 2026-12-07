@@ -54,7 +54,7 @@ async function handleGET(req: Request) {
           headers: { ...headers, "Content-Type": "text/plain; charset=utf-8" },
         });
       return new NextResponse(body, {
-        headers: { ...headers, "Content-Type": "application/x-apple-aspen-config; charset=utf-8", "Content-Disposition": 'attachment; filename="flowplan-contacts.mobileconfig"' },
+        headers: { ...headers, "Content-Type": "application/x-apple-aspen-config; charset=utf-8", "Content-Disposition": 'attachment; filename="unpause-contacts.mobileconfig"' },
       });
     }
     const user = await sessionUser();

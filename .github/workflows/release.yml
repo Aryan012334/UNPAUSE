@@ -57,7 +57,7 @@ jobs:
           fi
           version="$(node -p 'require("./package.json").version')"
           # The Helm chart deploys this release by default.
-          sed -i "s/^appVersion: .*/appVersion: \"$version\"/" deploy/helm/flowplan/Chart.yaml
+          sed -i "s/^appVersion: .*/appVersion: \"$version\"/" deploy/helm/unpause/Chart.yaml
           echo "version=$version" >> "$GITHUB_OUTPUT"
       # The curated notes (release-notes/1.2.3.json, #223) lead the release
       # and CHANGELOG.md, the commits follow folded away; without the file only
@@ -66,7 +66,7 @@ jobs:
         run: |
           version="${{ steps.version.outputs.version }}"
           if [ ! -f "release-notes/$version.json" ]; then
-            echo "::warning title=No curated release notes::release-notes/$version.json is missing – the release lists the commits only, and \"Neu in Flowplan\" shows nothing for v$version."
+            echo "::warning title=No curated release notes::release-notes/$version.json is missing – the release lists the commits only, and \"Neu in Unpause\" shows nothing for v$version."
           fi
       - name: Changelog from the curated notes and the commits since the last release
         run: node scripts/release-notes.mjs "${{ steps.version.outputs.version }}" --changelog > "$RUNNER_TEMP/notes.md"
@@ -79,7 +79,7 @@ jobs:
           version="${{ steps.version.outputs.version }}"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add package.json package-lock.json CHANGELOG.md deploy/helm/flowplan/Chart.yaml README.md README.de.md
+          git add package.json package-lock.json CHANGELOG.md deploy/helm/unpause/Chart.yaml README.md README.de.md
           git diff --cached --quiet || git commit -m "Release v$version"
           git tag "v$version"
           git push origin main "v$version"

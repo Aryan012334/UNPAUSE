@@ -59,10 +59,10 @@ test("storage: where it comes from", () => {
   assert.equal(storageSource(limits(), de), "Standard");
   assert.equal(storageSource(limits({ sources: { storageMb: { from: "default", group: null } } as MyLimits["sources"] }), en), "Default");
   assert.equal(storageSource(limits({ sources: { storageMb: { from: "user", group: null } } as MyLimits["sources"] }), de), "Für dich festgelegt");
-  const plus = { storageMb: { from: "group", group: "dir:Flowplan Plus" } } as MyLimits["sources"];
-  assert.equal(storageSource(limits({ sources: plus, groupNames: { "dir:Flowplan Plus": "Flowplan Plus" } }), de), "Flowplan Plus");
-  const addon = { storageMb: { from: "group", group: "dir:Flowplan Plus", base: 25600, addons: [{ group: "dir:+50", mb: 51200 }] } } as MyLimits["sources"];
-  assert.equal(storageSource(limits({ sources: addon, groupNames: { "dir:Flowplan Plus": "Flowplan Plus", "dir:+50": "Flowplan +50 GB" } }), de), "Flowplan Plus + Flowplan +50 GB");
+  const plus = { storageMb: { from: "group", group: "dir:Unpause Plus" } } as MyLimits["sources"];
+  assert.equal(storageSource(limits({ sources: plus, groupNames: { "dir:Unpause Plus": "Unpause Plus" } }), de), "Unpause Plus");
+  const addon = { storageMb: { from: "group", group: "dir:Unpause Plus", base: 25600, addons: [{ group: "dir:+50", mb: 51200 }] } } as MyLimits["sources"];
+  assert.equal(storageSource(limits({ sources: addon, groupNames: { "dir:Unpause Plus": "Unpause Plus", "dir:+50": "Unpause +50 GB" } }), de), "Unpause Plus + Unpause +50 GB");
   assert.equal(storageSource(limits({ sources: plus }), de), "eine deiner Gruppen");
   assert.equal(storageSource(limits({ admin: true }), de), "Administrator");
 });

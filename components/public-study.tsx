@@ -4,7 +4,7 @@
 // click (or "Umdrehen") turns a card – and "Üben", the focus mode without an
 // account (./study/public-practice.tsx, loaded when started). The practice
 // keeps its state in this browser only; "Fortschritt löschen" removes it.
-// A signed-in member of the workspace gets "In Flowplan lernen" instead of
+// A signed-in member of the workspace gets "In Unpause lernen" instead of
 // a state in the browser: the session of this view in the app (#340).
 import dynamic from "next/dynamic";
 import { useEffect, useState } from "react";
@@ -98,7 +98,7 @@ export function PublicStudy({
   // The number of the first card shown, and links to the other parts.
   first: number;
   pages: { previous?: string; next?: string };
-  // "In Flowplan lernen" for a signed-in member.
+  // "In Unpause lernen" for a signed-in member.
   memberHref?: string;
 }) {
   const t = useT();
@@ -130,7 +130,7 @@ export function PublicStudy({
         <span className="muted public-study-count">{total === 1 ? t("1 Karte", "1 card") : t(`${total} Karten`, `${total} cards`)}</span>
         {memberHref && (
           <a className="button compact" href={memberHref}>
-            {t("In Flowplan lernen", "Study in Flowplan")}
+            {t("In Unpause lernen", "Study in Unpause")}
           </a>
         )}
         {stored && (

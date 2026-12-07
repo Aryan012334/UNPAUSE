@@ -1,5 +1,5 @@
-// One Flowplan "instance" for tests/cluster.test.ts: a child process with
-// FLOWPLAN_CLUSTER=1 on the test's PostgreSQL schema and Redis, driven by
+// One Unpause "instance" for tests/cluster.test.ts: a child process with
+// UNPAUSE_CLUSTER=1 on the test's PostgreSQL schema and Redis, driven by
 // JSON lines on stdin; it answers and reports on stdout (one JSON per line).
 //
 //   {"op":"watch","key":"…","client"?:"…"} → {"event":"…"} for each SSE event
@@ -12,7 +12,7 @@
 // Leadership changes come as {"leader":bool}.
 import { createInterface } from "node:readline";
 
-process.env.FLOWPLAN_CLUSTER = "1";
+process.env.UNPAUSE_CLUSTER = "1";
 const { startBus } = await import("../../lib/cluster/bus");
 const { leaderDuty, leaderTerm, onLeadership, startLeaderElection } = await import("../../lib/cluster/leader");
 const { startHeartbeat, liveInstances } = await import("../../lib/cluster/instances");

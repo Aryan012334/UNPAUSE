@@ -9,7 +9,7 @@ import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
-process.env.FLOWPLAN_DATA_DIR = mkdtempSync(join(tmpdir(), "flowplan-https-"));
+process.env.UNPAUSE_DATA_DIR = mkdtempSync(join(tmpdir(), "unpause-https-"));
 delete process.env.APP_URL;
 const { httpsInstance, loopbackHost, plainHttpInstance, upgradeInsecureRequests } = await import("../lib/instance-https");
 const { NextRequest } = await import("next/server");
@@ -29,21 +29,21 @@ test("the policy: upgrade-insecure-requests only over HTTPS and never in develop
 });
 
 test("an https address, a TLS proxy or an https request keep the upgrade", () => {
-  assert.equal(upgradeInsecureRequests({ url: "https://flowplan.example.com" }), true);
+  assert.equal(upgradeInsecureRequests({ url: "https://unpause.example.com" }), true);
   // An https APP_URL keeps it even for a request that reached the server over http.
-  assert.equal(upgradeInsecureRequests({ url: "https://flowplan.example.com", forwardedProto: "http", requestProtocol: "http:" }), true);
-  assert.equal(upgradeInsecureRequests({ url: "http://flowplan.lan:3000", forwardedProto: "https" }), true);
-  assert.equal(upgradeInsecureRequests({ url: "http://flowplan.lan:3000", forwardedProto: "https, http" }), true);
-  assert.equal(upgradeInsecureRequests({ url: "http://flowplan.lan:3000", requestProtocol: "https:" }), true);
-  assert.equal(upgradeInsecureRequests({ url: "http://flowplan.lan:3000", forwardedProto: "http", requestProtocol: "http:" }), false);
+  assert.equal(upgradeInsecureRequests({ url: "https://unpause.example.com", forwardedProto: "http", requestProtocol: "http:" }), true);
+  assert.equal(upgradeInsecureRequests({ url: "http://unpause.lan:3000", forwardedProto: "https" }), true);
+  assert.equal(upgradeInsecureRequests({ url: "http://unpause.lan:3000", forwardedProto: "https, http" }), true);
+  assert.equal(upgradeInsecureRequests({ url: "http://unpause.lan:3000", requestProtocol: "https:" }), true);
+  assert.equal(upgradeInsecureRequests({ url: "http://unpause.lan:3000", forwardedProto: "http", requestProtocol: "http:" }), false);
   assert.equal(upgradeInsecureRequests({ url: "http://192.168.1.20:3000" }), false);
 });
 
 test("plain http is worth a note only off this machine", () => {
-  assert.equal(plainHttpInstance("http://flowplan.lan:3000"), true);
+  assert.equal(plainHttpInstance("http://unpause.lan:3000"), true);
   assert.equal(plainHttpInstance("http://192.168.1.20:3000"), true);
   assert.equal(plainHttpInstance("http://[fd00::1]:3000"), true);
-  for (const url of ["https://flowplan.example.com", "http://localhost:3000", "http://127.0.0.1:3000", "http://[::1]:3000", "http://app.localhost", "not a url"])
+  for (const url of ["https://unpause.example.com", "http://localhost:3000", "http://127.0.0.1:3000", "http://[::1]:3000", "http://app.localhost", "not a url"])
     assert.equal(plainHttpInstance(url), false, url);
   assert.equal(httpsInstance("https://x.example"), true);
   assert.equal(httpsInstance("http://x.example"), false);
@@ -59,10 +59,10 @@ test("the proxy follows APP_URL and X-Forwarded-Proto", async () => {
     return response.headers.get("Content-Security-Policy") || "";
   };
   try {
-    assert.doesNotMatch(await policy("http://flowplan.test:3000"), UPGRADE);
-    assert.match(await policy("http://flowplan.test:3000", { "x-forwarded-proto": "https" }), UPGRADE);
-    assert.match(await policy("https://flowplan.example.com"), UPGRADE);
-    assert.match(await policy("https://flowplan.example.com", { "x-forwarded-proto": "http" }), UPGRADE);
+    assert.doesNotMatch(await policy("http://unpause.test:3000"), UPGRADE);
+    assert.match(await policy("http://unpause.test:3000", { "x-forwarded-proto": "https" }), UPGRADE);
+    assert.match(await policy("https://unpause.example.com"), UPGRADE);
+    assert.match(await policy("https://unpause.example.com", { "x-forwarded-proto": "http" }), UPGRADE);
   } finally {
     delete process.env.APP_URL;
   }
@@ -70,7 +70,7 @@ test("the proxy follows APP_URL and X-Forwarded-Proto", async () => {
 
 test("browser prefetches of a page get the policy; only the router's RSC prefetches skip it", async () => {
   const policy = async (headers: Record<string, string>) => {
-    const response = await proxy(new NextRequest("https://flowplan.example.com/login", { headers: { host: "flowplan.example.com", ...headers } }));
+    const response = await proxy(new NextRequest("https://unpause.example.com/login", { headers: { host: "unpause.example.com", ...headers } }));
     return response.headers.get("Content-Security-Policy") || "";
   };
   assert.match(await policy({ purpose: "prefetch" }), /script-src/);

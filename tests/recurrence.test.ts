@@ -12,8 +12,8 @@ import {
   recurrenceSchema,
 } from "../lib/recurrence";
 import { translate } from "../lib/i18n";
-process.env.FLOWPLAN_DATA_DIR = mkdtempSync(
-  join(tmpdir(), "flowplan-recurrence-"),
+process.env.UNPAUSE_DATA_DIR = mkdtempSync(
+  join(tmpdir(), "unpause-recurrence-"),
 );
 const { one, run, id } = await import("../lib/db");
 const { createWorkspace } = await import("../lib/seed");

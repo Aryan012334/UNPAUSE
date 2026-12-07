@@ -51,10 +51,10 @@ import { isPendingFile, isPendingPage } from "@/lib/offline-pending";
 import { queueKey } from "@/lib/offline-queue";
 import { isDrawioCache } from "@/lib/drawio-offline";
 
-export const PERIODIC_SYNC_TAG = "flowplan-offline";
+export const PERIODIC_SYNC_TAG = "unpause-offline";
 // Requests of a refresh carry this header: the service worker passes them
 // to the network (no stored copy as answer) and pages skip presence.
-const OFFLINE_HEADER = "X-Flowplan-Offline";
+const OFFLINE_HEADER = "X-Unpause-Offline";
 
 export type OfflineMarker = {
   user: string;
@@ -140,8 +140,8 @@ export async function registerServiceWorker() {
 async function notifyWorker() {
   if (!browserSupported()) return;
   const registration = await navigator.serviceWorker.getRegistration();
-  registration?.active?.postMessage({ type: "flowplan-offline" });
-  navigator.serviceWorker.controller?.postMessage({ type: "flowplan-offline" });
+  registration?.active?.postMessage({ type: "unpause-offline" });
+  navigator.serviceWorker.controller?.postMessage({ type: "unpause-offline" });
 }
 export async function offlineMarker(): Promise<OfflineMarker | null> {
   if (!offlineSupported()) return null;
@@ -332,7 +332,7 @@ async function cacheBytes(cache: OfflineCache) {
 
 class SignedOut extends Error {}
 
-// Stores every file of the build in its own cache (flowplan-static-<build>).
+// Stores every file of the build in its own cache (unpause-static-<build>).
 // Files an older build shares (unchanged chunks keep their names) are
 // copied from its cache; the others are fetched, four at a time. Once all
 // are there and the stored app's page belongs to this build, the caches of
@@ -447,7 +447,7 @@ export type RefreshResult = {
 let running: Promise<RefreshResult> | null = null;
 // A refresh of this tab started or ended (#644): Settings → Offline &
 // devices shows a run it did not start itself, e.g. the one on opening.
-export const OFFLINE_SYNC = "flowplan-offline-sync";
+export const OFFLINE_SYNC = "unpause-offline-sync";
 export const offlineRefreshing = () => !!running;
 const syncChanged = () => {
   if (typeof window !== "undefined") window.dispatchEvent(new Event(OFFLINE_SYNC));
@@ -467,7 +467,7 @@ export function refreshOffline(
     // One refresh at a time across tabs and the service worker.
     const locks = (navigator as Navigator & { locks?: LockManager }).locks;
     if (!locks) return refreshNow(options);
-    return (await locks.request("flowplan-offline-refresh", { ifAvailable: true }, (lock) =>
+    return (await locks.request("unpause-offline-refresh", { ifAvailable: true }, (lock) =>
       lock ? refreshNow(options) : ({ status: "busy", fetched: 0, dropped: 0 } as RefreshResult),
     )) as RefreshResult;
   };

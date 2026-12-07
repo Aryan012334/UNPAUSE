@@ -1,23 +1,23 @@
 // Controls in the accent follow a workspace's accent colour (#196, #277):
 // they use var(--blue) and its relatives, or var(--accent, <colour>) where
-// Flowplan's own look has a slightly different colour. This guards against
+// Unpause's own look has a slightly different colour. This guards against
 // new hard-coded brand blues in the style sheets and the components; the
-// places that keep Flowplan's colours on purpose are listed with the reason.
+// places that keep Unpause's colours on purpose are listed with the reason.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 
-// Flowplan's accent, its dark-mode version and its derivatives, the hover
+// Unpause's accent, its dark-mode version and its derivatives, the hover
 // literal and the mark's gradient – with or without an alpha byte.
 const BRAND = /#(?:3b3fd8|959bff|2c2fb5|b9bcff|ecebfc|2a2a55|2468cf|4146e6|6a3fe0|2b2fb8|2f33b8|6371de|5561c7)(?:[0-9a-f]{2})?\b/gi;
 
 // Custom properties that define the default palette (lib/workspace-theme.ts
 // overrides them) or are palettes of their own.
 const TOKENS = new Set(["--blue", "--blue-light", "--accent-strong", "--focus-ring", "--cell-selection", "--cell-selection-strong", "--primary-hover", "--chart-1", "--auth-panel"]);
-// Rules that keep Flowplan's colours on purpose.
+// Rules that keep Unpause's colours on purpose.
 const SELECTORS: [RegExp, string][] = [
-  [/\.look-swatch-default/, "the swatch for Flowplan's own accent in the settings"],
+  [/\.look-swatch-default/, "the swatch for Unpause's own accent in the settings"],
   [/\.wb-cover-card/, "covered whiteboard cards: drawn content, matches the cover pattern"],
   [/\.wb-player-bar/, "the presenter's bar is always dark"],
 ];
@@ -48,7 +48,7 @@ function offenders(file: string) {
         const before = declaration.slice(0, m.index);
         const property = /^\s*(--[\w-]+)\s*:/.exec(declaration)?.[1];
         if (property && TOKENS.has(property)) continue;
-        // A fallback: var(--x, #…) – the colour of Flowplan's own look.
+        // A fallback: var(--x, #…) – the colour of Unpause's own look.
         if (/var\(--[\w-]+,\s*$/.test(before)) continue;
         const selector = stack[stack.length - 1] || "";
         if (SELECTORS.some(([re]) => re.test(selector))) continue;
@@ -70,8 +70,8 @@ test("no hard-coded brand blue in the style sheets outside the palette and the l
 const CODE_ALLOWED: Record<string, string> = {
   "lib/workspace-theme.ts": "the palette and the mark",
   "components/brand-mark.tsx": "the mark's default colours (CSS variables override them)",
-  "components/settings/user/workspace-look.tsx": "Flowplan's own accent as a choice and in the preview",
-  "components/settings/user/look-pickers.tsx": "Flowplan's own accent as a choice (workspace and personal look)",
+  "components/settings/user/workspace-look.tsx": "Unpause's own accent as a choice and in the preview",
+  "components/settings/user/look-pickers.tsx": "Unpause's own accent as a choice (workspace and personal look)",
   "components/publication-domain.tsx": "a custom domain's own accent setting",
   "components/text-menu.tsx": "default colours of new function plots (content)",
   "components/editor.tsx": "default colour of a new function plot (content)",
@@ -81,7 +81,7 @@ const CODE_ALLOWED: Record<string, string> = {
   "lib/weekly-digest.ts": "e-mails: no workspace look",
   "app/opengraph-image.tsx": "the brand's share image",
   "lib/mobile-widget-theme.ts": "the app widgets' colours without a workspace look (sent to the app)",
-  "app/manifest.ts": "installed app: Flowplan's colours",
+  "app/manifest.ts": "installed app: Unpause's colours",
 };
 const CODE_ALLOWED_DIRS = ["components/whiteboard/", "lib/whiteboard", "lib/marketplace-official-extra/"];
 
@@ -106,7 +106,7 @@ test("no hard-coded brand blue in components and libraries outside the listed co
   assert.deepEqual(found, []);
 });
 
-test("Flowplan's own look keeps its exact colours: every fallback equals the old literal", () => {
+test("Unpause's own look keeps its exact colours: every fallback equals the old literal", () => {
   // The defaults the fallbacks stand for (#277 changed no default colour).
   // The comments' links and mentions and the code and cover pickers' focus
   // take the themed --blue since #703: their old fallbacks had no dark value.

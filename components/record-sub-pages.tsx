@@ -36,7 +36,7 @@ export function RecordSubPages({
   const children = pages
     .filter((p) => p.parent_id === database.id && p.parent_row_id === rowId && !p.deleted_at)
     .sort((a, b) => a.position - b.position || a.id.localeCompare(b.id));
-  const changed = () => window.dispatchEvent(new Event("flowplan:pages-changed"));
+  const changed = () => window.dispatchEvent(new Event("unpause:pages-changed"));
   async function add() {
     setBusy(true);
     try {
@@ -73,7 +73,7 @@ export function RecordSubPages({
       className={`record-subpages${place === "top" ? " at-top" : ""}${bare ? " empty" : ""}${dropping ? " dropping" : ""}`}
       aria-label={t("Unterseiten", "Sub-pages")}
       onDragOver={(e) => {
-        if (!editable || !e.dataTransfer.types.includes("application/x-flowplan-page")) return;
+        if (!editable || !e.dataTransfer.types.includes("application/x-unpause-page")) return;
         e.preventDefault();
         setDropping(true);
       }}
@@ -81,7 +81,7 @@ export function RecordSubPages({
         if (!e.currentTarget.contains(e.relatedTarget as Node)) setDropping(false);
       }}
       onDrop={(e) => {
-        const source = e.dataTransfer.getData("application/x-flowplan-page");
+        const source = e.dataTransfer.getData("application/x-unpause-page");
         if (!editable || !source) return;
         e.preventDefault();
         setDropping(false);

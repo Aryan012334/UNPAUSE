@@ -239,7 +239,7 @@ test("charts consume common search/filter/computed results and diagnose removed 
   assert.deepEqual(viewSchema.parse(view), view);
 });
 
-process.env.FLOWPLAN_DATA_DIR = mkdtempSync(join(tmpdir(), "flowplan-chart-"));
+process.env.UNPAUSE_DATA_DIR = mkdtempSync(join(tmpdir(), "unpause-chart-"));
 const { id, run, one } = await import("../lib/db");
 const { command, database, rows, bootstrap } = await import("../lib/api");
 const { createWorkspace } = await import("../lib/seed");
@@ -358,7 +358,7 @@ test("chart configuration and results survive duplication, templates, JSON/ZIP a
       workspaceId: wid,
       spaceId: boot.spaces[0].id,
       backup: {
-        format: "flowplan-1",
+        format: "unpause-1",
         pages: [
           {
             id: page,

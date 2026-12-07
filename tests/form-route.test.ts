@@ -9,8 +9,8 @@ import { join } from "node:path";
 import { createHash, randomUUID } from "node:crypto";
 import type { Identity } from "../lib/types";
 
-process.env.FLOWPLAN_DATA_DIR = mkdtempSync(join(tmpdir(), "flowplan-form-route-"));
-process.env.APP_URL = "https://flowplan.example.test";
+process.env.UNPAUSE_DATA_DIR = mkdtempSync(join(tmpdir(), "unpause-form-route-"));
+process.env.APP_URL = "https://unpause.example.test";
 const { id, one, run } = await import("../lib/db");
 const { command, bootstrap, database } = await import("../lib/api");
 const { createWorkspace } = await import("../lib/seed");
@@ -26,7 +26,7 @@ async function account(name: string) {
   await run("INSERT INTO users(id,subject,name,email) VALUES(?,?,?,?)", uid, uid, name, `${name}@example.test`);
   await run("INSERT INTO sessions(token,user_id,groups_json,expires) VALUES(?,?,?,?)", sha(cookie), uid, "[]", Date.now() + 3600_000);
   const user = { id: uid, name, email: `${name}@example.test`, groups: [], isAdmin: false, disabled: 0, created_at: "" } as unknown as Identity;
-  return { user, cookie: `flowplan_session=${cookie}` };
+  return { user, cookie: `unpause_session=${cookie}` };
 }
 const owner = await account("form-owner"),
   viewer = await account("form-viewer");
@@ -42,9 +42,9 @@ const formToken = (await formSettings(dbId))!.token;
 const readToken = (await createApiToken(viewer.user, { name: "Lesen", scope: "read" })).token;
 const writeToken = (await createApiToken(viewer.user, { name: "Schreiben", scope: "write" })).token;
 
-const origin = { origin: "https://flowplan.example.test" };
+const origin = { origin: "https://unpause.example.test" };
 const ctx = () => ({ params: Promise.resolve({ token: formToken }) });
-const url = `https://flowplan.example.test/api/forms/${formToken}`;
+const url = `https://unpause.example.test/api/forms/${formToken}`;
 const json = (method: string, headers: Record<string, string>, body?: unknown) =>
   new Request(url, {
     method,

@@ -1,5 +1,5 @@
 // Example workspace of the public demo: a few pages that show every part of
-// Flowplan – the editor with all blocks, a database with every view,
+// Unpause – the editor with all blocks, a database with every view,
 // relation, rollup and formula, a whiteboard, a journal and templates.
 import { randomUUID } from "node:crypto";
 import * as Y from "yjs";

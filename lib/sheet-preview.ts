@@ -16,10 +16,10 @@ import { readXlsx } from "./sheet-xlsx";
 // SheetJS only when a Numbers file is read.
 const readNumbers = async (bytes: Buffer, sheet: number) => (await import("./sheet-numbers")).readNumbers(bytes, sheet);
 
-// The largest file the preview reads: FLOWPLAN_SHEET_PREVIEW_MB, default
+// The largest file the preview reads: UNPAUSE_SHEET_PREVIEW_MB, default
 // 20 MB, at most 100 MB – the whole file is read into memory.
 export const SHEET_PREVIEW_MAX_MB = 100;
-export function sheetPreviewLimit(raw = process.env.FLOWPLAN_SHEET_PREVIEW_MB) {
+export function sheetPreviewLimit(raw = process.env.UNPAUSE_SHEET_PREVIEW_MB) {
   const mb = Number(raw);
   if (!raw || !Number.isFinite(mb) || mb <= 0) return SHEET_PREVIEW_LIMIT;
   return Math.round(Math.min(mb, SHEET_PREVIEW_MAX_MB) * 1024 * 1024);

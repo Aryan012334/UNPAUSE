@@ -6,8 +6,8 @@ import { join } from "node:path";
 import { runInThisContext } from "node:vm";
 import { Window } from "happy-dom";
 import type { Identity } from "../lib/types";
-process.env.FLOWPLAN_DATA_DIR = mkdtempSync(join(tmpdir(), "flowplan-clipper-"));
-process.env.APP_URL = "https://flowplan.example.test";
+process.env.UNPAUSE_DATA_DIR = mkdtempSync(join(tmpdir(), "unpause-clipper-"));
+process.env.APP_URL = "https://unpause.example.test";
 const { run, id, one, all } = await import("../lib/db");
 const { createWorkspace, createPage } = await import("../lib/seed");
 const { bootstrap } = await import("../lib/api");
@@ -20,7 +20,7 @@ type Extract = {
   extractArticle: (doc: Document) => { title: string; html: string; text: string; favicon: string };
   selection: (win: Window | typeof globalThis) => { html: string; text: string };
 };
-const extract = (globalThis as unknown as { FlowplanExtract: Extract }).FlowplanExtract;
+const extract = (globalThis as unknown as { UnpauseExtract: Extract }).UnpauseExtract;
 
 async function account(name: string) {
   const uid = id();
@@ -133,19 +133,19 @@ test("CORS only for browser-extension origins, never with credentials", () => {
 test("the route answers preflights and refuses cookies", async () => {
   const { OPTIONS, GET, POST } = await import("../app/api/clipper/[action]/handler");
   const origin = "chrome-extension://abcdefghijklmnopabcdefghijklmnop";
-  const preflight = OPTIONS(new Request("https://flowplan.example.test/api/clipper/save", { method: "OPTIONS", headers: { origin } }));
+  const preflight = OPTIONS(new Request("https://unpause.example.test/api/clipper/save", { method: "OPTIONS", headers: { origin } }));
   assert.equal(preflight.status, 204);
   assert.equal(preflight.headers.get("access-control-allow-origin"), origin);
   const token = (await createApiToken(anna, { name: "Route", scope: "clipper" })).token;
   const params = (action: string) => ({ params: Promise.resolve({ action }) });
-  const ok = await GET(new Request("https://flowplan.example.test/api/clipper/targets", { headers: { origin, authorization: `Bearer ${token}` } }), params("targets"));
+  const ok = await GET(new Request("https://unpause.example.test/api/clipper/targets", { headers: { origin, authorization: `Bearer ${token}` } }), params("targets"));
   assert.equal(ok.status, 200);
   assert.equal(ok.headers.get("access-control-allow-origin"), origin);
   assert.ok(((await ok.json()) as { workspaces: unknown[] }).workspaces.length >= 1);
-  const cookie = await GET(new Request("https://flowplan.example.test/api/clipper/targets", { headers: { origin, cookie: "flowplan_session=abc" } }), params("targets"));
+  const cookie = await GET(new Request("https://unpause.example.test/api/clipper/targets", { headers: { origin, cookie: "unpause_session=abc" } }), params("targets"));
   assert.equal(cookie.status, 401);
   const bad = await POST(
-    new Request("https://flowplan.example.test/api/clipper/save", { method: "POST", headers: { authorization: `Bearer ${token}`, "accept-language": "en" }, body: "{" }),
+    new Request("https://unpause.example.test/api/clipper/save", { method: "POST", headers: { authorization: `Bearer ${token}`, "accept-language": "en" }, body: "{" }),
     params("save"),
   );
   assert.equal(bad.status, 400);
@@ -171,7 +171,7 @@ test("whole page and selection: new page in a space, sub-page, record with tags"
     html: `<p>Inhalt <a href="/x">x</a></p><script>alert(1)</script>`,
     tags: ["planung", "teams"],
   });
-  assert.equal(saved.url, `https://flowplan.example.test/#page=${saved.pageId}`);
+  assert.equal(saved.url, `https://unpause.example.test/#page=${saved.pageId}`);
   const page = await html(saved.pageId);
   assert.match(page, new RegExp(`<a href="${literal(url)}"`));
   assert.match(page, /#planung #teams/);
@@ -292,7 +292,7 @@ test("the extension asks for minimal permissions and ships its strings", () => {
   const de = JSON.parse(readFileSync("extensions/browser/_locales/de/messages.json", "utf8"));
   const en = JSON.parse(readFileSync("extensions/browser/_locales/en/messages.json", "utf8"));
   assert.deepEqual(Object.keys(de).sort(), Object.keys(en).sort());
-  assert.equal(de.menuHighlight.message, "In Flowplan markieren");
+  assert.equal(de.menuHighlight.message, "In Unpause markieren");
   const sources = ["popup.html", "popup.js", "background.js", "api.js"].map((f) => readFileSync(`extensions/browser/${f}`, "utf8")).join("\n");
   for (const key of new Set([...sources.matchAll(/(?:msg\(|data-i18n=)"([A-Za-z]+)"/g)].map((m) => m[1]))) assert.ok(en[key], key);
 });

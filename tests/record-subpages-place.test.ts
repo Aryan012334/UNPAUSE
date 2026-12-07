@@ -10,7 +10,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { Identity } from "../lib/types";
 
-process.env.FLOWPLAN_DATA_DIR = mkdtempSync(join(tmpdir(), "flowplan-subpages-place-"));
+process.env.UNPAUSE_DATA_DIR = mkdtempSync(join(tmpdir(), "unpause-subpages-place-"));
 const { id, run, one } = await import("../lib/db");
 const { command, database, rows, bootstrap } = await import("../lib/api");
 const { createWorkspace } = await import("../lib/seed");
@@ -89,13 +89,13 @@ test("the server stores it, refuses unknown values and copies keep it", async ()
   const fromImported = await create("From imported template", { templateId: imported.id });
   assert.equal((await layout(fromImported)).subpages, "top");
 
-  // The JSON backup (flowplan-1) and the workspace archive.
+  // The JSON backup (unpause-1) and the workspace archive.
   const json = (await act({
     action: "workspace.import",
     workspaceId: wid,
     spaceId: boot.spaces[0].id,
     backup: {
-      format: "flowplan-1",
+      format: "unpause-1",
       pages: [{ id: pageId, parent_id: null, title: "Backup copy", kind: "database", data: { database: await database(pageId), rows: await rows(pageId) } }],
     },
   })).pageIds[pageId] as string;

@@ -5,7 +5,7 @@
 // the feature is not usable for this person and disabled with a hint on
 // pages the AI may not read.
 //
-// On the Flowplan apps for iPhone, iPad and Mac some features also run on
+// On the Unpause apps for iPhone, iPad and Mac some features also run on
 // the device (Apple's model, lib/ai/device.ts): entry points that pass
 // { device: true } appear there even without the server's AI.
 import { createContext, useContext, useEffect, useSyncExternalStore, type ReactNode } from "react";

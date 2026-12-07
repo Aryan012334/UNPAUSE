@@ -949,7 +949,7 @@ export function portsCsv(rows: PortRow[], t: T) {
 
 // ---- JSON export and import of rack elements ----
 
-export const RACK_JSON_FORMAT = "flowplan-racks";
+export const RACK_JSON_FORMAT = "unpause-racks";
 type JsonItem = Omit<WhiteboardItem, "z"> & { z?: number };
 // The racks (all, or the chosen ones), their devices and the cables
 // between them, positions relative to the first rack.

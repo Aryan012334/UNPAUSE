@@ -10,12 +10,12 @@ import { mkdtempSync, readFileSync } from "node:fs";
 import { createServer, globalAgent } from "node:https";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-process.env.FLOWPLAN_DATA_DIR = mkdtempSync(join(tmpdir(), "flowplan-web-push-"));
+process.env.UNPAUSE_DATA_DIR = mkdtempSync(join(tmpdir(), "unpause-web-push-"));
 const { sendWebPush, pushKeys } = await import("../lib/push");
 
 function certificate() {
   try {
-    const dir = mkdtempSync(join(tmpdir(), "flowplan-web-push-cert-"));
+    const dir = mkdtempSync(join(tmpdir(), "unpause-web-push-cert-"));
     execFileSync(
       "openssl",
       ["req", "-x509", "-newkey", "rsa:2048", "-nodes", "-days", "1", "-subj", "/CN=localhost", "-addext", "subjectAltName=DNS:localhost", "-keyout", join(dir, "key.pem"), "-out", join(dir, "cert.pem")],
@@ -56,13 +56,13 @@ test("sendWebPush sends the encrypted message with VAPID for the endpoint's orig
     const origin = `https://localhost:${(server.address() as { port: number }).port}`;
     const keys = pushKeys();
     const options = {
-      vapidDetails: { ...keys, subject: "https://flowplan.example.test" },
+      vapidDetails: { ...keys, subject: "https://unpause.example.test" },
       TTL: 600,
       timeout: 5000,
       contentEncoding: "aes128gcm" as const,
       urgency: "normal" as const,
     };
-    const result = await sendWebPush({ endpoint: `${origin}/push/abc?x=1`, keys: subscriptionKeys() }, '{"title":"Flowplan"}', options);
+    const result = await sendWebPush({ endpoint: `${origin}/push/abc?x=1`, keys: subscriptionKeys() }, '{"title":"Unpause"}', options);
     assert.equal(result.statusCode, 201);
     const [request] = seen;
     assert.equal(request.method, "POST");
@@ -78,7 +78,7 @@ test("sendWebPush sends the encrypted message with VAPID for the endpoint's orig
     assert.equal(match[2], keys.publicKey);
     const claims = JSON.parse(Buffer.from(match[1].split(".")[1], "base64url").toString("utf8"));
     assert.equal(claims.aud, origin);
-    assert.equal(claims.sub, "https://flowplan.example.test");
+    assert.equal(claims.sub, "https://unpause.example.test");
     // A gone subscription: the status code as with web-push (404/410 remove it).
     status = 410;
     await assert.rejects(

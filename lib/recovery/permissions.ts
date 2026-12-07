@@ -2,6 +2,10 @@
 // Checks workspace membership and page/record access for the authenticated
 // user at restore time, not just at capture time.
 import { one } from "@/lib/db";
+import { pageRole } from "@/lib/permissions";
+import { journalLocked } from "@/lib/journal-extras";
+import { rowRole } from "@/lib/row-access";
+import type { Identity, Page } from "@/lib/types";
 import type { RecoveryCheckpointV1, RecoveryCandidate } from "./types";
 
 // Check whether the user is a member of the workspace in the checkpoint.
@@ -14,43 +18,51 @@ export async function checkWorkspaceAccess(userId: string, workspaceId: string):
   return !!row;
 }
 
-// Check whether a page exists and the user can access it via workspace membership.
-export async function checkPageAccess(userId: string, pageId: string, workspaceId: string): Promise<boolean> {
-  const row = await one<{ id: string }>(
-    `SELECT p.id FROM pages p
-     WHERE p.id=? AND p.workspace_id=?
-     AND EXISTS (SELECT 1 FROM members m WHERE m.user_id=? AND m.workspace_id=p.workspace_id)`,
-    pageId,
-    workspaceId,
-    userId,
-  );
-  return !!row;
+// Reuse the normal page permission rules, including private spaces, page
+// grants, record sub-pages, trashed pages, and journal locks.
+export async function checkPageAccess(user: Identity, pageId: string, workspaceId: string): Promise<boolean> {
+  const page = await one<Page>("SELECT * FROM pages WHERE id=? AND workspace_id=?", pageId, workspaceId);
+  if (!page || page.deleted_at || page.locked || !(await pageRole(user, page))) return false;
+  return !(await journalLocked(user, page));
 }
 
 // Validate a checkpoint for restoration. Revalidates all accessible
 // identifiers and builds a RecoveryCandidate. Missing/inaccessible entities
 // are skipped rather than failing the whole restore.
 export async function validateForRestore(
-  userId: string,
+  user: Identity,
   checkpoint: RecoveryCheckpointV1,
 ): Promise<RecoveryCandidate> {
   const skipped: string[] = [];
   const ctx = checkpoint.context;
 
-  const workspaceAccessible = await checkWorkspaceAccess(userId, ctx.workspaceId);
+  const workspaceAccessible = await checkWorkspaceAccess(user.id, ctx.workspaceId);
   if (!workspaceAccessible) {
     skipped.push("workspace");
   }
 
   let pageAccessible = false;
   if (ctx.pageId && workspaceAccessible) {
-    pageAccessible = await checkPageAccess(userId, ctx.pageId, ctx.workspaceId);
+    pageAccessible = await checkPageAccess(user, ctx.pageId, ctx.workspaceId);
     if (!pageAccessible) skipped.push("page");
   }
 
-  // Record/task references: check the page's workspace membership only —
-  // row-level access is enforced when the app renders them.
-  if (ctx.selectedRecordId && !workspaceAccessible) skipped.push("selectedRecord");
+  let selectedRecordAccessible = false;
+  if (ctx.selectedRecordId && ctx.databaseId && pageAccessible && ctx.databaseId === ctx.pageId) {
+    const databaseId = ctx.databaseId;
+    const selectedRecordId = ctx.selectedRecordId;
+    const database = await one<Page>("SELECT * FROM pages WHERE id=? AND workspace_id=?", databaseId, ctx.workspaceId);
+    const row = database && await one<{ id: string; access?: string; created_by?: string | null }>(
+      "SELECT id,access,created_by FROM rows WHERE id=? AND page_id=?",
+      selectedRecordId,
+      databaseId,
+    );
+    selectedRecordAccessible = !!database && !!row && !!(await rowRole(user, database, row));
+  }
+  if (ctx.selectedRecordId && !selectedRecordAccessible) skipped.push("selectedRecord");
+
+  // Task references are identifiers only; page and row content is still
+  // rechecked by the task destination before it is rendered.
   if (ctx.selectedTaskId && !workspaceAccessible) skipped.push("selectedTask");
   if (ctx.filters && !workspaceAccessible) skipped.push("filters");
   if (ctx.sorting && !workspaceAccessible) skipped.push("sorting");
@@ -64,6 +76,12 @@ export async function validateForRestore(
         route: "/",
         workspaceId: ctx.workspaceId,
       },
+    };
+  } else if (ctx.selectedRecordId && !selectedRecordAccessible) {
+    const { selectedRecordId: _selectedRecordId, ...safeContext } = ctx;
+    safeCheckpoint = {
+      ...checkpoint,
+      context: { ...safeContext, route: ctx.route.replace(/#.*$/, ""), panels: undefined },
     };
   }
 

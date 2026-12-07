@@ -8,7 +8,7 @@ import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { Identity } from "../lib/types";
-process.env.FLOWPLAN_DATA_DIR = mkdtempSync(join(tmpdir(), "flowplan-archive-large-"));
+process.env.UNPAUSE_DATA_DIR = mkdtempSync(join(tmpdir(), "unpause-archive-large-"));
 const { one, all, run, id, sql } = await import("../lib/db");
 const { createWorkspace } = await import("../lib/seed");
 const { command, database } = await import("../lib/api");
@@ -68,12 +68,12 @@ test(`a database with ${RECORDS} records round-trips through the content archive
   let t = performance.now();
   const zip = await exportArchive(owner, wid);
   const exportMs = performance.now() - t;
-  const manifest = (await readZip(zip)).get("flowplan.json")!;
+  const manifest = (await readZip(zip)).get("unpause.json")!;
   const data = JSON.parse(manifest.toString("utf8"));
   const exportedTable = data.pages.find((p: { id: string }) => p.id === table);
   assert.equal(exportedTable.database.rows.length, RECORDS);
   // The version fits next to 12,000 records; much larger databases keep
-  // their versions behind once flowplan.json would grow beyond its limit.
+  // their versions behind once unpause.json would grow beyond its limit.
   if (RECORDS <= 12_000) assert.equal(exportedTable.snapshots.length, 1);
   assert.equal(exportedTable.comments.length, sample.length);
 
@@ -99,7 +99,7 @@ test(`a database with ${RECORDS} records round-trips through the content archive
 test("more records than the archive allows per database are refused with a clear limit", async () => {
   const zip = await exportArchive(owner, wid);
   const entries = await readZip(zip);
-  const data = JSON.parse(entries.get("flowplan.json")!.toString("utf8"));
+  const data = JSON.parse(entries.get("unpause.json")!.toString("utf8"));
   const p = data.pages.find((page: { id: string }) => page.id === table);
   const row = p.database.rows[0];
   p.database.rows = Array.from({ length: MAX_ARCHIVE_ROWS + 1 }, () => ({ ...row, id: crypto.randomUUID() }));

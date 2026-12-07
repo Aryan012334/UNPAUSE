@@ -10,8 +10,8 @@ import { join } from "node:path";
 import type { Identity } from "../lib/types";
 import type { IssueHttpRequest, IssueHttpResponse } from "../lib/issue-sync";
 
-process.env.FLOWPLAN_DATA_DIR = mkdtempSync(join(tmpdir(), "flowplan-backlinks-"));
-process.env.APP_URL = "https://flowplan.example";
+process.env.UNPAUSE_DATA_DIR = mkdtempSync(join(tmpdir(), "unpause-backlinks-"));
+process.env.APP_URL = "https://unpause.example";
 delete process.env.ISSUE_SYNC_ALLOWED_HOSTS;
 delete process.env.ISSUE_SYNC_ALLOW_PRIVATE;
 
@@ -135,7 +135,7 @@ const giteaPr = (number: number, title: string, host = "https://git.example.org"
   pull_request: { number, title, body: "", html_url: `${host}/acme/web/pulls/${number}`, merged: false, state: "open", user: { login: "cy" } },
   repository: { full_name: "acme/web", html_url: `${host}/acme/web` },
 });
-const link = (rowId: string) => `https://flowplan.example/#page=${pageId}&row=${rowId}`;
+const link = (rowId: string) => `https://unpause.example/#page=${pageId}&row=${rowId}`;
 const config = async () => (await gitConfig(owner, pageId))!;
 const TOKENS = ["ghp_SECRET_github_token_1", "glpat-SECRET-gitlab-2", "gitea_SECRET_token_3"];
 
@@ -179,13 +179,13 @@ test("GitHub: opened, edited, merged → one comment, then updated", async () =>
   const body = JSON.parse(first.body!).body as string;
   // Markdown and mentions of the title are neutralised.
   assert.equal(body, renderComment([`[WEB-1 Login \\*fast\\* @⁠team](${link(login)})`]));
-  assert.match(body, /^<!-- flowplan-backlink -->\nLinked in Flowplan: \[WEB-1 /);
+  assert.match(body, /^<!-- unpause-backlink -->\nLinked in Unpause: \[WEB-1 /);
 
   await send("github", githubPr(5, "WEB-1 login form, also WEB-2"));
   await gitBackLinksSettled();
   assert.deepEqual(stub.calls().slice(1), ["PATCH https://api.github.com/repos/acme/web/issues/comments/9001"]);
   const updated = stub.comments.get("9001")!.body;
-  assert.match(updated, /Linked in Flowplan:\n- \[WEB-1 [^\n]+\n- \[WEB-2 Logout\]/);
+  assert.match(updated, /Linked in Unpause:\n- \[WEB-1 [^\n]+\n- \[WEB-2 Logout\]/);
   assert.ok(updated.includes(link(logout)));
 
   // Merged with the same text: nothing new to say, no second comment.

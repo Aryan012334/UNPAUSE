@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 // On a phone or tablet in the browser, once per device after signing in: a
 // hint that UNPAUSE is also available as an app.
 import { useEffect, useState } from "react";
@@ -14,13 +14,13 @@ import { settingsHash } from "@/lib/settings-sections";
 import { useT } from "./i18n";
 import { Modal } from "./ui";
 
-const SEEN = "flowplan-app-promo";
+const SEEN = "unpause-app-promo";
 
 export function AppPromo({ paused }: { paused: boolean }) {
   const t = useT();
   const [system, setSystem] = useState<PhoneSystem | null>(null);
   useEffect(() => {
-    if (paused || nativeApp() || inDesktopApp() || "FlowplanApp" in window)
+    if (paused || nativeApp() || inDesktopApp() || "UnpauseApp" in window)
       return;
     const found = phoneSystem(navigator.userAgent, navigator.maxTouchPoints);
     if (!found) return;
@@ -45,16 +45,16 @@ export function AppPromo({ paused }: { paused: boolean }) {
       open
       sheet
       onClose={close}
-      title={t("Flowplan gibt es auch als App", "UNPAUSE is an app, too")}
+      title={t("UNPAUSE gibt es auch als App", "UNPAUSE is an app, too")}
     >
       <p>
         {ios
           ? t(
-              "Für iPhone und iPad gibt es Flowplan als App – mit Widgets, Mitteilungen, Siri und Kurzbefehlen, Teilen aus jeder App und einer Offline-Kopie. Du bekommst sie im App Store.",
+              "Für iPhone und iPad gibt es UNPAUSE als App – mit Widgets, Mitteilungen, Siri und Kurzbefehlen, Teilen aus jeder App und einer Offline-Kopie. Du bekommst sie im App Store.",
               "UNPAUSE is available for iPhone and iPad – with widgets, notifications, Siri and Shortcuts, sharing from any app and an offline copy. It is available on the App Store.",
             )
           : t(
-              "Für Android gibt es Flowplan als App – mit Widgets, Mitteilungen mit Knöpfen, Schnellerfassung als Kachel und Teilen aus jeder App. Du lädst sie direkt von flowplan.org, ohne Play Store; neue Versionen findet sie selbst.",
+              "Für Android gibt es UNPAUSE als App – mit Widgets, Mitteilungen mit Knöpfen, Schnellerfassung als Kachel und Teilen aus jeder App. Du lädst sie direkt von github.com/Aryan012334/UNPAUSE, ohne Play Store; neue Versionen findet sie selbst.",
               "UNPAUSE is available for Android – with widgets, notifications with buttons, quick capture as a tile and sharing from any app.",
             )}
       </p>

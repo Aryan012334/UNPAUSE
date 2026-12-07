@@ -6,7 +6,7 @@ import { LOCALE_TAG } from "@/lib/locale-tag";
 import { useInstanceNotices } from "./instance-notices";
 import type { MaintenanceNotice } from "@/lib/admin-ops";
 
-const dismissedKey = (n: MaintenanceNotice) => `flowplan-maintenance-dismissed:${n.start}:${n.end}`;
+const dismissedKey = (n: MaintenanceNotice) => `unpause-maintenance-dismissed:${n.start}:${n.end}`;
 
 // The maintenance an administrator announced (Administration → Operations):
 // a banner for everyone until the maintenance has ended. A new or changed

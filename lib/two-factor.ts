@@ -98,21 +98,21 @@ export async function startTotpSetup(user: Pick<User, "id">, locale: Locale) {
     sealSecret(secret, aad(user.id)),
     Date.now(),
   );
-  return { secret, ...setupQr(secret, local.email, (await instanceSettings()).name || "Flowplan") };
+  return { secret, ...setupQr(secret, local.email, (await instanceSettings()).name || "Unpause") };
 }
 
 // The link for the app as a QR code. A long instance name is shortened until
 // the link fits; if even then it doesn't (a very long address), the app is
 // set up with the key shown as text.
 function setupQr(secret: string, email: string, issuer: string) {
-  for (const name of [issuer, issuer.slice(0, 24).trim(), "Flowplan"]) {
+  for (const name of [issuer, issuer.slice(0, 24).trim(), "Unpause"]) {
     const uri = otpauthUri(secret, email, name);
     try {
       const modules = qrModules(uri);
       return { uri, qr: { size: modules.length, path: qrPath(modules) } as { size: number; path: string } | null };
     } catch {}
   }
-  return { uri: otpauthUri(secret, email, "Flowplan"), qr: null };
+  return { uri: otpauthUri(secret, email, "Unpause"), qr: null };
 }
 
 // The first code from the app turns it on and hands out the recovery codes.
@@ -133,7 +133,7 @@ export async function confirmTotpSetup(userId: string, input: unknown, locale: L
 
 const RECOVERY_ALPHABET = "abcdefghjkmnpqrstuvwxyz23456789";
 const normalizeRecovery = (code: string) => code.toLowerCase().replace(/[^a-z0-9]/g, "");
-const recoveryHash = (userId: string, code: string) => createHash("sha256").update(`flowplan-recovery\0${userId}\0${normalizeRecovery(code)}`).digest("hex");
+const recoveryHash = (userId: string, code: string) => createHash("sha256").update(`unpause-recovery\0${userId}\0${normalizeRecovery(code)}`).digest("hex");
 async function newRecoveryCodes(userId: string) {
   await run("DELETE FROM recovery_codes WHERE user_id=?", userId);
   const codes: string[] = [];

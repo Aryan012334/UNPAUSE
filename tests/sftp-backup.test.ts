@@ -7,12 +7,12 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { keyPairThatParses, startSftpServer } from "./helpers/sftp-server";
 
-const dir = mkdtempSync(join(tmpdir(), "flowplan-sftp-backup-"));
-process.env.FLOWPLAN_DATA_DIR = dir;
+const dir = mkdtempSync(join(tmpdir(), "unpause-sftp-backup-"));
+process.env.UNPAUSE_DATA_DIR = dir;
 // The scheduled backups here are the portable SQLite copy on PostgreSQL too
 // (the pg_dump archives: tests/pg-backup.test.ts).
-process.env.FLOWPLAN_BACKUP_FORMAT = "sqlite";
-const remote = mkdtempSync(join(tmpdir(), "flowplan-sftp-remote-"));
+process.env.UNPAUSE_BACKUP_FORMAT = "sqlite";
+const remote = mkdtempSync(join(tmpdir(), "unpause-sftp-remote-"));
 const { one, run, id } = await import("../lib/db");
 const backup = await import("../lib/sftp-backup");
 const { runScheduledBackup, scheduledBackupStatus } = await import("../lib/scheduled-backup");
@@ -28,14 +28,14 @@ const settings = (extra: Record<string, unknown> = {}) => ({
   username: "backup",
   auth: "password",
   password: "richtig-geheim",
-  directory: "sicherungen/flowplan",
+  directory: "sicherungen/unpause",
   keep: 2,
   uploads: true,
   ...extra,
 });
-const remoteFiles = () => readdirSync(join(remote, "sicherungen/flowplan")).filter((n) => n.startsWith("flowplan-")).sort();
+const remoteFiles = () => readdirSync(join(remote, "sicherungen/unpause")).filter((n) => n.startsWith("unpause-")).sort();
 const deletedFiles = () => {
-  const trash = join(remote, "sicherungen/flowplan/.deleted/uploads");
+  const trash = join(remote, "sicherungen/unpause/.deleted/uploads");
   return existsSync(trash) ? readdirSync(trash).sort() : [];
 };
 const HOUR = 3_600_000;
@@ -70,7 +70,7 @@ test("the host key is confirmed before any credential is sent", async () => {
   const ok = await backup.testSftpBackup();
   assert.equal(ok.state, "ok");
   assert.equal(server.logins, before + 1);
-  assert.ok(existsSync(join(remote, "sicherungen/flowplan")), "the folder was created");
+  assert.ok(existsSync(join(remote, "sicherungen/unpause")), "the folder was created");
 });
 
 test("backups go to the SFTP server, with the files, keeping the newest N", async () => {
@@ -84,8 +84,8 @@ test("backups go to the SFTP server, with the files, keeping the newest N", asyn
   const local = await runScheduledBackup(start);
   assert.equal(local.error, null);
   assert.equal((await scheduledBackupStatus()).sftp.last?.error, null);
-  assert.deepEqual(remoteFiles(), ["flowplan-2026-11-06-03-00.sqlite"]);
-  assert.equal(readFileSync(join(remote, "sicherungen/flowplan/uploads", kept), "utf8"), "Anhang");
+  assert.deepEqual(remoteFiles(), ["unpause-2026-11-06-03-00.sqlite"]);
+  assert.equal(readFileSync(join(remote, "sicherungen/unpause/uploads", kept), "utf8"), "Anhang");
   // A file deleted here leaves uploads/ there, into .deleted/uploads/.
   rmSync(join(dir, "uploads", gone));
   const second = await backup.runSftpBackup(start + HOUR);
@@ -94,13 +94,13 @@ test("backups go to the SFTP server, with the files, keeping the newest N", asyn
   assert.equal(second.files, 0, "files already there are not sent again");
   await backup.runSftpBackup(start + 2 * HOUR);
   // keep: 2 – the oldest went.
-  assert.deepEqual(remoteFiles(), ["flowplan-2026-11-06-04-00.sqlite", "flowplan-2026-11-06-05-00.sqlite"]);
-  assert.deepEqual(readdirSync(join(remote, "sicherungen/flowplan/uploads")), [kept]);
+  assert.deepEqual(remoteFiles(), ["unpause-2026-11-06-04-00.sqlite", "unpause-2026-11-06-05-00.sqlite"]);
+  assert.deepEqual(readdirSync(join(remote, "sicherungen/unpause/uploads")), [kept]);
   // The copy is a working SQLite database.
-  assert.equal(readFileSync(join(remote, "sicherungen/flowplan", remoteFiles()[1])).subarray(0, 15).toString(), "SQLite format 3");
+  assert.equal(readFileSync(join(remote, "sicherungen/unpause", remoteFiles()[1])).subarray(0, 15).toString(), "SQLite format 3");
   // The backup of 04:00 still refers to it: kept, with the time of the move.
   assert.deepEqual(deletedFiles(), [`${gone}.${start + HOUR}`]);
-  assert.equal(readFileSync(join(remote, "sicherungen/flowplan/.deleted/uploads", `${gone}.${start + HOUR}`), "utf8"), "später gelöscht");
+  assert.equal(readFileSync(join(remote, "sicherungen/unpause/.deleted/uploads", `${gone}.${start + HOUR}`), "utf8"), "später gelöscht");
   deletedLater = gone;
 });
 
@@ -111,7 +111,7 @@ test("deleted files wait in .deleted/ until no kept backup refers to them", asyn
   writeFileSync(join(dir, "uploads", gone), "später gelöscht");
   const back = await backup.runSftpBackup(start + 3 * HOUR);
   assert.deepEqual([back.error, back.files, back.removed], [null, 0, 0]);
-  assert.equal(readFileSync(join(remote, "sicherungen/flowplan/uploads", gone), "utf8"), "später gelöscht");
+  assert.equal(readFileSync(join(remote, "sicherungen/unpause/uploads", gone), "utf8"), "später gelöscht");
   assert.deepEqual(deletedFiles(), []);
   // Deleted again at 07:00: kept while the backups of 06:00 and 07:00 stay.
   rmSync(join(dir, "uploads", gone));
@@ -120,13 +120,13 @@ test("deleted files wait in .deleted/ until no kept backup refers to them", asyn
   // 07:00 and 08:00 kept: the oldest one still has the file.
   const kept = await backup.runSftpBackup(start + 5 * HOUR);
   assert.deepEqual([kept.error, kept.purged], [null, 0]);
-  assert.deepEqual(remoteFiles(), ["flowplan-2026-11-06-07-00.sqlite", "flowplan-2026-11-06-08-00.sqlite"]);
+  assert.deepEqual(remoteFiles(), ["unpause-2026-11-06-07-00.sqlite", "unpause-2026-11-06-08-00.sqlite"]);
   assert.deepEqual(deletedFiles(), [`${gone}.${start + 4 * HOUR}`]);
   // 08:00 and 09:00 kept: both were made after the move – it goes for good.
   const purged = await backup.runSftpBackup(start + 6 * HOUR);
   assert.deepEqual([purged.error, purged.purged], [null, 1]);
   assert.deepEqual(deletedFiles(), []);
-  assert.ok(!readdirSync(join(remote, "sicherungen/flowplan/uploads")).includes(gone));
+  assert.ok(!readdirSync(join(remote, "sicherungen/unpause/uploads")).includes(gone));
 });
 
 test("files the database still lists stay on the server when they are missing here", async () => {
@@ -139,7 +139,7 @@ test("files the database still lists stay on the server when they are missing he
   writeFileSync(join(dir, "uploads", listed), "noch verzeichnet");
   await run("INSERT INTO files(id,page_id,name,mime,size,created_by) VALUES(?,?,?,?,?,?)", listed, page, "a.txt", "text/plain", 16, admin);
   assert.equal((await backup.runSftpBackup(start)).files, 1);
-  const mirrored = () => readdirSync(join(remote, "sicherungen/flowplan/uploads")).sort();
+  const mirrored = () => readdirSync(join(remote, "sicherungen/unpause/uploads")).sort();
   const before = mirrored();
   assert.ok(before.includes(listed));
   // The uploads folder is not there (a volume not mounted): the database copy
@@ -200,7 +200,7 @@ test("a wrong password is reported, not retried with something else", async () =
 
 test("sign-in with a private key and passphrase", async () => {
   const keys = keyPairThatParses({ passphrase: "schluessel-satz", cipher: "aes256-ctr", rounds: 16 });
-  const keyRemote = mkdtempSync(join(tmpdir(), "flowplan-sftp-key-"));
+  const keyRemote = mkdtempSync(join(tmpdir(), "unpause-sftp-key-"));
   const keyServer = await startSftpServer(keyRemote, { user: "schluessel", publicKey: keys.public });
   try {
     await backup.saveSftpBackup(admin, settings({ port: keyServer.port, username: "schluessel", auth: "key", password: "", privateKey: keys.private, passphrase: "schluessel-satz", directory: "/" }));
@@ -210,7 +210,7 @@ test("sign-in with a private key and passphrase", async () => {
     await backup.trustSftpHostKey(admin, seen.fingerprint);
     const result = await backup.runSftpBackup(Date.UTC(2026, 10, 8, 3, 0));
     assert.equal(result.error, null);
-    assert.ok(existsSync(join(keyRemote, "flowplan-2026-11-08-03-00.sqlite")));
+    assert.ok(existsSync(join(keyRemote, "unpause-2026-11-08-03-00.sqlite")));
     // A wrong passphrase is a readable error.
     await backup.saveSftpBackup(admin, settings({ port: keyServer.port, username: "schluessel", auth: "key", passphrase: "falsch", directory: "/" }));
     await assert.rejects(backup.testSftpBackup(), /private Schlüssel kann nicht gelesen werden/);

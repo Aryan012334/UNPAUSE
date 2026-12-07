@@ -1,9 +1,9 @@
-# Flowplan with Docker Compose.
+# Unpause with Docker Compose.
 #
 #   cp .env.example .env      # then set APP_URL (OIDC and SMTP optional)
 #   docker compose up -d
 #
-# Reachable from the internet? Set FLOWPLAN_SETUP_TOKEN in .env before the
+# Reachable from the internet? Set UNPAUSE_SETUP_TOKEN in .env before the
 # first start (openssl rand -hex 24) and create the first account via
 # <APP_URL>/register?setup=<token> – otherwise whoever opens the address first
 # becomes the administrator.
@@ -13,22 +13,22 @@
 # Put a reverse proxy with HTTPS in front (Caddy, Traefik, nginx, Coolify …):
 # the port is bound to 127.0.0.1 only. Run exactly one instance (SQLite).
 services:
-  flowplan:
-    image: ghcr.io/yannicschuller/flowplan:${FLOWPLAN_VERSION:-latest}
+  unpause:
+    image: ghcr.io/aryan012334/unpause:${UNPAUSE_VERSION:-latest}
     build: .
     pull_policy: missing
     env_file: .env
     environment:
-      FLOWPLAN_DATA_DIR: /app/data
-      # "Copy for bug report" under Settings → About Flowplan (#630).
-      FLOWPLAN_INSTALL_METHOD: ${FLOWPLAN_INSTALL_METHOD:-docker-compose}
+      UNPAUSE_DATA_DIR: /app/data
+      # "Copy for bug report" under Settings → About Unpause (#630).
+      UNPAUSE_INSTALL_METHOD: ${UNPAUSE_INSTALL_METHOD:-docker-compose}
     ports:
       - "127.0.0.1:3000:3000"
     volumes:
-      - flowplan-data:/app/data
+      - unpause-data:/app/data
     # A host folder instead of the volume (e.g. ./data:/app/data) works with
     # any owner: set PUID and PGID under environment (or in .env), as with
-    # the linuxserver.io images – Flowplan gives the folder to that user and
+    # the linuxserver.io images – Unpause gives the folder to that user and
     # runs as it (default 1000:1000; the app itself never runs as root):
     #   PUID: "1001"
     #   PGID: "1001"
@@ -58,7 +58,7 @@ services:
 
   # Optional: local AI with Ollama – nothing leaves your server. Start with
   #   docker compose --profile ai up -d
-  # and set FLOWPLAN_AI=on and OLLAMA_URL=http://ollama:11434 in .env (or
+  # and set UNPAUSE_AI=on and OLLAMA_URL=http://ollama:11434 in .env (or
   # choose Ollama under Administration → KI). Download a model there or with
   #   docker compose exec ollama ollama pull llama3.1
   # Ollama has no authentication: do not publish its port.
@@ -78,6 +78,6 @@ services:
     #           capabilities: [gpu]
 
 volumes:
-  flowplan-data:
+  unpause-data:
   ollama-models:
   # whisper-models:

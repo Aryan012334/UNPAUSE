@@ -1,7 +1,7 @@
-// The draw.io Flowplan ships (#454, lib/drawio.ts): the web app of the
+// The draw.io Unpause ships (#454, lib/drawio.ts): the web app of the
 // pinned jgraph/drawio release (Apache-2.0, THIRD_PARTY_NOTICES.md) that
 // scripts/drawio-fetch.mjs unpacks into vendor/drawio (the Docker image:
-// /app/vendor/drawio; FLOWPLAN_DRAWIO_DIR names another folder). Served
+// /app/vendor/drawio; UNPAUSE_DRAWIO_DIR names another folder). Served
 // unchanged by app/drawio/[...path]/route.ts under /drawio/<version>/ –
 // except js/PreConfig.js, draw.io's place for a deployment's settings,
 // which comes from here. Server only.
@@ -11,9 +11,9 @@ import { extname, join, normalize, sep } from "node:path";
 import { drawioConfig, isDrawioVersion, type DrawioConfig } from "./drawio";
 import { DRAWIO_OFFLINE_LIST } from "./drawio-offline";
 
-export const DRAWIO_MARKER = ".flowplan-drawio.json";
+export const DRAWIO_MARKER = ".unpause-drawio.json";
 export const drawioBundleDir = () =>
-  process.env.FLOWPLAN_DRAWIO_DIR?.trim() || join(/*turbopackIgnore: true*/ process.cwd(), "vendor", "drawio");
+  process.env.UNPAUSE_DRAWIO_DIR?.trim() || join(/*turbopackIgnore: true*/ process.cwd(), "vendor", "drawio");
 
 // The shipped copy's version, read from the marker the fetch script
 // writes last (an unfinished copy has none); looked at again after a
@@ -41,10 +41,10 @@ export const drawioServerConfig = (): DrawioConfig | null =>
   drawioConfig(process.env.DRAWIO_URL, bundledDrawio()?.version ?? null);
 
 // Content Security Policy of /drawio/* – draw.io's own documents and files,
-// shown only inside Flowplan's editor dialog (components/drawio-editor.tsx).
-// draw.io runs on Flowplan's origin (so that public/sw.js can keep it for
+// shown only inside Unpause's editor dialog (components/drawio-editor.tsx).
+// draw.io runs on Unpause's origin (so that public/sw.js can keep it for
 // offline use, which a sandboxed opaque origin would rule out): it could
-// reach the parent page and Flowplan's API with the person's session, so
+// reach the parent page and Unpause's API with the person's session, so
 // nothing but draw.io's own files may run in it.
 // - script-src 'self': only draw.io's script files from this origin – no
 //   'unsafe-inline' (draw.io's index.html has no inline scripts since its
@@ -65,9 +65,9 @@ export const drawioServerConfig = (): DrawioConfig | null =>
 //   editing tells no other host about the diagram.
 // - frame-src, worker-src: this origin and blob: (draw.io's print preview
 //   and layout workers).
-// - frame-ancestors 'self': only Flowplan's own pages may frame it.
+// - frame-ancestors 'self': only Unpause's own pages may frame it.
 // - form-action 'none', object-src 'none', base-uri 'self'.
-// Flowplan's own pages keep their strict nonce-based policy (proxy.ts),
+// Unpause's own pages keep their strict nonce-based policy (proxy.ts),
 // which needs nothing new: the frame is same-origin ('self').
 export function drawioContentSecurityPolicy() {
   return [
@@ -92,7 +92,7 @@ export function drawioContentSecurityPolicy() {
 // the app): no export, lightbox or viewer server elsewhere, its base the
 // folder it is served from, and the switches of BUNDLED_DRAWIO_PARAMS
 // once more – whatever the address of the frame says.
-export const DRAWIO_PRECONFIG = `// Flowplan's settings for the draw.io it ships (lib/drawio-bundle.ts).
+export const DRAWIO_PRECONFIG = `// Unpause's settings for the draw.io it ships (lib/drawio-bundle.ts).
 window.DRAWIO_PUBLIC_BUILD = true;
 window.EXPORT_URL = null;
 window.DRAWIO_BASE_URL = window.location.href.replace(/[?#].*$/, "").replace(/\\/[^/]*$/, "");
@@ -182,10 +182,10 @@ export async function drawioFileResponse(request: Request, path: string[]): Prom
     "X-Content-Type-Options": "nosniff",
     "Cross-Origin-Resource-Policy": "same-origin",
     // The service worker names its copy after it (public/sw.js).
-    "X-Flowplan-Drawio": bundle.version,
+    "X-Unpause-Drawio": bundle.version,
   };
   // The files of one version never change; the page and the settings may
-  // with a Flowplan update of the same draw.io.
+  // with a Unpause update of the same draw.io.
   const page = !rest.length || (rest.length === 1 && rest[0] === "index.html");
   const settings = rest.join("/") === "js/PreConfig.js";
   const list = rest.join("/") === DRAWIO_OFFLINE_LIST;

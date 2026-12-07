@@ -176,7 +176,7 @@ export async function processMeetingReminders(now = Date.now()) {
   return fired;
 }
 
-const runtime = globalThis as typeof globalThis & { flowplanMeetingReminderTimer?: ReturnType<typeof setInterval> };
+const runtime = globalThis as typeof globalThis & { unpauseMeetingReminderTimer?: ReturnType<typeof setInterval> };
 // One round: the reminders fired, null when it did not run – while the
 // instance moves or meetings are switched off for it (#386).
 export async function meetingReminderRound(now?: number): Promise<number | null> {
@@ -184,7 +184,7 @@ export async function meetingReminderRound(now?: number): Promise<number | null>
   return await processMeetingReminders(now);
 }
 export function startMeetingReminderWorker(onFired: () => void) {
-  if (runtime.flowplanMeetingReminderTimer) return;
+  if (runtime.unpauseMeetingReminderTimer) return;
   // Cluster mode: the leader only.
   const tick = () => leaderDuty("meeting-reminders", async () => {
     try {
@@ -193,7 +193,7 @@ export function startMeetingReminderWorker(onFired: () => void) {
       console.error("Besprechungserinnerungen fehlgeschlagen", error);
     }
   });
-  runtime.flowplanMeetingReminderTimer = setInterval(() => void tick(), 30_000);
-  runtime.flowplanMeetingReminderTimer.unref();
+  runtime.unpauseMeetingReminderTimer = setInterval(() => void tick(), 30_000);
+  runtime.unpauseMeetingReminderTimer.unref();
   void tick();
 }

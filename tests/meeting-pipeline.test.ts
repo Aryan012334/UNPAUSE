@@ -119,7 +119,7 @@ test("WebM windows decode (ffmpeg, when installed): a window from piece 2 is abo
   const pieces = [0, 1, 2, 3, 4].map(fixture);
   const head = webmHeader(pieces[0])!;
   const cluster = webmClusters(pieces[2])[0];
-  const dir = mkdtempSync(join(tmpdir(), "flowplan-webm-"));
+  const dir = mkdtempSync(join(tmpdir(), "unpause-webm-"));
   try {
     const file = join(dir, "window.webm");
     writeFileSync(file, new Uint8Array(await webmWindow(head.header, pieces.slice(2), cluster.offset, false).arrayBuffer()));

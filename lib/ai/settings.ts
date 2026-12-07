@@ -5,19 +5,19 @@
 // key can never be sent to another host.
 //
 // Environment variables are the defaults until an administrator saves:
-//   FLOWPLAN_AI=on                      master switch
-//   FLOWPLAN_AI_PROVIDER=ollama|openai|anthropic|gemini
-//   FLOWPLAN_AI_BASE_URL / OLLAMA_URL   address of the provider
-//   FLOWPLAN_AI_MODEL, FLOWPLAN_AI_EMBEDDING_MODEL
-//   FLOWPLAN_AI_API_KEY / _FILE         never stored; used only while the
+//   UNPAUSE_AI=on                      master switch
+//   UNPAUSE_AI_PROVIDER=ollama|openai|anthropic|gemini
+//   UNPAUSE_AI_BASE_URL / OLLAMA_URL   address of the provider
+//   UNPAUSE_AI_MODEL, UNPAUSE_AI_EMBEDDING_MODEL
+//   UNPAUSE_AI_API_KEY / _FILE         never stored; used only while the
 //                                       provider equals the one from the environment
-//   FLOWPLAN_AI_ACCESS=everyone|selected, FLOWPLAN_AI_GUESTS=on,
-//   FLOWPLAN_AI_USER_PROVIDERS=on, FLOWPLAN_AI_FEATURES=write,summarize,…
-//   FLOWPLAN_AI_SEMANTIC_SEARCH=on      semantic search ("ask") with the
+//   UNPAUSE_AI_ACCESS=everyone|selected, UNPAUSE_AI_GUESTS=on,
+//   UNPAUSE_AI_USER_PROVIDERS=on, UNPAUSE_AI_FEATURES=write,summarize,…
+//   UNPAUSE_AI_SEMANTIC_SEARCH=on      semantic search ("ask") with the
 //                                       instance's embedding model
-//   FLOWPLAN_AI_DEVICE=off              no on-device AI in the apps (Apple's
+//   UNPAUSE_AI_DEVICE=off              no on-device AI in the apps (Apple's
 //                                       model; on unless switched off)
-//   FLOWPLAN_AI_TOKENS=off              API tokens never reach AI and
+//   UNPAUSE_AI_TOKENS=off              API tokens never reach AI and
 //                                       transcription, even with the
 //                                       "KI und Transkription" permission
 import { readFileSync } from "node:fs";
@@ -96,39 +96,39 @@ export const normalizeUrl = (kind: AiProviderKind, url: string) => (url.trim() |
 // ---- Environment ----
 
 function envProvider(): AiProviderSettings | null {
-  const raw = process.env.FLOWPLAN_AI_PROVIDER?.trim().toLowerCase();
+  const raw = process.env.UNPAUSE_AI_PROVIDER?.trim().toLowerCase();
   const kind = (AI_PROVIDER_KINDS as readonly string[]).includes(raw || "") ? (raw as AiProviderKind) : process.env.OLLAMA_URL?.trim() ? "ollama" : null;
   if (!kind) return null;
   return {
     kind,
-    baseUrl: process.env.FLOWPLAN_AI_BASE_URL?.trim() || (kind === "ollama" ? process.env.OLLAMA_URL?.trim() : "") || AI_DEFAULTS[kind].baseUrl,
-    model: process.env.FLOWPLAN_AI_MODEL?.trim() || AI_DEFAULTS[kind].model,
-    embeddingModel: process.env.FLOWPLAN_AI_EMBEDDING_MODEL?.trim() ?? AI_DEFAULTS[kind].embeddingModel,
+    baseUrl: process.env.UNPAUSE_AI_BASE_URL?.trim() || (kind === "ollama" ? process.env.OLLAMA_URL?.trim() : "") || AI_DEFAULTS[kind].baseUrl,
+    model: process.env.UNPAUSE_AI_MODEL?.trim() || AI_DEFAULTS[kind].model,
+    embeddingModel: process.env.UNPAUSE_AI_EMBEDDING_MODEL?.trim() ?? AI_DEFAULTS[kind].embeddingModel,
   };
 }
 function envKey(): string {
-  let key = process.env.FLOWPLAN_AI_API_KEY?.trim() || "";
-  const file = process.env.FLOWPLAN_AI_API_KEY_FILE?.trim();
+  let key = process.env.UNPAUSE_AI_API_KEY?.trim() || "";
+  const file = process.env.UNPAUSE_AI_API_KEY_FILE?.trim();
   if (!key && file)
     try {
       key = readFileSync(file, "utf8").trim();
     } catch {
-      console.error("FLOWPLAN_AI_API_KEY_FILE kann nicht gelesen werden.");
+      console.error("UNPAUSE_AI_API_KEY_FILE kann nicht gelesen werden.");
     }
   return key;
 }
 function envDefaults(): AiInstanceSettings {
-  const listed = process.env.FLOWPLAN_AI_FEATURES?.trim();
+  const listed = process.env.UNPAUSE_AI_FEATURES?.trim();
   const features = listed ? listed.split(",").map((s) => s.trim()) : AI_FEATURE_IDS;
   return {
-    enabled: on(process.env.FLOWPLAN_AI),
+    enabled: on(process.env.UNPAUSE_AI),
     provider: envProvider(),
-    access: process.env.FLOWPLAN_AI_ACCESS?.trim() === "selected" ? "selected" : "everyone",
-    guests: on(process.env.FLOWPLAN_AI_GUESTS),
-    userProviders: on(process.env.FLOWPLAN_AI_USER_PROVIDERS),
-    semanticSearch: on(process.env.FLOWPLAN_AI_SEMANTIC_SEARCH),
-    device: !/^(0|off|false|no)$/i.test(process.env.FLOWPLAN_AI_DEVICE?.trim() || ""),
-    tokens: !/^(0|off|false|no)$/i.test(process.env.FLOWPLAN_AI_TOKENS?.trim() || ""),
+    access: process.env.UNPAUSE_AI_ACCESS?.trim() === "selected" ? "selected" : "everyone",
+    guests: on(process.env.UNPAUSE_AI_GUESTS),
+    userProviders: on(process.env.UNPAUSE_AI_USER_PROVIDERS),
+    semanticSearch: on(process.env.UNPAUSE_AI_SEMANTIC_SEARCH),
+    device: !/^(0|off|false|no)$/i.test(process.env.UNPAUSE_AI_DEVICE?.trim() || ""),
+    tokens: !/^(0|off|false|no)$/i.test(process.env.UNPAUSE_AI_TOKENS?.trim() || ""),
     features: Object.fromEntries(AI_FEATURE_IDS.map((id) => [id, features.includes(id)])) as Record<AiFeature, boolean>,
     prices: [],
     currency: "EUR",

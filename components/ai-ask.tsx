@@ -458,7 +458,7 @@ export function AskPanel({
   }, [question, visible]);
 
   // Pages and records open in the main area – the panel stays (on phones the
-  // sheet makes room); help sections on docs.flowplan.org.
+  // sheet makes room); help sections on github.com/Aryan012334/UNPAUSE.
   const openPage = (pageId: string, rowId?: string) => {
     if (sheet) setMinimised(true);
     onOpenSource(pageId, rowId);

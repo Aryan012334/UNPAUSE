@@ -6,7 +6,7 @@ import { join } from "node:path";
 import * as Y from "yjs";
 import { initProseMirrorDoc } from "@tiptap/y-tiptap";
 import type { Identity } from "../lib/types";
-process.env.FLOWPLAN_DATA_DIR = mkdtempSync(join(tmpdir(), "flowplan-authorship-"));
+process.env.UNPAUSE_DATA_DIR = mkdtempSync(join(tmpdir(), "unpause-authorship-"));
 const { id, run, all } = await import("../lib/db");
 const { command, bootstrap, pageData } = await import("../lib/api");
 const { createWorkspace } = await import("../lib/seed");

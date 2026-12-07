@@ -6,19 +6,19 @@
 // once no kept scheduled backup refers to it, lib/deleted-uploads.ts). A
 // container started without the local files (new host, lost volume) fetches
 // them back from the bucket.
-// With FLOWPLAN_ENCRYPTION_KEY the objects are encrypted before they leave
+// With UNPAUSE_ENCRYPTION_KEY the objects are encrypted before they leave
 // (lib/encryption.ts); the local copy stays plain. storage_sealed records
 // with which key each object went up, so the Admin page can count what is
 // still plain and "Encrypt existing objects" uploads just those again.
 //
-// Cluster mode (FLOWPLAN_CLUSTER=1): the bucket is the truth and the local
+// Cluster mode (UNPAUSE_CLUSTER=1): the bucket is the truth and the local
 // folder only a cache. Code that stores a file calls publishUpload() after
 // writing it; that returns once the object is in the bucket, so a request
 // that stored a file answers only when every other instance can read it
 // (the queue then finds the object sealed with the current key and only
 // drops its job). Code that reads a file asks localUpload()/readUpload(),
 // which fetch it from the bucket when this instance does not have it. The
-// cache is kept below FLOWPLAN_CACHE_MAX_MB (oldest unused files first). On
+// cache is kept below UNPAUSE_CACHE_MAX_MB (oldest unused files first). On
 // shutdown the uploads under way and the due queue are drained.
 //
 // S3_LOCAL_CACHE (#389, e.g. "2GB"): the same cache for a single instance.
@@ -62,13 +62,13 @@ export function storageConfig(): StorageConfig | null {
     ).replace(/\/+$/, ""),
     bucket,
     region,
-    prefix: (process.env.S3_PREFIX ?? "flowplan").replace(/^\/+|\/+$/g, ""),
+    prefix: (process.env.S3_PREFIX ?? "unpause").replace(/^\/+|\/+$/g, ""),
     accessKeyId: process.env.S3_ACCESS_KEY_ID || "",
     secretAccessKey: process.env.S3_SECRET_ACCESS_KEY || "",
   };
 }
 export const uploadsDir = () =>
-  resolve(process.env.FLOWPLAN_DATA_DIR || "./data", "uploads");
+  resolve(process.env.UNPAUSE_DATA_DIR || "./data", "uploads");
 const localPath = (key: string) => resolve(uploadsDir(), key);
 export const validKey = (key: string) => /^[A-Za-z0-9_-]{1,100}$/.test(key);
 // Where a file of the uploads folder is (or is written to). Reading it
@@ -139,7 +139,7 @@ const target = (config: StorageConfig) =>
   `${config.endpoint}/${config.bucket}/${config.prefix}`;
 
 const state = globalThis as unknown as {
-  flowplanStorage?: {
+  unpauseStorage?: {
     draining: boolean;
     again: boolean;
     timer?: ReturnType<typeof setInterval>;
@@ -150,7 +150,7 @@ const state = globalThis as unknown as {
   };
 };
 // The NOTIFY channel of the queue trigger on PostgreSQL (per schema).
-const QUEUE_CHANNEL = "flowplan_storage";
+const QUEUE_CHANNEL = "unpause_storage";
 
 // Called once when the database opens: with the SQLite connection
 // (lib/db.ts, db()), or without one on PostgreSQL (the first use of the
@@ -189,7 +189,7 @@ export async function setupStorage(d?: DatabaseSync) {
         SELECT storage_kick();
       END;`);
   } else if (postgres) await ensureStorageTriggers();
-  const marker = resolve(process.env.FLOWPLAN_DATA_DIR || "./data", "storage-resync");
+  const marker = resolve(process.env.UNPAUSE_DATA_DIR || "./data", "storage-resync");
   const previous = (await one<{ value: string }>("SELECT value FROM storage_state WHERE name='target'"))?.value;
   // First use of this bucket, or local files replaced by an instance
   // restore: every file is uploaded again.
@@ -206,7 +206,7 @@ export async function setupStorage(d?: DatabaseSync) {
     await run("INSERT INTO storage_state(name,value) VALUES('target',?) ON CONFLICT(name) DO UPDATE SET value=excluded.value", target(config));
     rmSync(marker, { force: true });
   }
-  const current = (state.flowplanStorage = { draining: false, again: false } as NonNullable<typeof state.flowplanStorage>);
+  const current = (state.unpauseStorage = { draining: false, again: false } as NonNullable<typeof state.unpauseStorage>);
   // Retries and files written outside a transaction; on PostgreSQL also
   // what a lost LISTEN connection missed (it used to poll every 0.5 s).
   current.timer = setInterval(kickStorage, 15_000);
@@ -220,7 +220,7 @@ export async function setupStorage(d?: DatabaseSync) {
       kickStorage();
     })
       .then((unlisten) => {
-        if (state.flowplanStorage === current) current.unlisten = unlisten;
+        if (state.unpauseStorage === current) current.unlisten = unlisten;
         else unlisten();
       })
       .catch((error) => console.error("Dateispeicher: LISTEN fehlgeschlagen, nur die Abfrage alle 15 s", (error as Error).message));
@@ -271,16 +271,16 @@ export async function ensureStorageTriggers() {
 
 // The database is closed and opened again (lib/db.ts, reopenDatabase).
 export function stopStorage() {
-  const s = state.flowplanStorage;
+  const s = state.unpauseStorage;
   if (s?.timer) clearInterval(s.timer);
   if (s?.prune) clearInterval(s.prune);
   if (s?.pruneSoon) clearTimeout(s.pruneSoon);
   s?.unlisten?.();
-  state.flowplanStorage = undefined;
+  state.unpauseStorage = undefined;
 }
 
 export function kickStorage() {
-  const s = state.flowplanStorage;
+  const s = state.unpauseStorage;
   if (!s) return;
   if (s.draining) {
     s.again = true;
@@ -315,11 +315,11 @@ export async function claimStorageJobs(now = Date.now(), limit = 16) {
   );
 }
 async function drain() {
-  const s = state.flowplanStorage,
+  const s = state.unpauseStorage,
     config = storageConfig();
   if (!s || !config) return;
   for (;;) {
-    if (state.flowplanStorage !== s) return;
+    if (state.unpauseStorage !== s) return;
     const jobs = await claimStorageJobs();
     if (!jobs.length) return;
     await Promise.all(
@@ -399,14 +399,14 @@ export async function ensureLocal(key: string) {
   const config = storageConfig();
   if (!config) return false;
   // One download per file at a time: the others wait for it.
-  const fetching = (fetchingState.flowplanFetching ??= new Map());
+  const fetching = (fetchingState.unpauseFetching ??= new Map());
   const running = fetching.get(key);
   if (running) return await running;
   const job = fetchLocal(config, key, path).finally(() => fetching.delete(key));
   fetching.set(key, job);
   return await job;
 }
-const fetchingState = globalThis as unknown as { flowplanFetching?: Map<string, Promise<boolean>> };
+const fetchingState = globalThis as unknown as { unpauseFetching?: Map<string, Promise<boolean>> };
 async function fetchLocal(config: StorageConfig, key: string, path: string) {
   try {
     let response = await aws(config).fetch(objectUrl(config, key));
@@ -442,9 +442,9 @@ async function fetchLocal(config: StorageConfig, key: string, path: string) {
 export const SINGLE_PUT_BYTES = 16 * 1024 * 1024;
 export const PART_BYTES = 16 * 1024 * 1024;
 const LARGE_PUTS = 2;
-const largeSlots = globalThis as unknown as { flowplanLargePuts?: { active: number; waiting: (() => void)[] } };
+const largeSlots = globalThis as unknown as { unpauseLargePuts?: { active: number; waiting: (() => void)[] } };
 async function withLargeSlot<T>(fn: () => Promise<T>): Promise<T> {
-  const slots = (largeSlots.flowplanLargePuts ??= { active: 0, waiting: [] });
+  const slots = (largeSlots.unpauseLargePuts ??= { active: 0, waiting: [] });
   while (slots.active >= LARGE_PUTS) await new Promise<void>((r) => slots.waiting.push(r));
   slots.active++;
   try {
@@ -532,7 +532,7 @@ export async function putObject(config: StorageConfig, key: string, path: string
 // (or straight to `target` when it is plain). An object that went up
 // encrypted must still be: a plain one in its place was swapped in the
 // bucket. Nothing is left behind on a failure.
-async function settleDownload(key: string, response: Response, target: string, raw: string, checkSealed = !!state.flowplanStorage) {
+async function settleDownload(key: string, response: Response, target: string, raw: string, checkSealed = !!state.unpauseStorage) {
   try {
     await pipeline(Readable.fromWeb(response.body as import("node:stream/web").ReadableStream<Uint8Array>), createWriteStream(raw));
     const encrypted = fileIsEncrypted(raw);
@@ -592,8 +592,8 @@ export async function readUpload(key: string): Promise<Buffer | null> {
   }
 }
 
-const inflight = globalThis as unknown as { flowplanUploadsInFlight?: Set<Promise<unknown>> };
-const uploadsInFlight = () => (inflight.flowplanUploadsInFlight ??= new Set());
+const inflight = globalThis as unknown as { unpauseUploadsInFlight?: Set<Promise<unknown>> };
+const uploadsInFlight = () => (inflight.unpauseUploadsInFlight ??= new Set());
 export const uploadsInFlightCount = () => uploadsInFlight().size;
 
 // After a file was written to uploadPath(key): in cluster mode the object
@@ -685,12 +685,12 @@ export function formatSize(bytes: number) {
   return `${Math.round(value * 10) / 10} ${units[i]}`;
 }
 // The cache's size limit in bytes (0: none): S3_LOCAL_CACHE, otherwise in
-// cluster mode FLOWPLAN_CACHE_MAX_MB (the Helm chart sets it below the
+// cluster mode UNPAUSE_CACHE_MAX_MB (the Helm chart sets it below the
 // emptyDir's sizeLimit).
 export function cacheLimitBytes(env: Record<string, string | undefined> = process.env) {
   const configured = parseCacheSize(env.S3_LOCAL_CACHE);
   if (configured) return configured;
-  return clusterMode(env) ? Math.max(0, Number(env.FLOWPLAN_CACHE_MAX_MB) || 0) * 1024 * 1024 : 0;
+  return clusterMode(env) ? Math.max(0, Number(env.UNPAUSE_CACHE_MAX_MB) || 0) * 1024 * 1024 : 0;
 }
 // Whether the uploads folder is only a cache of the bucket: cluster mode, or
 // a single instance with S3_LOCAL_CACHE. Without S3 never.
@@ -714,14 +714,14 @@ type CacheStats = {
   remoteBytes: number;
 };
 const cacheState = globalThis as unknown as {
-  flowplanCacheUsed?: Map<string, number>;
-  flowplanCacheStats?: CacheStats;
-  flowplanCacheUnverified?: Map<string, number>;
-  flowplanCacheInUse?: Map<string, number>;
+  unpauseCacheUsed?: Map<string, number>;
+  unpauseCacheStats?: CacheStats;
+  unpauseCacheUnverified?: Map<string, number>;
+  unpauseCacheInUse?: Map<string, number>;
 };
-const usedStamps = () => (cacheState.flowplanCacheUsed ??= new Map());
+const usedStamps = () => (cacheState.unpauseCacheUsed ??= new Map());
 // Files a whole-instance copy reads right now (withUploadFile): never removed.
-const inUse = () => (cacheState.flowplanCacheInUse ??= new Map());
+const inUse = () => (cacheState.unpauseCacheInUse ??= new Map());
 export function noteUse(key: string, now = Date.now()) {
   if (!localCacheMode()) return;
   const used = usedStamps();
@@ -801,7 +801,7 @@ export async function pruneUploadCache(now = Date.now(), limit = cacheLimitBytes
     const sealed = new Map((await all<{ key: string; key_id: string }>("SELECT key,key_id FROM storage_sealed")).map((r) => [String(r.key), String(r.key_id ?? "")]));
     const queued = new Set((await all<{ key: string }>("SELECT key FROM storage_queue")).map((r) => String(r.key)));
     // Checked and not confirmed: asked again after an hour at the earliest.
-    const unverified = (cacheState.flowplanCacheUnverified ??= new Map());
+    const unverified = (cacheState.unpauseCacheUnverified ??= new Map());
     for (const file of files.sort((a, b) => a.at - b.at || a.key.localeCompare(b.key))) {
       if (total <= limit * 0.8 || checks >= PRUNE_CHECKS) break;
       if (now - file.at < CACHE_GRACE_MS) break; // the rest is newer
@@ -846,11 +846,11 @@ async function recordCacheStats(now: number, limit: number, localFiles: number, 
       remoteFiles++;
       remoteBytes += Number(row.size);
     }
-  cacheState.flowplanCacheStats = { at: now, limit, files: localFiles, bytes: localBytes, remoteFiles, remoteBytes };
+  cacheState.unpauseCacheStats = { at: now, limit, files: localFiles, bytes: localBytes, remoteFiles, remoteBytes };
 }
 // One round at a time; a later request for one moves it no further out.
 function schedulePrune(delay: number) {
-  const s = state.flowplanStorage;
+  const s = state.unpauseStorage;
   if (!s || !localCacheMode() || !cacheLimitBytes()) return;
   if (s.pruneSoon) {
     if (delay) return;
@@ -858,7 +858,7 @@ function schedulePrune(delay: number) {
   }
   s.pruneSoon = setTimeout(() => {
     s.pruneSoon = undefined;
-    if (state.flowplanStorage !== s || s.pruning) return;
+    if (state.unpauseStorage !== s || s.pruning) return;
     s.pruning = true;
     void pruneUploadCache()
       .catch((error) => console.error("Dateispeicher: Zwischenspeicher nicht bereinigt", error))
@@ -867,13 +867,13 @@ function schedulePrune(delay: number) {
   s.pruneSoon.unref?.();
 }
 // For Admin → Storage & backup and /api/health: the cache's limit (0: none,
-// cluster mode without FLOWPLAN_CACHE_MAX_MB), what is here and what only
+// cluster mode without UNPAUSE_CACHE_MAX_MB), what is here and what only
 // in the bucket – from the last round, counted now when that is older than
 // a quarter of an hour. null: no cache (every file stays local).
 export async function uploadCacheStatus(now = Date.now()) {
-  if (!state.flowplanStorage || !storageConfig() || !localCacheMode()) return null;
+  if (!state.unpauseStorage || !storageConfig() || !localCacheMode()) return null;
   const limit = cacheLimitBytes();
-  let stats = cacheState.flowplanCacheStats;
+  let stats = cacheState.unpauseCacheStats;
   if (!stats || stats.limit !== limit || now - stats.at > 15 * 60_000) {
     let files = 0,
       bytes = 0;
@@ -888,7 +888,7 @@ export async function uploadCacheStatus(now = Date.now()) {
         } catch {}
     } catch {}
     await recordCacheStats(now, limit, files, bytes);
-    stats = cacheState.flowplanCacheStats!;
+    stats = cacheState.unpauseCacheStats!;
   }
   return {
     limitBytes: stats.limit,
@@ -988,7 +988,7 @@ export async function flushStorage(deadline: number) {
   await wait(Promise.allSettled([...uploadsInFlight()]));
   // The cache's order of use, kept for the next start.
   if (localCacheMode()) flushUseStamps();
-  const s = state.flowplanStorage;
+  const s = state.unpauseStorage;
   if (!s || !storageConfig() || Date.now() >= deadline) return;
   if (s.timer) clearInterval(s.timer);
   // A drain under way first, then one more pass over what is due now.
@@ -1008,7 +1008,7 @@ export async function flushStorage(deadline: number) {
 // After a start without local files, all known files come back in the
 // background; requests fetch what they need right away.
 async function hydrate() {
-  const s = state.flowplanStorage;
+  const s = state.unpauseStorage;
   // A cache (S3_LOCAL_CACHE, cluster mode) is never filled up again: what
   // the round removed comes back only when a request needs it.
   if (!s || localCacheMode()) return;
@@ -1023,7 +1023,7 @@ async function hydrate() {
 }
 
 export async function storageStatus() {
-  const s = state.flowplanStorage;
+  const s = state.unpauseStorage;
   const config = storageConfig();
   if (!config || !s) return { enabled: false as const };
   const row = (await one<{ pending: number; attempts: number }>("SELECT COUNT(*) AS pending, COALESCE(MAX(attempts),0) AS attempts FROM storage_queue"))!;
@@ -1038,7 +1038,7 @@ export async function storageStatus() {
 // Files whose object in the bucket is not (yet) encrypted with the current
 // key: from before encryption was turned on, or with an earlier key.
 export async function storageEncryption() {
-  const s = state.flowplanStorage;
+  const s = state.unpauseStorage;
   if (!s || !storageConfig()) return null;
   let keyId = "";
   try {
@@ -1057,7 +1057,7 @@ export async function storageEncryption() {
 }
 // Uploads those again; the queue encrypts them on the way.
 export async function encryptExistingObjects() {
-  const s = state.flowplanStorage;
+  const s = state.unpauseStorage;
   const keyId = currentKeyId();
   if (!s || !keyId) return 0;
   const result = await run(

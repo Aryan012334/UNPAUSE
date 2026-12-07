@@ -34,7 +34,7 @@ import { TYPST_FONTS } from "../lib/typst-assets";
 import { chatTextToHtml, looksLikeChatText } from "../lib/chat-paste";
 import { renderNodes, parseHtml } from "../lib/importers/html";
 import { customHostRoute } from "../lib/custom-domain-routing";
-process.env.FLOWPLAN_DATA_DIR ||= mkdtempSync(join(tmpdir(), "flowplan-code-extras-"));
+process.env.UNPAUSE_DATA_DIR ||= mkdtempSync(join(tmpdir(), "unpause-code-extras-"));
 
 function roundtrip(html: string) {
   const doc = new Y.Doc();

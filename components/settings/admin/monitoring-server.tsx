@@ -1,6 +1,6 @@
 "use client";
 // Administration → Überwachung → Server (#settings/instance/monitoring/server): CPU,
-// memory and disk of Flowplan over the chosen range, and for debugging what
+// memory and disk of Unpause over the chosen range, and for debugging what
 // uses the most – the container (all processes, counted once) and every
 // process with its memory, the memory of the process that answered by part
 // (V8 heap, buffers, live documents and connections, SQLite's cache, native
@@ -61,7 +61,7 @@ function Shares({ label, items }: { label: string; items: { key: string; label: 
 
 // A process's name in the table and the sentences.
 export const processName = (p: Pick<ProcessMemory, "index" | "role">, t: T) =>
-  p.role === "supervisor" ? t("Steuerung", "Supervisor") : p.index > 0 ? t(`Nr. ${p.index}`, `No. ${p.index}`) : t("Flowplan", "UNPAUSE");
+  p.role === "supervisor" ? t("Steuerung", "Supervisor") : p.index > 0 ? t(`Nr. ${p.index}`, `No. ${p.index}`) : t("Unpause", "UNPAUSE");
 
 // What uses the most of a process's memory, in words.
 function biggestPart(m: MonitoringServer["now"]["memory"], liveBytes: number, t: T) {
@@ -124,7 +124,7 @@ export function serverFinding(s: MonitoringServer, t: T): string[] {
     several || m.container !== null
       ? several && self
         ? t(`Dieser Prozess (${processName(self, t)}): ${bytes(m.rss)} – ${what}.`, `This process (${processName(self, t)}): ${bytes(m.rss)} – ${what}.`)
-        : t(`Der Flowplan-Prozess: ${bytes(m.rss)} – ${what}.`, `The Flowplan process: ${bytes(m.rss)} – ${what}.`)
+        : t(`Der Unpause-Prozess: ${bytes(m.rss)} – ${what}.`, `The Unpause process: ${bytes(m.rss)} – ${what}.`)
       : t(`RAM: ${bytes(m.rss)} von ${bytes(m.limit)} (${percent(m.limit ? m.rss / m.limit : 0)}) – ${what}.`, `RAM: ${bytes(m.rss)} of ${bytes(m.limit)} (${percent(m.limit ? m.rss / m.limit : 0)}) – ${what}.`),
   );
   if (live.documents || live.connections)
@@ -215,7 +215,7 @@ export function ServerCard({ s, range }: { s: MonitoringServer; range: "1h" | "2
       <header>
         <div>
           <h2 id="server-title">{t("Server", "Server")}</h2>
-          <p>{t(`CPU, Arbeitsspeicher und Speicherplatz von Flowplan, ${rangeLabel(range, t)} · ${limits}`, `CPU, memory and disk of Flowplan, ${rangeLabel(range, t)} · ${limits}`)}</p>
+          <p>{t(`CPU, Arbeitsspeicher und Speicherplatz von Unpause, ${rangeLabel(range, t)} · ${limits}`, `CPU, memory and disk of Unpause, ${rangeLabel(range, t)} · ${limits}`)}</p>
         </div>
       </header>
       <div className="mon-card-body">

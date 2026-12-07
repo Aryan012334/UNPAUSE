@@ -12,9 +12,9 @@ import { join } from "node:path";
 import { randomBytes } from "node:crypto";
 import type { Identity } from "../lib/types";
 
-const dir = mkdtempSync(join(tmpdir(), "flowplan-pg-backup-"));
-process.env.FLOWPLAN_DATA_DIR = dir;
-delete process.env.FLOWPLAN_ENCRYPTION_KEY;
+const dir = mkdtempSync(join(tmpdir(), "unpause-pg-backup-"));
+process.env.UNPAUSE_DATA_DIR = dir;
+delete process.env.UNPAUSE_ENCRYPTION_KEY;
 const { onPostgres } = await import("./helpers/backend");
 const { id, one, all, run, reopenDatabase, transaction } = await import("../lib/db");
 const backup = await import("../lib/pg-backup");
@@ -63,22 +63,22 @@ let dump = "";
 // The offline change log when the dump was made: a restore loads it as it
 // was (no trigger fires while the rows come in).
 let offlineAtDump = 0;
-const keep = mkdtempSync(join(tmpdir(), "flowplan-pg-backup-keep-"));
-after(() => delete process.env.FLOWPLAN_ENCRYPTION_KEY);
+const keep = mkdtempSync(join(tmpdir(), "unpause-pg-backup-keep-"));
+after(() => delete process.env.UNPAUSE_ENCRYPTION_KEY);
 
 test("the scheduled backup is a pg_dump archive of the instance's schema, without derived tables", { skip }, async () => {
   offlineAtDump = Number((await one<{ n: number }>("SELECT count(*) n FROM offline_changes"))!.n);
   const result = await runScheduledBackup(Date.UTC(2026, 10, 7, 3, 0));
   assert.equal(result.error, null);
-  assert.equal(result.name, "flowplan-2026-11-07-03-00.dump");
+  assert.equal(result.name, "unpause-2026-11-07-03-00.dump");
   dump = join(keep, result.name);
   copyFileSync(join(dir, "backups", result.name), dump);
   assert.equal(backup.isPgDump(dump), true);
   const entries = await backup.dumpEntries(dump);
   const tables = new Set(entries.filter((e) => e.type === "TABLE").map((e) => e.name));
-  assert.ok(tables.has("pages") && tables.has("ai_embeddings") && tables.has("flowplan_meta"));
+  assert.ok(tables.has("pages") && tables.has("ai_embeddings") && tables.has("unpause_meta"));
   assert.ok(!tables.has("search_index") && !tables.has("ai_embedding_vectors"), "derived tables are rebuilt, not backed up");
-  assert.deepEqual([...new Set(entries.filter((e) => e.type === "TABLE").map((e) => e.schema))], [process.env.FLOWPLAN_PG_SCHEMA]);
+  assert.deepEqual([...new Set(entries.filter((e) => e.type === "TABLE").map((e) => e.schema))], [process.env.UNPAUSE_PG_SCHEMA]);
   const summary = await backup.dumpSummary(dump);
   assert.equal(summary.users, 1);
   assert.equal(summary.workspaces, 1);
@@ -86,21 +86,21 @@ test("the scheduled backup is a pg_dump archive of the instance's schema, withou
   assert.ok(summary.version > 90);
 });
 
-test("encrypted with FLOWPLAN_ENCRYPTION_KEY like every backup", { skip }, async () => {
+test("encrypted with UNPAUSE_ENCRYPTION_KEY like every backup", { skip }, async () => {
   const key = randomBytes(32).toString("base64");
-  process.env.FLOWPLAN_ENCRYPTION_KEY = key;
+  process.env.UNPAUSE_ENCRYPTION_KEY = key;
   try {
     const result = await runScheduledBackup(Date.UTC(2026, 10, 7, 4, 0));
     assert.equal(result.error, null);
-    assert.equal(result.name, "flowplan-2026-11-07-04-00.dump.enc");
+    assert.equal(result.name, "unpause-2026-11-07-04-00.dump.enc");
     const sealed = readFileSync(join(dir, "backups", result.name));
     assert.ok(!sealed.subarray(0, 5).equals(backup.PGDUMP_MAGIC));
     assert.ok(unseal(sealed, [parseKey(key, "key")]).subarray(0, 5).equals(backup.PGDUMP_MAGIC));
   } finally {
-    delete process.env.FLOWPLAN_ENCRYPTION_KEY;
+    delete process.env.UNPAUSE_ENCRYPTION_KEY;
   }
-  // Both formats count for the retention (flowplan-…).
-  assert.deepEqual(readdirSync(join(dir, "backups")).sort(), ["flowplan-2026-11-07-03-00.dump", "flowplan-2026-11-07-04-00.dump.enc"]);
+  // Both formats count for the retention (unpause-…).
+  assert.deepEqual(readdirSync(join(dir, "backups")).sort(), ["unpause-2026-11-07-03-00.dump", "unpause-2026-11-07-04-00.dump.enc"]);
 });
 
 test("restore: the state of the dump comes back, the state before is kept", { skip }, async () => {
@@ -113,7 +113,7 @@ test("restore: the state of the dump comes back, the state before is kept", { sk
   // Staged as the setup restore does (lib/setup-restore.ts), loaded when the
   // database opens next.
   mkdirSync(join(dir, "restore-pending", "uploads"), { recursive: true });
-  copyFileSync(dump, join(dir, "restore-pending", "flowplan.dump"));
+  copyFileSync(dump, join(dir, "restore-pending", "unpause.dump"));
   writeFileSync(join(dir, "restore-pending", "READY"), JSON.stringify({ createdAt: "", users: 1, workspaces: 1, pages: 2, files: 0 }));
   await reopenDatabase();
   assert.equal((await one<{ title: string }>("SELECT title FROM pages WHERE id=?", kept))?.title, "Jahresplanung");
@@ -143,12 +143,12 @@ test("restore: the state of the dump comes back, the state before is kept", { sk
   await run("INSERT INTO files(id,page_id,name,mime,size,created_by) VALUES(?,?,?,?,?,?)", other, next, "neu.txt", "text/plain", 3, uid);
   assert.ok(Number((await one<{ seq: number }>("SELECT seq FROM files WHERE id=?", other))!.seq) > restoredSeq);
   // The schema is this version's, complete.
-  assert.ok(await one("SELECT 1 FROM flowplan_meta WHERE key='schema_hash'"));
+  assert.ok(await one("SELECT 1 FROM unpause_meta WHERE key='schema_hash'"));
   // The state before the restore, as a dump.
   const previous = readdirSync(dir).filter((n) => n.startsWith("pre-restore-"));
   assert.equal(previous.length, 1);
-  assert.ok(backup.isPgDump(join(dir, previous[0], "flowplan.dump")));
-  assert.ok(!existsSync(join(dir, "flowplan.dump")) && !existsSync(join(dir, "restore-pending")));
+  assert.ok(backup.isPgDump(join(dir, previous[0], "unpause.dump")));
+  assert.ok(!existsSync(join(dir, "unpause.dump")) && !existsSync(join(dir, "restore-pending")));
 });
 
 test("Administration's restore takes a scheduled backup (.dump): only the database, the files stay", { skip }, async () => {
@@ -170,16 +170,16 @@ test("Administration's restore takes a scheduled backup (.dump): only the databa
   assert.equal((await one<{ title: string }>("SELECT title FROM pages WHERE id=?", kept))?.title, "Jahresplanung");
   assert.equal(readFileSync(join(dir, "uploads", "datei-bleibt"), "utf8"), "Inhalt", "the files stay");
   assert.equal(pendingRestore(), null);
-  // Not a Flowplan dump: refused, nothing staged.
+  // Not a Unpause dump: refused, nothing staged.
   const other = join(dir, "other.dump");
   writeFileSync(other, "PGDMP kaputt");
-  await assert.rejects(stageDumpRestore(other), /keine gültige Flowplan-Datenbank/);
+  await assert.rejects(stageDumpRestore(other), /keine gültige Unpause-Datenbank/);
   assert.equal(pendingRestore(), null);
 });
 
-test("a dump of a newer Flowplan version is refused, the data stays", { skip }, async () => {
+test("a dump of a newer Unpause version is refused, the data stays", { skip }, async () => {
   const { SCHEMA_VERSION } = await import("../lib/db");
-  await assert.rejects(backup.restoreDump(dump, { newestVersion: SCHEMA_VERSION - 1 }), /newer Flowplan version/);
+  await assert.rejects(backup.restoreDump(dump, { newestVersion: SCHEMA_VERSION - 1 }), /newer Unpause version/);
   assert.equal((await one<{ title: string }>("SELECT title FROM pages WHERE id=?", kept))?.title, "Jahresplanung");
 });
 
@@ -196,7 +196,7 @@ test("on SQLite a pg_dump backup is refused before anything is staged", { skip: 
 // Objects a crafted archive could carry, each with a side effect on a
 // marker table outside the instance's schema: a function, a trigger on
 // users, a rule, a CHECK and a DEFAULT calling a function, a view.
-const marker = `${process.env.FLOWPLAN_PG_SCHEMA}_marker`;
+const marker = `${process.env.UNPAUSE_PG_SCHEMA}_marker`;
 const markers = async () => (await all<{ what: string }>(`SELECT what FROM ${marker}.hits ORDER BY what`)).map((r) => r.what);
 async function withForeignObjects(make: () => Promise<void>) {
   await run(`CREATE SCHEMA IF NOT EXISTS ${marker}`);
@@ -228,16 +228,16 @@ after(async () => {
   if (onPostgres) await run(`DROP SCHEMA IF EXISTS ${marker} CASCADE`).catch(() => {});
 });
 
-test("a dump with objects Flowplan does not make is refused before it is staged, and by the restore itself", { skip }, async () => {
+test("a dump with objects Unpause does not make is refused before it is staged, and by the restore itself", { skip }, async () => {
   await withForeignObjects(() => backup.dumpDatabase(foreignDump));
   const kinds = new Set((await backup.dumpEntries(foreignDump)).map((e) => `${e.type} ${e.name}`));
   assert.ok(kinds.has("FUNCTION evil_trigger()") && kinds.has("TRIGGER users") && kinds.has("RULE workspaces"), [...kinds].join(", "));
   // Administration's restore and the setup screen (checkDumpBackup): refused, nothing staged.
   const { stageDumpRestore, checkDumpBackup, pendingRestore } = await import("../lib/instance-backup");
-  await assert.rejects(checkDumpBackup(foreignDump), /Datenbankobjekte, die Flowplan nicht selbst anlegt/);
+  await assert.rejects(checkDumpBackup(foreignDump), /Datenbankobjekte, die Unpause nicht selbst anlegt/);
   const upload = join(dir, "fremd-upload.dump");
   copyFileSync(foreignDump, upload);
-  await assert.rejects(stageDumpRestore(upload), /Datenbankobjekte, die Flowplan nicht selbst anlegt/);
+  await assert.rejects(stageDumpRestore(upload), /Datenbankobjekte, die Unpause nicht selbst anlegt/);
   assert.equal(pendingRestore(), null);
   // The restore refuses it too (a dump staged by an older version).
   const { SCHEMA_VERSION } = await import("../lib/db");
@@ -263,7 +263,7 @@ test("without the check (the state saved before a restore) only the rows of such
   assert.deepEqual(await all("SELECT rulename FROM pg_rules WHERE schemaname=current_schema()"), []);
   assert.deepEqual(await all("SELECT conname FROM pg_constraint WHERE connamespace=current_schema()::regnamespace AND conname LIKE 'evil%'"), []);
   assert.equal(await one("SELECT to_regclass('evil_view') AS v WHERE to_regclass('evil_view') IS NOT NULL"), undefined);
-  // Flowplan's own triggers are there (from this code), the rows inserted
+  // Unpause's own triggers are there (from this code), the rows inserted
   // afterwards meet no function of the dump.
   const u = id();
   await run("INSERT INTO users(id,subject,name,email) VALUES(?,?,?,?)", u, `local:${u}`, "Dora", "dora@example.test");
@@ -283,7 +283,7 @@ test("SQL after the end of a dump's rows is not run, and nothing of the restore 
   const { dbname, env } = backup.libpqConnection();
   const pgDump = await backup.requireTool("pg_dump");
   const { execFileSync } = await import("node:child_process");
-  execFileSync(pgDump, ["--format=custom", "--compress=0", "--no-owner", "--no-privileges", `--schema=${process.env.FLOWPLAN_PG_SCHEMA}`, "--exclude-table=*.search_index", "--exclude-table=*.ai_embedding_vectors", `--file=${raw}`, `--dbname=${dbname}`], { env });
+  execFileSync(pgDump, ["--format=custom", "--compress=0", "--no-owner", "--no-privileges", `--schema=${process.env.UNPAUSE_PG_SCHEMA}`, "--exclude-table=*.search_index", "--exclude-table=*.ai_embedding_vectors", `--file=${raw}`, `--dbname=${dbname}`], { env });
   await run(`CREATE SCHEMA IF NOT EXISTS ${marker}`);
   await run(`CREATE TABLE IF NOT EXISTS ${marker}.hits(what text)`);
   const injected = `\n\\.\nINSERT INTO ${marker}.hits VALUES('copy');\n--`;
@@ -294,17 +294,17 @@ test("SQL after the end of a dump's rows is not run, and nothing of the restore 
   writeFileSync(raw, bytes);
   await run("UPDATE pages SET title='Vor dem Versuch' WHERE id=?", pid);
   const { SCHEMA_VERSION } = await import("../lib/db");
-  // The check of the objects passes (it is a Flowplan dump); the rows are not.
+  // The check of the objects passes (it is a Unpause dump); the rows are not.
   await (await import("../lib/instance-backup")).checkDumpBackup(raw);
   // Refused at the first line that is neither a row nor one of the dump's
   // own statements (or, should psql be quicker, by the server for the cut row).
   await assert.rejects(backup.restoreDump(raw, { newestVersion: SCHEMA_VERSION }), (e: Error) =>
-    e instanceof backup.ForeignObjectsError ? /statement Flowplan does not write/.test(e.message) : /pg_restore\/psql/.test(e.message),
+    e instanceof backup.ForeignObjectsError ? /statement Unpause does not write/.test(e.message) : /pg_restore\/psql/.test(e.message),
   );
   assert.deepEqual(await markers(), []);
   // One transaction: the data is as it was.
   assert.equal((await one<{ title: string }>("SELECT title FROM pages WHERE id=?", pid))?.title, "Vor dem Versuch");
-  assert.ok(await one("SELECT 1 FROM flowplan_meta WHERE key='schema_hash'"));
+  assert.ok(await one("SELECT 1 FROM unpause_meta WHERE key='schema_hash'"));
 });
 
 test("a dump of an older schema (a table or column missing) or with a column this version lacks loads into this version's schema", { skip }, async () => {
@@ -323,9 +323,9 @@ test("a dump of an older schema (a table or column missing) or with a column thi
   assert.equal((await one<{ name: string }>("SELECT name FROM users WHERE id=?", uid))?.name, "Bea");
 });
 
-test("the TOC check: only Flowplan's own objects, in the instance's schema", () => {
+test("the TOC check: only Unpause's own objects, in the instance's schema", () => {
   const line = (n: number, type: string, schema: string, tag: string) => `${n}; 1 2 ${type} ${schema} ${tag} postgres`;
-  const own = [line(1, "SCHEMA", "-", "inst"), line(2, "TABLE", "inst", "flowplan_meta"), line(3, "TABLE", "inst", "users"), line(4, "TABLE DATA", "inst", "users")];
+  const own = [line(1, "SCHEMA", "-", "inst"), line(2, "TABLE", "inst", "unpause_meta"), line(3, "TABLE", "inst", "users"), line(4, "TABLE DATA", "inst", "users")];
   const ok = [
     ...own,
     line(5, "FUNCTION", "inst", "trg_search_page_insert()"),
@@ -336,7 +336,7 @@ test("the TOC check: only Flowplan's own objects, in the instance's schema", () 
     line(10, "INDEX", "inst", "pages_parent"),
     line(11, "EXTENSION", "-", "pg_trgm"),
     line(12, "COMMENT", "-", "EXTENSION pg_trgm"),
-    line(13, "FUNCTION", "inst", "flowplan_floats(bytea)"),
+    line(13, "FUNCTION", "inst", "unpause_floats(bytea)"),
     line(14, "TRIGGER", "inst", "ai_embeddings ai_embeddings_vector_sync"),
   ];
   assert.equal(backup.checkTocList(ok.join("\n")), "inst");
@@ -356,10 +356,10 @@ test("the TOC check: only Flowplan's own objects, in the instance's schema", () 
     line(20, "EXTENSION", "-", "plpython3u"),
     line(20, "SCHEMA", "-", "other"),
     line(20, "FUNCTION", "other", "trg_search_page_insert()"),
-    line(20, "TABLE DATA", "inst", "not_flowplan"),
-    line(20, "COMMENT", "inst", "TABLE not_flowplan"),
+    line(20, "TABLE DATA", "inst", "not_unpause"),
+    line(20, "COMMENT", "inst", "TABLE not_unpause"),
   ])
     assert.throws(() => backup.checkTocList([...own, bad].join("\n")), backup.ForeignObjectsError, bad);
-  // A second schema: not a Flowplan dump at all.
-  assert.throws(() => backup.checkTocList([...own, line(30, "TABLE", "other", "users")].join("\n")), /not a Flowplan database dump/);
+  // A second schema: not a Unpause dump at all.
+  assert.throws(() => backup.checkTocList([...own, line(30, "TABLE", "other", "users")].join("\n")), /not a Unpause database dump/);
 });

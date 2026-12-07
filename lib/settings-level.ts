@@ -56,7 +56,7 @@ export const hiddenEntries = (section: Pick<SectionMeta, "level" | "entries">, l
   (section.entries || []).filter((e) => !withinLevel(entryLevel(section, e), level)).length;
 
 // The level that suits what someone told the introduction they use
-// Flowplan for (onboarding's goal question, lib/getting-started-items.ts):
+// Unpause for (onboarding's goal question, lib/getting-started-items.ts):
 // for themselves – Einsteiger; with a team, for projects, studying or
 // writing – Normal. Expert is always one's own choice.
 export function suggestedLevel(role: OnboardingGoal | "writing" | string | null | undefined): SettingsLevel {

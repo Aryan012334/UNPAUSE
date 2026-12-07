@@ -106,7 +106,7 @@ const sizeOf = (paper: Paper, sheet: Pick<NotebookSheet, "paper" | "background">
   sheet.background ? { width: sheet.background.width, height: sheet.background.height } : paperSize(effectivePaper(paper, sheet.paper));
 const ZOOMS = { min: 0.5, max: 3, step: 0.25 };
 const GUEST_COMMANDS = new Set(["notebook.sheet.add", "notebook.sheet.duplicate", "notebook.sheet.delete", "notebook.sheet.move"]);
-const THUMBS_KEY = "flowplan-notebook-thumbs";
+const THUMBS_KEY = "unpause-notebook-thumbs";
 const fileName = (title: string) => (title || "Notebook").replace(/[\\/:*?"<>|\u0000-\u001f]+/g, " ").trim().slice(0, 120) || "Notebook";
 
 export default function NotebookView({

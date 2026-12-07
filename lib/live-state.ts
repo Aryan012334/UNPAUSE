@@ -6,7 +6,7 @@
 import type { CursorPeer } from "./cursor-protocol";
 
 export type LiveState = { key: string; open: boolean };
-export const LIVE_EVENT = "flowplan:live-state";
+export const LIVE_EVENT = "unpause:live-state";
 // "pageId:rowId:generation" (lib/document-live.ts documentKey()).
 const open = new Set<string>();
 
@@ -28,13 +28,13 @@ export function liveOpenFor(pageId: string, rowId?: string | null) {
 }
 // The live channel's signal that the comment threads of a page or record
 // changed (lib/document-live.ts threadsChanged()).
-export const THREADS_EVENT = "flowplan:threads";
+export const THREADS_EVENT = "unpause:threads";
 export const threadsKey = (pageId: string, rowId?: string | null) => `${pageId}:${rowId || ""}`;
 
 // Whether anyone else has the document open live (the live channel's
 // "audience" signal, lib/live-audience.ts): alone, the cursors
 // (lib/collaboration-cursors.ts) are not sent. Unknown counts as "yes".
-export const AUDIENCE_EVENT = "flowplan:audience";
+export const AUDIENCE_EVENT = "unpause:audience";
 const alone = new Set<string>();
 export function setAudience(key: string, others: boolean) {
   if (others) alone.delete(key);
@@ -43,5 +43,5 @@ export function setAudience(key: string, others: boolean) {
 }
 export const audienceOthers = (key: string) => !alone.has(key);
 // A cursor of someone else, as the live channel brought it (null: it went).
-export const CURSOR_EVENT = "flowplan:cursor";
+export const CURSOR_EVENT = "unpause:cursor";
 export type LiveCursor = { key: string; peer: { id: string; cursor: null } | CursorPeer };

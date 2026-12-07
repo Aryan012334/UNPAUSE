@@ -27,7 +27,7 @@
 // else. It is sent only to the given address (requests with credentials
 // follow no redirects, lib/safe-fetch.ts), through the safe fetch: internal
 // addresses (a BookStack in the LAN) only with
-// FLOWPLAN_IMPORT_ALLOW_PRIVATE=true, http:// only then as well. Lists are
+// UNPAUSE_IMPORT_ALLOW_PRIVATE=true, http:// only then as well. Lists are
 // read in pages of 500 (count/offset); 429 waits as Retry-After or
 // X-RateLimit-Reset say (at most a minute each, ten minutes in all).
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
@@ -51,10 +51,10 @@ const MAX_RETRIES = 8;
 const MAX_WAIT_S = 60;
 const MAX_TOTAL_WAIT_MS = 10 * 60_000;
 const MAX_JSON_BYTES = 30_000_000;
-const USER_AGENT = "Flowplan-Import/1.0";
+const USER_AGENT = "Unpause-Import/1.0";
 
-export const bookStackPrivateAllowed = () => process.env.FLOWPLAN_IMPORT_ALLOW_PRIVATE === "true";
-export const BOOKSTACK_PRIVATE = "Interne Adressen sind für den BookStack-Import nur mit FLOWPLAN_IMPORT_ALLOW_PRIVATE=true erlaubt.";
+export const bookStackPrivateAllowed = () => process.env.UNPAUSE_IMPORT_ALLOW_PRIVATE === "true";
+export const BOOKSTACK_PRIVATE = "Interne Adressen sind für den BookStack-Import nur mit UNPAUSE_IMPORT_ALLOW_PRIVATE=true erlaubt.";
 const UNREACHABLE = "BookStack ist unter dieser Adresse nicht erreichbar. Bitte prüfe die Adresse und versuche es erneut.";
 const NOT_BOOKSTACK = "Unter dieser Adresse antwortet keine BookStack-API. Bitte prüfe die Adresse deiner BookStack-Instanz.";
 const NO_PERMISSION = "Das Token darf die BookStack-API nicht nutzen: Die Rolle des Kontos braucht in BookStack die Berechtigung „Access system API“.";
@@ -79,7 +79,7 @@ export function bookStackBase(raw: unknown): string {
   }
   const allowPrivate = bookStackPrivateAllowed();
   if (url.protocol !== "https:" && !(allowPrivate && url.protocol === "http:"))
-    throw new HttpError(400, "Die BookStack-Adresse muss mit https:// beginnen (http:// nur mit FLOWPLAN_IMPORT_ALLOW_PRIVATE=true).");
+    throw new HttpError(400, "Die BookStack-Adresse muss mit https:// beginnen (http:// nur mit UNPAUSE_IMPORT_ALLOW_PRIVATE=true).");
   if (url.username || url.password || url.search || url.hash) throw new HttpError(400, "Die Adresse der BookStack-Instanz ist ungültig.");
   const host = url.hostname.replace(/^\[|\]$/g, "");
   if (!allowPrivate && (host === "localhost" || host.endsWith(".localhost") || (isIP(host) && privateAddress(host)))) {
@@ -349,7 +349,7 @@ function storeFile(ctx: Context, prefix: string, name: string, mime: string, dat
 }
 const tooLarge = (ctx: Context, name: string) =>
   ct(`„${name}“ ist größer als ${Math.round(ctx.maxFileBytes / 1048576)} MB`, `“${name}” is larger than ${Math.round(ctx.maxFileBytes / 1048576)} MB`);
-// Room for one more file within FLOWPLAN_IMPORT_MAX_FILES.
+// Room for one more file within UNPAUSE_IMPORT_MAX_FILES.
 const roomForFile = (ctx: Context) => {
   if (ctx.files.size < ctx.maxFiles) return true;
   ctx.skippedFiles++;
@@ -530,7 +530,7 @@ const textOf = (html: string) => html.replace(/<[^>]*>/g, "").trim();
 // (dryRun) reads the structure, pages and attachment lists and counts the
 // images and attachments without downloading them.
 export async function readBookStack(credentials: BookStackCredentials, selection: BookStackSelection = {}, options: BookStackImportOptions = {}): Promise<{ tree: ImportTree; counts: BookStackCounts }> {
-  const tmp = options.tmpDir || resolve(process.env.FLOWPLAN_DATA_DIR || "./data", "tmp", "imports", `bookstack-${randomUUID()}`);
+  const tmp = options.tmpDir || resolve(process.env.UNPAUSE_DATA_DIR || "./data", "tmp", "imports", `bookstack-${randomUUID()}`);
   const client = bookStackClient(credentials, options);
   const ctx: Context = {
     client,

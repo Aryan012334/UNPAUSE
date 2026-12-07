@@ -2,7 +2,7 @@
 //
 //   MEDIA_URL   the running dev instance (default http://127.0.0.1:3000)
 //   MEDIA_DIR   working directory for state, raw videos and PNGs
-//               (default <tmp>/flowplan-readme-media)
+//               (default <tmp>/unpause-readme-media)
 //   CHROMIUM    path to a Chromium binary (optional; Playwright's own otherwise)
 import { createRequire } from "node:module";
 import { mkdirSync } from "node:fs";
@@ -12,7 +12,7 @@ import { tmpdir } from "node:os";
 const require = createRequire(new URL("../../package.json", import.meta.url));
 export const { chromium } = require("playwright");
 export const APP = (process.env.MEDIA_URL || "http://127.0.0.1:3000").replace(/\/$/, "");
-export const DIR = process.env.MEDIA_DIR || join(tmpdir(), "flowplan-readme-media");
+export const DIR = process.env.MEDIA_DIR || join(tmpdir(), "unpause-readme-media");
 export const ASSETS = new URL("../../.github/assets/readme/", import.meta.url).pathname;
 mkdirSync(DIR, { recursive: true });
 export const state = (who) => join(DIR, `state-${who}.json`);

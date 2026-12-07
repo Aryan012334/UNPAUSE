@@ -5,7 +5,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import * as Y from "yjs";
 import type { Identity } from "../lib/types";
-process.env.FLOWPLAN_DATA_DIR = mkdtempSync(join(tmpdir(), "flowplan-e2ee-"));
+process.env.UNPAUSE_DATA_DIR = mkdtempSync(join(tmpdir(), "unpause-e2ee-"));
 const { id, run, one, all, db, sql } = await import("../lib/db");
 const { command, pageData, bootstrap } = await import("../lib/api");
 const { createWorkspace } = await import("../lib/seed");
@@ -293,7 +293,7 @@ test("an encrypted space: ciphertext only, members, rotation and refused plainte
 
   // The encrypted archive: ciphertext, sealed keys, my wrapped key pair.
   const archive = await encryptedArchive(alice, sid);
-  assert.equal(archive.format, "flowplan-e2ee-1");
+  assert.equal(archive.format, "unpause-e2ee-1");
   assert.equal(archive.pages.length, 1);
   assert.equal(JSON.stringify(archive).includes(MARKER), false);
   assert.ok(archive.identity?.wrappedPrivate);
@@ -301,9 +301,9 @@ test("an encrypted space: ciphertext only, members, rotation and refused plainte
   // Nothing readable anywhere in the database file.
   // (SQLite: its files; on Postgres there is no file here to read.)
   if (sql.name === "sqlite") db().exec("PRAGMA wal_checkpoint(TRUNCATE)");
-  for (const name of sql.name === "sqlite" ? readdirSync(process.env.FLOWPLAN_DATA_DIR!) : []) {
-    if (!name.startsWith("flowplan.sqlite")) continue;
-    const bytes = readFileSync(join(process.env.FLOWPLAN_DATA_DIR!, name));
+  for (const name of sql.name === "sqlite" ? readdirSync(process.env.UNPAUSE_DATA_DIR!) : []) {
+    if (!name.startsWith("unpause.sqlite")) continue;
+    const bytes = readFileSync(join(process.env.UNPAUSE_DATA_DIR!, name));
     assert.equal(bytes.includes(MARKER), false, `${name} contains plaintext`);
     assert.equal(bytes.includes("alice passphrase 1"), false, `${name} contains the passphrase`);
   }

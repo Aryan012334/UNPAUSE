@@ -25,10 +25,10 @@ test("offline settings: budget, persistent storage, storage per space and keepin
   const rowKey = `/api/pages/${db.id}/rows/${row.id}`;
   const cached = () =>
     page.evaluate(async () =>
-      (await caches.has("flowplan-data-v1")) ? (await (await caches.open("flowplan-data-v1")).keys()).map((r) => new URL(r.url).pathname) : [],
+      (await caches.has("unpause-data-v1")) ? (await (await caches.open("unpause-data-v1")).keys()).map((r) => new URL(r.url).pathname) : [],
     );
   const marker = () =>
-    page.evaluate(async () => (await (await caches.open("flowplan-settings")).match("/__flowplan-offline"))?.json());
+    page.evaluate(async () => (await (await caches.open("unpause-settings")).match("/__unpause-offline"))?.json());
 
   await page.goto("/#settings/devices");
   await page.getByRole("button", { name: "Auf diesem Gerät offline verfügbar machen" }).click();

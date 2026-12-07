@@ -18,8 +18,8 @@ const JOB_MS = 120_000;
 type Job = { id: number; kind: "text" | "scan"; data: Uint8Array; maxPages?: number };
 type Pending = { resolve: (value: unknown) => void; reject: (error: Error) => void; timer: ReturnType<typeof setTimeout> };
 type Pool = { worker: Worker | null; pending: Map<number, Pending>; next: number; idle: ReturnType<typeof setTimeout> | null; broken: boolean };
-const holder = globalThis as { flowplanPdfPool?: Pool };
-const pool = (): Pool => (holder.flowplanPdfPool ??= { worker: null, pending: new Map(), next: 1, idle: null, broken: false });
+const holder = globalThis as { unpausePdfPool?: Pool };
+const pool = (): Pool => (holder.unpausePdfPool ??= { worker: null, pending: new Map(), next: 1, idle: null, broken: false });
 
 // The worker scripts are plain JavaScript next to the sources (copied into
 // the standalone build by next.config.ts), found from the working directory.

@@ -15,15 +15,15 @@ import { moduleOff } from "../instance-modules";
 
 const EVENT_LEASE_MS = 2 * 60_000;
 export const PAGE_CHANGED_DEBOUNCE_MS = 2 * 60_000;
-const holder = globalThis as { flowplanWorkflowLookups?: number };
+const holder = globalThis as { unpauseWorkflowLookups?: number };
 // How many trigger lookups ran (the "≤ 1 index lookup per event" measurement).
-export const triggerLookups = () => holder.flowplanWorkflowLookups ?? 0;
+export const triggerLookups = () => holder.unpauseWorkflowLookups ?? 0;
 
 // Which of `kinds` have triggers for this scope (or the whole workspace):
 // kind → inline ("immediate part") / queued.
 export async function workflowListeners(workspaceId: string, kinds: string[], scopeId = ""): Promise<{ inline: Set<string>; queued: Set<string> }> {
   return await memoized(`wf-listen:${workspaceId}:${kinds.join(",")}:${scopeId}`, async () => {
-    holder.flowplanWorkflowLookups = (holder.flowplanWorkflowLookups ?? 0) + 1;
+    holder.unpauseWorkflowLookups = (holder.unpauseWorkflowLookups ?? 0) + 1;
     const rows = await all<{ kind: string; inline: number }>(
       `SELECT DISTINCT kind,inline FROM workflow_triggers WHERE workspace_id=? AND kind IN (${kinds.map(() => "?").join(",")}) AND scope_id IN (?,'')`,
       workspaceId,

@@ -6,7 +6,7 @@ import { join } from "node:path";
 // #756: "Gesehen von" lists the 20 latest readers and says how many more
 // there are – the trigger counts all of them.
 test("the readers list says how many it leaves out", async ({ page }, info) => {
-  test.skip(!process.env.FLOWPLAN_DATA_DIR, "Needs the test server data directory.");
+  test.skip(!process.env.UNPAUSE_DATA_DIR, "Needs the test server data directory.");
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
   const origin = process.env.TEST_BASE_URL || "http://127.0.0.1:3000";
@@ -18,7 +18,7 @@ test("the readers list says how many it leaves out", async ({ page }, info) => {
     data: { action: "page.create", workspaceId: boot.workspace.id, spaceId: boot.spaces[0].id, title: `Leser ${info.project.name} ${Date.now()}`, kind: "document" },
   });
   const pageId = (await created.json()).id as string;
-  const db = new DatabaseSync(join(process.env.FLOWPLAN_DATA_DIR!, "flowplan.sqlite"));
+  const db = new DatabaseSync(join(process.env.UNPAUSE_DATA_DIR!, "unpause.sqlite"));
   db.exec("PRAGMA busy_timeout=5000;");
   const readers = Array.from({ length: 25 }, () => randomUUID());
   readers.forEach((uid, i) => {

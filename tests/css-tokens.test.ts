@@ -18,7 +18,7 @@ import { contrast } from "../lib/workspace-theme";
 const RUNTIME: [string, string[], string][] = [
   // A workspace's look (#196, #277, #591): written into :root only when the
   // look sets an accent or a logo colour; every use keeps a fallback with
-  // Flowplan's own colour (tests/accent-literals.test.ts).
+  // Unpause's own colour (tests/accent-literals.test.ts).
   ["lib/workspace-theme.ts", ["--accent", "--accent-soft", "--avatar-bg", "--avatar-ink", "--logo-from", "--logo-to", "--logo-ink", "--logo-glow"], "a workspace's look"],
   ["components/ui.tsx", ["--avatar-tint", "--modal-heading-bottom"], "an avatar's tint by name; the sticky dialog heading's height"],
   ["lib/content-labels.ts", ["--callout-label-note", "--callout-label-tip", "--callout-label-important", "--callout-label-warning", "--callout-label-caution", "--page-break-label"], "translated CSS content labels"],

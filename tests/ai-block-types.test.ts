@@ -9,7 +9,7 @@ import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
-process.env.FLOWPLAN_DATA_DIR ||= mkdtempSync(join(tmpdir(), "flowplan-ai-block-types-"));
+process.env.UNPAUSE_DATA_DIR ||= mkdtempSync(join(tmpdir(), "unpause-ai-block-types-"));
 
 const { documentExtensions, documentSchema } = await import("../lib/document-schema");
 const { generateJSON } = await import("@tiptap/html/server");

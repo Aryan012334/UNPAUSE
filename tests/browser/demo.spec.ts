@@ -5,9 +5,9 @@ import { join } from "node:path";
 test("the demo button opens a throwaway workspace that is deleted on leaving", async ({
   browser,
 }, testInfo) => {
-  test.skip(!process.env.FLOWPLAN_DATA_DIR, "Needs the test server data directory.");
+  test.skip(!process.env.UNPAUSE_DATA_DIR, "Needs the test server data directory.");
   test.skip(testInfo.project.name !== "desktop", "The demo setting is global.");
-  const db = new DatabaseSync(join(process.env.FLOWPLAN_DATA_DIR!, "flowplan.sqlite"));
+  const db = new DatabaseSync(join(process.env.UNPAUSE_DATA_DIR!, "unpause.sqlite"));
   db.exec("PRAGMA busy_timeout=5000;");
   const setDemo = (on: boolean) =>
     db
@@ -67,7 +67,7 @@ test("the demo button opens a throwaway workspace that is deleted on leaving", a
 });
 
 test("the live channel of a document closes once the session ends", async ({ browser }, testInfo) => {
-  test.skip(!process.env.FLOWPLAN_DATA_DIR, "Needs the test server data directory.");
+  test.skip(!process.env.UNPAUSE_DATA_DIR, "Needs the test server data directory.");
   test.skip(testInfo.project.name !== "desktop", "One run is enough.");
   test.setTimeout(60_000);
   const origin = process.env.TEST_BASE_URL || "http://127.0.0.1:3000";

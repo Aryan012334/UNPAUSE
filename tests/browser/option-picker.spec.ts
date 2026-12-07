@@ -477,12 +477,12 @@ test("a phone: tapping ✕ with the record's select list open only closes the sh
 });
 
 test("readers see the values but cannot change them or create options", async ({ page, browser }, info) => {
-  test.skip(!process.env.FLOWPLAN_DATA_DIR, "Needs the test server data directory.");
+  test.skip(!process.env.UNPAUSE_DATA_DIR, "Needs the test server data directory.");
   test.setTimeout(120_000);
   const mobile = info.project.name === "mobile";
   const errors: string[] = [];
   const { origin, boot, db, row, options } = await setup(page, `Lesend ${info.project.name} ${Date.now()}`, { status: "Offen", labels: ["Rot"] });
-  const store = new DatabaseSync(join(process.env.FLOWPLAN_DATA_DIR!, "flowplan.sqlite"));
+  const store = new DatabaseSync(join(process.env.UNPAUSE_DATA_DIR!, "unpause.sqlite"));
   store.exec("PRAGMA busy_timeout=5000;");
   const uid = randomUUID(),
     token = randomBytes(32).toString("hex");
@@ -498,9 +498,9 @@ test("readers see the values but cannot change them or create options", async ({
     hasTouch: mobile,
     locale: "de-DE",
     extraHTTPHeaders: { "Accept-Language": "de-DE,de;q=0.9" },
-    storageState: { cookies: [], origins: [{ origin: new URL(origin).origin, localStorage: [{ name: "flowplan-offline-offer", value: "never" }] }] },
+    storageState: { cookies: [], origins: [{ origin: new URL(origin).origin, localStorage: [{ name: "unpause-offline-offer", value: "never" }] }] },
   });
-  await context.addCookies([{ name: "flowplan_session", value: token, url: origin }]);
+  await context.addCookies([{ name: "unpause_session", value: token, url: origin }]);
   const reader = await context.newPage();
   reader.on("pageerror", (e) => errors.push(e.message));
   await reader.goto(`${origin}/#page=${db.id}&row=${row.id}`);

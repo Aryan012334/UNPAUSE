@@ -11,7 +11,7 @@ import { join } from "node:path";
 import { createECDH, generateKeyPairSync, randomBytes, randomUUID } from "node:crypto";
 import type { Identity } from "../lib/types";
 
-process.env.FLOWPLAN_DATA_DIR = mkdtempSync(join(tmpdir(), "flowplan-push-test-"));
+process.env.UNPAUSE_DATA_DIR = mkdtempSync(join(tmpdir(), "unpause-push-test-"));
 process.env.APP_URL = "https://app.example.test";
 
 // A relay on localhost for the whole-request errors (http only for localhost).
@@ -154,7 +154,7 @@ test("every target through its real channel, the outcome per target, no inbox en
   const gone = expoToken();
   await registerMobileDevice(user, token, { installationId: randomUUID(), platform: "ios", name: "Uninstalled", pushToken: gone });
   await registerMobileDevice(user, token, { installationId: randomUUID(), platform: "ios", name: "No permission" });
-  // The iPhone has a Focus with a Flowplan filter on (another profile: all quiet).
+  // The iPhone has a Focus with a Unpause filter on (another profile: all quiet).
   await setDeviceFocus(user, `Bearer ${deviceToken}`, { hide: true, workspaceId: null });
 
   const inboxBefore = Number((await one<{ n: number }>("SELECT COUNT(*) n FROM notifications WHERE user_id=?", user.id))!.n);
@@ -228,7 +228,7 @@ test("every target through its real channel, the outcome per target, no inbox en
 });
 
 test("a 502 because the relay could not fetch this instance's keys is told apart from Apple/Google (#414)", async () => {
-  const { user, token } = await account("relay-keys", { groups: ["flowplan-admins"] });
+  const { user, token } = await account("relay-keys", { groups: ["unpause-admins"] });
   await registerMobileDevice(user, token, { installationId: randomUUID(), platform: "android", name: "Xiaomi", relayToken: relayToken(), publicKey: deviceKey() });
   const flush = () => flushPushQueue(async () => assert.fail("no Web Push"), async () => assert.fail("no Expo"), sendToRelay);
   relayAnswer = { status: 502, json: { error: "instance_keys_unavailable" } };
@@ -239,7 +239,7 @@ test("a 502 because the relay could not fetch this instance's keys is told apart
 });
 
 test("relay failures of the whole request become actionable codes", async () => {
-  const { user, token } = await account("relay-errors", { groups: ["flowplan-admins"] });
+  const { user, token } = await account("relay-errors", { groups: ["unpause-admins"] });
   const device = { relay: relayToken(), key: deviceKey() };
   await registerMobileDevice(user, token, { installationId: randomUUID(), platform: "ios", name: "Phone", relayToken: device.relay, publicKey: device.key });
   // The real relay client against a local relay.
@@ -282,7 +282,7 @@ test("relay not configured: relay-only devices say why, Expo devices fall back",
   await registerMobileDevice(user, token, { installationId: randomUUID(), platform: "android", name: "Both", relayToken: relayToken(), publicKey: deviceKey(), pushToken: expo });
   for (const [env, value, reason] of [
     ["PUSH_RELAY", "off", "off"],
-    ["APP_URL", "http://flowplan.example.test", "instance-url"],
+    ["APP_URL", "http://unpause.example.test", "instance-url"],
   ] as const) {
     const saved = process.env[env];
     process.env[env] = value;

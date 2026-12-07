@@ -6,8 +6,8 @@ import { join } from "node:path";
 const origin = process.env.TEST_BASE_URL || "http://127.0.0.1:3000";
 async function fixture(page: Page, browser: Browser) {
   if (
-    !/^\/tmp\/flowplan-(?:cursors|inline)-e2e\.[A-Za-z0-9]+$/.test(
-      process.env.FLOWPLAN_DATA_DIR || "",
+    !/^\/tmp\/unpause-(?:cursors|inline)-e2e\.[A-Za-z0-9]+$/.test(
+      process.env.UNPAUSE_DATA_DIR || "",
     )
   )
     throw new Error("Cursor tests require their isolated data directory.");
@@ -56,7 +56,7 @@ async function fixture(page: Page, browser: Browser) {
   // Imported here, not at the top: see playwright.config.ts.
   const { htmlState } = await import("../../lib/document-server");
   const db = new DatabaseSync(
-    join(process.env.FLOWPLAN_DATA_DIR!, "flowplan.sqlite"),
+    join(process.env.UNPAUSE_DATA_DIR!, "unpause.sqlite"),
   );
   db.exec("PRAGMA foreign_keys=ON; PRAGMA busy_timeout=5000;");
   const html =
@@ -103,7 +103,7 @@ async function fixture(page: Page, browser: Browser) {
     hasTouch: test.info().project.name === "mobile",
   });
   await context.addCookies([
-    { name: "flowplan_session", value: token, url: origin },
+    { name: "unpause_session", value: token, url: origin },
   ]);
   const other = await context.newPage();
   const errors: string[] = [];

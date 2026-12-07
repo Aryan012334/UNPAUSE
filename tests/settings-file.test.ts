@@ -10,9 +10,9 @@ import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { createHash, randomBytes } from "node:crypto";
-process.env.FLOWPLAN_DATA_DIR = mkdtempSync(join(tmpdir(), "flowplan-settings-file-"));
-process.env.APP_URL = "https://flowplan.example.test";
-delete process.env.FLOWPLAN_AI;
+process.env.UNPAUSE_DATA_DIR = mkdtempSync(join(tmpdir(), "unpause-settings-file-"));
+process.env.APP_URL = "https://unpause.example.test";
+delete process.env.UNPAUSE_AI;
 const { run, one, all, id } = await import("../lib/db");
 const { identityFromToken } = await import("../lib/auth");
 const { command } = await import("../lib/api");
@@ -32,7 +32,7 @@ async function person(name: string, groups: string[] = []): Promise<Identity> {
   await run("INSERT INTO sessions(token,user_id,groups_json,expires) VALUES(?,?,?,?)", createHash("sha256").update(token).digest("hex"), uid, JSON.stringify(groups), Date.now() + 3600_000);
   return (await identityFromToken(token))!;
 }
-const admin = await person("Ada", ["flowplan-admins"]);
+const admin = await person("Ada", ["unpause-admins"]);
 assert.equal(admin.isAdmin, true);
 const member = await person("Mara");
 
@@ -53,14 +53,14 @@ await command(admin, {
     currency: "USD",
   },
 });
-await saveSftpBackup(admin.id, { enabled: false, host: "backup.example.test", port: 2222, username: "flowplan", auth: "password", password: SFTP_PASSWORD, directory: "flowplan", keep: 5, uploads: false });
+await saveSftpBackup(admin.id, { enabled: false, host: "backup.example.test", port: 2222, username: "unpause", auth: "password", password: SFTP_PASSWORD, directory: "unpause", keep: 5, uploads: false });
 await command(admin, { action: "admin.settings", settings: { name: "Muster", announcement: "Hallo", trashDays: 14, allowSignup: false } });
 await command(admin, { action: "admin.aiQuotas", rules: [{ scope: "default", limits: { month: 100_000 } }, { scope: "role", target: "guest", limits: { day: 1000 } }, { scope: "user", target: member.id, exempt: true }] });
 await command(admin, { action: "admin.aiRule", scope: "role", target: "admin", model: MODELS.sonnet });
 
 const exportFile = async (who: Identity = admin) => (await command(who, { action: "admin.settingsExport" })) as Json;
 const importFile = async (file: unknown, dryRun: boolean, who: Identity = admin) => (await command(who, { action: "admin.settingsImport", file, dryRun })) as SettingsImportResult;
-const header = { format: "flowplan-settings", version: 1 };
+const header = { format: "unpause-settings", version: 1 };
 const snapshot = async () => ({
   settings: await all("SELECT key,value FROM instance_settings WHERE key NOT IN ('limitsFile','securityPepper') ORDER BY key"),
   ai: await all("SELECT config,key_cipher,key_hint FROM ai_instance"),
@@ -72,7 +72,7 @@ const imports = async () => Number((await one<{ n: number }>("SELECT COUNT(*) n 
 
 test("export: every section, secrets only as whether they are set", async () => {
   const file = await exportFile();
-  assert.equal(file.format, "flowplan-settings");
+  assert.equal(file.format, "unpause-settings");
   assert.equal(file.version, 1);
   assert.deepEqual(Object.keys(file).filter((k) => !k.startsWith("_")), ["format", "version", "instance", "ai", "limits"]);
   assert.equal(file.instance.name, "Muster");
@@ -84,9 +84,9 @@ test("export: every section, secrets only as whether they are set", async () => 
     enabled: false,
     host: "backup.example.test",
     port: 2222,
-    username: "flowplan",
+    username: "unpause",
     auth: "password",
-    directory: "flowplan",
+    directory: "unpause",
     keep: 5,
     uploads: false,
     password: { set: true },
@@ -105,7 +105,7 @@ test("export: every section, secrets only as whether they are set", async () => 
   assert.deepEqual(file.ai.modelRules, [{ scope: "role", role: "admin", model: MODELS.sonnet }]);
   // The limits file, version 1, as it is.
   assert.equal(file.limits.version, 1);
-  assert.ok(file.limits.flowplan.defaults);
+  assert.ok(file.limits.unpause.defaults);
   // No secret anywhere, nor anything sealed.
   const text = JSON.stringify(file);
   assert.ok(!text.includes(AI_KEY) && !text.includes(SFTP_PASSWORD), "a secret in the export");

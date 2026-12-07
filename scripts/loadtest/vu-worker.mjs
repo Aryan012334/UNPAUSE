@@ -138,9 +138,9 @@ async function action(vu, name) {
     case "bootstrap":
       return request(name, `/api/bootstrap?workspace=${seed.workspaceId}`, { cookie });
     case "page.open":
-      return request(name, `/api/pages/${pick(seed.docIds)}`, { cookie, headers: { "x-flowplan-visit": "1" } });
+      return request(name, `/api/pages/${pick(seed.docIds)}`, { cookie, headers: { "x-unpause-visit": "1" } });
     case "db.open":
-      return request(name, `/api/pages/${seed.databaseId}`, { cookie, headers: { "x-flowplan-visit": "1" } });
+      return request(name, `/api/pages/${seed.databaseId}`, { cookie, headers: { "x-unpause-visit": "1" } });
     case "db.query":
       return request(name, "/api/mcp", {
         method: "POST",
@@ -256,7 +256,7 @@ async function liveChannel(vu, state) {
 
 async function editorLoop(vu) {
   await sleep(Math.random() * options.rampMs);
-  const opened = await request("editor.open", `/api/pages/${vu.docId}`, { cookie: vu.user.cookie, json: true, headers: { "x-flowplan-visit": "1" } });
+  const opened = await request("editor.open", `/api/pages/${vu.docId}`, { cookie: vu.user.cookie, json: true, headers: { "x-unpause-visit": "1" } });
   if (!opened.ok || !opened.data?.generation) return;
   const doc = new Y.Doc();
   if (opened.data.state) Y.applyUpdate(doc, Buffer.from(opened.data.state, "base64"), "remote");

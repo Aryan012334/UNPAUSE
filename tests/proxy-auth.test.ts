@@ -6,7 +6,7 @@ import assert from "node:assert/strict";
 import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-process.env.FLOWPLAN_DATA_DIR = mkdtempSync(join(tmpdir(), "flowplan-proxy-auth-"));
+process.env.UNPAUSE_DATA_DIR = mkdtempSync(join(tmpdir(), "unpause-proxy-auth-"));
 for (const key of Object.keys(process.env)) if (key.startsWith("AUTH_PROXY_")) delete process.env[key];
 const { run, one, id } = await import("../lib/db");
 const { hash, identityFromToken, adminGroup } = await import("../lib/auth");
@@ -39,7 +39,7 @@ function request(values: Record<string, string>, options: { peer?: string | null
   const peer = options.peer === undefined ? "127.0.0.1" : options.peer;
   if (peer) headers.set(peerHeader, peer);
   for (const [name, value] of Object.entries(values)) headers.set(name, latin1(value));
-  if (options.cookie) headers.set("cookie", `flowplan_session=${options.cookie}`);
+  if (options.cookie) headers.set("cookie", `unpause_session=${options.cookie}`);
   headers.set("user-agent", "test");
   return headers;
 }
@@ -223,7 +223,7 @@ test("groups from AUTH_PROXY_GROUPS_HEADER and AUTH_PROXY_ADMIN_USERS give admin
   assert.equal((await identityFromToken(token, authelia("judy", `dev,${adminGroup()}`)))?.isAdmin, true);
   // The groups change at the proxy: the session follows.
   const cookieHeaders = authelia("judy", "dev");
-  cookieHeaders.set("cookie", `flowplan_session=${token}`);
+  cookieHeaders.set("cookie", `unpause_session=${token}`);
   assert.deepEqual(await proxySignInStep(cookieHeaders), { kind: "none" });
   assert.deepEqual(JSON.parse((await sessionRow(token))!.groups_json), ["dev"]);
   const root = await signIn(authelia("root", ""));
@@ -249,7 +249,7 @@ test("trusted proxies: addresses, networks, IPv4 in IPv6; the warning beyond thi
 });
 
 test("the stamp writes the connection's address and overwrites what a client sent", () => {
-  assert.match(peerHeader, /^x-flowplan-peer-[0-9a-f]{24}$/);
+  assert.match(peerHeader, /^x-unpause-peer-[0-9a-f]{24}$/);
   const forged = { headers: { [peerHeader]: "127.0.0.1", host: "x" } as Record<string, string | undefined>, socket: { remoteAddress: "203.0.113.7" } };
   new FakeServer().emit("request", forged);
   assert.equal(forged.headers[peerHeader], "203.0.113.7");
@@ -266,22 +266,22 @@ test("the stamp writes the connection's address and overwrites what a client sen
 
 test("the portal addresses and the cookie handling", () => {
   assert.equal(
-    config.portalAddress("https://example.org/yunohost/sso/?r={return_b64}", "https://example.org/flowplan/"),
-    `https://example.org/yunohost/sso/?r=${encodeURIComponent(Buffer.from("https://example.org/flowplan/").toString("base64"))}`,
+    config.portalAddress("https://example.org/yunohost/sso/?r={return_b64}", "https://example.org/unpause/"),
+    `https://example.org/yunohost/sso/?r=${encodeURIComponent(Buffer.from("https://example.org/unpause/").toString("base64"))}`,
   );
   assert.equal(config.portalAddress("https://auth.example.org/?rd={return}", "https://a.example/#page=1"), "https://auth.example.org/?rd=https%3A%2F%2Fa.example%2F%23page%3D1");
   assert.equal(config.portalAddress("https://example.org/yunohost/sso/?action=logout", "x"), "https://example.org/yunohost/sso/?action=logout");
   configure({ ...YUNOHOST, AUTH_PROXY_LOGIN_URL: "javascript:alert(1)", AUTH_PROXY_LOGOUT_URL: "https://example.org/yunohost/sso/?action=logout" });
   assert.equal(config.proxyAuthConfig()!.loginUrl, "");
   assert.equal(config.proxyAuthConfig()!.logoutUrl, "https://example.org/yunohost/sso/?action=logout");
-  assert.equal(withSessionCookie("a=1; flowplan_session=old; b=2", "new"), "a=1; b=2; flowplan_session=new");
-  assert.equal(withSessionCookie("flowplan_session=old", null), "");
-  assert.equal(sessionCookieValue("x=1; flowplan_session=abc"), "abc");
-  const headers = new Headers({ cookie: "flowplan_session=old; theme=dark" });
+  assert.equal(withSessionCookie("a=1; unpause_session=old; b=2", "new"), "a=1; b=2; unpause_session=new");
+  assert.equal(withSessionCookie("unpause_session=old", null), "");
+  assert.equal(sessionCookieValue("x=1; unpause_session=abc"), "abc");
+  const headers = new Headers({ cookie: "unpause_session=old; theme=dark" });
   const jar: Record<string, string> = {};
   proxyStepCookies({ kind: "signin", token: "tok", maxAge: 60 })!.request(headers);
   proxyStepCookies({ kind: "signin", token: "tok", maxAge: 60 })!.response({ cookies: { set: (n: string, v: string) => (jar[n] = v), delete: (n: string) => delete jar[n] } });
-  assert.equal(headers.get("cookie"), "theme=dark; flowplan_session=tok");
-  assert.deepEqual(jar, { flowplan_session: "tok" });
+  assert.equal(headers.get("cookie"), "theme=dark; unpause_session=tok");
+  assert.deepEqual(jar, { unpause_session: "tok" });
   assert.equal(proxyStepCookies({ kind: "none" }), null);
 });

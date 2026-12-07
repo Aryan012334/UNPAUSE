@@ -9,9 +9,9 @@ import { DatabaseSync } from "node:sqlite";
 // endpoint is stubbed (nothing is restored); only the wording is checked:
 // files missing at the source are no reason to "restore from S3" again.
 test("a restore from S3 reports missing files without suggesting S3 again", async ({ browser }, info) => {
-  test.skip(!process.env.FLOWPLAN_DATA_DIR, "Needs the test server data directory.");
+  test.skip(!process.env.UNPAUSE_DATA_DIR, "Needs the test server data directory.");
   test.skip(info.project.name !== "desktop", "Restores are instance-wide.");
-  const check = new DatabaseSync(join(process.env.FLOWPLAN_DATA_DIR!, "flowplan.sqlite"), { readOnly: true });
+  const check = new DatabaseSync(join(process.env.UNPAUSE_DATA_DIR!, "unpause.sqlite"), { readOnly: true });
   const used = check.prepare("SELECT 1 FROM users WHERE demo_until IS NULL AND subject<>'local-development' LIMIT 1").get();
   check.close();
   test.skip(!!used, "Needs a fresh instance without accounts.");
@@ -48,16 +48,16 @@ test("a restore from S3 reports missing files without suggesting S3 again", asyn
 // account of the backup signs in. Needs a fresh test server (no account
 // yet): the restore replaces its database, so it skips on a used one.
 test("a new instance restores an encrypted backup on the setup screen", async ({ browser }, info) => {
-  test.skip(!process.env.FLOWPLAN_DATA_DIR, "Needs the test server data directory.");
+  test.skip(!process.env.UNPAUSE_DATA_DIR, "Needs the test server data directory.");
   test.skip(info.project.name !== "desktop", "Restores are instance-wide.");
-  const live = join(process.env.FLOWPLAN_DATA_DIR!, "flowplan.sqlite");
+  const live = join(process.env.UNPAUSE_DATA_DIR!, "unpause.sqlite");
   const check = new DatabaseSync(live, { readOnly: true });
   const used = check.prepare("SELECT 1 FROM users WHERE demo_until IS NULL AND subject<>'local-development' LIMIT 1").get();
   check.close();
   test.skip(!!used, "Needs a fresh instance without accounts.");
 
   // The backup: a copy of this instance's (empty) database with one account.
-  const work = mkdtempSync(join(tmpdir(), "flowplan-setup-restore-e2e-"));
+  const work = mkdtempSync(join(tmpdir(), "unpause-setup-restore-e2e-"));
   const plain = join(work, "plain.sqlite");
   const source = new DatabaseSync(live);
   source.exec(`PRAGMA busy_timeout=5000; VACUUM INTO '${plain.replaceAll("'", "''")}'`);
@@ -73,13 +73,13 @@ test("a new instance restores an encrypted backup on the setup screen", async ({
   // A file the database refers to: a scheduled backup does not bring it.
   db.prepare("INSERT INTO files(id,page_id,name,mime,size,created_by) VALUES(?,?,?,?,?,?)").run(randomUUID(), randomUUID(), "anhang.txt", "text/plain", 6, uid);
   db.close();
-  // Encrypted like a scheduled backup with FLOWPLAN_ENCRYPTION_KEY (lib/encryption.ts, "FPE1").
+  // Encrypted like a scheduled backup with UNPAUSE_ENCRYPTION_KEY (lib/encryption.ts, "FPE1").
   const secret = randomBytes(32);
-  const keyId = createHash("sha256").update("flowplan-encryption-key-id\0").update(secret).digest().subarray(0, 8);
+  const keyId = createHash("sha256").update("unpause-encryption-key-id\0").update(secret).digest().subarray(0, 8);
   const head = Buffer.concat([Buffer.from("FPE1"), keyId, randomBytes(12)]);
   const cipher = createCipheriv("aes-256-gcm", secret, head.subarray(12));
   cipher.setAAD(head.subarray(0, 12));
-  const file = join(work, "flowplan-2026-11-06-03-00.sqlite.enc");
+  const file = join(work, "unpause-2026-11-06-03-00.sqlite.enc");
   writeFileSync(file, Buffer.concat([head, cipher.update(readFileSync(plain)), cipher.final(), cipher.getAuthTag()]));
 
   const context = await browser.newContext();
@@ -103,7 +103,7 @@ test("a new instance restores an encrypted backup on the setup screen", async ({
     // (an upload has no source of its own) suggests restoring from S3 or SFTP.
     await expect(page.getByText(/^1 Dateien sind weder in der Sicherung noch im Dateispeicher.*stelle von dort wieder her/)).toBeVisible();
     // The key was entered, not configured: a hint to set it.
-    await expect(page.getByText(/als FLOWPLAN_ENCRYPTION_KEY ein, damit neue Sicherungen/)).toBeVisible();
+    await expect(page.getByText(/als UNPAUSE_ENCRYPTION_KEY ein, damit neue Sicherungen/)).toBeVisible();
     await page.getByRole("link", { name: "Mit einem Konto der Sicherung anmelden" }).click();
     // The setup is closed now: the page signs in.
     await expect(page.getByRole("button", { name: "Aus Sicherung wiederherstellen" })).toHaveCount(0);

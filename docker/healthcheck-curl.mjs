@@ -2,7 +2,7 @@
 // A small stand-in for `curl` in the image, for health checks only.
 //
 // The real curl/libcurl are not in the image: Debian's packages carried
-// critical findings without a fix, and Flowplan itself never needs them.
+// critical findings without a fix, and Unpause itself never needs them.
 // Health checks that run inside the container still call `curl` – Coolify's
 // HTTP check runs `curl -s -X GET -f http://localhost:3000/api/health` – so
 // this script answers such calls with Node's fetch: one GET/HEAD/POST to the
@@ -39,7 +39,7 @@ for (let i = 0; i < args.length; i++) {
   } else url = a;
 }
 if (!url || !/^https?:\/\//i.test(url)) {
-  if (!silent) process.stderr.write("curl (Flowplan health check stand-in): only http(s) addresses are supported\n");
+  if (!silent) process.stderr.write("curl (Unpause health check stand-in): only http(s) addresses are supported\n");
   process.exit(2);
 }
 if (head) method = "HEAD";

@@ -81,7 +81,7 @@ function nodeKey(path: string) {
 }
 
 // The entries the import reads as text at once (pages, tables, drawings,
-// the README of a Flowplan export); everything else of a ZIP on disk stays
+// the README of a Unpause export); everything else of a ZIP on disk stays
 // in it until it is written (lib/archive.ts readZipFile).
 const TEXT_ENTRY = /\.(md|html?|csv|excalidraw|drawio)$|(^|\/)README\.txt$/i;
 const sizeOf = (data: ZipData) => (Buffer.isBuffer(data) ? data.length : data.size);
@@ -161,11 +161,11 @@ function rowBody(markdown: string) {
   return lines.slice(i).join("\n").trim();
 }
 
-// Day files of journals in a Flowplan export: <journal folder>/YYYY/MM/
+// Day files of journals in a Unpause export: <journal folder>/YYYY/MM/
 // YYYY-MM-DD.md below a Markdown page (the journal: <folder>/index.md or
 // <folder>.md). The heading is the day's title; a second file of the same
 // journal and date is left out instead of becoming another day.
-function flowplanDays(nodes: Map<string, Node>, text: (path: string) => string) {
+function unpauseDays(nodes: Map<string, Node>, text: (path: string) => string) {
   const days = new Map<string, { journal: string; date: string; title: string; skip?: boolean }>();
   const seen = new Set<string>();
   for (const node of [...nodes.values()].sort((a, b) => a.key.localeCompare(b.key))) {
@@ -185,7 +185,7 @@ function flowplanDays(nodes: Map<string, Node>, text: (path: string) => string) 
   return days;
 }
 
-// Flowplan's own Markdown export (lib/markdown-export.ts; README.txt and
+// Unpause's own Markdown export (lib/markdown-export.ts; README.txt and
 // index.md at the top). A page export: index.md is the page, pages/ holds
 // every page below it side by side, with "## Unterseiten" lists naming each
 // page's children; a database is pages/<title>-<id>.md plus tables/<id>.csv
@@ -195,9 +195,9 @@ function flowplanDays(nodes: Map<string, Node>, text: (path: string) => string) 
 // each database, and leaves out what is no page (the space's list, comments
 // and versions of the history option).
 const SUBPAGES = /\n+## (?:Unterseiten|Sub-pages)\n([\s\S]*)$/;
-function flowplanLayout(entries: Map<string, ZipData>, nodes: Map<string, Node>, text: (path: string) => string) {
+function unpauseLayout(entries: Map<string, ZipData>, nodes: Map<string, Node>, text: (path: string) => string) {
   const readme = entries.get("README.txt");
-  if (!entries.has("index.md") || !/^﻿?Flowplan Markdown/.test(readme ? zipText(readme) : "")) return null;
+  if (!entries.has("index.md") || !/^﻿?Unpause Markdown/.test(readme ? zipText(readme) : "")) return null;
   const units = [...nodes.keys()].filter((key) => /^[^/]+\/index$/.test(key)).map((key) => key.slice(0, -"index".length));
   // A space export: the space's own list is no page.
   if (units.length) nodes.delete("index");
@@ -344,7 +344,7 @@ async function importEntries(user: Identity, workspaceId: string, spaceId: strin
     if (node.kind === "document" && isHtml(node.path)) node.title = (htmlPage(node.path).title || node.title).slice(0, 500);
   // The file of each document (record pages leave the list of nodes below).
   const documentPath = new Map([...nodes.values()].filter((node) => node.kind === "document").map((node) => [node.key, node.path]));
-  const layout = flowplanLayout(entries, nodes, text);
+  const layout = unpauseLayout(entries, nodes, text);
   // Markdown pages inside a database folder are its records.
   const rowPages = new Map<string, string[]>(layout?.rowPages);
   for (const node of [...nodes.values()]) {
@@ -355,7 +355,7 @@ async function importEntries(user: Identity, workspaceId: string, spaceId: strin
     }
   }
   // The pages of a record (#231): Notion puts them in a folder named like
-  // the record page, next to it in the database's folder (a Flowplan
+  // the record page, next to it in the database's folder (a Unpause
   // export lists them in the record's document). They go below the record
   // – created below its database, placed under the record once it exists.
   const recordDatabase = new Map<string, string>();
@@ -367,11 +367,11 @@ async function importEntries(user: Identity, workspaceId: string, spaceId: strin
     );
   // The same page limit as the other importers (#82).
   if (nodes.size > maxImportPages()) throw new HttpError(413, tooManyPages(nodes.size));
-  // Journals of a Flowplan export (#49): days at <journal folder>/2026/10/
+  // Journals of a Unpause export (#49): days at <journal folder>/2026/10/
   // 2026-10-27.md become the days of that journal again, one per date.
-  const days = flowplanDays(nodes, text);
+  const days = unpauseDays(nodes, text);
   for (const [key, day] of days) if (day.skip) nodes.delete(key);
-  // A page's parent: a journal for its days, in a Flowplan export the page
+  // A page's parent: a journal for its days, in a Unpause export the page
   // whose list names it, otherwise the page of its folder.
   const folderKey = (key: string) => days.get(key)?.journal ?? layout?.parents.get(key) ?? posix.dirname(key);
   // Below a record: its database is the page's parent.
@@ -430,7 +430,7 @@ async function importEntries(user: Identity, workspaceId: string, spaceId: strin
       batches.page(created);
       pageIds.set(node.key, created);
     }, (count) => jobProgress(0.1 + (0.2 * count) / ordered.length, { phase: "create", done: count, total: ordered.length }));
-    const dir = resolve(process.env.FLOWPLAN_DATA_DIR || "./data", "uploads");
+    const dir = resolve(process.env.UNPAUSE_DATA_DIR || "./data", "uploads");
     const uploaded = new Map<string, string>();
     let bytesAdded = 0;
     // Notion links to its pages (and their blocks) by the id at the end of
@@ -552,7 +552,7 @@ async function importEntries(user: Identity, workspaceId: string, spaceId: strin
       }
       if (node.kind === "document") {
         // Obsidian aliases in the frontmatter become the page's aliases; a
-        // frontmatter with nothing else (as Flowplan exports it) is dropped.
+        // frontmatter with nothing else (as Unpause exports it) is dropped.
         const { data, body: rest } = splitFrontmatter(text(node.path));
         const aliases = frontmatterAliases(data);
         const consumed = await batches.step(async () => {
@@ -564,15 +564,15 @@ async function importEntries(user: Identity, workspaceId: string, spaceId: strin
           await applyPortableMeta(user, { id: pid, workspace_id: workspaceId, space_id: spaceId }, meta, { createDefinitions: manageProperties });
           return consumed;
         });
-        // Flowplan's own keys (a journal day's id and date) go too.
+        // Unpause's own keys (a journal day's id and date) go too.
         const taken = new Set(consumed.map((key) => key.trim().toLowerCase()));
         const keys = Object.keys(data).map((key) => key.trim().toLowerCase());
         const onlyAliases =
-          (aliases.length || keys.includes("flowplan") || taken.size > 0) && keys.every((key) => ["aliases", "alias", "flowplan"].includes(key) || taken.has(key));
+          (aliases.length || keys.includes("unpause") || taken.size > 0) && keys.every((key) => ["aliases", "alias", "unpause"].includes(key) || taken.has(key));
         // The first heading repeats the page title.
         let body = (onlyAliases ? rest.replace(/^\s*\n/, "") : text(node.path)).replace(/^#\s+[^\n]*\n?/, "");
         // A journal lists its days below; they are its days again.
-        // So does a page of a Flowplan export its subpages.
+        // So does a page of a Unpause export its subpages.
         if (journals.has(node.key) || withSubpages.has(node.key)) body = body.replace(/\n+## (Unterseiten|Sub-pages)\n[\s\S]*$/, "\n");
         // Stored once all documents are read (block links, #88).
         const converted = documentAnchors(await markdownToHtmlAsync(body, resolver(node.path, pid, pid)), node.title, false);
@@ -666,7 +666,7 @@ async function importEntries(user: Identity, workspaceId: string, spaceId: strin
         );
         const title = String(cells.title || "");
         const pageKey = pagesByTitle.get(title)?.shift();
-        // Flowplan's record documents: properties in the frontmatter (and
+        // Unpause's record documents: properties in the frontmatter (and
         // the CSV), the text below the heading.
         // A Notion HTML record page: its body (the properties are above it).
         const path = pageKey ? documentPath.get(pageKey) || `${pageKey}.md` : "";

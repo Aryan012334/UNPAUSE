@@ -1,5 +1,5 @@
 // Git export of a space (#35): the owner of a space sets up a repository
-// in the space settings, and Flowplan writes the space export (the Markdown
+// in the space settings, and Unpause writes the space export (the Markdown
 // ZIP of lib/markdown-export.ts, unpacked) into it daily or weekly – one
 // commit per run, only when something changed. Export only: nothing is
 // read back from the repository.
@@ -67,7 +67,7 @@ export const spaceGitHosts = () =>
     .map((host) => host.trim().toLowerCase())
     .filter(Boolean);
 // Plain http and local servers only for tests, never in production.
-const testServer = () => process.env.FLOWPLAN_GIT_ALLOW_HTTP === "1" && process.env.NODE_ENV !== "production";
+const testServer = () => process.env.UNPAUSE_GIT_ALLOW_HTTP === "1" && process.env.NODE_ENV !== "production";
 // Internal addresses: for tests, or for a server the administrator listed
 // in SPACE_GIT_ALLOWED_HOSTS when SPACE_GIT_ALLOW_PRIVATE=true. Never for
 // any other server, and never without the list.
@@ -78,12 +78,12 @@ export function privateAllowedFor(url: URL) {
   const host = url.hostname.toLowerCase().replace(/^\[|\]$/g, "");
   return hosts.includes(host) || hosts.includes(url.host.toLowerCase());
 }
-const spacesDir = () => resolve(/* turbopackIgnore: true */ process.env.FLOWPLAN_DATA_DIR || "./data", "git-export", "spaces");
+const spacesDir = () => resolve(/* turbopackIgnore: true */ process.env.UNPAUSE_DATA_DIR || "./data", "git-export", "spaces");
 const copyDir = (spaceId: string) => resolve(spacesDir(), z.uuid().parse(spaceId));
 // The token opens only for the space it was saved for.
 const aad = (spaceId: string) => `space-git:${spaceId}`;
-const runtime = globalThis as unknown as { flowplanSpaceGitRunning?: Set<string> };
-const running = (runtime.flowplanSpaceGitRunning ??= new Set());
+const runtime = globalThis as unknown as { unpauseSpaceGitRunning?: Set<string> };
+const running = (runtime.unpauseSpaceGitRunning ??= new Set());
 
 // An address people may enter: https, no credentials, on an allowed server,
 // not an internal address written as a number.

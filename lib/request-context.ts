@@ -34,12 +34,12 @@ export type RequestContext = {
   upstream?: UpstreamNote;
 };
 // A third-party service that failed: what it is ("ai", "oembed",
-// "calendar" …), its host where known (never a path), the status Flowplan
+// "calendar" …), its host where known (never a path), the status Unpause
 // answered with and the message.
 export type UpstreamNote = { status: number; service: string; host: string; message: string };
 
-const holder = globalThis as unknown as { flowplanRequestContext?: AsyncLocalStorage<RequestContext | undefined> };
-const storage = (holder.flowplanRequestContext ??= new AsyncLocalStorage<RequestContext | undefined>());
+const holder = globalThis as unknown as { unpauseRequestContext?: AsyncLocalStorage<RequestContext | undefined> };
+const storage = (holder.unpauseRequestContext ??= new AsyncLocalStorage<RequestContext | undefined>());
 
 // The id a person can quote: 12 characters, letters and digits.
 export const newRequestId = () => randomBytes(9).toString("base64url").replace(/[-_]/g, "x").slice(0, 12);

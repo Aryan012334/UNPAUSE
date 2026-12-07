@@ -5,7 +5,7 @@ import { existsSync } from "node:fs";
 import { resolve } from "node:path";
 import { isLeader, onLeadership } from "./leader";
 
-const holder = globalThis as unknown as { flowplanRestoreDeferred?: boolean };
+const holder = globalThis as unknown as { unpauseRestoreDeferred?: boolean };
 
 // A staged restore (a pg_dump or SQLite backup in <data>/restore-pending)
 // truncates and refills the whole database: one instance at a time, the
@@ -14,8 +14,8 @@ const holder = globalThis as unknown as { flowplanRestoreDeferred?: boolean };
 // (stop the others, or scale to one, to restore). The data steps run again
 // for the restored data.
 export function deferRestoreToLeader() {
-  if (holder.flowplanRestoreDeferred) return;
-  holder.flowplanRestoreDeferred = true;
+  if (holder.unpauseRestoreDeferred) return;
+  holder.unpauseRestoreDeferred = true;
   let running = false;
   const apply = async () => {
     if (running || !isLeader()) return;
@@ -41,6 +41,6 @@ export function deferRestoreToLeader() {
     if (leader) void apply();
   });
   void apply();
-  if (!isLeader() && existsSync(resolve(/* turbopackIgnore: true */ process.env.FLOWPLAN_DATA_DIR || "./data", "restore-pending", "READY")))
+  if (!isLeader() && existsSync(resolve(/* turbopackIgnore: true */ process.env.UNPAUSE_DATA_DIR || "./data", "restore-pending", "READY")))
     console.warn("Cluster: a restore is staged on this instance; it is applied once this instance leads (stop the other instances to restore now).");
 }

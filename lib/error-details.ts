@@ -9,7 +9,7 @@
 // background workers and jobs): the time, method, route pattern (routeKey –
 // never the path as typed, no query string, no ids), the command of
 // /api/command, the status, the error's name and message (scrubbed), the top
-// stack frames in Flowplan's own code (mapped to the source when the build's
+// stack frames in Unpause's own code (mapped to the source when the build's
 // source maps are next to it, otherwise the compiled file and function), the
 // database's error code, the request id (also in the X-Request-Id header and
 // the JSON error body, so a person can quote it), the instance and version,
@@ -78,7 +78,7 @@ type Pending = {
 };
 // Whether this instance is shutting down (lib/cluster/runtime.ts keeps it
 // on globalThis; not imported here, it would pull in the whole cluster).
-const stopping = () => (globalThis as { flowplanRuntime?: { stopping?: boolean } }).flowplanRuntime?.stopping === true;
+const stopping = () => (globalThis as { unpauseRuntime?: { stopping?: boolean } }).unpauseRuntime?.stopping === true;
 
 /* ---------- Scrubbing ---------- */
 
@@ -126,7 +126,7 @@ export const shortFile = (file: string) => {
   const rel = relative(root(), plain);
   return rel.startsWith("..") || isAbsolute(rel) ? plain.replace(/^(?:\/home|\/Users)\/[^/]+(?=\/)|^[A-Za-z]:\\Users\\[^\\]+(?=\\)/, "~") : rel;
 };
-// Flowplan's own code: not Node.js itself, not a dependency, not the
+// Unpause's own code: not Node.js itself, not a dependency, not the
 // bundler's runtime.
 const ownCode = (file: string) =>
   !!file && !file.startsWith("node:") && !file.includes("node_modules/") && !file.includes("[turbopack]_runtime") && !/^(?:internal|native)\b/.test(file) && file !== "<anonymous>";
@@ -163,7 +163,7 @@ function mapFrame(fn: string, file: string, line: number, column: number): Stack
   }
   return { fn, file: shortFile(plain), line, column, mapped: false };
 }
-// The top frames in Flowplan's own code (or, when there is none, the top
+// The top frames in Unpause's own code (or, when there is none, the top
 // frames at all).
 export function stackFrames(stack: string | undefined): StackFrame[] {
   const raw: { fn: string; file: string; line: number; column: number }[] = [];
@@ -233,9 +233,9 @@ export function fingerprintOf(route: string, action: string, name: string, frame
 
 type PendingUpstream = { at: number; kind: ErrorKind; route: string; action: string; service: string; host: string; status: number; message: string };
 const holder = globalThis as unknown as {
-  flowplanErrorDetails?: { pending: Pending[]; upstream?: PendingUpstream[]; timer?: ReturnType<typeof setTimeout>; writing?: Promise<void>; sweptAt?: number };
+  unpauseErrorDetails?: { pending: Pending[]; upstream?: PendingUpstream[]; timer?: ReturnType<typeof setTimeout>; writing?: Promise<void>; sweptAt?: number };
 };
-const state = () => (holder.flowplanErrorDetails ??= { pending: [] });
+const state = () => (holder.unpauseErrorDetails ??= { pending: [] });
 const pendingUpstream = () => (state().upstream ??= []);
 function schedule() {
   const s = state();

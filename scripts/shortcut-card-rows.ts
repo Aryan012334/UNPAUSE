@@ -1,4 +1,4 @@
-// The records of the template "Flowplan-Tastenkürzel" (lib/template-catalog.ts
+// The records of the template "Unpause-Tastenkürzel" (lib/template-catalog.ts
 // key "shortcuts", docs/specs/flashcards.md §8.5), made from the keymap: the
 // changeable actions with their default combinations (lib/keymap.ts) and the
 // fixed shortcuts of the editor, the flashcard session and presentations,
@@ -56,7 +56,7 @@ export function shortcutCardsModule() {
     en = shortcutCardRows((_d, e) => e);
   return `// Written by scripts/shortcut-cards.mjs (npm run shortcut-cards) from the
 // keymap (scripts/shortcut-card-rows.ts) – do not edit by hand. The records of
-// the template "Flowplan-Tastenkürzel" (lib/template-rows.ts).
+// the template "Unpause-Tastenkürzel" (lib/template-rows.ts).
 import type { CatalogRow } from "./template-catalog";
 
 export const shortcutCards: { de: CatalogRow[]; en: CatalogRow[] } = ${JSON.stringify({ de, en }, null, 2)};

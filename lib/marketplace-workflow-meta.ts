@@ -1,9 +1,9 @@
-// What a marketplace needs to show a workflow without Flowplan's own code
+// What a marketplace needs to show a workflow without Unpause's own code
 // (docs: Marketplace): `payload/workflow-meta.json` next to
 // payload/workflow.json in every workflow package, the workflow itself left
 // unchanged so imports keep working –
 //
-//   { format: "flowplan.workflow-meta", version: 1,
+//   { format: "unpause.workflow-meta", version: 1,
 //     nodes: { <type>: { name: {de, en}, description: {de, en}, group,
 //                        icon: <SVG path data, viewBox 0 0 256 256, filled>,
 //                        ports?: {<port>: {de, en}},
@@ -22,7 +22,7 @@ import { NODE_ICON_PATHS } from "./workflows/node-icon-paths";
 import type { WorkflowGraph } from "./workflows/graph";
 import type { WorkflowExport } from "./workflows/portable";
 
-export const WORKFLOW_META_FORMAT = "flowplan.workflow-meta";
+export const WORKFLOW_META_FORMAT = "unpause.workflow-meta";
 export const WORKFLOW_META_VERSION = 1;
 export const WORKFLOW_META_PATH = "payload/workflow-meta.json";
 export const WORKFLOW_META_GAPS = 100;
@@ -32,7 +32,7 @@ export type WorkflowMetaNode = { name: Text; description: Text; group: string; i
 export type WorkflowMetaGap = { id: string; label: Text; kind: string; optional?: true };
 export type WorkflowMeta = { format: typeof WORKFLOW_META_FORMAT; version: number; nodes: Record<string, WorkflowMetaNode>; gaps: WorkflowMetaGap[] };
 
-// Nodes that talk to or take input from outside Flowplan.
+// Nodes that talk to or take input from outside Unpause.
 const EXTERNAL = new Set(["http.request", "notify.chat", "trigger.webhook"]);
 const EMAIL = new Set(["notify.email", "trigger.mail.received"]);
 const pair = ([de, en]: [string, string]): Text => ({ de, en });

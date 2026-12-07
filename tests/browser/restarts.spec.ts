@@ -14,7 +14,7 @@ import { join } from "node:path";
 // it fits a phone; 20 a page with "Weitere laden" and "Nur unerwartete".
 // Screenshots light and dark.
 function database() {
-  const db = new DatabaseSync(join(process.env.FLOWPLAN_DATA_DIR!, "flowplan.sqlite"));
+  const db = new DatabaseSync(join(process.env.UNPAUSE_DATA_DIR!, "unpause.sqlite"));
   db.exec("PRAGMA busy_timeout=5000;");
   return db;
 }
@@ -24,15 +24,15 @@ async function signInAdmin(page: Page) {
   const uid = randomUUID(),
     token = randomBytes(32).toString("hex");
   db.prepare("INSERT INTO users(id,subject,name,email,onboarded_at) VALUES(?,?,?,?,?)").run(uid, `restarts-admin:${uid}`, "Restarts Admin", `${uid}@example.test`, Date.now());
-  db.prepare("INSERT INTO sessions(token,user_id,groups_json,expires) VALUES(?,?,?,?)").run(createHash("sha256").update(token).digest("hex"), uid, JSON.stringify(["flowplan-admins"]), Date.now() + 600000);
+  db.prepare("INSERT INTO sessions(token,user_id,groups_json,expires) VALUES(?,?,?,?)").run(createHash("sha256").update(token).digest("hex"), uid, JSON.stringify(["unpause-admins"]), Date.now() + 600000);
   db.close();
-  await page.context().addCookies([{ name: "flowplan_session", value: token, url: origin, httpOnly: true, sameSite: "Lax" }]);
+  await page.context().addCookies([{ name: "unpause_session", value: token, url: origin, httpOnly: true, sameSite: "Lax" }]);
   return origin;
 }
 
 const GB = 1024 ** 3;
 const heartbeat = (over: Record<string, unknown>) =>
-  JSON.stringify({ v: 1, key: "flowplan-1", run: "a1b2c3", instance: "flowplan-1", host: "flowplan-1", pid: 1, version: "0.9.9", rss: 0.6 * GB, heapUsed: 0.3 * GB, heapTotal: 0.4 * GB, heapLimit: 2 * GB, external: 0, memLimit: GB, memCurrent: 0.97 * GB, memWorkingSet: 0.95 * GB, oomKills: 0, ...over });
+  JSON.stringify({ v: 1, key: "unpause-1", run: "a1b2c3", instance: "unpause-1", host: "unpause-1", pid: 1, version: "0.9.9", rss: 0.6 * GB, heapUsed: 0.3 * GB, heapTotal: 0.4 * GB, heapLimit: 2 * GB, external: 0, memLimit: GB, memCurrent: 0.97 * GB, memWorkingSet: 0.95 * GB, oomKills: 0, ...over });
 const HTML_LINE = '2026-11-18T13:59:58.000Z [err] <img src=x onerror="window.injected=1"> <b>not bold</b>';
 
 test("the restart history: list, a crash's log lines as text, download, phone width", async ({ page }, testInfo) => {
@@ -41,7 +41,7 @@ test("the restart history: list, a crash's log lines as text, download, phone wi
   const crashId = randomUUID(),
     cleanId = randomUUID();
   const lines = [
-    "2026-11-18T13:59:40.000Z [out] Flowplan 0.9.9 (abc1234) started",
+    "2026-11-18T13:59:40.000Z [out] Unpause 0.9.9 (abc1234) started",
     "2026-11-18T13:59:50.000Z [litestream] level=INFO msg=\"replica sync\" key=[redacted]",
     HTML_LINE,
     ...Array.from({ length: 60 }, (_, i) => `2026-11-18T13:59:59.${String(i).padStart(3, "0")}Z [err]     at frame${i} (lib/x.ts:${i}:1)`),
@@ -51,8 +51,8 @@ test("the restart history: list, a crash's log lines as text, download, phone wi
   const insert = db.prepare(
     "INSERT INTO restart_events(id,at,ended_at,instance,host,previous_start,uptime_ms,reason,signal,exit_code,version,heartbeat,error,line_count,log_lines,incident) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
   );
-  insert.run(crashId, now - 10 * 60_000, now - 10 * 60_000 - 3000, "flowplan-1", "flowplan-1", now - 5 * 3600_000, 5 * 3600_000 - 600_000, "crash", null, 1, "0.9.9", heartbeat({ startedAt: now - 5 * 3600_000, at: now - 600_000 }), "TypeError: Cannot read properties of undefined (reading 'id')\n    at handler (lib/api.ts:10:5)", lines.length, JSON.stringify(lines), `restart:${crashId}`);
-  insert.run(cleanId, now - 26 * 3600_000, now - 26 * 3600_000, "flowplan-1", "flowplan-1", now - 50 * 3600_000, 24 * 3600_000, "clean", "SIGTERM", 143, "0.9.8", heartbeat({ memWorkingSet: 0.4 * GB, rss: 0.35 * GB }), null, 0, null, null);
+  insert.run(crashId, now - 10 * 60_000, now - 10 * 60_000 - 3000, "unpause-1", "unpause-1", now - 5 * 3600_000, 5 * 3600_000 - 600_000, "crash", null, 1, "0.9.9", heartbeat({ startedAt: now - 5 * 3600_000, at: now - 600_000 }), "TypeError: Cannot read properties of undefined (reading 'id')\n    at handler (lib/api.ts:10:5)", lines.length, JSON.stringify(lines), `restart:${crashId}`);
+  insert.run(cleanId, now - 26 * 3600_000, now - 26 * 3600_000, "unpause-1", "unpause-1", now - 50 * 3600_000, 24 * 3600_000, "clean", "SIGTERM", 143, "0.9.8", heartbeat({ memWorkingSet: 0.4 * GB, rss: 0.35 * GB }), null, 0, null, null);
   db.close();
 
   const restartRequests: string[] = [];
@@ -94,7 +94,7 @@ test("the restart history: list, a crash's log lines as text, download, phone wi
   expect(box.font).toMatch(/mono/i);
 
   const [download] = await Promise.all([page.waitForEvent("download"), rows.nth(0).getByRole("button", { name: "Als .txt herunterladen" }).click()]);
-  expect(download.suggestedFilename()).toMatch(/^flowplan-restart-\d{4}-\d\d-\d\d-\d\d-\d\d-\d\d\.txt$/);
+  expect(download.suggestedFilename()).toMatch(/^unpause-restart-\d{4}-\d\d-\d\d-\d\d-\d\d-\d\d\.txt$/);
   const text = readFileSync((await download.path())!, "utf8");
   expect(text).toContain("Grund: Absturz");
   expect(text).toContain("TypeError: Cannot read properties of undefined");
@@ -152,7 +152,7 @@ test("a long history: pages of 20, 'Weitere laden', 'Nur unerwartete'", async ({
   for (let i = 0; i < 45; i++) {
     const unexpected = i % 3 === 0;
     const reason = !unexpected ? "clean" : i % 2 ? "oom" : "crash";
-    insert.run(`page-${i}`, now - i * 6 * 3600_000 - 60_000, now - i * 6 * 3600_000 - 61_000, "flowplan-1", "flowplan-1", now - (i + 1) * 6 * 3600_000, 6 * 3600_000 - 60_000, reason, unexpected ? null : "SIGTERM", unexpected ? 1 : 143, "0.11.6", heartbeat({ memWorkingSet: (unexpected ? 0.9 : 0.4) * GB }), unexpected ? `Error: run ${i} failed` : null, unexpected ? 1 : 0, unexpected ? JSON.stringify([`2026-11-18T13:59:59.000Z [err] run ${i}`]) : null, null);
+    insert.run(`page-${i}`, now - i * 6 * 3600_000 - 60_000, now - i * 6 * 3600_000 - 61_000, "unpause-1", "unpause-1", now - (i + 1) * 6 * 3600_000, 6 * 3600_000 - 60_000, reason, unexpected ? null : "SIGTERM", unexpected ? 1 : 143, "0.11.6", heartbeat({ memWorkingSet: (unexpected ? 0.9 : 0.4) * GB }), unexpected ? `Error: run ${i} failed` : null, unexpected ? 1 : 0, unexpected ? JSON.stringify([`2026-11-18T13:59:59.000Z [err] run ${i}`]) : null, null);
   }
   db.close();
   await page.goto(`${origin}/#settings/instance/monitoring`);

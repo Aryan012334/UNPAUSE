@@ -1275,7 +1275,7 @@ async function storeParams(user: Identity, pageId: string, scope: ParamsScope, g
 // stopped after SERVER_TIME_MS.
 export const SERVER_MAX_REVIEWS = 50_000;
 export const SERVER_TIME_MS = 30_000;
-const running = globalThis as unknown as { flowplanOptimizing?: number };
+const running = globalThis as unknown as { unpauseOptimizing?: number };
 const optimizeInput = historyInput.extend({
   // Store the result when it predicts better than the weights in use.
   apply: z.boolean().default(false),
@@ -1285,8 +1285,8 @@ const optimizeInput = historyInput.extend({
 export async function studyOptimize(user: Identity, raw: unknown) {
   const input = optimizeInput.parse(raw);
   if (!allow(`study-optimize:${user.id}`, 5, 10 * 60_000)) throw new HttpError(429, "Zu viele Anfragen in kurzer Zeit. Bitte später erneut versuchen.");
-  if ((running.flowplanOptimizing ?? 0) >= 1) throw new HttpError(503, "Gerade läuft schon eine Optimierung. Bitte versuche es gleich noch einmal.");
-  running.flowplanOptimizing = (running.flowplanOptimizing ?? 0) + 1;
+  if ((running.unpauseOptimizing ?? 0) >= 1) throw new HttpError(503, "Gerade läuft schon eine Optimierung. Bitte versuche es gleich noch einmal.");
+  running.unpauseOptimizing = (running.unpauseOptimizing ?? 0) + 1;
   try {
     const deadline = Date.now() + SERVER_TIME_MS;
     const h = await historyFor(user, input, SERVER_MAX_REVIEWS);
@@ -1320,7 +1320,7 @@ export async function studyOptimize(user: Identity, raw: unknown) {
     if (error instanceof OptimizeTimeout) throw new HttpError(503, "Die Optimierung hat zu lange gedauert. Optimiere im Browser („Parameter optimieren“) oder einen kleineren Teil des Stapels.");
     throw error;
   } finally {
-    running.flowplanOptimizing = Math.max(0, (running.flowplanOptimizing ?? 1) - 1);
+    running.unpauseOptimizing = Math.max(0, (running.unpauseOptimizing ?? 1) - 1);
   }
 }
 // The cards of the scope get the stability and difficulty their log gives
@@ -1555,7 +1555,7 @@ export const ANKI_EXPORT_MEDIA_BYTES = 80 * 1024 * 1024;
 // documents with their images and sounds as media, clozes as {{cN::…}},
 // formulas as \(…\) – tags, and the select "Deck" (as the Anki import
 // creates it) as the sub-deck. Only files of this database go along. No
-// learning state (it stays in Flowplan).
+// learning state (it stays in Unpause).
 export async function studyAnkiExport(user: Identity, raw: unknown) {
   const input = exportInput.parse(raw);
   const deck = await deckOf(user, input.pageId);

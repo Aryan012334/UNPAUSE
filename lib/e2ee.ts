@@ -144,14 +144,14 @@ async function passphraseKey(passphrase: string, salt: Uint8Array, iterations: n
 async function recoveryKey(recovery: Uint8Array, salt: Uint8Array) {
   const base = await subtle().importKey("raw", buffer(recovery), "HKDF", false, ["deriveKey"]);
   return subtle().deriveKey(
-    { name: "HKDF", hash: "SHA-256", salt: buffer(salt), info: utf8("flowplan e2ee recovery v1") },
+    { name: "HKDF", hash: "SHA-256", salt: buffer(salt), info: utf8("unpause e2ee recovery v1") },
     base,
     { name: "AES-GCM", length: 256 },
     false,
     ["encrypt", "decrypt"],
   );
 }
-const PRIVATE_AAD = "flowplan:e2ee:private-key:v1";
+const PRIVATE_AAD = "unpause:e2ee:private-key:v1";
 
 export async function wrapWithPassphrase(pkcs8: Uint8Array, passphrase: string, iterations = PBKDF2_ITERATIONS): Promise<PassphraseWrap> {
   const salt = randomBytes(16);
@@ -214,13 +214,13 @@ export async function createIdentity(passphrase: string, iterations = PBKDF2_ITE
 // ---- Space keys, sealed for a member's public key ----
 
 export function spaceKeyContext(spaceId: string, version: number, userId: string) {
-  return `flowplan:e2ee:space-key:v1:${spaceId}:${version}:${userId}`;
+  return `unpause:e2ee:space-key:v1:${spaceId}:${version}:${userId}`;
 }
 // A space key sealed for a trusted contact of the emergency access (#281,
 // lib/emergency-access.ts): its own purpose, the holder and the contact, so
 // it opens neither as a member's key nor for another holder or contact.
 export function emergencyKeyContext(spaceId: string, version: number, holderId: string, contactId: string) {
-  return `flowplan:e2ee:emergency-key:v1:${spaceId}:${version}:${holderId}:${contactId}`;
+  return `unpause:e2ee:emergency-key:v1:${spaceId}:${version}:${holderId}:${contactId}`;
 }
 async function sharedKey(privateKey: CryptoKey, publicKey: CryptoKey, salt: Uint8Array, context: string) {
   const secret = await subtle().deriveBits({ name: "X25519", public: publicKey }, privateKey, 256);
@@ -269,7 +269,7 @@ export async function spaceKeyFromRaw(version: number, raw: Uint8Array): Promise
 
 export type Purpose = "update" | "snapshot" | "title";
 export function contentContext(purpose: Purpose, pageId: string, version: number) {
-  return `flowplan:e2ee:${purpose}:v1:${pageId}:${version}`;
+  return `unpause:e2ee:${purpose}:v1:${pageId}:${version}`;
 }
 export async function encryptContent(key: SpaceKey, plain: Uint8Array, context: string) {
   const { iv, ct } = await seal(key.key, plain, context);
@@ -301,8 +301,8 @@ export async function decryptTitle(keys: (version: number) => SpaceKey | undefin
 // key sealed with the space key; the content holds name, type and bytes.
 const FILE_MAGIC = utf8("FPX1");
 type FileHeader = { v: number; n: string; k: string };
-const fileKeyContext = (pageId: string, nonce: string, version: number) => `flowplan:e2ee:file-key:v1:${pageId}:${nonce}:${version}`;
-const fileContext = (pageId: string, nonce: string) => `flowplan:e2ee:file:v1:${pageId}:${nonce}`;
+const fileKeyContext = (pageId: string, nonce: string, version: number) => `unpause:e2ee:file-key:v1:${pageId}:${nonce}:${version}`;
+const fileContext = (pageId: string, nonce: string) => `unpause:e2ee:file:v1:${pageId}:${nonce}`;
 
 export async function encryptFile(key: SpaceKey, pageId: string, file: { name: string; mime: string; bytes: Uint8Array }) {
   const nonce = toBase64(randomBytes(12));

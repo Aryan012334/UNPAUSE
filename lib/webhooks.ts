@@ -2,9 +2,9 @@
 // e.g. the n8n community node) register an address that receives a POST for
 // selected events (new, changed or finished records, form answers, new
 // pages, comments, mentions, a daily digest of due records). Each delivery
-// is signed (X-Flowplan-Signature: sha256=HMAC of the body with the
+// is signed (X-Unpause-Signature: sha256=HMAC of the body with the
 // webhook's secret), queued and retried. Internal addresses are refused
-// unless FLOWPLAN_WEBHOOK_ALLOW_PRIVATE=true (e.g. Home Assistant or n8n in
+// unless UNPAUSE_WEBHOOK_ALLOW_PRIVATE=true (e.g. Home Assistant or n8n in
 // the same network).
 //
 // Besides the JSON envelope a webhook can speak a chat platform's format
@@ -67,7 +67,7 @@ export const webhookEvents = {
 } as const satisfies Record<(typeof noticeEvents)[number], string>;
 export type WebhookEvent = keyof typeof webhookEvents;
 const eventIds = noticeEvents as unknown as [WebhookEvent, ...WebhookEvent[]];
-const allowPrivate = () => process.env.FLOWPLAN_WEBHOOK_ALLOW_PRIVATE === "true";
+const allowPrivate = () => process.env.UNPAUSE_WEBHOOK_ALLOW_PRIVATE === "true";
 
 type Credentials = { token?: string; signingSecret?: string };
 type HookRow = {
@@ -149,7 +149,7 @@ async function checkTarget(raw: string) {
   const addresses = isIP(host) ? [host] : (await lookup(host, { all: true }).catch(() => [])).map((a) => a.address);
   if (!addresses.length) throw new HttpError(400, "Die Adresse ist nicht erreichbar.");
   if (addresses.some(privateAddress))
-    throw new HttpError(400, "Interne Adressen sind für Webhooks gesperrt (FLOWPLAN_WEBHOOK_ALLOW_PRIVATE).");
+    throw new HttpError(400, "Interne Adressen sind für Webhooks gesperrt (UNPAUSE_WEBHOOK_ALLOW_PRIVATE).");
   return url;
 }
 
@@ -337,16 +337,16 @@ export async function deleteWebhook(user: Identity, input: unknown) {
 
 // The webhook whose own Slack thread a reply came from gets no echo of it.
 const runtime = globalThis as unknown as {
-  flowplanHookRun?: Promise<void>;
-  flowplanHookTimer?: ReturnType<typeof setInterval>;
-  flowplanHookQuiet?: string | null;
+  unpauseHookRun?: Promise<void>;
+  unpauseHookTimer?: ReturnType<typeof setInterval>;
+  unpauseHookQuiet?: string | null;
 };
 export async function quietly<T>(hookId: string, fn: () => T): Promise<T> {
-  runtime.flowplanHookQuiet = hookId;
+  runtime.unpauseHookQuiet = hookId;
   try {
     return await fn();
   } finally {
-    runtime.flowplanHookQuiet = null;
+    runtime.unpauseHookQuiet = null;
   }
 }
 
@@ -405,7 +405,7 @@ export async function emitWebhook(
   // One notice per reader: titles of related records as they may read them.
   const notices = new Map<string, Notice>();
   for (const hook of hooks) {
-    if (hook.id === runtime.flowplanHookQuiet) continue;
+    if (hook.id === runtime.unpauseHookQuiet) continue;
     if (!(JSON.parse(hook.events) as string[]).includes(event)) continue;
     if (hook.page_id && hook.page_id !== data.pageId) continue;
     const reader = await hookReader(hook);
@@ -435,7 +435,7 @@ async function deliver(delivery: Delivery): Promise<{ status: number | null; err
   const envelope = JSON.parse(delivery.body) as { event: string; data: Record<string, unknown>; notice?: Notice };
   const credentials = openCredentials(delivery);
   const secret = openWebhookSecret(delivery);
-  const headers: Record<string, string> = { "Content-Type": "application/json; charset=utf-8", "User-Agent": "Flowplan-Webhook/1.0" };
+  const headers: Record<string, string> = { "Content-Type": "application/json; charset=utf-8", "User-Agent": "Unpause-Webhook/1.0" };
   const address = hookUrl(delivery);
   let url = address,
     body = delivery.body,
@@ -446,8 +446,8 @@ async function deliver(delivery: Delivery): Promise<{ status: number | null; err
   const options = { templates: parseTemplates(delivery.templates), config };
   const format = delivery.format;
   if (format === "json" || !envelope.notice) {
-    headers["X-Flowplan-Signature"] = `sha256=${createHmac("sha256", secret).update(body).digest("hex")}`;
-    headers["X-Flowplan-Event"] = envelope.event;
+    headers["X-Unpause-Signature"] = `sha256=${createHmac("sha256", secret).update(body).digest("hex")}`;
+    headers["X-Unpause-Event"] = envelope.event;
   } else if (format === "slack" && credentials.token && config.slackChannel) {
     url = SLACK_POST_MESSAGE;
     headers.Authorization = `Bearer ${credentials.token}`;
@@ -462,7 +462,7 @@ async function deliver(delivery: Delivery): Promise<{ status: number | null; err
     } else body = JSON.stringify(matrixWebhookBody(content));
   } else body = JSON.stringify(renderPayload(format, envelope.notice, options));
   if (!headers.Authorization && format !== "json")
-    headers["X-Flowplan-Signature"] = `sha256=${createHmac("sha256", secret).update(body).digest("hex")}`;
+    headers["X-Unpause-Signature"] = `sha256=${createHmac("sha256", secret).update(body).digest("hex")}`;
   // The address is checked again: DNS may point elsewhere by now.
   await checkTarget(url);
   // Sent to the address that was checked (pinned DNS, no redirects).
@@ -544,7 +544,7 @@ export async function testWebhook(user: Identity, input: unknown) {
   await ensureCatalog(lang);
   const deliveryId = await queueDelivery(hook, b.workspaceId, "test", { workspace: workspace?.name || "" }, () => ({
     ...sampleNotice("test", lang),
-    title: workspace?.name || "Flowplan",
+    title: workspace?.name || "Unpause",
     url: appBase(),
     actor: user.name,
   }));
@@ -578,7 +578,7 @@ export async function processDigests(now = Date.now()) {
       title: "",
       page: "",
       url: hook.page_id ? recordUrl(hook.page_id) : appBase(),
-      actor: "Flowplan",
+      actor: "Unpause",
       at: new Date(now).toISOString(),
       changes: [],
       items: items.map(({ title, page, due, url, overdue }) => ({ title, page, due, url, overdue })),
@@ -590,17 +590,17 @@ export async function processDigests(now = Date.now()) {
 }
 
 export function dispatchWebhooks() {
-  runtime.flowplanHookRun ??= flushWebhooks()
+  runtime.unpauseHookRun ??= flushWebhooks()
     .catch((error) => console.error("Webhook-Zustellung fehlgeschlagen", error))
     .finally(() => {
-      runtime.flowplanHookRun = undefined;
+      runtime.unpauseHookRun = undefined;
     });
-  return runtime.flowplanHookRun;
+  return runtime.unpauseHookRun;
 }
 
 export function startWebhookWorker() {
-  if (runtime.flowplanHookTimer) return;
-  runtime.flowplanHookTimer = setInterval(async () => {
+  if (runtime.unpauseHookTimer) return;
+  runtime.unpauseHookTimer = setInterval(async () => {
     if (await workersPaused()) return;
     try {
       await transaction(async () => await processDigests());
@@ -609,7 +609,7 @@ export function startWebhookWorker() {
     }
     void dispatchWebhooks();
   }, 30_000);
-  runtime.flowplanHookTimer.unref?.();
+  runtime.unpauseHookTimer.unref?.();
 }
 
 // The chat webhooks an owner released for workflows (config.workflows,

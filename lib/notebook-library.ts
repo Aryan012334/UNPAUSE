@@ -49,10 +49,10 @@ export const NOTEBOOK_LIBRARY_LIMITS = {
   templatesPerWorkspace: 200,
   templateBytes: 20 * 1024 * 1024,
 };
-const INK_MIME = "application/x-flowplan-ink";
+const INK_MIME = "application/x-unpause-ink";
 const uuid = z.uuid();
 const nameSchema = z.string().trim().min(1).max(120);
-const uploads = () => resolve(process.env.FLOWPLAN_DATA_DIR || "./data", "uploads");
+const uploads = () => resolve(process.env.UNPAUSE_DATA_DIR || "./data", "uploads");
 const r2 = (n: number) => Math.round(n * 100) / 100;
 // Pixels of a picture as points (96 per inch, like the browser shows them).
 const PX = 0.75;
@@ -434,7 +434,7 @@ export function serverImageLoader(allowed: Set<string>) {
   };
 }
 // The same as data: addresses for SVG pictures of sheets (exports that
-// leave Flowplan: EPUB, Word, Markdown, PDF print). At most `budget` bytes.
+// leave Unpause: EPUB, Word, Markdown, PDF print). At most `budget` bytes.
 export async function imageDataUrls(fileIds: string[], allowed: Set<string>, budget = 12 * 1024 * 1024) {
   const out = new Map<string, string>();
   let used = 0;

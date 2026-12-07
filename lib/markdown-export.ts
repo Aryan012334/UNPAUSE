@@ -376,7 +376,7 @@ async function collect(user: Identity, options: MarkdownExportOptions) {
             if (!(await readable(id))) return null;
             // A block link (#88): the file with the block's marker as
             // anchor ("other.md#^id", as Obsidian links blocks), or the
-            // address in Flowplan.
+            // address in Unpause.
             if (block && /^[\w-]{1,64}$/.test(block)) {
               if (!zip) return `${appUrl().replace(/\/$/, "")}/${url.hash}`;
               if (row && rowPaths.has(row)) return `${relative(from, rowPaths.get(row)!)}#^${block}`;
@@ -403,7 +403,7 @@ async function collect(user: Identity, options: MarkdownExportOptions) {
         );
         if (!row) return null;
         try {
-          return { name: String(JSON.parse(row.manifest).name || ""), url: row.url.replace(/flowplan-plugin\.json$/, "") };
+          return { name: String(JSON.parse(row.manifest).name || ""), url: row.url.replace(/unpause-plugin\.json$/, "") };
         } catch {
           return null;
         }
@@ -625,7 +625,7 @@ async function collect(user: Identity, options: MarkdownExportOptions) {
   }
   // Record properties as YAML frontmatter, readable by Obsidian and other
   // tools. Computed values (formulas, rollups, timestamps …) go below
-  // "flowplan:" so an import does not take them for properties.
+  // "unpause:" so an import does not take them for properties.
   async function frontmatter(
     row: Row,
     computed: Record<string, unknown>,
@@ -634,7 +634,7 @@ async function collect(user: Identity, options: MarkdownExportOptions) {
     from: string,
   ): Promise<Frontmatter> {
     const result: Frontmatter = { title: cellText(computed[fields[0].id]) || recordWord() };
-    const flowplan: Frontmatter = { id: row.id };
+    const unpause: Frontmatter = { id: row.id };
     for (const field of fields.slice(1)) {
       const value = computed[field.id];
       const list = (Array.isArray(value) ? value : value === null || value === undefined || value === "" ? [] : [value]) as unknown[];
@@ -666,10 +666,10 @@ async function collect(user: Identity, options: MarkdownExportOptions) {
       } else if (field.type === "files") out = (await mapAsync(fileUrls(value), async (raw) => await context(from).url(raw) || "")).filter(Boolean);
       else out = cellText(timestampTypes.has(field.type) ? sqlTimestampToIso(value) : value) || null;
       if (out === null || (Array.isArray(out) && !out.length)) continue;
-      if (computedTypes.includes(field.type)) flowplan[field.name] = out;
+      if (computedTypes.includes(field.type)) unpause[field.name] = out;
       else result[field.name in result ? `${field.name} (${field.id})` : field.name] = out;
     }
-    result.flowplan = flowplan;
+    result.unpause = unpause;
     return result;
   }
   // The custom day title pattern of each journal exported (#571), read once.
@@ -692,7 +692,7 @@ async function collect(user: Identity, options: MarkdownExportOptions) {
       ...(await metaFrontmatter(page.id, (uid) => members.get(uid))),
       // A day's page and date; numbered captions (#84).
       ...(day || page.caption_numbers
-        ? { flowplan: { ...(day ? { id: page.id, date: day } : {}), ...(page.caption_numbers ? { captions: "numbered" } : {}) } }
+        ? { unpause: { ...(day ? { id: page.id, date: day } : {}), ...(page.caption_numbers ? { captions: "numbered" } : {}) } }
         : {}),
     };
     // A day's own title in the language of the export (it was named in the
@@ -714,7 +714,7 @@ async function collect(user: Identity, options: MarkdownExportOptions) {
         ? `![${markdownText(page.title || "Whiteboard")}](<${markdownUrl(relative(path, image))}>)\n`
         : zip
           ? ct("*Dieses Whiteboard ist leer.*", "*This whiteboard is empty.*") + "\n"
-          : markdownLink(ct("Whiteboard in Flowplan öffnen", "Open the whiteboard in Flowplan"), `${appUrl().replace(/\/$/, "")}/#page=${page.id}`) + "\n";
+          : markdownLink(ct("Whiteboard in Unpause öffnen", "Open the whiteboard in Unpause"), `${appUrl().replace(/\/$/, "")}/#page=${page.id}`) + "\n";
       // Racks on the board (#90): devices, port assignments and the cable list.
       if (!locked.has(page.id)) {
         const racks = racksMarkdown((await whiteboardSnapshotItems(page)).filter((i) => !i.covered), ct, markdownText);
@@ -756,7 +756,7 @@ async function collect(user: Identity, options: MarkdownExportOptions) {
             ),
         });
         markdown += markdownLink(ct("Notizbuch als PDF", "Notebook as PDF"), relative(path, pdfPath)) + "\n\n";
-      } else markdown += markdownLink(ct("Notizbuch in Flowplan öffnen", "Open the notebook in Flowplan"), `${appUrl().replace(/\/$/, "")}/#page=${page.id}`) + "\n\n";
+      } else markdown += markdownLink(ct("Notizbuch in Unpause öffnen", "Open the notebook in Unpause"), `${appUrl().replace(/\/$/, "")}/#page=${page.id}`) + "\n\n";
       for (const text of locked.has(page.id) ? [] : (await notebookText(page.id))) markdown += `${markdownText(text)}\n\n`;
       // Audio recordings (lib/notebook-audio.ts): next to it in a ZIP, linked otherwise.
       const recordings = locked.has(page.id) ? [] : await notebookRecordings(page.id);
@@ -771,13 +771,13 @@ async function collect(user: Identity, options: MarkdownExportOptions) {
       }
     } else if (page.kind === "workflow") {
       // Workflows (#168): the nodes as a list; in a ZIP the draft as
-      // .flowplan-workflow.json next to it (no runs, no secrets).
+      // .unpause-workflow.json next to it (no runs, no secrets).
       const graph = await workflowExportGraph(page);
       markdown += `*${markdownText(ct("Workflow", "Workflow"))}*\n\n`;
       for (const n of graph.nodes) markdown += `- ${markdownText(n.label)}${n.note ? ` – ${markdownText(n.note)}` : ""}\n`;
       if (graph.nodes.length) markdown += "\n";
       if (zip) {
-        const jsonPath = `${prefix(page.id)}assets/${exportName(page.title)}-${page.id}.flowplan-workflow.json`;
+        const jsonPath = `${prefix(page.id)}assets/${exportName(page.title)}-${page.id}.unpause-workflow.json`;
         pending.push({ path: jsonPath, build: async () => new TextEncoder().encode(JSON.stringify(graph, null, 2)) });
         markdown += markdownLink(ct("Workflow als JSON", "Workflow as JSON"), relative(path, jsonPath)) + "\n\n";
       }
@@ -986,11 +986,11 @@ async function markdownHere(
   entries.set(
     "README.txt",
     Buffer.from(
-      ct("Flowplan Markdown-Export\n\n", "Flowplan Markdown export\n\n") +
+      ct("Unpause Markdown-Export\n\n", "Unpause Markdown export\n\n") +
         spaceNote +
         ct(
-          "Öffne index.md. Unterseiten liegen unter pages/, die Tage eines Journals in seinem Ordner unter <Jahr>/<Monat>/<Datum>.md, Datensatzdokumente unter records/, Tabellen zusätzlich als CSV unter tables/ und lokale Anhänge unter assets/ – dort liegen auch Whiteboards als SVG-Bild. Links innerhalb dieses Exports sind relativ. Andere Seitenlinks benötigen weiterhin eine Anmeldung bei Flowplan. Externe Medien werden als Links exportiert und nicht heruntergeladen.\n\nJeder Datensatz unter records/ beginnt mit seinen Eigenschaften als YAML-Frontmatter (wie in Obsidian); berechnete Werte wie Formeln und Zeitstempel stehen unter \"flowplan:\". Eine Datenbank liest solche Dateien über „Markdown importieren“ wieder ein.\n\nDie Datenbankausgabe enthält alle Datensätze und Eigenschaften, unabhängig von Ansichtfiltern. Markdown stellt Spalten nacheinander dar und normalisiert verbundene Tabellenzellen. Formeln verwenden math-Codezäune, Diagramme mermaid-Codezäune. Textwerte in CSV, die wie Tabellenkalkulationsformeln beginnen, erhalten ein führendes Apostroph.\n\nDies ist ein portables Inhaltsformat, kein Flowplan-Wiederherstellungsarchiv. ",
-          "Open index.md. Sub-pages are in pages/, the days of a journal in its folder under <year>/<month>/<date>.md, record documents in records/, tables also as CSV in tables/ and local attachments in assets/ – where whiteboards are too, as SVG images. Links within this export are relative. Other page links still need a Flowplan sign-in. External media are exported as links and not downloaded.\n\nEvery record in records/ starts with its properties as YAML frontmatter (as in Obsidian); computed values such as formulas and timestamps are below \"flowplan:\". A database reads such files back with \"Import Markdown\".\n\nThe database output contains all records and properties, regardless of view filters. Markdown shows columns one after another and normalises merged table cells. Formulas use math code fences, diagrams mermaid code fences. Text values in CSV that start like spreadsheet formulas get a leading apostrophe.\n\nThis is a portable content format, not a Flowplan restore archive. ",
+          "Öffne index.md. Unterseiten liegen unter pages/, die Tage eines Journals in seinem Ordner unter <Jahr>/<Monat>/<Datum>.md, Datensatzdokumente unter records/, Tabellen zusätzlich als CSV unter tables/ und lokale Anhänge unter assets/ – dort liegen auch Whiteboards als SVG-Bild. Links innerhalb dieses Exports sind relativ. Andere Seitenlinks benötigen weiterhin eine Anmeldung bei Unpause. Externe Medien werden als Links exportiert und nicht heruntergeladen.\n\nJeder Datensatz unter records/ beginnt mit seinen Eigenschaften als YAML-Frontmatter (wie in Obsidian); berechnete Werte wie Formeln und Zeitstempel stehen unter \"unpause:\". Eine Datenbank liest solche Dateien über „Markdown importieren“ wieder ein.\n\nDie Datenbankausgabe enthält alle Datensätze und Eigenschaften, unabhängig von Ansichtfiltern. Markdown stellt Spalten nacheinander dar und normalisiert verbundene Tabellenzellen. Formeln verwenden math-Codezäune, Diagramme mermaid-Codezäune. Textwerte in CSV, die wie Tabellenkalkulationsformeln beginnen, erhalten ein führendes Apostroph.\n\nDies ist ein portables Inhaltsformat, kein Unpause-Wiederherstellungsarchiv. ",
+          "Open index.md. Sub-pages are in pages/, the days of a journal in its folder under <year>/<month>/<date>.md, record documents in records/, tables also as CSV in tables/ and local attachments in assets/ – where whiteboards are too, as SVG images. Links within this export are relative. Other page links still need a Unpause sign-in. External media are exported as links and not downloaded.\n\nEvery record in records/ starts with its properties as YAML frontmatter (as in Obsidian); computed values such as formulas and timestamps are below \"unpause:\". A database reads such files back with \"Import Markdown\".\n\nThe database output contains all records and properties, regardless of view filters. Markdown shows columns one after another and normalises merged table cells. Formulas use math code fences, diagrams mermaid code fences. Text values in CSV that start like spreadsheet formulas get a leading apostrophe.\n\nThis is a portable content format, not a Unpause restore archive. ",
         ) +
         historyNote,
     ),

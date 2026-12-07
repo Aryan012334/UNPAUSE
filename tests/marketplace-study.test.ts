@@ -13,7 +13,7 @@ import { join } from "node:path";
 import { randomUUID } from "node:crypto";
 import { crc32, deflateSync } from "node:zlib";
 
-process.env.FLOWPLAN_DATA_DIR = mkdtempSync(join(tmpdir(), "flowplan-marketplace-study-"));
+process.env.UNPAUSE_DATA_DIR = mkdtempSync(join(tmpdir(), "unpause-marketplace-study-"));
 const setup = await import("./helpers/workflow-setup");
 const { owner, editor, wid, space, user, act } = setup;
 const { one, all, run, id } = await import("../lib/db");
@@ -73,7 +73,7 @@ test("study-meta of the built-in deck: numbers, one sample per card type, clozes
   assert.ok(choice.choices!.length >= 2 && choice.choices!.includes(choice.back.map((r) => r.text).join("")));
   assert.deepEqual(choice.choices, [...choice.choices!].sort((a, b) => a.localeCompare(b)), "sorted – the order gives nothing away");
   const masked = meta.samples.find((s) => s.type === "occlusion")!;
-  assert.equal(masked.image, undefined, "a picture of Flowplan's own (SVG under public/) is not an attachment");
+  assert.equal(masked.image, undefined, "a picture of Unpause's own (SVG under public/) is not an attachment");
   assert.equal(masked.masks!.length, 4);
   assert.equal(masked.masks!.filter((m) => m.asked).length, 1);
   for (const m of masked.masks!) for (const v of [m.x, m.y, m.w, m.h]) assert.ok(v >= 0 && v <= 1);
@@ -120,9 +120,9 @@ test("a deck published to the marketplace: no learning state, no people, the pic
     await run("UPDATE rows SET cells=?,created_by=?,updated_by=? WHERE id=?", JSON.stringify({ ...JSON.parse(r.cells || "{}"), owner: editor.id }), editor.id, editor.id, r.id);
   await replaceRowDocument(rowIds[0], `<p>Frag <span data-mention="${editor.id}" class="mention">@editor</span>: die Hauptstadt von Frankreich ist <span data-cloze="1">Paris</span>.</p>`, owner.id);
   const fid = id();
-  mkdirSync(join(process.env.FLOWPLAN_DATA_DIR!, "uploads"), { recursive: true });
+  mkdirSync(join(process.env.UNPAUSE_DATA_DIR!, "uploads"), { recursive: true });
   const picture = png(64, 48);
-  writeFileSync(join(process.env.FLOWPLAN_DATA_DIR!, "uploads", fid), picture);
+  writeFileSync(join(process.env.UNPAUSE_DATA_DIR!, "uploads", fid), picture);
   await run("INSERT INTO files(id,page_id,name,mime,size,created_by) VALUES(?,?,?,?,?,?)", fid, pageId, "karte.png", "image/png", picture.length, owner.id);
   const masks = [
     { id: "a", shape: "rect", x: 0.1, y: 0.1, w: 0.3, h: 0.2, label: "Nord" },

@@ -14,7 +14,7 @@ async function signIn(page: Page) {
   await page.request.post("/api/command", { headers: { origin }, data: { action: "profile.onboarded" } });
   await page.addInitScript(() => {
     try {
-      localStorage.setItem("flowplan-app-promo", "1");
+      localStorage.setItem("unpause-app-promo", "1");
     } catch {}
   });
 }
@@ -68,7 +68,7 @@ test("the workspace menu shows the person, the workspaces and the account, signi
   // The account's entries in one group below, signing out last.
   const account = menu.getByRole("group", { name: "Konto" });
   const entries = (await account.getByRole("menuitem").allTextContents()).map((s) => s.trim());
-  expect(entries.slice(0, 3)).toEqual(["Dunkles Design", "Über Flowplan", "Was ist neu"]);
+  expect(entries.slice(0, 3)).toEqual(["Dunkles Design", "Über Unpause", "Was ist neu"]);
   expect(texts.slice(create + 1, create + 1 + entries.length)).toEqual(entries);
   expect(texts.at(-1)).toBe("Abmelden");
   await expect(account.getByRole("menuitem", { name: "Abmelden" })).toHaveCount(0);
@@ -91,9 +91,9 @@ test("the workspace menu shows the person, the workspaces and the account, signi
   await (await openMenu(page)).getByRole("menuitem", { name: "Helles Design" }).click();
   await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
 
-  // "Über Flowplan" leads to the settings' about page.
+  // "Über Unpause" leads to the settings' about page.
   await showSidebar(page, phone && !(await page.locator(".app-shell.nav-open").count()));
-  await (await openMenu(page)).getByRole("menuitem", { name: "Über Flowplan" }).click();
+  await (await openMenu(page)).getByRole("menuitem", { name: "Über Unpause" }).click();
   await expect(page).toHaveURL(/#settings\/about$/);
 
   // Switching the workspace works as before, and back.

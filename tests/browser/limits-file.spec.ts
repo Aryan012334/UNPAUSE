@@ -9,14 +9,14 @@ keepInstanceAi();
 // Export / import of the limits (Administration → Grenzen & Aufbewahrung →
 // Export / Import, lib/limits-file.ts): an administrator pastes a file with
 // the plans, checks it (every change in plain words), applies it, and a
-// member of the directory group "Flowplan Plus" (pushed over SCIM) sees the
+// member of the directory group "Unpause Plus" (pushed over SCIM) sees the
 // plan's limits under Settings → Speicher & KI. The same file again: no changes.
 test("limits file: check, apply, the member sees the plan's limits", async ({ browser }, info) => {
-  test.skip(!process.env.FLOWPLAN_DATA_DIR, "FLOWPLAN_DATA_DIR of the test server is required.");
+  test.skip(!process.env.UNPAUSE_DATA_DIR, "UNPAUSE_DATA_DIR of the test server is required.");
   test.setTimeout(150_000);
   const errors: string[] = [];
   const origin = process.env.TEST_BASE_URL || "http://127.0.0.1:3000";
-  const db = new DatabaseSync(join(process.env.FLOWPLAN_DATA_DIR!, "flowplan.sqlite"));
+  const db = new DatabaseSync(join(process.env.UNPAUSE_DATA_DIR!, "unpause.sqlite"));
   db.exec("PRAGMA busy_timeout=5000;");
   const session = (groups: string[], name: string) => {
     const uid = randomUUID(),
@@ -28,14 +28,14 @@ test("limits file: check, apply, the member sees the plan's limits", async ({ br
   const mobile = info.project.name === "mobile" ? { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true } : {};
   const open = async (token: string) => {
     const context = await browser.newContext({ ...mobile, locale: "de-DE" });
-    await context.addCookies([{ name: "flowplan_session", value: token, url: origin, httpOnly: true, sameSite: "Lax" }]);
+    await context.addCookies([{ name: "unpause_session", value: token, url: origin, httpOnly: true, sameSite: "Lax" }]);
     const p = await context.newPage();
     p.on("pageerror", (e) => errors.push(e.message));
     return { context, page: p };
   };
   const stamp = Date.now();
-  const plus = `Flowplan Plus ${stamp}`;
-  const pro = `Flowplan Pro ${stamp}`;
+  const plus = `Unpause Plus ${stamp}`;
+  const pro = `Unpause Pro ${stamp}`;
   const name = `Mara ${stamp}`;
   const member = session([], name);
   const scimGroup = randomUUID();
@@ -45,7 +45,7 @@ test("limits file: check, apply, the member sees the plan's limits", async ({ br
   const keys = ["defaultUserStorageMb", "maxUploadMb", "moreLimitsUrl", "aiQuota", "limitsFile"];
   const savedSettings = db.prepare(`SELECT key,value FROM instance_settings WHERE key IN (${keys.map(() => "?").join(",")})`).all(...keys) as { key: string; value: string }[];
   const savedRules = db.prepare("SELECT * FROM ai_quota_rules").all() as Record<string, string | number | null>[];
-  const adminSession = session(["flowplan-admins"], `Admin ${stamp}`);
+  const adminSession = session(["unpause-admins"], `Admin ${stamp}`);
   const admin = await open(adminSession.token);
   const me = await open(member.token);
   const sample = {
@@ -54,7 +54,7 @@ test("limits file: check, apply, the member sees the plan's limits", async ({ br
       { group: plus, kind: "plan", storageMb: 25600, uploadMb: 1024, aiActions: 1000, aiModels: "sonnet", aiAfter: "haiku", prices: [{ interval: "month", eur: 5 }] },
       { group: pro, kind: "plan", storageMb: 102400, uploadMb: 1024, aiActions: 5000, aiModels: "all", aiAfter: "haiku" },
     ],
-    flowplan: {
+    unpause: {
       defaults: { storageMb: 500, uploadMb: 10 },
       aiQuota: { defaultActions: 30, defaultAfter: "off" },
       moreLimitsUrl: "https://billing.example.test/preise",

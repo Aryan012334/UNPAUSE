@@ -25,7 +25,7 @@ async function setup(page: Page) {
   const read = async (id: string) => (await page.request.get(`/api/pages/${id}`)).json();
   // Stored HTML without a Yjs state: the server builds the state from it.
   const write = async (id: string, html: string) => {
-    const d = new DatabaseSync(join(process.env.FLOWPLAN_DATA_DIR!, "flowplan.sqlite"));
+    const d = new DatabaseSync(join(process.env.UNPAUSE_DATA_DIR!, "unpause.sqlite"));
     d.exec("PRAGMA busy_timeout=5000;");
     d.prepare("UPDATE documents SET html=?,state=NULL,generation=? WHERE page_id=?").run(html, randomUUID(), id);
     d.close();
@@ -136,7 +136,7 @@ test("empty days are listed before they go to the trash", async ({ page }, info)
   const old = new Date();
   old.setDate(old.getDate() - 10);
   const dayId = randomUUID();
-  const d = new DatabaseSync(join(process.env.FLOWPLAN_DATA_DIR!, "flowplan.sqlite"));
+  const d = new DatabaseSync(join(process.env.UNPAUSE_DATA_DIR!, "unpause.sqlite"));
   d.exec("PRAGMA busy_timeout=5000;");
   const title = new Intl.DateTimeFormat("de-DE", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(`${localDay(old)}T00:00:00Z`));
   d.prepare("INSERT INTO pages(id,workspace_id,space_id,parent_id,title,kind,created_by,position,icon,journal_date) VALUES(?,?,?,?,?,'document',?,?,'day',?)").run(

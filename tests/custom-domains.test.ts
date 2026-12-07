@@ -5,7 +5,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { Identity } from "../lib/types";
 
-process.env.FLOWPLAN_DATA_DIR = mkdtempSync(join(tmpdir(), "flowplan-domains-"));
+process.env.UNPAUSE_DATA_DIR = mkdtempSync(join(tmpdir(), "unpause-domains-"));
 process.env.APP_URL = "https://app.example.org";
 const { id, one, run } = await import("../lib/db");
 const { createWorkspace } = await import("../lib/seed");
@@ -15,7 +15,7 @@ const domains = await import("../lib/custom-domains");
 const { setTxtResolver } = await import("../lib/dns-txt");
 const { customHostRoute, customHostPolicy, CUSTOM_HOST_HEADER } = await import("../lib/custom-domain-routing");
 // The path of the former verification file (no longer served or checked).
-const VERIFY_PATH = "/.well-known/flowplan-verify.txt";
+const VERIFY_PATH = "/.well-known/unpause-verify.txt";
 const { NextRequest } = await import("next/server");
 const { proxy } = await import("../proxy");
 
@@ -71,8 +71,8 @@ test("adding a domain: switched on by admins, published pages, editors only", as
   const added = (await command(owner, { action: "domain.add", pageId: root, host: "Docs.Example.org" })) as Awaited<ReturnType<typeof domains.domainSettings>>;
   assert.equal(added.domain?.host, "docs.example.org");
   assert.equal(added.domain?.verified, false);
-  assert.equal(added.domain?.record.name, "_flowplan-verify.docs.example.org");
-  assert.match(added.domain!.record.value, /^flowplan-verify-[0-9a-f]{32}$/);
+  assert.equal(added.domain?.record.name, "_unpause-verify.docs.example.org");
+  assert.match(added.domain!.record.value, /^unpause-verify-[0-9a-f]{32}$/);
   // Another publication cannot take the same host.
   await command(owner, { action: "page.publish", pageId: other, enabled: true });
   assert.equal(await status(async () => await command(owner, { action: "domain.add", pageId: other, host: "docs.example.org" })), 409);
@@ -92,12 +92,12 @@ test("verification: only the TXT record (also chunked)", async () => {
   assert.deepEqual(customHostRoute(await domains.hostState("docs.example.org"), "/", "GET"), { kind: "notFound" });
   assert.equal(await domains.domainAllowed("docs.example.org"), false);
   await rejectsWith(() => domains.verifyDomain(viewer, { pageId: root }), 403);
-  txt.set("_flowplan-verify.docs.example.org", [["something-else"]]);
+  txt.set("_unpause-verify.docs.example.org", [["something-else"]]);
   const failed = await domains.verifyDomain(owner, { pageId: root });
   assert.equal(failed.method, null);
   assert.equal(failed.domain?.verified, false);
   assert.ok(failed.domain?.lastError);
-  txt.set("_flowplan-verify.docs.example.org", [["v=other"], [value.slice(0, 20), value.slice(20)]]);
+  txt.set("_unpause-verify.docs.example.org", [["v=other"], [value.slice(0, 20), value.slice(20)]]);
   const verified = await domains.verifyDomain(owner, { pageId: root });
   assert.equal(verified.method, "dns");
   assert.equal(verified.domain?.verified, true);
@@ -135,7 +135,7 @@ test("a host that already points at the instance cannot verify itself over HTTP"
   assert.equal(fetched, 0);
   assert.equal(await domains.domainAllowed("other.example.org"), false);
   // The TXT record does it.
-  txt.set("_flowplan-verify.other.example.org", [[otherValue]]);
+  txt.set("_unpause-verify.other.example.org", [[otherValue]]);
   assert.equal((await domains.verifyDomain(owner, { pageId: other })).method, "dns");
   assert.equal(await domains.domainAllowed("other.example.org"), true);
   await command(owner, { action: "domain.remove", pageId: other });
@@ -149,7 +149,7 @@ test("domains verified earlier (also by the former file check) stay verified", a
     "INSERT INTO custom_domains(host,page_id,token,created_by,created_at,verified_at,checked_at) VALUES(?,?,?,?,?,?,?)",
     "legacy.example.org",
     legacy,
-    "flowplan-verify-0123456789abcdef0123456789abcdef",
+    "unpause-verify-0123456789abcdef0123456789abcdef",
     owner.id,
     Date.now() - 86_400_000,
     Date.now() - 86_400_000,
@@ -207,11 +207,11 @@ test("the proxy: Host spoofing never reaches the app, no cookies or credentials 
   const request = (path: string, headers: Record<string, string> = {}, method = "GET") =>
     new NextRequest(`https://docs.example.org${path}`, { method, headers: { host: "docs.example.org", ...headers } });
   for (const path of ["/login", "/api/bootstrap", "/api/command", "/templates"]) {
-    const response = await proxy(request(path, { cookie: "flowplan_session=abc" }));
+    const response = await proxy(request(path, { cookie: "unpause_session=abc" }));
     assert.equal(response.status, 404, path);
     assert.equal(response.headers.get("set-cookie"), null);
   }
-  const page = await proxy(request("/", { cookie: "flowplan_session=abc", authorization: "Bearer fp_x" }));
+  const page = await proxy(request("/", { cookie: "unpause_session=abc", authorization: "Bearer fp_x" }));
   assert.equal(page.status, 200);
   assert.match(page.headers.get("x-middleware-rewrite") || "", new RegExp(`/share/${await token()}$`));
   assert.match(page.headers.get("Content-Security-Policy") || "", /frame-ancestors 'none'/);

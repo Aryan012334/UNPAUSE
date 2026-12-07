@@ -281,7 +281,7 @@ export function ankiShapes(field: string): AnkiShape[] {
   return out;
 }
 export type AnkiOcclusion = { occlusion: Occlusion | null; numbers: Map<number, string>; skipped: number; texts: number; pixels: boolean };
-// Anki's masks as Flowplan's: one mask per shape, the shapes of one cloze
+// Anki's masks as Unpause's: one mask per shape, the shapes of one cloze
 // number a group (one card, as in Anki), "oi=1" (occlude inactive) on any
 // shape makes the picture "hide-all". Anki before 23.12 stored pixels:
 // with the picture's `size` they become proportions, without it they are

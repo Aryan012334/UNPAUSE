@@ -28,8 +28,8 @@ type Listener = { userId: string; send: (event: string) => void };
 type Board = { cursors: Map<string, BoardCursor>; listeners: Set<Listener> };
 
 const STALE_MS = 15_000;
-const hub = globalThis as unknown as { flowplanBoards?: Map<string, Board> };
-const boards = (hub.flowplanBoards ??= new Map());
+const hub = globalThis as unknown as { unpauseBoards?: Map<string, Board> };
+const boards = (hub.unpauseBoards ??= new Map());
 
 function board(pageId: string) {
   let b = boards.get(pageId);
@@ -60,9 +60,9 @@ function sweep(pageId: string, b: Board) {
 }
 
 type Point = { x: number; y: number; laser?: boolean; view?: BoardView; sheet?: string; present?: number; mark?: boolean };
-const bus = globalThis as unknown as { flowplanBoardBus?: boolean };
-if (!bus.flowplanBoardBus) {
-  bus.flowplanBoardBus = true;
+const bus = globalThis as unknown as { unpauseBoardBus?: boolean };
+if (!bus.unpauseBoardBus) {
+  bus.unpauseBoardBus = true;
   onBus("board", (payload) => {
     const message = payload as
       | { k: "move"; pageId: string; user: { id: string; name: string }; point: Point | null }

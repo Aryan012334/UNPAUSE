@@ -58,7 +58,7 @@ async function setup(page: Page) {
   await page.request.post("/api/command", { headers: { origin }, data: { action: "profile.onboarded" } });
   const boot = (await (await page.request.get("/api/bootstrap")).json()) as { user: { id: string } };
   // The inbox with a comment, a warning and an older reminder.
-  const db = new DatabaseSync(join(process.env.FLOWPLAN_DATA_DIR || join(process.cwd(), "data"), "flowplan.sqlite"));
+  const db = new DatabaseSync(join(process.env.UNPAUSE_DATA_DIR || join(process.cwd(), "data"), "unpause.sqlite"));
   const insert = db.prepare(
     "INSERT INTO notifications(id,user_id,body,kind,link,created_at,actor_id,subtype,severity,params,excerpt) VALUES(?,?,?,?,?,?,?,?,?,?,?)",
   );
@@ -74,7 +74,7 @@ const fontSize = (page: Page, selector: string) => page.locator(selector).first(
 
 test("on a phone nothing to read is below 14 px and the drawer's rows are 16 px", async ({ page }, info) => {
   test.skip(info.project.name !== "mobile", "The phone's type scale.");
-  test.skip(!process.env.FLOWPLAN_DATA_DIR, "FLOWPLAN_DATA_DIR of the test server is required.");
+  test.skip(!process.env.UNPAUSE_DATA_DIR, "UNPAUSE_DATA_DIR of the test server is required.");
   test.setTimeout(120_000);
   await setup(page);
   const found: string[] = [];

@@ -167,7 +167,7 @@ async function deletionMail(
 ) {
   const locale: Locale = await userLocale(p.id);
   const de = locale === "de";
-  const instance = (await instanceSettings()).name || "Flowplan";
+  const instance = (await instanceSettings()).name || "Unpause";
   // The text is German or English; the date also in US English for "en-US".
   const date = new Date(due).toLocaleDateString(de || locale === "en-US" ? localeTag(locale) : "en-GB", {
     day: "numeric",
@@ -191,8 +191,8 @@ async function deletionMail(
       : `you have not used ${instance} for ${away} days. Accounts without use are deleted here after ${days} days – yours on ${date}.`,
     locked
       ? de
-        ? "Dein Konto ist gesperrt. Wenn du es behalten möchtest, wende dich vor diesem Tag an die Administration dieser Flowplan-Instanz – sie kann es wieder freischalten."
-        : "Your account is locked. If you want to keep it, contact the administrators of this Flowplan instance before that day – they can enable it again."
+        ? "Dein Konto ist gesperrt. Wenn du es behalten möchtest, wende dich vor diesem Tag an die Administration dieser Unpause-Instanz – sie kann es wieder freischalten."
+        : "Your account is locked. If you want to keep it, contact the administrators of this Unpause instance before that day – they can enable it again."
       : p.disabled
         ? de
           ? "Dein Konto ruht, weil du dich länger nicht angemeldet hast. Wenn du es behalten möchtest, klicke vorher auf „Konto behalten“ – dann ist es sofort wieder aktiv, und alles bleibt, wie es ist."
@@ -217,11 +217,11 @@ async function deletionMail(
 }
 
 const runtime = globalThis as unknown as {
-  flowplanInactiveTimer?: ReturnType<typeof setInterval>;
+  unpauseInactiveTimer?: ReturnType<typeof setInterval>;
 };
 export function startInactiveWorker() {
-  if (runtime.flowplanInactiveTimer) return;
-  runtime.flowplanInactiveTimer = setInterval(() => leaderDuty("inactive-accounts", async () => {
+  if (runtime.unpauseInactiveTimer) return;
+  runtime.unpauseInactiveTimer = setInterval(() => leaderDuty("inactive-accounts", async () => {
     // Cluster mode: the leader only (lib/cluster/leader.ts).
     if (await workersPaused()) return;
     try {
@@ -231,5 +231,5 @@ export function startInactiveWorker() {
       console.error("Prüfung inaktiver Konten fehlgeschlagen", error);
     }
   }), 6 * 3600_000);
-  runtime.flowplanInactiveTimer.unref?.();
+  runtime.unpauseInactiveTimer.unref?.();
 }

@@ -49,7 +49,7 @@ function useBoundRecords(pageId: string | undefined) {
       try {
         // Loading ahead does not count as visiting the database.
         const page = await api<{ role?: string; database?: { fields: Field[] }; rows?: Row[]; readOnlyFields?: string[] }>(`/api/pages/${pageId}`, undefined, {
-          "X-Flowplan-Prefetch": "1",
+          "X-Unpause-Prefetch": "1",
         });
         if (!alive) return;
         if (!page.database) throw new Error("not a database");
@@ -215,7 +215,7 @@ export function TimelineEditor({ id, onClose }: { id: string; onClose: () => voi
   useEffect(() => {
     if (!source?.pageId) return setFields(null);
     let alive = true;
-    api<{ database?: { fields: Field[] } }>(`/api/pages/${source.pageId}`, undefined, { "X-Flowplan-Prefetch": "1" })
+    api<{ database?: { fields: Field[] } }>(`/api/pages/${source.pageId}`, undefined, { "X-Unpause-Prefetch": "1" })
       .then((page) => alive && setFields(page.database?.fields || []))
       .catch((e) => {
         if (alive) board?.onError((e as Error).message);

@@ -17,8 +17,8 @@ import type { Identity } from "../lib/types";
 import { docx, odp, odt, pptx, zip } from "./helpers/office-fixtures";
 import { diagramPng } from "./helpers/png";
 
-const dir = mkdtempSync(join(tmpdir(), "flowplan-office-preview-"));
-process.env.FLOWPLAN_DATA_DIR = dir;
+const dir = mkdtempSync(join(tmpdir(), "unpause-office-preview-"));
+process.env.UNPAUSE_DATA_DIR = dir;
 const { run, id } = await import("../lib/db");
 const { command, bootstrap } = await import("../lib/api");
 const { createWorkspace } = await import("../lib/seed");
@@ -306,14 +306,14 @@ test("the routes: the download's permissions, old formats refused, the size limi
   await refused(image(owner, await file("alt2.ppt", Buffer.from("d0cf11e0a1b11ae1", "hex")), "ppt/media/a.png"), 415);
   await refused(preview(owner, await file("notiz.txt", "Hallo")), 415);
   await refused(preview(owner, await file("kaputt.docx", "kein zip")), 422);
-  const previous = process.env.FLOWPLAN_OFFICE_PREVIEW_MB;
-  process.env.FLOWPLAN_OFFICE_PREVIEW_MB = "0.0001";
+  const previous = process.env.UNPAUSE_OFFICE_PREVIEW_MB;
+  process.env.UNPAUSE_OFFICE_PREVIEW_MB = "0.0001";
   try {
     await assert.rejects(preview(owner, pres), (e: unknown) => e instanceof HttpError && e.status === 413 && /MB/.test(e.message));
     await refused(image(owner, pres, "ppt/media/chart.png"), 413);
   } finally {
-    if (previous === undefined) delete process.env.FLOWPLAN_OFFICE_PREVIEW_MB;
-    else process.env.FLOWPLAN_OFFICE_PREVIEW_MB = previous;
+    if (previous === undefined) delete process.env.UNPAUSE_OFFICE_PREVIEW_MB;
+    else process.env.UNPAUSE_OFFICE_PREVIEW_MB = previous;
   }
 });
 
@@ -336,7 +336,7 @@ test("published pages: the preview and its pictures have the checks of the publi
   assert.equal((await picture(unused, "ppt/media/chart.png")).status, 404);
 });
 
-test("the document block survives cleaning and saving; only Flowplan files", async () => {
+test("the document block survives cleaning and saving; only Unpause files", async () => {
   const { cleanHtml, htmlState, stateHtml } = await import("../lib/document-server");
   const fid = "0f5c6a1e-2b3c-4d5e-8f90-123456789abc";
   const block = `<div data-office-file="true" data-title="vortrag.pptx" class="office-block"><a href="/api/files/${fid}">vortrag.pptx</a></div>`;

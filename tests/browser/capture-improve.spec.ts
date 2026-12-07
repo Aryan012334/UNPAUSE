@@ -42,25 +42,25 @@ async function startMock(): Promise<Mock> {
 
 // A signed-in instance administrator, member of the workspace.
 async function person(browser: Browser, workspaceId: string, mobile: boolean) {
-  const db = new DatabaseSync(join(process.env.FLOWPLAN_DATA_DIR!, "flowplan.sqlite"));
+  const db = new DatabaseSync(join(process.env.UNPAUSE_DATA_DIR!, "unpause.sqlite"));
   db.exec("PRAGMA busy_timeout=5000;");
   const uid = randomUUID(),
     token = randomBytes(32).toString("hex");
   db.prepare("INSERT INTO users(id,subject,name,email,onboarded_at) VALUES(?,?,?,?,?)").run(uid, `capture-improve:${uid}`, "Ada", `${uid}@test.invalid`, Date.now());
   db.prepare("INSERT INTO members VALUES(?,?,?)").run(workspaceId, uid, "editor");
-  db.prepare("INSERT INTO sessions(token,user_id,groups_json,expires) VALUES(?,?,?,?)").run(createHash("sha256").update(token).digest("hex"), uid, JSON.stringify(["flowplan-admins"]), Date.now() + 3600_000);
+  db.prepare("INSERT INTO sessions(token,user_id,groups_json,expires) VALUES(?,?,?,?)").run(createHash("sha256").update(token).digest("hex"), uid, JSON.stringify(["unpause-admins"]), Date.now() + 3600_000);
   db.close();
   const context = await browser.newContext({
     ...(mobile ? { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true } : { viewport: { width: 1280, height: 900 } }),
     locale: "de-DE",
     extraHTTPHeaders: { "Accept-Language": "de-DE,de;q=0.9" },
   });
-  await context.addCookies([{ name: "flowplan_session", value: token, url: origin, httpOnly: true, sameSite: "Lax" }]);
+  await context.addCookies([{ name: "unpause_session", value: token, url: origin, httpOnly: true, sameSite: "Lax" }]);
   return { context, page: await context.newPage() };
 }
 
 test("quick capture: improve text with AI – preview, use or keep the original, nothing saved by itself", async ({ page: demo, browser }, info) => {
-  test.skip(!process.env.FLOWPLAN_DATA_DIR, "Needs the isolated test data directory");
+  test.skip(!process.env.UNPAUSE_DATA_DIR, "Needs the isolated test data directory");
   const mobile = info.project.name === "mobile";
   const errors: string[] = [];
   await demo.request.post("/api/auth/demo", { headers: { origin } });
@@ -78,7 +78,7 @@ test("quick capture: improve text with AI – preview, use or keep the original,
     const inbox = (await command({ action: "page.create", workspaceId: boot.workspace.id, spaceId: boot.spaces[0].id, title: `Eingang ${tag}`, kind: "database" })).id as string;
     await command({ action: "capture.target", workspaceId: boot.workspace.id, pageId: inbox });
     const rows = () => {
-      const db = new DatabaseSync(join(process.env.FLOWPLAN_DATA_DIR!, "flowplan.sqlite"));
+      const db = new DatabaseSync(join(process.env.UNPAUSE_DATA_DIR!, "unpause.sqlite"));
       try {
         return (db.prepare("SELECT COUNT(*) AS n FROM rows WHERE page_id=?").get(inbox) as { n: number }).n;
       } finally {

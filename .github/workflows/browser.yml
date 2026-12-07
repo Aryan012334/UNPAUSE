@@ -32,7 +32,7 @@ jobs:
   # hour.
   build:
     # The nightly run only in this repository, not in forks.
-    if: github.event_name != 'schedule' || github.repository == 'yannicschuller/flowplan'
+    if: github.event_name != 'schedule' || github.repository == 'Aryan012334/UNPAUSE'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -52,7 +52,7 @@ jobs:
           path: .next-e2e/cache
           key: e2e-build-${{ hashFiles('package-lock.json') }}-${{ github.sha }}
           restore-keys: e2e-build-${{ hashFiles('package-lock.json') }}-
-      # The draw.io Flowplan ships (#454), as in the image: the release
+      # The draw.io Unpause ships (#454), as in the image: the release
       # pinned in scripts/drawio.json, checked against its SHA-256 and kept
       # between runs; build:e2e puts it next to the standalone server.
       - uses: actions/cache@v6
@@ -63,7 +63,7 @@ jobs:
       # CI checks the types.
       - run: npm run build:e2e
         env:
-          FLOWPLAN_SKIP_TYPECHECK: "1"
+          UNPAUSE_SKIP_TYPECHECK: "1"
       # One file: the artifact keeps neither file modes nor links.
       - run: tar -cf "$RUNNER_TEMP/e2e-build.tar" .next-e2e/standalone
       - uses: actions/upload-artifact@v7
@@ -76,7 +76,7 @@ jobs:
   browser:
     # Desktop and phone, split over 4 runners. On each runner Playwright
     # starts 2 servers of the build, one per worker, each with its own port
-    # (3000, 3001) and data directory (/tmp/flowplan-inline-e2e.ciw0, …w1): the
+    # (3000, 3001) and data directory (/tmp/unpause-inline-e2e.ciw0, …w1): the
     # specs share the demo account and instance settings of their server,
     # so a worker runs them one after another, as before on a runner of its
     # own (tests/browser/test-servers.ts).
@@ -96,7 +96,7 @@ jobs:
       TEST_EXPECT_TIMEOUT_MS: "10000"
       # Throwaway data under the name the cursor and inline-comment specs
       # insist on before they write to the database themselves.
-      FLOWPLAN_DATA_DIR: /tmp/flowplan-inline-e2e.ci
+      UNPAUSE_DATA_DIR: /tmp/unpause-inline-e2e.ci
     steps:
       - uses: actions/checkout@v7
         with:
@@ -146,13 +146,13 @@ jobs:
           npx playwright test $(ls tests/browser/*.spec.ts | grep -v '/e2ee\.spec\.ts$') \
             --shard=${{ matrix.shard }}/4 --retries=1 --trace=retain-on-failure --reporter=list,json
       # The end-to-end encryption spec on a server of its own: its own data
-      # directory (/tmp/flowplan-e2ee-e2e.*).
+      # directory (/tmp/unpause-e2ee-e2e.*).
       - name: E2EE spec
         if: ${{ !cancelled() && matrix.shard == 1 }}
         env:
           TEST_SERVERS: "1"
           TEST_BASE_URL: http://127.0.0.1:3100
-          FLOWPLAN_DATA_DIR: /tmp/flowplan-e2ee-e2e.ci
+          UNPAUSE_DATA_DIR: /tmp/unpause-e2ee-e2e.ci
           PLAYWRIGHT_JSON_OUTPUT_NAME: ${{ runner.temp }}/e2ee-results.json
         # Its own output directory: Playwright empties it at the start, and
         # test-results holds the failures of the step before.
@@ -165,7 +165,7 @@ jobs:
       - name: Server logs
         if: failure()
         run: |
-          for log in /tmp/flowplan-*-e2e.ci*.log; do
+          for log in /tmp/unpause-*-e2e.ci*.log; do
             echo "::group::$log"
             tail -n 300 "$log"
             echo "::endgroup::"

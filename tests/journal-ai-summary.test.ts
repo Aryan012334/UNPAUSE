@@ -9,10 +9,10 @@ import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
-process.env.FLOWPLAN_DATA_DIR = mkdtempSync(join(tmpdir(), "flowplan-journal-ai-summary-"));
-process.env.APP_URL = "https://flowplan.example.test";
-process.env.FLOWPLAN_AI_REQUESTS_PER_HOUR = "100000";
-delete process.env.FLOWPLAN_AI;
+process.env.UNPAUSE_DATA_DIR = mkdtempSync(join(tmpdir(), "unpause-journal-ai-summary-"));
+process.env.APP_URL = "https://unpause.example.test";
+process.env.UNPAUSE_AI_REQUESTS_PER_HOUR = "100000";
+delete process.env.UNPAUSE_AI;
 const { run, one, id } = await import("../lib/db");
 const { createWorkspace } = await import("../lib/seed");
 const { identityFromToken } = await import("../lib/auth");
@@ -106,9 +106,9 @@ test("a week: the days' text, completed tasks, trackers, places and open tasks r
   const response = await summarize(jana);
   assert.equal(response.status, 200);
   assert.match(await response.text(), /Highlights & achievements/);
-  assert.equal(response.headers.get("X-Flowplan-AI-Included"), "3");
-  assert.equal(response.headers.get("X-Flowplan-AI-Total"), "3");
-  assert.equal(response.headers.get("X-Flowplan-AI-Parts"), "1");
+  assert.equal(response.headers.get("X-Unpause-AI-Included"), "3");
+  assert.equal(response.headers.get("X-Unpause-AI-Total"), "3");
+  assert.equal(response.headers.get("X-Unpause-AI-Parts"), "1");
   assert.equal(mock.chats.length, 1);
   const { system, prompt } = mock.chats[0];
   // German days, an English interface: the answer in English.
@@ -133,8 +133,8 @@ test("a day closed to the AI stays out with its tasks, trackers and place", asyn
   await command(jana, { action: "ai.rule", targetId: second, mode: "exclude" });
   const response = await summarize(jana);
   await response.text();
-  assert.equal(response.headers.get("X-Flowplan-AI-Included"), "2");
-  assert.equal(response.headers.get("X-Flowplan-AI-Total"), "3");
+  assert.equal(response.headers.get("X-Unpause-AI-Included"), "2");
+  assert.equal(response.headers.get("X-Unpause-AI-Total"), "3");
   const prompt = mock.chats[0].prompt;
   for (const text of ["TAG-ZWEI-PRIVAT", "GEHEIME-AUFGABE", "GEHEIMER-ORT"]) assert.ok(!prompt.includes(text), text);
   assert.match(prompt, /- Stimmung: average 4 /, "the average without the closed day");
@@ -164,7 +164,7 @@ test("refused: other periods, an empty period, not a journal, no access, the fea
   // A whole month works, also for a reader.
   const month = await summarize(vera, { from: "2026-09-01", to: "2026-09-30" });
   await month.text();
-  assert.equal(month.headers.get("X-Flowplan-AI-Total"), "2");
+  assert.equal(month.headers.get("X-Unpause-AI-Total"), "2");
   assert.match(mock.chats[0].prompt, /Period: month from 2026-09-01 to 2026-09-30/);
   assert.ok(!mock.chats[0].prompt.includes("TAG-DREI"), "October stays out");
 });

@@ -15,7 +15,7 @@ async function signIn(page: Page) {
   await page.request.post("/api/command", { headers: { origin }, data: { action: "profile.onboarded" } });
   await page.addInitScript(() => {
     try {
-      localStorage.setItem("flowplan-app-promo", "1");
+      localStorage.setItem("unpause-app-promo", "1");
     } catch {}
   });
   const boot = await (await page.request.get("/api/bootstrap")).json();

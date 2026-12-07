@@ -7,12 +7,12 @@
 //
 //   - Safari (not the installed web app): always – its own back swipe, which
 //     no page can turn off. The swipe that opens starts a little further in.
-//   - the app (flowplan-app): the person chooses on this device
+//   - the app (unpause-app): the person chooses on this device
 //     ("Wischen vom linken Rand", lib/edge-swipe-pref.ts). "Seitenleiste
 //     öffnen" (the default) – the app turns its back swipe off and the very
 //     edge opens the sidebar; "Zurück" – as before: the app's back swipe
 //     while the page has a step back. An app from before the choice
-//     (no FlowplanApp.edgeSwipe) keeps its back swipe, so the page keeps
+//     (no UnpauseApp.edgeSwipe) keeps its back swipe, so the page keeps
 //     clear of the edge as before.
 //   - the installed web app and Android: nothing claims the edge in the page.
 //     Android's back gesture is the system's, before the page sees a touch –
@@ -41,12 +41,12 @@ export const BACK_EDGE = 24;
 
 export type EdgeEnv = {
   ios: boolean;
-  // In the app's web view (window.FlowplanApp).
+  // In the app's web view (window.UnpauseApp).
   inApp: boolean;
-  // The app takes the person's choice (FlowplanApp.edgeSwipe exists).
+  // The app takes the person's choice (UnpauseApp.edgeSwipe exists).
   appTakesChoice: boolean;
   pref: EdgeSwipePref;
-  // What the page reports to the app (FlowplanNavigation.canGoBack); the
+  // What the page reports to the app (UnpauseNavigation.canGoBack); the
   // app's back swipe is only on while there is a step back.
   canGoBack: boolean;
   // The installed web app (display-mode: standalone).
@@ -83,7 +83,7 @@ export function drawerSwipeApplies(layout: { phone: boolean; collapsed: boolean 
 // The page always stays visible beside it (the stylesheet keeps 48px free).
 // Tablets and wider windows only: on phones the drawer is as wide as the
 // screen and has no edge to drag (#622).
-export const OVERLAY_WIDTH_KEY = "flowplan-sidebar-overlay-width";
+export const OVERLAY_WIDTH_KEY = "unpause-sidebar-overlay-width";
 export const OVERLAY_MIN = 240;
 export const OVERLAY_MAX = 600;
 

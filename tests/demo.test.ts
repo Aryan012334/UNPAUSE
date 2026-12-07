@@ -4,7 +4,7 @@ import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { createHash, randomBytes } from "node:crypto";
-process.env.FLOWPLAN_DATA_DIR = mkdtempSync(join(tmpdir(), "flowplan-demo-"));
+process.env.UNPAUSE_DATA_DIR = mkdtempSync(join(tmpdir(), "unpause-demo-"));
 const { run, one, all } = await import("../lib/db");
 const { startDemo, endDemo, cleanupDemos, demoAllows } = await import("../lib/demo");
 const { saveInstanceSettings, instanceSettings } = await import("../lib/instance-settings");
@@ -100,5 +100,5 @@ test("operations count running demos and every demo ever started", async () => {
   const after = await instanceMetrics();
   assert.equal(after.demosActive, before.demosActive);
   assert.equal(after.demosStarted, before.demosStarted + 1, "the total survives deleted demos");
-  assert.match(await prometheusMetrics(), /flowplan_demos_started_total \d+/);
+  assert.match(await prometheusMetrics(), /unpause_demos_started_total \d+/);
 });

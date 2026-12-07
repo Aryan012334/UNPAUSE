@@ -197,5 +197,5 @@ export const retryLater = (status: number) => RETRY_STATUSES.has(status);
 export const withoutConflict = (list: Conflict[], resolved: Conflict) =>
   list.filter((c) => c.change.id !== resolved.change.id);
 export function queueKey(userId: string) {
-  return `flowplan-offline-queue:${userId}`;
+  return `unpause-offline-queue:${userId}`;
 }

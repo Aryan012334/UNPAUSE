@@ -1,8 +1,8 @@
 // The global shortcuts (lib/keymap.ts) for the apps' hardware keyboard
-// support (flowplan-app on the iPad and iPhone): the page lists them with
-// `FlowplanApp.shortcuts`, the app makes key commands of them – holding ⌘
+// support (unpause-app on the iPad and iPhone): the page lists them with
+// `UnpauseApp.shortcuts`, the app makes key commands of them – holding ⌘
 // shows them in the system's overlay – and runs a pressed one with
-// `window.FlowplanShortcuts.run(action)`. The person's own combinations
+// `window.UnpauseShortcuts.run(action)`. The person's own combinations
 // count; the list follows when they change.
 //
 // Depending on the system the key reaches the page as well; an action that
@@ -101,12 +101,12 @@ export function installAppShortcuts(run: (action: ShortcutAction) => void, title
       return true;
     },
   });
-  (window as unknown as { FlowplanShortcuts?: typeof api }).FlowplanShortcuts = api;
+  (window as unknown as { UnpauseShortcuts?: typeof api }).UnpauseShortcuts = api;
   offer();
   const stop = subscribeKeymap(offer);
   return () => {
     stop();
-    const w = window as unknown as { FlowplanShortcuts?: typeof api };
-    if (w.FlowplanShortcuts === api) delete w.FlowplanShortcuts;
+    const w = window as unknown as { UnpauseShortcuts?: typeof api };
+    if (w.UnpauseShortcuts === api) delete w.UnpauseShortcuts;
   };
 }

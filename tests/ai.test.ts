@@ -9,11 +9,11 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { Readable } from "node:stream";
 
-const dataDir = mkdtempSync(join(tmpdir(), "flowplan-ai-"));
-process.env.FLOWPLAN_DATA_DIR = dataDir;
-process.env.APP_URL = "https://flowplan.example.test";
-delete process.env.FLOWPLAN_ENCRYPTION_KEY;
-delete process.env.FLOWPLAN_AI;
+const dataDir = mkdtempSync(join(tmpdir(), "unpause-ai-"));
+process.env.UNPAUSE_DATA_DIR = dataDir;
+process.env.APP_URL = "https://unpause.example.test";
+delete process.env.UNPAUSE_ENCRYPTION_KEY;
+delete process.env.UNPAUSE_AI;
 const { run, one, id, sql } = await import("../lib/db");
 const { createWorkspace, createPage } = await import("../lib/seed");
 const { identityFromToken } = await import("../lib/auth");
@@ -260,13 +260,13 @@ test("no plaintext key in the instance backup, workspace export or Markdown expo
   const chunks: Buffer[] = [];
   for await (const chunk of (await instanceBackupStream()) as Readable) chunks.push(chunk as Buffer);
   const backup = await readExportZip(Buffer.concat(chunks));
-  assert.ok(backup.has("flowplan.sqlite"));
+  assert.ok(backup.has("unpause.sqlite"));
   assert.ok(![...backup.keys()].some((name) => name.includes("secrets")), "secrets.key is not in the backup");
   for (const [name, bytes] of backup) {
     assert.ok(!bytes.includes(ADMIN_KEY), name);
     assert.ok(!bytes.includes(USER_KEY), name);
   }
-  if (!onPostgres) assert.ok(!readFileSync(join(dataDir, "flowplan.sqlite")).includes(USER_KEY));
+  if (!onPostgres) assert.ok(!readFileSync(join(dataDir, "unpause.sqlite")).includes(USER_KEY));
   const archive = await readExportZip(await exportArchive(admin, wid));
   for (const [name, bytes] of archive) assert.ok(!bytes.includes(ADMIN_KEY) && !bytes.includes(USER_KEY) && !bytes.includes("fps1:"), name);
   const markdown = await exportMarkdown(admin, { pageId: page, format: "zip", includeSubpages: true, history: true });

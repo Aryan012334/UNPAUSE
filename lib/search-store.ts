@@ -54,9 +54,9 @@ const likePattern = (phrase: string) => `%${escapeLike(foldText(phrase))}%`;
 // ---- PostgreSQL structures ----
 
 const runtime = globalThis as typeof globalThis & {
-  flowplanSearchStore?: { trigram: boolean; changed: number; stats: { entries: number; avgLength: number; at: number } };
+  unpauseSearchStore?: { trigram: boolean; changed: number; stats: { entries: number; avgLength: number; at: number } };
 };
-const state = (runtime.flowplanSearchStore ??= { trigram: false, changed: 0, stats: { entries: 0, avgLength: 0, at: 0 } });
+const state = (runtime.unpauseSearchStore ??= { trigram: false, changed: 0, stats: { entries: 0, avgLength: 0, at: 0 } });
 
 // What the search needs in PostgreSQL besides the translated schema, made
 // when the database opens (lib/db.ts, dbContext.hooks.open) and after a
@@ -84,7 +84,7 @@ export async function ensureSearchStore(): Promise<boolean> {
         await db.exec(`CREATE INDEX IF NOT EXISTS search_index_body_trgm ON search_index USING gin (body_folded ${ops})`);
       } else console.warn("Search: pg_trgm is not available – the search works, but scans the index instead of using trigram indexes.");
     },
-    { lock: "flowplan:search-store" },
+    { lock: "unpause:search-store" },
   );
   return state.trigram;
 }

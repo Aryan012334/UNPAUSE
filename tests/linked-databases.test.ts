@@ -11,7 +11,7 @@ import { htmlState, stateHtml, escaped } from "../lib/document-server";
 import { queryRows } from "../lib/database";
 import type { Identity, View, Field } from "../lib/types";
 import { mapAsync } from "../lib/each-async";
-process.env.FLOWPLAN_DATA_DIR = mkdtempSync(join(tmpdir(), "flowplan-linked-"));
+process.env.UNPAUSE_DATA_DIR = mkdtempSync(join(tmpdir(), "unpause-linked-"));
 const { id, run, one, all } = await import("../lib/db");
 const { command, database, rows, bootstrap, pageData } =
   await import("../lib/api");
@@ -547,7 +547,7 @@ test("tree copies, legacy JSON and ZIP remap sources and row references, includi
     workspaceId: legacyDestination,
     spaceId: legacyBoot.spaces[0].id,
     backup: {
-      format: "flowplan-1",
+      format: "unpause-1",
       pages: await mapAsync([host, source], async (p) => {
         const d = await pageData(owner, p);
         return { ...d.page, data: d };

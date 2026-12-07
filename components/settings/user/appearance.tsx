@@ -1,6 +1,6 @@
-"use client";
-// Settings → Darstellung & Sprache: language (profile, all devices),
-// light or dark (this device), the workspace's look, Flowplan's own (#196) or
+﻿"use client";
+// Settings â†’ Darstellung & Sprache: language (profile, all devices),
+// light or dark (this device), the workspace's look, Unpause's own (#196) or
 // the person's own accent and background (#796; profile, all devices), the page icon above or next to the title (#214,
 // profile, all devices), the arrow after links to the web (#217, profile,
 // all devices), the related pages and backlinks below pages
@@ -13,11 +13,11 @@
 // iPad what the swipe from the left edge does (#285, this device), pages at full width (#257,
 // profile, all devices),
 // keyboard shortcuts, the introduction and "Neuigkeiten nach Updates" with
-// "Was ist neu" (#223, profile, all devices), "Beim Öffnen auf dem Handy"
+// "Was ist neu" (#223, profile, all devices), "Beim Ã–ffnen auf dem Handy"
 // (lib/start-screen.ts, profile, all devices), "Funktionen" (#378,
 // profile, all devices, components/settings/user/feature-modules.tsx).
 import { useKeyboardHints } from "@/lib/keyboard-hints";
-import { useInFlowplanApp } from "@/lib/native-app";
+import { useInUnpauseApp } from "@/lib/native-app";
 import { CircleHalf, Gift, Keyboard, Moon, Sun } from "@phosphor-icons/react";
 import { useEffect, useRef, useState } from "react";
 import { useT } from "../../i18n";
@@ -64,7 +64,7 @@ export default function AppearanceSection() {
   const t = useT();
   const keyHints = useKeyboardHints();
   // Inside the apps "automatic" follows the device, not a browser.
-  const inApp = useInFlowplanApp();
+  const inApp = useInUnpauseApp();
   const { boot, mutate, theme, setTheme } = useUserSettings();
   const [status, run] = useSaveState();
   const [lookStatus, runLook] = useSaveState();
@@ -251,7 +251,7 @@ export default function AppearanceSection() {
         <SettingRow
           anchor="color-theme"
           label={t("Erscheinungsbild", "Appearance")}
-          description={t("Automatisch folgt dem Hell- oder Dunkelmodus des Geräts. Nur auf diesem Gerät.", "Automatic follows the device's light or dark mode. On this device only.")}
+          description={t("Automatisch folgt dem Hell- oder Dunkelmodus des GerÃ¤ts. Nur auf diesem GerÃ¤t.", "Automatic follows the device's light or dark mode. On this device only.")}
         >
           <div className="segmented" role="radiogroup" aria-label={t("Erscheinungsbild", "Appearance")}>
             <label data-active={theme === "system"}>
@@ -270,14 +270,14 @@ export default function AppearanceSection() {
         </SettingRow>
         <SettingRow
           anchor="whiteboard-canvas"
-          label={t("Whiteboard-Fläche", "Whiteboard canvas")}
+          label={t("Whiteboard-FlÃ¤che", "Whiteboard canvas")}
           description={t(
-            "Im Dunkelmodus ist die Fläche der Whiteboards dunkel: Schwarze Striche und Texte erscheinen hell, helle Notizen und Formen gedämpft. Nur die Anzeige ändert sich – gespeicherte Farben, die Ansicht der anderen und Exporte bleiben, wie sie sind. Gilt auf allen Geräten.",
-            "In dark mode the whiteboard canvas is dark: black strokes and text appear light, light notes and shapes toned down. Only the display changes – stored colours, what others see and exports stay as they are. Applies on all devices.",
+            "Im Dunkelmodus ist die FlÃ¤che der Whiteboards dunkel: Schwarze Striche und Texte erscheinen hell, helle Notizen und Formen gedÃ¤mpft. Nur die Anzeige Ã¤ndert sich â€“ gespeicherte Farben, die Ansicht der anderen und Exporte bleiben, wie sie sind. Gilt auf allen GerÃ¤ten.",
+            "In dark mode the whiteboard canvas is dark: black strokes and text appear light, light notes and shapes toned down. Only the display changes â€“ stored colours, what others see and exports stay as they are. Applies on all devices.",
           )}
         >
           <SaveState status={canvasStatus} />
-          <div className="segmented" role="radiogroup" aria-label={t("Whiteboard-Fläche", "Whiteboard canvas")}>
+          <div className="segmented" role="radiogroup" aria-label={t("Whiteboard-FlÃ¤che", "Whiteboard canvas")}>
             {(
               [
                 ["theme", t("Folgt dem Farbschema", "Follows the colour scheme")],
@@ -294,8 +294,8 @@ export default function AppearanceSection() {
           anchor="motion"
           label={t("Animationen", "Animations")}
           description={t(
-            "Normal: Menüs und Dialoge blenden kurz ein, Seitenleisten gleiten herein. Reduziert: nur kurzes Einblenden, nichts gleitet oder wächst. Aus: nichts bewegt sich. Ist auf dem Gerät „Bewegung reduzieren“ an, bleiben Animationen immer aus. Gilt auf allen Geräten.",
-            "Normal: menus and dialogs fade in briefly, side panels slide in. Reduced: only a short fade, nothing slides or grows. Off: nothing moves. With “Reduce motion” on in the device's settings, animations always stay off. Applies on all devices.",
+            "Normal: MenÃ¼s und Dialoge blenden kurz ein, Seitenleisten gleiten herein. Reduziert: nur kurzes Einblenden, nichts gleitet oder wÃ¤chst. Aus: nichts bewegt sich. Ist auf dem GerÃ¤t â€žBewegung reduzierenâ€œ an, bleiben Animationen immer aus. Gilt auf allen GerÃ¤ten.",
+            "Normal: menus and dialogs fade in briefly, side panels slide in. Reduced: only a short fade, nothing slides or grows. Off: nothing moves. With â€œReduce motionâ€ on in the device's settings, animations always stay off. Applies on all devices.",
           )}
         >
           <SaveState status={motionStatus} />
@@ -318,7 +318,7 @@ export default function AppearanceSection() {
           anchor="font"
           label={t("Schriftart", "Font")}
           description={t(
-            "Die Schrift von Menüs, Texten und Seiten, auch in Einträgen und Kommentaren. Große Überschriften, Code und Seiten in Serif oder Mono behalten ihre Schrift. Standard: die Schrift des Arbeitsbereichs oder Flowplans eigene. Seiten, die du teilst oder veröffentlichst, sehen andere ebenso. Gilt auf allen Geräten.",
+            "Die Schrift von MenÃ¼s, Texten und Seiten, auch in EintrÃ¤gen und Kommentaren. GroÃŸe Ãœberschriften, Code und Seiten in Serif oder Mono behalten ihre Schrift. Standard: die Schrift des Arbeitsbereichs oder Unpauses eigene. Seiten, die du teilst oder verÃ¶ffentlichst, sehen andere ebenso. Gilt auf allen GerÃ¤ten.",
             "The typeface of menus, text and pages, also in records and comments. Large headings, code and pages set in serif or mono keep theirs. Default: the workspace's typeface or UNPAUSE's own. Pages you share or publish look the same to others. Applies on all devices.",
           )}
         >
@@ -329,15 +329,15 @@ export default function AppearanceSection() {
           anchor="page-icon"
           label={t("Seitensymbol", "Page icon")}
           description={t(
-            "Groß über dem Titel oder klein neben dem Titel in seiner ersten Zeile – weniger Platz über dem Text. Ein Cover bleibt darüber. Titel und Symbol der Seite ändern sich nicht; Seiten, die du teilst oder veröffentlichst, sehen andere ebenso. Gilt auf allen Geräten.",
-            "Large above the title or small next to the title on its first line – less space above the text. A cover stays above it. The page's title and icon do not change; pages you share or publish look the same to others. Applies on all devices.",
+            "GroÃŸ Ã¼ber dem Titel oder klein neben dem Titel in seiner ersten Zeile â€“ weniger Platz Ã¼ber dem Text. Ein Cover bleibt darÃ¼ber. Titel und Symbol der Seite Ã¤ndern sich nicht; Seiten, die du teilst oder verÃ¶ffentlichst, sehen andere ebenso. Gilt auf allen GerÃ¤ten.",
+            "Large above the title or small next to the title on its first line â€“ less space above the text. A cover stays above it. The page's title and icon do not change; pages you share or publish look the same to others. Applies on all devices.",
           )}
         >
           <SaveState status={pageIconStatus} />
           <div className="segmented" role="radiogroup" aria-label={t("Seitensymbol", "Page icon")}>
             {(
               [
-                ["above", t("Über dem Titel", "Above the title")],
+                ["above", t("Ãœber dem Titel", "Above the title")],
                 ["inline", t("Neben dem Titel", "Next to the title")],
               ] as const
             ).map(([value, label]) => (
@@ -351,7 +351,7 @@ export default function AppearanceSection() {
           anchor="external-link-icon"
           label={t("Symbol bei externen Links", "Icon on external links")}
           description={t(
-            "Ein kleiner Pfeil hinter Links ins Web, in Seiten, Einträgen und Kommentaren. Aus: Links bleiben farbig und unterstrichen. Veröffentlichte Seiten zeigen den Pfeil weiter, gedruckt wird er nie. Gilt auf allen Geräten.",
+            "Ein kleiner Pfeil hinter Links ins Web, in Seiten, EintrÃ¤gen und Kommentaren. Aus: Links bleiben farbig und unterstrichen. VerÃ¶ffentlichte Seiten zeigen den Pfeil weiter, gedruckt wird er nie. Gilt auf allen GerÃ¤ten.",
             "A small arrow after links to the web, in pages, records and comments. Off: links stay coloured and underlined. Published pages keep showing the arrow; it is never printed. Applies on all devices.",
           )}
         >
@@ -360,9 +360,9 @@ export default function AppearanceSection() {
         </SettingRow>
         <SwitchRow
           anchor="discovery"
-          label={t("Verwandte Seiten und Rückverweise anzeigen", "Show related pages and backlinks")}
+          label={t("Verwandte Seiten und RÃ¼ckverweise anzeigen", "Show related pages and backlinks")}
           description={t(
-            "Unter Seiten und Einträgen: Verwandte Seiten, „Verlinkt von“, „Verknüpft von“ und nicht verlinkte Erwähnungen. Nur auf diesem Gerät.",
+            "Unter Seiten und EintrÃ¤gen: Verwandte Seiten, â€žVerlinkt vonâ€œ, â€žVerknÃ¼pft vonâ€œ und nicht verlinkte ErwÃ¤hnungen. Nur auf diesem GerÃ¤t.",
             "Below pages and records: Related pages, Linked from and Unlinked mentions. On this device only.",
           )}
           checked={discoveryPanels}
@@ -376,24 +376,24 @@ export default function AppearanceSection() {
             anchor="edge-swipe"
             label={t("Wischen vom linken Rand", "Swipe from the left edge")}
             description={
-              // With "Zurück" the right edge goes forward again (#647) –
+              // With "ZurÃ¼ck" the right edge goes forward again (#647) â€“
               // where the app lets the page have it (lib/forward-swipe.ts).
               forwardSwipe
                 ? t(
-                    "Seitenleiste öffnen: Die Seitenleiste kommt über die Seite, nichts wird verlassen – zurück geht es mit den Pfeilen oben links. Zurück: Das Wischen ganz am Rand geht einen Schritt zurück, die Seitenleiste öffnet ein Wischen etwas weiter innen; vom rechten Rand gewischt geht es dann wieder vorwärts. Nur auf diesem Gerät.",
-                    "Open sidebar: the sidebar comes in over the page and nothing is left – the arrows at the top left go back. Back: a swipe right at the edge goes one step back, a swipe a little further in opens the sidebar, and a swipe from the right edge then goes forward again. On this device only.",
+                    "Seitenleiste Ã¶ffnen: Die Seitenleiste kommt Ã¼ber die Seite, nichts wird verlassen â€“ zurÃ¼ck geht es mit den Pfeilen oben links. ZurÃ¼ck: Das Wischen ganz am Rand geht einen Schritt zurÃ¼ck, die Seitenleiste Ã¶ffnet ein Wischen etwas weiter innen; vom rechten Rand gewischt geht es dann wieder vorwÃ¤rts. Nur auf diesem GerÃ¤t.",
+                    "Open sidebar: the sidebar comes in over the page and nothing is left â€“ the arrows at the top left go back. Back: a swipe right at the edge goes one step back, a swipe a little further in opens the sidebar, and a swipe from the right edge then goes forward again. On this device only.",
                   )
                 : t(
-                    "Seitenleiste öffnen: Die Seitenleiste kommt über die Seite, nichts wird verlassen – zurück geht es mit den Pfeilen oben links. Zurück: Das Wischen ganz am Rand geht einen Schritt zurück, die Seitenleiste öffnet ein Wischen etwas weiter innen. Nur auf diesem Gerät.",
-                    "Open sidebar: the sidebar comes in over the page and nothing is left – the arrows at the top left go back. Back: a swipe right at the edge goes one step back, a swipe a little further in opens the sidebar. On this device only.",
+                    "Seitenleiste Ã¶ffnen: Die Seitenleiste kommt Ã¼ber die Seite, nichts wird verlassen â€“ zurÃ¼ck geht es mit den Pfeilen oben links. ZurÃ¼ck: Das Wischen ganz am Rand geht einen Schritt zurÃ¼ck, die Seitenleiste Ã¶ffnet ein Wischen etwas weiter innen. Nur auf diesem GerÃ¤t.",
+                    "Open sidebar: the sidebar comes in over the page and nothing is left â€“ the arrows at the top left go back. Back: a swipe right at the edge goes one step back, a swipe a little further in opens the sidebar. On this device only.",
                   )
             }
           >
             <div className="segmented" role="radiogroup" aria-label={t("Wischen vom linken Rand", "Swipe from the left edge")}>
               {(
                 [
-                  ["drawer", t("Seitenleiste öffnen", "Open sidebar")],
-                  ["back", t("Zurück", "Back")],
+                  ["drawer", t("Seitenleiste Ã¶ffnen", "Open sidebar")],
+                  ["back", t("ZurÃ¼ck", "Back")],
                 ] as const
               ).map(([value, label]) => (
                 <label key={value} data-active={edgeSwipe === value}>
@@ -406,17 +406,17 @@ export default function AppearanceSection() {
       </SettingGroup>
       <SidebarToolsSettings />
       <FeatureModulesSettings />
-      <SettingGroup id="start" title={t("Beim Öffnen", "On opening")}>
+      <SettingGroup id="start" title={t("Beim Ã–ffnen", "On opening")}>
         <SettingRow
           anchor="start-screen"
-          label={t("Beim Öffnen auf dem Handy", "When opening on a phone")}
+          label={t("Beim Ã–ffnen auf dem Handy", "When opening on a phone")}
           description={t(
-            "Schnellerfassung: Öffnest du Flowplan auf dem Handy (App, installierte Web-App oder Browser), erscheint zuerst das Erfassen – Titel antippen ist nicht nötig, die Tastatur ist da. Nach dem Sichern geht es mit „Noch eins“ weiter oder mit „Zur App“ in den Arbeitsbereich. Links, Mitteilungen und Teilen öffnen weiter ihr Ziel; Tablets und Computer zeigen immer die Startseite. Gilt auf allen Geräten.",
-            "Quick capture: when you open UNPAUSE on a phone (app, installed web app or browser), capturing comes first – no need to tap the title, the keyboard is up. After saving, “One more” goes on, “To the app” opens the workspace. Links, notifications and sharing still open their target; tablets and computers always show the home page. Applies on all devices.",
+            "Schnellerfassung: Ã–ffnest du Unpause auf dem Handy (App, installierte Web-App oder Browser), erscheint zuerst das Erfassen â€“ Titel antippen ist nicht nÃ¶tig, die Tastatur ist da. Nach dem Sichern geht es mit â€žNoch einsâ€œ weiter oder mit â€žZur Appâ€œ in den Arbeitsbereich. Links, Mitteilungen und Teilen Ã¶ffnen weiter ihr Ziel; Tablets und Computer zeigen immer die Startseite. Gilt auf allen GerÃ¤ten.",
+            "Quick capture: when you open UNPAUSE on a phone (app, installed web app or browser), capturing comes first â€“ no need to tap the title, the keyboard is up. After saving, â€œOne moreâ€ goes on, â€œTo the appâ€ opens the workspace. Links, notifications and sharing still open their target; tablets and computers always show the home page. Applies on all devices.",
           )}
         >
           <SaveState status={startStatus} />
-          <div className="segmented" role="radiogroup" aria-label={t("Beim Öffnen auf dem Handy", "When opening on a phone")}>
+          <div className="segmented" role="radiogroup" aria-label={t("Beim Ã–ffnen auf dem Handy", "When opening on a phone")}>
             {(
               [
                 ["home", t("Startseite", "Home")],
@@ -433,14 +433,14 @@ export default function AppearanceSection() {
       <SettingGroup id="editor" title={t("Editor", "Editor")}>
         <SettingRow
           anchor="text-menu"
-          label={t("Menü bei Textauswahl", "Menu on text selection")}
+          label={t("MenÃ¼ bei Textauswahl", "Menu on text selection")}
           description={t(
-            "Das Menü mit Reaktionen, Formatierung und Kommentieren über markiertem Text. Nur am Computer: beim Markieren mit Maus, Trackpad oder Tastatur, nicht mit dem Finger. Ein Rechtsklick öffnet es immer. Gilt auf allen Geräten.",
+            "Das MenÃ¼ mit Reaktionen, Formatierung und Kommentieren Ã¼ber markiertem Text. Nur am Computer: beim Markieren mit Maus, Trackpad oder Tastatur, nicht mit dem Finger. Ein Rechtsklick Ã¶ffnet es immer. Gilt auf allen GerÃ¤ten.",
             "The menu with reactions, formatting and comments above selected text. Only on a computer: when selecting with a mouse, trackpad or keyboard, not with a finger. A right click always opens it. Applies on all devices.",
           )}
         >
           <SaveState status={textMenuStatus} />
-          <div className="segmented" role="radiogroup" aria-label={t("Menü bei Textauswahl", "Menu on text selection")}>
+          <div className="segmented" role="radiogroup" aria-label={t("MenÃ¼ bei Textauswahl", "Menu on text selection")}>
             {(
               [
                 ["always", t("Immer", "Always")],
@@ -458,7 +458,7 @@ export default function AppearanceSection() {
           anchor="formatting-toolbar"
           label={t("Formatierungsleiste", "Formatting toolbar")}
           description={t(
-            "Die feste Leiste über dem Text von Seiten und Einträgen. Ausgeblendet bietet das Menü über markiertem Text alle Formatierungen, wie im Fokusmodus. Auf dem Handy bleibt die Leiste über der Tastatur. Gilt auf allen Geräten.",
+            "Die feste Leiste Ã¼ber dem Text von Seiten und EintrÃ¤gen. Ausgeblendet bietet das MenÃ¼ Ã¼ber markiertem Text alle Formatierungen, wie im Fokusmodus. Auf dem Handy bleibt die Leiste Ã¼ber der Tastatur. Gilt auf allen GerÃ¤ten.",
             "The fixed bar above the text of pages and records. Hidden, the menu above selected text offers all formatting, as in focus mode. On a phone the bar above the keyboard stays. Applies on all devices.",
           )}
         >
@@ -481,8 +481,8 @@ export default function AppearanceSection() {
           anchor="full-width-pages"
           label={t("Seiten in voller Breite anzeigen", "Show pages at full width")}
           description={t(
-            "Alle Seiten und als Seite geöffneten Einträge nutzen die ganze Breite, als hätte jede „Volle Breite“. Nur deine Ansicht: Die Einstellung der einzelnen Seite bleibt, wie sie ist, und gilt weiter für alle anderen. Gilt auf allen Geräten.",
-            "All pages and records opened as a page use the whole width, as if each had “Full width” on. Only how you see them: each page's own setting stays as it is and still applies for everyone else. Applies on all devices.",
+            "Alle Seiten und als Seite geÃ¶ffneten EintrÃ¤ge nutzen die ganze Breite, als hÃ¤tte jede â€žVolle Breiteâ€œ. Nur deine Ansicht: Die Einstellung der einzelnen Seite bleibt, wie sie ist, und gilt weiter fÃ¼r alle anderen. Gilt auf allen GerÃ¤ten.",
+            "All pages and records opened as a page use the whole width, as if each had â€œFull widthâ€ on. Only how you see them: each page's own setting stays as it is and still applies for everyone else. Applies on all devices.",
           )}
         >
           <SaveState status={wideStatus} />
@@ -492,8 +492,8 @@ export default function AppearanceSection() {
           anchor="strike-done-tasks"
           label={t("Erledigte Aufgaben durchstreichen", "Strike through done tasks")}
           description={t(
-            "Der Text erledigter Aufgaben wird durchgestrichen – in Dokumenten, Journalen, Einträgen, Meine Aufgaben und den Widgets der Startseite. Aus: Erledigte Aufgaben zeigen nur das Häkchen und blassere Schrift. Das Dokument bleibt, wie es ist; Seiten, die du teilst oder veröffentlichst, sehen andere ebenso. Gilt auf allen Geräten.",
-            "The text of done tasks is struck through – in documents, journals, records, My tasks and the start page's widgets. Off: done tasks show only the tick and fainter text. The document stays as it is; pages you share or publish look the same to others. Applies on all devices.",
+            "Der Text erledigter Aufgaben wird durchgestrichen â€“ in Dokumenten, Journalen, EintrÃ¤gen, Meine Aufgaben und den Widgets der Startseite. Aus: Erledigte Aufgaben zeigen nur das HÃ¤kchen und blassere Schrift. Das Dokument bleibt, wie es ist; Seiten, die du teilst oder verÃ¶ffentlichst, sehen andere ebenso. Gilt auf allen GerÃ¤ten.",
+            "The text of done tasks is struck through â€“ in documents, journals, records, My tasks and the start page's widgets. Off: done tasks show only the tick and fainter text. The document stays as it is; pages you share or publish look the same to others. Applies on all devices.",
           )}
         >
           <SaveState status={strikeStatus} />
@@ -503,7 +503,7 @@ export default function AppearanceSection() {
           anchor="comment-margin"
           label={t("Textkommentare", "Text comments")}
           description={t(
-            "Auf breiten Bildschirmen stehen offene Textkommentare als Karten am Rand neben ihrer Textstelle. Auf schmalen Bildschirmen und Handys stehen sie immer unter dem Dokument. Gilt auf allen Geräten.",
+            "Auf breiten Bildschirmen stehen offene Textkommentare als Karten am Rand neben ihrer Textstelle. Auf schmalen Bildschirmen und Handys stehen sie immer unter dem Dokument. Gilt auf allen GerÃ¤ten.",
             "On wide screens open text comments appear as cards in the margin beside their passage. On narrow screens and phones they are always below the document. Applies on all devices.",
           )}
         >
@@ -523,14 +523,14 @@ export default function AppearanceSection() {
         </SettingRow>
         <SettingRow
           anchor="quote-shortcut"
-          label={t("„>“ erzeugt", "“>” creates")}
+          label={t("â€ž>â€œ erzeugt", "â€œ>â€ creates")}
           description={t(
-            "Was „>“ und ein Leerzeichen am Anfang einer leeren Zeile erzeugen. Ein Zitat bekommst du immer mit „\"“ und einem Leerzeichen; eingefügtes und importiertes Markdown „> Text“ bleibt ein Zitat. Gilt auf allen Geräten.",
-            "What “>” and a space at the start of an empty line create. A quote is always “\"” and a space; pasted and imported Markdown “> text” stays a quote. Applies on all devices.",
+            "Was â€ž>â€œ und ein Leerzeichen am Anfang einer leeren Zeile erzeugen. Ein Zitat bekommst du immer mit â€ž\"â€œ und einem Leerzeichen; eingefÃ¼gtes und importiertes Markdown â€ž> Textâ€œ bleibt ein Zitat. Gilt auf allen GerÃ¤ten.",
+            "What â€œ>â€ and a space at the start of an empty line create. A quote is always â€œ\"â€ and a space; pasted and imported Markdown â€œ> textâ€ stays a quote. Applies on all devices.",
           )}
         >
           <SaveState status={quoteStatus} />
-          <div className="segmented" role="radiogroup" aria-label={t("„>“ erzeugt", "“>” creates")}>
+          <div className="segmented" role="radiogroup" aria-label={t("â€ž>â€œ erzeugt", "â€œ>â€ creates")}>
             {(
               [
                 ["toggle", t("Aufklappbaren Block", "Toggle")],
@@ -547,17 +547,17 @@ export default function AppearanceSection() {
           anchor="block-handles"
           label={t("Griffe immer anzeigen", "Always show block handles")}
           description={t(
-            "Den Griff ⠿ neben jedem Block zeigen, nicht nur am Block unter dem Mauszeiger und am Block mit dem Cursor. Nur auf diesem Gerät.",
-            "Show the ⠿ handle next to every block, not only at the block under the pointer and the block with the caret. On this device only.",
+            "Den Griff â ¿ neben jedem Block zeigen, nicht nur am Block unter dem Mauszeiger und am Block mit dem Cursor. Nur auf diesem GerÃ¤t.",
+            "Show the â ¿ handle next to every block, not only at the block under the pointer and the block with the caret. On this device only.",
           )}
           checked={handlesAlways}
           onChange={setBlockHandlesAlways}
         />
         <SwitchRow
           anchor="line-numbers"
-          label={t("Zeilennummern standardmäßig anzeigen", "Show line numbers by default")}
+          label={t("Zeilennummern standardmÃ¤ÃŸig anzeigen", "Show line numbers by default")}
           description={t(
-            "Für Codeblöcke ohne eigene Einstellung, beim Bearbeiten und Lesen. Nur auf diesem Gerät.",
+            "FÃ¼r CodeblÃ¶cke ohne eigene Einstellung, beim Bearbeiten und Lesen. Nur auf diesem GerÃ¤t.",
             "For code blocks without a setting of their own, when editing and reading. On this device only.",
           )}
           checked={lineNumbers}
@@ -567,7 +567,7 @@ export default function AppearanceSection() {
           anchor="drawio-theme"
           label={t("draw.io-Design", "draw.io theme")}
           description={t(
-            "Hell oder dunkel beim Bearbeiten von draw.io-Diagrammen; Automatisch folgt Flowplan. Nur auf diesem Gerät.",
+            "Hell oder dunkel beim Bearbeiten von draw.io-Diagrammen; Automatisch folgt Unpause. Nur auf diesem GerÃ¤t.",
             "Light or dark when editing draw.io diagrams; Automatic follows UNPAUSE. On this device only.",
           )}
         >
@@ -587,13 +587,13 @@ export default function AppearanceSection() {
         </SettingRow>
         <SettingRow
           anchor="drawio-ui"
-          label={t("draw.io-Oberfläche", "draw.io interface")}
-          description={t("Wie draw.io beim Bearbeiten aussieht. Nur auf diesem Gerät.", "How draw.io looks while editing. On this device only.")}
+          label={t("draw.io-OberflÃ¤che", "draw.io interface")}
+          description={t("Wie draw.io beim Bearbeiten aussieht. Nur auf diesem GerÃ¤t.", "How draw.io looks while editing. On this device only.")}
         >
           <Select
             className={CONTROL.md}
             name="drawio-ui"
-            aria-label={t("draw.io-Oberfläche", "draw.io interface")}
+            aria-label={t("draw.io-OberflÃ¤che", "draw.io interface")}
             value={drawio.ui}
             onChange={(e) => setDrawioPref("ui", DRAWIO_UIS.includes(e.target.value as DrawioUi) ? (e.target.value as DrawioUi) : "kennedy")}
           >
@@ -606,33 +606,33 @@ export default function AppearanceSection() {
       <SettingGroup id="help" title={t("Hilfe", "Help")}>
         <SettingRow
           anchor="keyboard-shortcuts"
-          label={t("Alle Tastenkürzel", "All keyboard shortcuts")}
+          label={t("Alle TastenkÃ¼rzel", "All keyboard shortcuts")}
           description={
             keyHints.visible
-              ? t(`Die Übersicht öffnet sich überall mit ? oder ${keyHints.keys("Mod+/")}.`, `The overview opens anywhere with ? or ${keyHints.keys("Mod+/")}.`)
-              : t("Für eine angeschlossene Tastatur.", "For an attached keyboard.")
+              ? t(`Die Ãœbersicht Ã¶ffnet sich Ã¼berall mit ? oder ${keyHints.keys("Mod+/")}.`, `The overview opens anywhere with ? or ${keyHints.keys("Mod+/")}.`)
+              : t("FÃ¼r eine angeschlossene Tastatur.", "For an attached keyboard.")
           }
         >
-          <button type="button" className="button" onClick={() => window.dispatchEvent(new Event("flowplan:shortcuts"))}>
+          <button type="button" className="button" onClick={() => window.dispatchEvent(new Event("unpause:shortcuts"))}>
             <Keyboard size={16} aria-hidden="true" />
-            {t("Tastenkürzel anzeigen", "Show keyboard shortcuts")}
+            {t("TastenkÃ¼rzel anzeigen", "Show keyboard shortcuts")}
           </button>
         </SettingRow>
-        <SettingRow anchor="introduction" label={t("Einführung ansehen", "Show introduction")} description={t("Die kurze Tour durch UNPAUSE und die ersten Einstellungen, wie nach dem Anlegen des Kontos.", "The short tour of UNPAUSE and the first settings, as after creating your account.")}>
-          <button type="button" className="button" onClick={() => window.dispatchEvent(new Event("flowplan:onboarding"))}>
-            {t("Einführung starten", "Start introduction")}
+        <SettingRow anchor="introduction" label={t("EinfÃ¼hrung ansehen", "Show introduction")} description={t("Die kurze Tour durch UNPAUSE und die ersten Einstellungen, wie nach dem Anlegen des Kontos.", "The short tour of UNPAUSE and the first settings, as after creating your account.")}>
+          <button type="button" className="button" onClick={() => window.dispatchEvent(new Event("unpause:onboarding"))}>
+            {t("EinfÃ¼hrung starten", "Start introduction")}
           </button>
         </SettingRow>
         <SettingRow
           anchor="update-notes"
-          label={t("Neuigkeiten nach Updates", "What’s new after updates")}
+          label={t("Neuigkeiten nach Updates", "Whatâ€™s new after updates")}
           description={t(
-            "Nach einem Update von Flowplan einmal zeigen, was sich geändert hat. Nur Breaking Changes: nur wenn sich etwas so ändert, dass du dich darauf einstellen musst. Gilt auf allen Geräten.",
+            "Nach einem Update von Unpause einmal zeigen, was sich geÃ¤ndert hat. Nur Breaking Changes: nur wenn sich etwas so Ã¤ndert, dass du dich darauf einstellen musst. Gilt auf allen GerÃ¤ten.",
             "After UNPAUSE was updated, show once what changed. Only breaking changes: only when something changes in a way you need to adapt to. Applies on all devices.",
           )}
         >
           <SaveState status={notesStatus} />
-          <div className="segmented" role="radiogroup" aria-label={t("Neuigkeiten nach Updates", "What’s new after updates")}>
+          <div className="segmented" role="radiogroup" aria-label={t("Neuigkeiten nach Updates", "Whatâ€™s new after updates")}>
             {(
               [
                 ["all", t("Alle anzeigen", "Show all")],
@@ -648,12 +648,12 @@ export default function AppearanceSection() {
         </SettingRow>
         <SettingRow
           anchor="whats-new"
-          label={t("Was ist neu", "What’s new")}
-          description={t("Die Versionshinweise der letzten Versionen, unabhängig von der Einstellung darüber.", "The release notes of the latest versions, whatever the setting above.")}
+          label={t("Was ist neu", "Whatâ€™s new")}
+          description={t("Die Versionshinweise der letzten Versionen, unabhÃ¤ngig von der Einstellung darÃ¼ber.", "The release notes of the latest versions, whatever the setting above.")}
         >
           <button type="button" className="button" onClick={openWhatsNew}>
             <Gift size={16} aria-hidden="true" />
-            {t("Was ist neu anzeigen", "Show what’s new")}
+            {t("Was ist neu anzeigen", "Show whatâ€™s new")}
           </button>
         </SettingRow>
       </SettingGroup>
@@ -669,7 +669,7 @@ function PersonalFontSelect({ boot, onChange }: { boot: Bootstrap; onChange: (fo
   const t = useT();
   const value = personalFontOf(boot.uiFont) ?? "";
   // What "Standard" means for this person: the workspace's interface font
-  // (unless they chose Flowplan's own look or their own colours), else Flowplan's.
+  // (unless they chose Unpause's own look or their own colours), else Unpause's.
   const workspaceUi = boot.plainLook || boot.lookChoice === "own" ? undefined : boot.look?.theme?.fonts?.ui;
   const custom = customFontId(workspaceUi);
   const customFont = custom ? boot.look?.fonts.find((f) => f.id === custom) : undefined;
@@ -677,8 +677,8 @@ function PersonalFontSelect({ boot, onChange }: { boot: Bootstrap; onChange: (fo
   const standardName =
     standardRef === SYSTEM_FONT ? t("Systemschrift", "System font") : customFont && standardRef === workspaceUi ? customFont.name : (bundledFont(standardRef)?.name ?? standardRef);
   const faces = PERSONAL_FONTS.map(bundledFontFaces).filter(Boolean).join("\n");
-  // Flowplan's own face is a choice of its own only where "Standard" means
-  // another (a workspace's) – or when it was chosen.
+  // Unpause's own face is a choice of its own only where "Standard" means
+  // another (a workspace's) â€“ or when it was chosen.
   const group = (category: "sans" | "serif") =>
     PERSONAL_FONTS.filter((id) => id !== SYSTEM_FONT && bundledFont(id)?.category === category && (id !== DEFAULT_FONTS.ui || standardRef !== DEFAULT_FONTS.ui || id === value));
   return (
@@ -715,12 +715,12 @@ function PersonalFontSelect({ boot, onChange }: { boot: Bootstrap; onChange: (fo
 }
 
 // "Darstellung in Arbeitsbereichen" (#796, lib/workspace-theme.ts shownLook):
-// the workspace's look, Flowplan's own, or this person's own accent and
-// background – the same pickers as the workspace's look. Each choice is
+// the workspace's look, Unpause's own, or this person's own accent and
+// background â€“ the same pickers as the workspace's look. Each choice is
 // saved at once; the colour picker's drag is saved when it rests.
 function LookChoiceRows({ boot, status, save }: { boot: Bootstrap; status: ReturnType<typeof useSaveState>[0]; save: (b: Record<string, unknown>) => void }) {
   const t = useT();
-  const choice: LookChoice = boot.lookChoice ?? (boot.plainLook ? "flowplan" : "workspace");
+  const choice: LookChoice = boot.lookChoice ?? (boot.plainLook ? "unpause" : "workspace");
   const [own, setOwn] = useState<PersonalLook>(boot.personalLook ?? { accent: SWATCHES[0] });
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   useEffect(() => () => clearTimeout(timer.current), []);
@@ -729,7 +729,7 @@ function LookChoiceRows({ boot, status, save }: { boot: Bootstrap; status: Retur
     clearTimeout(timer.current);
     timer.current = setTimeout(() => save({ action: "profile.personalLook", look: next }), wait);
   };
-  const choose = (next: LookChoice) => (next === "own" ? saveOwn(own) : save({ action: "profile.plainLook", plain: next === "flowplan" }));
+  const choose = (next: LookChoice) => (next === "own" ? saveOwn(own) : save({ action: "profile.plainLook", plain: next === "unpause" }));
   const label = t("Darstellung in Arbeitsbereichen", "Look in workspaces");
   return (
     <>
@@ -737,8 +737,8 @@ function LookChoiceRows({ boot, status, save }: { boot: Bootstrap; status: Retur
         anchor="workspace-look"
         label={label}
         description={t(
-          "Die Darstellung, die Eigentümer für ihren Arbeitsbereich gewählt haben, Flowplans eigene oder deine eigene Akzentfarbe mit Hintergrund – nur für dich, in allen Arbeitsbereichen und auf allen Geräten.",
-          "The look owners chose for their workspace, UNPAUSE's own, or your own accent colour and background – just for you, in every workspace and on all devices.",
+          "Die Darstellung, die EigentÃ¼mer fÃ¼r ihren Arbeitsbereich gewÃ¤hlt haben, Unpauses eigene oder deine eigene Akzentfarbe mit Hintergrund â€“ nur fÃ¼r dich, in allen Arbeitsbereichen und auf allen GerÃ¤ten.",
+          "The look owners chose for their workspace, UNPAUSE's own, or your own accent colour and background â€“ just for you, in every workspace and on all devices.",
         )}
       >
         <SaveState status={status} />
@@ -746,7 +746,7 @@ function LookChoiceRows({ boot, status, save }: { boot: Bootstrap; status: Retur
           {(
             [
               ["workspace", t("Arbeitsbereich", "Workspace")],
-              ["flowplan", t("Flowplan", "UNPAUSE default")],
+              ["unpause", t("Unpause", "UNPAUSE default")],
               ["own", t("Eigene", "Your own")],
             ] as const
           ).map(([value, text]) => (
@@ -760,7 +760,7 @@ function LookChoiceRows({ boot, status, save }: { boot: Bootstrap; status: Retur
         <SettingRow
           label={t("Deine Farben", "Your colours")}
           description={t(
-            "Statt Akzentfarbe, Hintergrund, Schriften und Logo-Farbe des Arbeitsbereichs; deine Schriftart bleibt. Für die Lesbarkeit angepasst wie die eines Arbeitsbereichs.",
+            "Statt Akzentfarbe, Hintergrund, Schriften und Logo-Farbe des Arbeitsbereichs; deine Schriftart bleibt. FÃ¼r die Lesbarkeit angepasst wie die eines Arbeitsbereichs.",
             "Instead of the workspace's accent colour, background, typefaces and logo colour; your font stays. Adjusted for readability like a workspace's.",
           )}
           wide

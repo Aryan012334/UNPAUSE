@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Writes lib/template-shortcut-cards.ts, the records of the template
-// "Flowplan-Tastenkürzel", from the keymap (scripts/shortcut-card-rows.ts).
+// "Unpause-Tastenkürzel", from the keymap (scripts/shortcut-card-rows.ts).
 // Run after a shortcut changed; tests/study-templates.test.ts
 // fails until it is.
 //

@@ -52,7 +52,7 @@ export async function GET(req: Request, { params }: Params) {
   if (last === "latest") {
     const checkpoint = await getLatestCheckpoint(user.id);
     if (!checkpoint) return notFound();
-    const candidate = await validateForRestore(user.id, checkpoint);
+    const candidate = await validateForRestore(user, checkpoint);
     return NextResponse.json(candidate);
   }
 
@@ -62,7 +62,7 @@ export async function GET(req: Request, { params }: Params) {
   if (id) {
     const checkpoint = await getCheckpoint(user.id, id);
     if (!checkpoint) return notFound();
-    const candidate = await validateForRestore(user.id, checkpoint);
+    const candidate = await validateForRestore(user, checkpoint);
     return NextResponse.json(candidate);
   }
 
@@ -83,21 +83,22 @@ export async function POST(req: Request, { params }: Params) {
   if (id && new URL(req.url).pathname.endsWith("/resolve")) {
     const checkpoint = await getCheckpoint(user.id, id);
     if (!checkpoint) return notFound();
-    const candidate = await validateForRestore(user.id, checkpoint);
+    const candidate = await validateForRestore(user, checkpoint);
     if (!candidate.workspaceAccessible || (checkpoint.context.pageId && !candidate.pageAccessible)) return forbidden();
     const resolution = await resolveCheckpoint(user.id, id);
     if (!resolution) return notFound();
     const resolved = await getCheckpoint(user.id, id);
     if (!resolved) return notFound();
-    return NextResponse.json({ ok: true, candidate: await validateForRestore(user.id, resolved), revision: resolution.revision });
+    return NextResponse.json({ ok: true, candidate: await validateForRestore(user, resolved), revision: resolution.revision });
   }
 
   // POST /api/recovery/checkpoints/:id/restore
   if (id) {
     const checkpoint = await getCheckpoint(user.id, id);
     if (!checkpoint) return notFound();
+    const candidate = await validateForRestore(user, checkpoint);
+    if (!candidate.workspaceAccessible || (checkpoint.context.pageId && !candidate.pageAccessible)) return forbidden();
     await recordRestoreEvent(user.id, id);
-    const candidate = await validateForRestore(user.id, checkpoint);
     return NextResponse.json({ ok: true, candidate });
   }
 

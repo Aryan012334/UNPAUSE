@@ -5,9 +5,9 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { Field, Identity } from "../lib/types";
 
-process.env.FLOWPLAN_DATA_DIR = mkdtempSync(join(tmpdir(), "flowplan-desk-"));
+process.env.UNPAUSE_DATA_DIR = mkdtempSync(join(tmpdir(), "unpause-desk-"));
 process.env.SMTP_HOST = "smtp.test.invalid";
-process.env.APP_URL = "https://flowplan.test";
+process.env.APP_URL = "https://unpause.test";
 const { id, run, all, one, transaction } = await import("../lib/db");
 const { command, database, bootstrap } = await import("../lib/api");
 const { createWorkspace } = await import("../lib/seed");
@@ -57,7 +57,7 @@ test("a form answer gets a private link, e-mailed in the sender's language", asy
   assert.equal(result.mailed, true);
   const mail = (await mails()).find((m) => m.recipient === "kim@example.com")!;
   assert.match(mail.subject, /^Your request/);
-  assert.match(mail.text, new RegExp(`https://flowplan.test/ticket/${result.ticket}`));
+  assert.match(mail.text, new RegExp(`https://unpause.test/ticket/${result.ticket}`));
 
   const ticket = await customerTicket(result.ticket);
   assert.equal(ticket.subject, "Printer is on fire");

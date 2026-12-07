@@ -1,7 +1,7 @@
 // The queue of workflow steps (docs/specs/workflows.md §8.3): every
 // instance claims due steps (FOR UPDATE SKIP LOCKED on PostgreSQL, one
 // statement on SQLite) with a lease and a fencing token, runs up to
-// FLOWPLAN_WORKFLOW_WORKERS at once, and is woken locally right away, by
+// UNPAUSE_WORKFLOW_WORKERS at once, and is woken locally right away, by
 // the other instances over the cluster bus, by a timer on the next due
 // step and by polling every 5 s (Redis is never needed for correctness).
 // A sweeper puts steps whose lease ran out back into the queue; a stopping
@@ -33,9 +33,9 @@ type State = {
   stopping: boolean;
   running: Set<Promise<void>>;
 };
-const holder = globalThis as { flowplanWorkflowQueue?: State };
+const holder = globalThis as { unpauseWorkflowQueue?: State };
 const state = (): State =>
-  (holder.flowplanWorkflowQueue ??= { active: 0, pumping: false, again: false, timer: null, poll: null, sweep: null, started: false, stopping: false, running: new Set() });
+  (holder.unpauseWorkflowQueue ??= { active: 0, pumping: false, again: false, timer: null, poll: null, sweep: null, started: false, stopping: false, running: new Set() });
 
 // Claims up to `limit` due steps of runs that may run (workflow active, or a
 // test), at most `parallel` running runs per workflow.
@@ -205,7 +205,7 @@ export function startWorkflowWorker() {
   if (s.started) return;
   s.started = true;
   onBus("workflow:wake", () => wake());
-  s.poll = setInterval(() => wake(), Number(process.env.FLOWPLAN_WORKFLOW_POLL_MS) || 5_000);
+  s.poll = setInterval(() => wake(), Number(process.env.UNPAUSE_WORKFLOW_POLL_MS) || 5_000);
   s.poll.unref?.();
   s.sweep = setInterval(
     () =>
@@ -214,7 +214,7 @@ export function startWorkflowWorker() {
           if (!paused && !(await moduleOff("workflows"))) await sweepLeases();
         })
         .catch(() => {}),
-    Number(process.env.FLOWPLAN_WORKFLOW_SWEEP_MS) || 60_000,
+    Number(process.env.UNPAUSE_WORKFLOW_SWEEP_MS) || 60_000,
   );
   s.sweep.unref?.();
   // At once: no more claims. Then the running steps get the budget.

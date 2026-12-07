@@ -15,8 +15,8 @@ import { join } from "node:path";
 import { pipeline } from "node:stream/promises";
 import { DatabaseSync } from "node:sqlite";
 import type { Identity } from "../lib/types";
-const dir = mkdtempSync(join(tmpdir(), "flowplan-instance-backup-"));
-process.env.FLOWPLAN_DATA_DIR = dir;
+const dir = mkdtempSync(join(tmpdir(), "unpause-instance-backup-"));
+process.env.UNPAUSE_DATA_DIR = dir;
 const { run, id } = await import("../lib/db");
 const { createWorkspace } = await import("../lib/seed");
 const { command, bootstrap } = await import("../lib/api");
@@ -76,8 +76,8 @@ test("instance backups restore database and uploads on the next start", async ()
   const previous = applyPendingRestore(dir)!;
   // (On Postgres there is no database file to put aside here; lib/db-restore.ts
   // writes the state before as one when it loads the backup.)
-  if (!onPostgres) assert.ok(existsSync(join(previous, "flowplan.sqlite")));
-  const restored = new DatabaseSync(join(dir, "flowplan.sqlite"), {
+  if (!onPostgres) assert.ok(existsSync(join(previous, "unpause.sqlite")));
+  const restored = new DatabaseSync(join(dir, "unpause.sqlite"), {
     readOnly: true,
   });
   try {
@@ -97,7 +97,7 @@ test("instance backups restore database and uploads on the next start", async ()
   assert.equal(applyPendingRestore(dir), null);
 });
 
-test("only intact Flowplan instance backups are accepted", async () => {
+test("only intact Unpause instance backups are accepted", async () => {
   const write = async (files: Record<string, string>) => {
     const path = join(tmpdir(), `bad-${id()}.zip`);
     writeFileSync(
@@ -109,14 +109,14 @@ test("only intact Flowplan instance backups are accepted", async () => {
     return path;
   };
   await assert.rejects(
-    stageInstanceRestore(await write({ "flowplan.json": "{}" })),
+    stageInstanceRestore(await write({ "unpause.json": "{}" })),
     /unbekannte/,
   );
   await assert.rejects(
     stageInstanceRestore(
       await write({
-        "manifest.json": JSON.stringify({ format: "flowplan-instance-1" }),
-        "flowplan.sqlite": "kein sqlite",
+        "manifest.json": JSON.stringify({ format: "unpause-instance-1" }),
+        "unpause.sqlite": "kein sqlite",
       }),
     ),
     /beschädigt|keine gültige/,
@@ -125,10 +125,10 @@ test("only intact Flowplan instance backups are accepted", async () => {
     stageInstanceRestore(
       await write({
         "manifest.json": JSON.stringify({ format: "anders" }),
-        "flowplan.sqlite": "x",
+        "unpause.sqlite": "x",
       }),
     ),
-    /Keine Flowplan-Instanzsicherung/,
+    /Keine Unpause-Instanzsicherung/,
   );
   await assert.rejects(
     stageInstanceRestore(

@@ -133,7 +133,7 @@ export function inboxExamples(r: Refs): Seed[] {
 
 // `now`: the moment the screens show (the gallery's fixed time).
 export function seedInboxNotifications(dataDir: string, refs: Refs, now: Date) {
-  const sqlite = new DatabaseSync(join(dataDir, "flowplan.sqlite"));
+  const sqlite = new DatabaseSync(join(dataDir, "unpause.sqlite"));
   try {
     const at = (minutes: number) => new Date(now.getTime() - minutes * 60_000).toISOString().replace("T", " ").slice(0, 19);
     const insert = sqlite.prepare(

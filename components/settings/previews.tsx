@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 // Graphical parts of the settings (#532): a live preview of a page in
 // Darstellung & Sprache, the rings of Speicher & KI (also on the start
 // page), an example notification per channel, the instance's features as
@@ -42,7 +42,7 @@ import { SettingGroup } from "../settings-ui";
 import { useUserSettings } from "./user-context";
 import { moduleTexts } from "./user/feature-modules";
 
-// A ring of a share (0–1); null: no limit (a full, quiet ring).
+// A ring of a share (0â€“1); null: no limit (a full, quiet ring).
 export function Ring({ share, center, label, size = 92, tone = 1 }: { share: number | null; center: string; label: string; size?: number; tone?: 1 | 2 | 3 }) {
   const r = size / 2 - 8;
   const c = 2 * Math.PI * r;
@@ -71,8 +71,8 @@ export function Ring({ share, center, label, size = 92, tone = 1 }: { share: num
   );
 }
 
-// The text in a ring: the share in percent, "∞" without a limit, "–" off.
-export const ringText = (share: number | null, off = false) => (share === null ? (off ? "–" : "∞") : `${Math.round(share * 100)} %`);
+// The text in a ring: the share in percent, "âˆž" without a limit, "â€“" off.
+export const ringText = (share: number | null, off = false) => (share === null ? (off ? "â€“" : "âˆž") : `${Math.round(share * 100)} %`);
 
 // ------------------------------------------------ Darstellung & Sprache
 
@@ -94,11 +94,11 @@ export function PagePreview({ small }: { small?: boolean }) {
       </div>
       <div className="sv-preview-page">
         <div className="sv-preview-title">
-          <span className="sv-preview-icon">🚀</span>
+          <span className="sv-preview-icon">ðŸš€</span>
           <span>{t("Projekt Apollo", "Project Apollo")}</span>
         </div>
         <p>
-          {t("Ziele für das Quartal und was als Nächstes ansteht. ", "Goals for the quarter and what comes next. ")}
+          {t("Ziele fÃ¼r das Quartal und was als NÃ¤chstes ansteht. ", "Goals for the quarter and what comes next. ")}
           <a>{t("Kickoff-Notizen", "Kickoff notes")}</a>
         </p>
         <ul>
@@ -137,14 +137,14 @@ export function AppearancePreview() {
       <ul className="sv-preview-facts">
         <li>{themeName}</li>
         <li>{t(`Schrift: ${fontName}`, `Font: ${fontName}`)}</li>
-        <li>{pageIcon === "inline" ? t("Symbol neben dem Titel", "Icon next to the title") : t("Symbol über dem Titel", "Icon above the title")}</li>
+        <li>{pageIcon === "inline" ? t("Symbol neben dem Titel", "Icon next to the title") : t("Symbol Ã¼ber dem Titel", "Icon above the title")}</li>
         <li>{fullWidth ? t("Volle Breite", "Full width") : t("Normale Breite", "Normal width")}</li>
         <li>{strike ? t("Erledigtes durchgestrichen", "Done struck through") : t("Erledigtes nicht durchgestrichen", "Done not struck through")}</li>
         <li>
           {boot.lookChoice === "own"
             ? t("Eigener Akzent", "Own accent")
             : boot.plainLook
-              ? t("Flowplans Akzent", "Flowplan's accent")
+              ? t("UNPAUSE-Akzent", "UNPAUSE's accent")
               : t("Akzent des Arbeitsbereichs", "Workspace accent")}
         </li>
       </ul>
@@ -203,12 +203,12 @@ export function NotificationPreview() {
   ];
   const who = "Anna";
   const page = t("Q3-Planung", "Q3 planning");
-  const text = t(`${who} hat dich in „${page}“ erwähnt: „Kannst du bis Freitag drüberschauen?“`, `${who} mentioned you in “${page}”: “Could you take a look by Friday?”`);
+  const text = t(`${who} hat dich in â€ž${page}â€œ erwÃ¤hnt: â€žKannst du bis Freitag drÃ¼berschauen?â€œ`, `${who} mentioned you in â€œ${page}â€: â€œCould you take a look by Friday?â€`);
   return (
     <section className="sv-preview sv-notify" aria-label={t("Vorschau einer Benachrichtigung", "Preview of a notification")}>
       <div className="sv-preview-head">
         <strong>
-          {t("So sieht eine Erwähnung aus", "What a mention looks like")} <span className="sv-example">{t("Beispiel", "Example")}</span>
+          {t("So sieht eine ErwÃ¤hnung aus", "What a mention looks like")} <span className="sv-example">{t("Beispiel", "Example")}</span>
         </strong>
         <span className={`sv-state ${on ? "on" : "off"}`}>{on ? t("an", "on") : t("aus", "off")}</span>
       </div>
@@ -225,7 +225,7 @@ export function NotificationPreview() {
             <div className="sv-notify-card">
               <span className="sv-notify-app">F</span>
               <div>
-                <strong>Flowplan</strong>
+                <strong>UNPAUSE</strong>
                 <span>{text}</span>
               </div>
               <small>{t("jetzt", "now")}</small>
@@ -237,7 +237,7 @@ export function NotificationPreview() {
             <span className="sv-notify-avatar">A</span>
             <div>
               <span>{text}</span>
-              <small>{t("vor 1 Min. · Posteingang", "1 min ago · Inbox")}</small>
+              <small>{t("vor 1 Min. Â· Posteingang", "1 min ago Â· Inbox")}</small>
             </div>
             <i className="sv-notify-dot" />
           </div>
@@ -245,30 +245,30 @@ export function NotificationPreview() {
         {channel === "email" && (
           <div className="sv-notify-mail">
             <div className="sv-notify-mail-head">
-              <strong>{t(`${who} hat dich erwähnt`, `${who} mentioned you`)}</strong>
-              <small>Flowplan · {t("an dich", "to you")}</small>
+              <strong>{t(`${who} hat dich erwÃ¤hnt`, `${who} mentioned you`)}</strong>
+              <small>UNPAUSE · {t("an dich", "to you")}</small>
             </div>
             <p>{text}</p>
-            <span className="sv-notify-button">{t("Seite öffnen", "Open page")}</span>
+            <span className="sv-notify-button">{t("Seite Ã¶ffnen", "Open page")}</span>
           </div>
         )}
         {channel === "messenger" && (
           <div className="sv-notify-chat">
             <span className="sv-notify-app">F</span>
             <div>
-              <strong>Flowplan Bot</strong>
+              <strong>UNPAUSE Bot</strong>
               <span>{text}</span>
             </div>
           </div>
         )}
-        {!on && <p className="sv-notify-off">{t("Auf diesem Kanal bekommst du keine Erwähnungen.", "You get no mentions on this channel.")}</p>}
+        {!on && <p className="sv-notify-off">{t("Auf diesem Kanal bekommst du keine ErwÃ¤hnungen.", "You get no mentions on this channel.")}</p>}
       </div>
-      <p className="sv-preview-note">{t("Beispiel – Name, Seite und Text sind ausgedacht; an/aus folgt deiner Einstellung „Erwähnungen“.", "Example – name, page and text are made up; on/off follows your “Mentions” setting.")}</p>
+      <p className="sv-preview-note">{t("Beispiel â€“ Name, Seite und Text sind ausgedacht; an/aus folgt deiner Einstellung â€žErwÃ¤hnungenâ€œ.", "Example â€“ name, page and text are made up; on/off follows your â€œMentionsâ€ setting.")}</p>
     </section>
   );
 }
 
-// ------------------------------------------------- Instanz → Funktionen
+// ------------------------------------------------- Instanz â†’ Funktionen
 
 const MODULE_ICONS: Record<FeatureModule, Icon> = {
   flashcards: Cards,
@@ -322,7 +322,7 @@ export function FeatureTiles({ off, disabled, onToggle }: { off: readonly Featur
         })}
       </ul>
       <div className="sv-features-preview" role="group" aria-label={t("Was Personen sehen", "What people see")}>
-        <strong>{t("„Neue Seite“ für alle", "“New page” for everyone")}</strong>
+        <strong>{t("â€žNeue Seiteâ€œ fÃ¼r alle", "â€œNew pageâ€ for everyone")}</strong>
         <ul>
           {menu.map((item) => {
             const hidden = !!item.module && off.includes(item.module);
@@ -335,15 +335,15 @@ export function FeatureTiles({ off, disabled, onToggle }: { off: readonly Featur
         </ul>
         <p>
           {gone.length
-            ? t(`Verschwindet für alle: ${gone.map((m) => texts[m].label).join(", ")}.`, `Disappears for everyone: ${gone.map((m) => texts[m].label).join(", ")}.`)
-            : t("Alles eingeschaltet – niemand vermisst etwas.", "Everything on – nobody misses anything.")}
+            ? t(`Verschwindet fÃ¼r alle: ${gone.map((m) => texts[m].label).join(", ")}.`, `Disappears for everyone: ${gone.map((m) => texts[m].label).join(", ")}.`)
+            : t("Alles eingeschaltet â€“ niemand vermisst etwas.", "Everything on â€“ nobody misses anything.")}
         </p>
       </div>
     </div>
   );
 }
 
-// ------------------------------------- Instanz → Speicher & Sicherung
+// ------------------------------------- Instanz â†’ Speicher & Sicherung
 
 export const sizeText = (bytes: number) => {
   const mb = bytes / 1024 / 1024;
@@ -381,7 +381,7 @@ export function InstanceStorageChart({ databaseBytes, uploadBytes, accounts }: {
   const top = accounts.filter((a) => a.bytes > 0).sort((a, b) => b.bytes - a.bytes).slice(0, 5);
   const max = Math.max(1, ...top.map((a) => a.bytes));
   return (
-    <SettingGroup id="storage-chart" title={t("Belegung", "Usage")} description={t(`Zusammen ${sizeText(databaseBytes + uploadBytes)} – live aus der Instanz.`, `${sizeText(databaseBytes + uploadBytes)} in total – live from the instance.`)}>
+    <SettingGroup id="storage-chart" title={t("Belegung", "Usage")} description={t(`Zusammen ${sizeText(databaseBytes + uploadBytes)} â€“ live aus der Instanz.`, `${sizeText(databaseBytes + uploadBytes)} in total â€“ live from the instance.`)}>
       <StorageStack databaseBytes={databaseBytes} uploadBytes={uploadBytes} />
       {top.length > 0 && (
         <div className="sv-hbars">

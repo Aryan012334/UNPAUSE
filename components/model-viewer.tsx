@@ -1,6 +1,6 @@
 "use client";
 // The 3D viewer (#384) for STL, OBJ, glTF/GLB, 3MF, STEP and IGES files in
-// Flowplan. openModel() opens it from anywhere; the host is mounted once in
+// Unpause. openModel() opens it from anywhere; the host is mounted once in
 // the root layout like the PDF viewer's (pdf-viewer.tsx) and loads the
 // viewer (components/viewer3d/dialog.tsx, with three.js) only when a model
 // is opened – nothing of it is in the workspace's shell. Links to such files
@@ -16,7 +16,7 @@ import { fileLink } from "./pdf-viewer";
 
 const ModelViewerDialog = lazy(() => loadView(() => import("./viewer3d/dialog"), { viewer: true }));
 const DrawingViewerDialog = lazy(() => loadView(() => import("./viewer2d/dialog"), { viewer: true }));
-const EVENT = "flowplan:model";
+const EVENT = "unpause:model";
 
 export function openModel(src: string, title: string) {
   window.dispatchEvent(new CustomEvent(EVENT, { detail: { src, title } }));

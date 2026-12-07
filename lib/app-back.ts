@@ -1,8 +1,8 @@
-// "Back" for the apps (flowplan-app): the swipe from the left edge on iOS and
+// "Back" for the apps (unpause-app): the swipe from the left edge on iOS and
 // the back button / gesture on Android. The workspace is one page with hash
 // routes, so the web view's history is not what a person means by back: it
 // holds every replaced filter, sign-in redirects and nothing of open dialogs.
-// The app asks `window.FlowplanNavigation.back()` instead, which goes one
+// The app asks `window.UnpauseNavigation.back()` instead, which goes one
 // step back the way the interface is built:
 //
 //   1. an open dialog, sheet or menu closes (the topmost one);
@@ -16,10 +16,10 @@
 //
 // back() is false on the start page with nothing open: the app may then
 // leave (Android). The page tells the app whether there is a step back
-// (`FlowplanApp.backState`), so the iOS gesture is only there when it does
+// (`UnpauseApp.backState`), so the iOS gesture is only there when it does
 // something – and, with the person's "Wischen vom linken Rand" on "Seitenleiste
 // öffnen" (the default, #285), not at all: the edge opens the sidebar then
-// (`FlowplanApp.edgeSwipe`, lib/edge-swipe.ts). backProgress() previews the step while Android's predictive
+// (`UnpauseApp.edgeSwipe`, lib/edge-swipe.ts). backProgress() previews the step while Android's predictive
 // back gesture is under way (lib/back-preview.ts). Sheets dragged down to
 // close (components/sheet-drag.ts) close through the dialog's own close, as
 // Escape does, so what back reports follows them.
@@ -158,7 +158,7 @@ type Navigation = {
 };
 type BackApp = { backState?: (canGoBack: boolean) => void };
 
-// Installs window.FlowplanNavigation (once per page); returns the uninstall.
+// Installs window.UnpauseNavigation (once per page); returns the uninstall.
 export function installAppBack(): () => void {
   if (typeof window === "undefined") return () => {};
   const stack: string[] = [];
@@ -202,7 +202,7 @@ export function installAppBack(): () => void {
     frame = 0;
   const report = () => {
     frame = 0;
-    const app = (window as unknown as { FlowplanApp?: BackApp }).FlowplanApp;
+    const app = (window as unknown as { UnpauseApp?: BackApp }).UnpauseApp;
     if (!app?.backState) return;
     const value = canGoBack();
     if (value === last) return;
@@ -238,7 +238,7 @@ export function installAppBack(): () => void {
   const forward = () => goForward();
   const canGoForward = () => historySteps().forward.length > 0;
   const navigation: Navigation = { back, canGoBack, forward, canGoForward, backProgress };
-  (window as unknown as { FlowplanNavigation?: Navigation }).FlowplanNavigation = navigation;
+  (window as unknown as { UnpauseNavigation?: Navigation }).UnpauseNavigation = navigation;
   changed();
   return () => {
     window.removeEventListener("hashchange", onHash);
@@ -246,7 +246,7 @@ export function installAppBack(): () => void {
     states.disconnect();
     if (frame) cancelAnimationFrame(frame);
     changed = () => {};
-    const w = window as unknown as { FlowplanNavigation?: Navigation };
-    if (w.FlowplanNavigation === navigation) delete w.FlowplanNavigation;
+    const w = window as unknown as { UnpauseNavigation?: Navigation };
+    if (w.UnpauseNavigation === navigation) delete w.UnpauseNavigation;
   };
 }

@@ -91,7 +91,7 @@ test("feed view schema validates preferences and body search combines with filte
     ["Gamma", "Beta", "Alpha"],
   );
 });
-process.env.FLOWPLAN_DATA_DIR = mkdtempSync(join(tmpdir(), "flowplan-feed-"));
+process.env.UNPAUSE_DATA_DIR = mkdtempSync(join(tmpdir(), "unpause-feed-"));
 const { id, run, one } = await import("../lib/db");
 const { command, database, rows, bootstrap, pageData } =
   await import("../lib/api");

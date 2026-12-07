@@ -143,7 +143,7 @@ test("editor decorations: plain text while a grammar loads, highlighted after, n
 
 test("pasted code gets a language suggestion only when it is clear", () => {
   assert.equal(detectLanguage('def greet(name):\n    print(f"Hello {name}")\n\nif __name__ == "__main__":\n    greet("x")'), "python");
-  assert.equal(detectLanguage('{"name": "flowplan", "version": 1}'), "json");
+  assert.equal(detectLanguage('{"name": "unpause", "version": 1}'), "json");
   assert.equal(detectLanguage("const x = 1;\nconsole.log(x);\nfunction f() { return x === 1; }"), "javascript");
   assert.equal(detectLanguage("interface User { name: string; age: number }\nconst u: User = { name: 'a', age: 1 };\nconsole.log(u);"), "typescript");
   assert.equal(detectLanguage("SELECT id, name FROM users WHERE age > 21 ORDER BY name;"), "sql");
@@ -209,7 +209,7 @@ test("Markdown fenced imports preserve language, tabs and literal fences, includ
     '<pre><code class="language-rust">let x = 2;\n</code></pre>',
   );
 });
-process.env.FLOWPLAN_DATA_DIR = mkdtempSync(join(tmpdir(), "flowplan-code-"));
+process.env.UNPAUSE_DATA_DIR = mkdtempSync(join(tmpdir(), "unpause-code-"));
 const { run, id, one } = await import("../lib/db");
 const { command, bootstrap, pageData } = await import("../lib/api");
 const { createWorkspace } = await import("../lib/seed");

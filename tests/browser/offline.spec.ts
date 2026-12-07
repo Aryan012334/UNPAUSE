@@ -29,8 +29,8 @@ test("offline use is opt-in per device and its copies are removable", async ({
   });
   const cached = () =>
     page.evaluate(async () =>
-      (await caches.has("flowplan-data-v1"))
-        ? (await (await caches.open("flowplan-data-v1")).keys()).map(
+      (await caches.has("unpause-data-v1"))
+        ? (await (await caches.open("unpause-data-v1")).keys()).map(
             (r) => new URL(r.url).pathname,
           )
         : [],
@@ -52,12 +52,12 @@ test("offline use is opt-in per device and its copies are removable", async ({
   // An expired session shows the sign-in page online; the stored app stays
   // (issue #23), so the copies still open offline.
   const shell = () =>
-    page.evaluate(async () => (await (await (await caches.open("flowplan-data-v1")).match("/"))?.text()) || "");
+    page.evaluate(async () => (await (await (await caches.open("unpause-data-v1")).match("/"))?.text()) || "");
   expect(await shell()).not.toContain('data-signed-out=""');
   await page.context().clearCookies();
   await page.goto("/");
   // (The sign-in page – "Willkommen zurück." once the instance has an
-  // account of its own, "Willkommen bei deinem Flowplan." on a fresh one
+  // account of its own, "Willkommen bei deinem Unpause." on a fresh one
   // whose only account is the demo's.)
   await expect(page.locator("main.login[data-signed-out]")).toBeVisible();
   expect(await shell()).not.toContain('data-signed-out=""');

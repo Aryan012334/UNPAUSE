@@ -1,8 +1,8 @@
 // Whether this device keeps flashcard ratings that wait for a connection
 // (lib/study-offline.ts). A small flag of its own, so the app loads the
 // sending (components/study/sync.tsx) only when there is something to send.
-export const STUDY_PENDING = "flowplan:study-pending";
-const KEY = "flowplan-study-pending";
+export const STUDY_PENDING = "unpause:study-pending";
+const KEY = "unpause-study-pending";
 
 export function studyPendingFlag(): boolean {
   try {

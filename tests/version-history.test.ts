@@ -5,8 +5,8 @@ import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { Identity } from "../lib/types";
-process.env.FLOWPLAN_DATA_DIR = mkdtempSync(
-  join(tmpdir(), "flowplan-history-"),
+process.env.UNPAUSE_DATA_DIR = mkdtempSync(
+  join(tmpdir(), "unpause-history-"),
 );
 const { all, one, run, id } = await import("../lib/db");
 const { createWorkspace } = await import("../lib/seed");
@@ -191,11 +191,11 @@ test("retention thins and expires automatic versions but keeps manual ones", asy
   assert.equal(await count("manual"), 1);
   await pruneSnapshots(0);
   assert.equal(await count("auto"), 3);
-  process.env.FLOWPLAN_SNAPSHOT_RETENTION_DAYS = "0";
+  process.env.UNPAUSE_SNAPSHOT_RETENTION_DAYS = "0";
   assert.equal(await retentionDays(), 0);
-  process.env.FLOWPLAN_SNAPSHOT_RETENTION_DAYS = "x";
+  process.env.UNPAUSE_SNAPSHOT_RETENTION_DAYS = "x";
   assert.equal(await retentionDays(), 180);
-  delete process.env.FLOWPLAN_SNAPSHOT_RETENTION_DAYS;
+  delete process.env.UNPAUSE_SNAPSHOT_RETENTION_DAYS;
 });
 
 test("two saved versions compare with each other, also for record documents", async () => {

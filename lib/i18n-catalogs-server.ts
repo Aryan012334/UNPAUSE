@@ -20,8 +20,8 @@ const loaders: Record<string, () => Promise<{ default: Catalog }>> = {
 export const SERVER_CATALOGS: readonly string[] = Object.keys(loaders);
 
 // One state per process, whichever bundle imports this module.
-const holder = globalThis as unknown as { flowplanCatalogLoads?: { loading: Map<string, Promise<Catalog | null>>; warned: Set<string> } };
-const state = (holder.flowplanCatalogLoads ??= { loading: new Map(), warned: new Set() });
+const holder = globalThis as unknown as { unpauseCatalogLoads?: { loading: Map<string, Promise<Catalog | null>>; warned: Set<string> } };
+const state = (holder.unpauseCatalogLoads ??= { loading: new Map(), warned: new Set() });
 
 // The catalogue of a language ("fr", or "fr-FR" for its texts), loaded and
 // registered once; null for German, English and unknown languages.
@@ -77,7 +77,7 @@ export async function catalogScript(locale: string) {
   if (!catalog) return null;
   let entry = scripts.get(locale);
   if (!entry) {
-    const body = `(globalThis.flowplanCatalogs||(globalThis.flowplanCatalogs={}))[${JSON.stringify(locale)}]=${JSON.stringify(catalog)};\n`;
+    const body = `(globalThis.unpauseCatalogs||(globalThis.unpauseCatalogs={}))[${JSON.stringify(locale)}]=${JSON.stringify(catalog)};\n`;
     entry = { body, version: createHash("sha256").update(body).digest("hex").slice(0, 12) };
     scripts.set(locale, entry);
   }

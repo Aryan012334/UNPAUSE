@@ -10,7 +10,7 @@ import { storageStatus, uploadCacheStatus } from "@/lib/storage";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-// The details are for monitoring with FLOWPLAN_METRICS_TOKEN (as for
+// The details are for monitoring with UNPAUSE_METRICS_TOKEN (as for
 // /api/metrics) and for signed-in instance administrators; API tokens never
 // administer, so only the session cookie counts here.
 async function detailsAllowed(request: Request) {
@@ -20,7 +20,7 @@ async function detailsAllowed(request: Request) {
 }
 
 // Liveness/readiness check for container healthchecks, monitoring and the
-// apps, which recognise an instance by `service: "flowplan"`. Without the
+// apps, which recognise an instance by `service: "unpause"`. Without the
 // metrics token or an administrator's session it answers only that and the
 // status (200 or 503): no backlogs, no object storage, no uptime that would
 // tell a visitor when the server was last updated (#41).
@@ -44,7 +44,7 @@ export async function GET(request: Request) {
   }
   try {
     const uploads = resolve(
-      process.env.FLOWPLAN_DATA_DIR || "./data",
+      process.env.UNPAUSE_DATA_DIR || "./data",
       "uploads",
     );
     mkdirSync(uploads, { recursive: true });
@@ -58,8 +58,8 @@ export async function GET(request: Request) {
     status: healthy ? 200 : 503,
     headers: { "Cache-Control": "no-store" },
   };
-  // Lets clients such as the desktop and mobile apps recognise a Flowplan instance.
-  const verdict = { service: "flowplan", status: healthy ? "ok" : "error" } as const;
+  // Lets clients such as the desktop and mobile apps recognise a Unpause instance.
+  const verdict = { service: "unpause", status: healthy ? "ok" : "error" } as const;
   if (!(await detailsAllowed(request))) return NextResponse.json(verdict, init);
   const build = buildInfo();
   let mirror: Awaited<ReturnType<typeof storageStatus>> = { enabled: false };

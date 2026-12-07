@@ -47,8 +47,8 @@ export function viewHref(base: string, state: ViewState) {
 }
 // Where a view's scroll position waits in sessionStorage (per tab) until
 // the back link returns to it; RETURN_KEY names the view being returned to.
-export const viewScrollKey = (pageId: string, state: ViewState) => `flowplan-public-view:${pageId}?${viewStateQuery(state)}`;
-export const RETURN_KEY = "flowplan-public-return";
+export const viewScrollKey = (pageId: string, state: ViewState) => `unpause-public-view:${pageId}?${viewStateQuery(state)}`;
+export const RETURN_KEY = "unpause-public-return";
 
 export function truncateTitle(text: string, max = 60) {
   const clean = text.replace(/\s+/g, " ").trim();

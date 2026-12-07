@@ -190,7 +190,7 @@ function Backups({ data, storage, onChange }: { data: AdminData; storage: Awaite
               ]
                 .filter(Boolean)
                 .join(" · ")
-            : t("Aus. Läuft mit S3 automatisch, außer bei FLOWPLAN_LITESTREAM=off.", "Off. Runs automatically with S3 unless FLOWPLAN_LITESTREAM=off.")
+            : t("Aus. Läuft mit S3 automatisch, außer bei UNPAUSE_LITESTREAM=off.", "Off. Runs automatically with S3 unless UNPAUSE_LITESTREAM=off.")
         }
       >
         <StatusBadge tone={enc.litestream ? (enc.litestreamSseC || !enc.enabled ? "ok" : "warn") : "off"}>{enc.litestream ? t("Aktiv", "Active") : t("Aus", "Off")}</StatusBadge>
@@ -217,8 +217,8 @@ function Backups({ data, storage, onChange }: { data: AdminData; storage: Awaite
         patch={(on) => ({ backupInterval: on ? "hourly" : "daily" })}
         label={t("Stündlich statt täglich", "Hourly instead of daily")}
         description={t(
-          "Für verschlüsselte Sicherungen anstelle von Litestream (FLOWPLAN_LITESTREAM=off). Dann mehr Sicherungen aufbewahren, z. B. 72 für drei Tage.",
-          "For encrypted backups in place of Litestream (FLOWPLAN_LITESTREAM=off). Keep more backups then, e.g. 72 for three days.",
+          "Für verschlüsselte Sicherungen anstelle von Litestream (UNPAUSE_LITESTREAM=off). Dann mehr Sicherungen aufbewahren, z. B. 72 für drei Tage.",
+          "For encrypted backups in place of Litestream (UNPAUSE_LITESTREAM=off). Keep more backups then, e.g. 72 for three days.",
         )}
         disabled={!backup.enabled}
       />
@@ -316,8 +316,8 @@ function Restore({ pending, onChange, onError }: { pending: AdminData["restorePe
         <SettingRow
           label={t("Sicherung hochladen", "Upload backup")}
           description={t(
-            "Eine ZIP-Datei aus „Herunterladen“ (oder .enc, verschlüsselt). Mit PostgreSQL auch eine geplante Sicherung (flowplan-….dump): nur die Datenbank, die Dateien bleiben.",
-            "A ZIP file from “Download” (or .enc, encrypted). With PostgreSQL also a scheduled backup (flowplan-….dump): only the database, the files stay.",
+            "Eine ZIP-Datei aus „Herunterladen“ (oder .enc, verschlüsselt). Mit PostgreSQL auch eine geplante Sicherung (unpause-….dump): nur die Datenbank, die Dateien bleiben.",
+            "A ZIP file from “Download” (or .enc, encrypted). With PostgreSQL also a scheduled backup (unpause-….dump): only the database, the files stay.",
           )}
         >
           <label className={`button danger file-label${busy ? " disabled" : ""}`}>

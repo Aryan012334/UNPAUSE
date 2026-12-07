@@ -5,7 +5,7 @@
 }
 
 :8080 {
-	reverse_proxy flowplan-1:3000 flowplan-2:3000 {
+	reverse_proxy unpause-1:3000 unpause-2:3000 {
 		lb_policy round_robin
 		# A failing instance gets no requests; one that stops (503 while it
 		# closes its streams) neither.

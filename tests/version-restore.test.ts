@@ -10,7 +10,7 @@ import { join } from "node:path";
 import * as Y from "yjs";
 import type { Identity } from "../lib/types";
 
-process.env.FLOWPLAN_DATA_DIR = mkdtempSync(join(tmpdir(), "flowplan-version-restore-"));
+process.env.UNPAUSE_DATA_DIR = mkdtempSync(join(tmpdir(), "unpause-version-restore-"));
 const { id, run, one } = await import("../lib/db");
 const { command, bootstrap, pageData } = await import("../lib/api");
 const { createWorkspace } = await import("../lib/seed");

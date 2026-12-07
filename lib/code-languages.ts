@@ -235,7 +235,7 @@ export function fenceLanguage(language: string | null | undefined): string {
 // Recently chosen languages, newest first, kept in this browser (like the
 // recent blocks of the slash menu, lib/slash-commands.ts).
 export const MAX_RECENT_LANGUAGES = 5;
-const RECENTS_KEY = "flowplan.code-languages";
+const RECENTS_KEY = "unpause.code-languages";
 export function readRecentLanguages(): string[] {
   try {
     const stored = JSON.parse(localStorage.getItem(RECENTS_KEY) || "[]");

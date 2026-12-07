@@ -53,8 +53,8 @@ export async function boardPdf(pictures: PdfPicture[], title: string) {
   const { PDFDocument } = await import("pdf-lib");
   const pdf = await PDFDocument.create();
   pdf.setTitle(title || "Whiteboard");
-  pdf.setCreator("Flowplan");
-  pdf.setProducer("Flowplan");
+  pdf.setCreator("Unpause");
+  pdf.setProducer("Unpause");
   for (const picture of pictures) {
     const image = await pdf.embedPng(picture.png);
     const size = pageSize(picture.width, picture.height);

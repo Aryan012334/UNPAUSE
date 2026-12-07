@@ -11,7 +11,7 @@ import type * as Y from "yjs";
 
 type Relative = Awaited<ReturnType<typeof absolutePositionToRelativePosition>>;
 type Target = { from: number; to: number; rel: { from: Relative; to: Relative } | null };
-const key = new PluginKey<Target | null>("flowplanAiTarget");
+const key = new PluginKey<Target | null>("unpauseAiTarget");
 
 type SyncState = { doc: Y.Doc; type: Y.XmlFragment; binding?: { mapping: Map<unknown, unknown> } | null; snapshot?: unknown; prevSnapshot?: unknown };
 function sync(state: EditorState) {

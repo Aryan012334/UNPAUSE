@@ -36,7 +36,7 @@ test("the synchronous SQLite statements are used by the SQLite driver only", () 
 });
 
 test("one/all/run/transaction of lib/db.ts return promises", async () => {
-  process.env.FLOWPLAN_DATA_DIR ??= (await import("node:fs")).mkdtempSync(join((await import("node:os")).tmpdir(), "flowplan-tests-"));
+  process.env.UNPAUSE_DATA_DIR ??= (await import("node:fs")).mkdtempSync(join((await import("node:os")).tmpdir(), "unpause-tests-"));
   const { one, all, run, transaction } = await import("../lib/db");
   for (const value of [one("SELECT 1 AS n"), all("SELECT 1 AS n"), run("DELETE FROM sessions WHERE token=?", "none"), transaction(async () => 1)])
     assert.ok(value instanceof Promise);

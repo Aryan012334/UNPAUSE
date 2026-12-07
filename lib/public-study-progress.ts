@@ -1,6 +1,6 @@
 // The learning state of a public link's practice (docs/specs/flashcards.md
 // §7.3), kept only in the visitor's browser: localStorage under
-// `flowplan-study:<shareToken>`, never a cookie, nothing sent anywhere.
+// `unpause-study:<shareToken>`, never a cookie, nothing sent anywhere.
 // Without localStorage (blocked, a private window that refuses it) the
 // practice keeps it in memory: a one-off session.
 //

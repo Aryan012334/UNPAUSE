@@ -6,9 +6,9 @@ import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { Identity } from "../lib/types";
-process.env.FLOWPLAN_DATA_DIR = mkdtempSync(join(tmpdir(), "flowplan-invite-links-"));
-process.env.APP_URL = "https://flowplan.example.test";
-delete process.env.FLOWPLAN_INVITE_LINKS;
+process.env.UNPAUSE_DATA_DIR = mkdtempSync(join(tmpdir(), "unpause-invite-links-"));
+process.env.APP_URL = "https://unpause.example.test";
+delete process.env.UNPAUSE_INVITE_LINKS;
 const { all, one, run, id } = await import("../lib/db");
 const { createWorkspace } = await import("../lib/seed");
 const { command } = await import("../lib/api");
@@ -51,7 +51,7 @@ test("only owners create links, with editor or viewer – never owner – and a 
   await assert.rejects(create({ maxUses: 0 }));
   const before = Date.now();
   const link = await create({ expires: "24h", maxUses: 3 });
-  assert.match(link.url, /^https:\/\/flowplan\.example\.test\/\?join=[A-Za-z0-9_-]{43}$/);
+  assert.match(link.url, /^https:\/\/unpause\.example\.test\/\?join=[A-Za-z0-9_-]{43}$/);
   assert.ok(Math.abs(link.expiresAt - (before + 24 * 3_600_000)) < 5_000);
   // Stored as a hash; the sealed copy does not contain it either.
   const token = tokenOf(link.url);
@@ -144,7 +144,7 @@ test("closed sign-ups: a valid link opens sign-up for any address and joins", as
   assert.equal(refused.joinError, "revoked");
 });
 
-test("switched off by the administration (or FLOWPLAN_INVITE_LINKS=off): nothing is created or opened", async () => {
+test("switched off by the administration (or UNPAUSE_INVITE_LINKS=off): nothing is created or opened", async () => {
   const link = await create();
   const token = tokenOf(link.url);
   const zoe = await account("Zoe");
@@ -157,13 +157,13 @@ test("switched off by the administration (or FLOWPLAN_INVITE_LINKS=off): nothing
   } finally {
     await saveInstanceSettings({ inviteLinks: true });
   }
-  process.env.FLOWPLAN_INVITE_LINKS = "off";
+  process.env.UNPAUSE_INVITE_LINKS = "off";
   try {
     assert.equal(links.inviteLinksForcedOff(), true);
     await assert.rejects(create(), /ausgeschaltet/);
     assert.deepEqual(await links.acceptInviteLink(zoe, token), { status: "refused", reason: "disabled" });
   } finally {
-    delete process.env.FLOWPLAN_INVITE_LINKS;
+    delete process.env.UNPAUSE_INVITE_LINKS;
   }
   assert.equal((await links.acceptInviteLink(zoe, token)).status, "joined");
   // Demo accounts never join.

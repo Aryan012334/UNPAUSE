@@ -5,7 +5,7 @@ import { openPasswordForm } from "./sign-in-form";
 
 // Accounts with e-mail and password, and passkeys, next to optional SSO.
 const setSignup = (on: boolean) => {
-  const db = new DatabaseSync(join(process.env.FLOWPLAN_DATA_DIR!, "flowplan.sqlite"));
+  const db = new DatabaseSync(join(process.env.UNPAUSE_DATA_DIR!, "unpause.sqlite"));
   db.exec("PRAGMA busy_timeout=5000;");
   db.prepare(
     "INSERT INTO instance_settings(key,value) VALUES('allowSignup',?) ON CONFLICT(key) DO UPDATE SET value=excluded.value",
@@ -27,13 +27,13 @@ const register = async (page: Page, email: string, password: string) => {
   await page.getByRole("button", { name: "Konto erstellen" }).click();
   await expect(page.getByLabel("Dokumentinhalt", { exact: true }).or(page.locator(".sidebar"))).toBeVisible({ timeout: 20_000 });
   // A new account starts with the introduction.
-  const intro = page.getByRole("dialog", { name: "Willkommen bei Flowplan" });
+  const intro = page.getByRole("dialog", { name: "Willkommen bei Unpause" });
   await intro.getByRole("button", { name: "Überspringen" }).click();
   await expect(intro).toBeHidden();
 };
 
 test("create an account, sign out, sign in with the password and change it", async ({ browser }, info) => {
-  test.skip(!process.env.FLOWPLAN_DATA_DIR, "Needs the test server data directory.");
+  test.skip(!process.env.UNPAUSE_DATA_DIR, "Needs the test server data directory.");
   test.skip(info.project.name !== "desktop", "Instance setting is global.");
   const context = await browser.newContext();
   const page = await context.newPage();
@@ -90,7 +90,7 @@ test("create an account, sign out, sign in with the password and change it", asy
     // Enter submits the form.
     await page.locator("input[name=password]").press("Enter");
     await expect(page.locator(".sidebar")).toBeVisible({ timeout: 20_000 });
-    expect(await page.evaluate(() => localStorage.getItem("flowplan:last-sign-in"))).toBe("password");
+    expect(await page.evaluate(() => localStorage.getItem("unpause:last-sign-in"))).toBe("password");
     expect(errors).toEqual([]);
   } finally {
     setSignup(false);
@@ -102,13 +102,13 @@ test("create an account, sign out, sign in with the password and change it", asy
 // the link offers creating the account for the invited address, and the
 // new account lands in the workspace.
 test("an invitation link creates the account while sign-ups are closed", async ({ browser }, info) => {
-  test.skip(!process.env.FLOWPLAN_DATA_DIR, "Needs the test server data directory.");
+  test.skip(!process.env.UNPAUSE_DATA_DIR, "Needs the test server data directory.");
   const stamp = `${Date.now()}-${info.project.name}`;
   // The account setSignup puts in place invites to its workspace.
   const owner = "00000000-0000-4000-8000-0000000000aa",
     workspace = "00000000-0000-4000-8000-0000000000ab";
   const invite = (email: string, token: string) => {
-    const db = new DatabaseSync(join(process.env.FLOWPLAN_DATA_DIR!, "flowplan.sqlite"));
+    const db = new DatabaseSync(join(process.env.UNPAUSE_DATA_DIR!, "unpause.sqlite"));
     db.exec("PRAGMA busy_timeout=5000;");
     db.prepare("INSERT OR IGNORE INTO workspaces(id,name,created_by) VALUES(?,?,?)").run(workspace, "Eingeladen", owner);
     db.prepare("INSERT INTO invites(id,workspace_id,email,role,created_by,guest,created_at,token) VALUES(?,?,?,?,?,0,?,?)").run(
@@ -123,7 +123,7 @@ test("an invitation link creates the account while sign-ups are closed", async (
     db.close();
   };
   const member = (email: string) => {
-    const db = new DatabaseSync(join(process.env.FLOWPLAN_DATA_DIR!, "flowplan.sqlite"));
+    const db = new DatabaseSync(join(process.env.UNPAUSE_DATA_DIR!, "unpause.sqlite"));
     const row = db
       .prepare("SELECT 1 FROM members m JOIN local_accounts a ON a.user_id=m.user_id WHERE a.email=? AND m.workspace_id=?")
       .get(email, workspace);
@@ -172,7 +172,7 @@ test("an invitation link creates the account while sign-ups are closed", async (
     expect(errors).toEqual([]);
   } finally {
     // The open second invitation goes; the first one was used.
-    const db = new DatabaseSync(join(process.env.FLOWPLAN_DATA_DIR!, "flowplan.sqlite"));
+    const db = new DatabaseSync(join(process.env.UNPAUSE_DATA_DIR!, "unpause.sqlite"));
     db.exec("PRAGMA busy_timeout=5000;");
     db.prepare("DELETE FROM invites WHERE workspace_id=?").run(workspace);
     db.close();
@@ -185,7 +185,7 @@ test("an invitation link creates the account while sign-ups are closed", async (
 // http://localhost (PASSKEY_BASE_URL) with Chrome's virtual authenticator.
 test("add a passkey and sign in with it", async ({ browser }, info) => {
   const base = process.env.PASSKEY_BASE_URL;
-  test.skip(!base || !process.env.FLOWPLAN_DATA_DIR, "Needs PASSKEY_BASE_URL (a server on http://localhost).");
+  test.skip(!base || !process.env.UNPAUSE_DATA_DIR, "Needs PASSKEY_BASE_URL (a server on http://localhost).");
   test.skip(info.project.name !== "desktop", "Virtual authenticator on desktop Chromium.");
   const context = await browser.newContext({ baseURL: base });
   const page = await context.newPage();

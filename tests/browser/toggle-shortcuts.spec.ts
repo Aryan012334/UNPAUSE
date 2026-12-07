@@ -182,7 +182,7 @@ test("turn into toggle from the block menu, and closed toggles stay closed after
   await expect(toggles.nth(1)).not.toHaveAttribute("open", "");
   await expect(toggles.nth(0)).toHaveAttribute("open", "");
   await expect(toggles.nth(1).locator(":scope > div")).toBeHidden();
-  const stored = await page.evaluate(() => localStorage.getItem("flowplan.toggles"));
+  const stored = await page.evaluate(() => localStorage.getItem("unpause.toggles"));
   expect(stored).toMatch(/:/);
   expect(stored).not.toContain("Mitte");
   // Opened again: open after the next reload too.
@@ -211,7 +211,7 @@ test("a toggle without block id (imported, API) gets one when closed and stays c
   // Named right away, and remembered under that name.
   await expect(toggle).toHaveAttribute("data-block-id", /^[a-z0-9]{8}$/);
   const id = (await toggle.getAttribute("data-block-id"))!;
-  await expect.poll(() => page.evaluate(() => localStorage.getItem("flowplan.toggles") || "")).toContain(id);
+  await expect.poll(() => page.evaluate(() => localStorage.getItem("unpause.toggles") || "")).toContain(id);
   // The id is part of the document (saved and synced).
   await expect.poll(async () => (await (await page.request.get(`/api/pages/${f.host.id}`)).text()).includes(id), { timeout: 15_000 }).toBe(true);
   // Closing is nothing to undo.

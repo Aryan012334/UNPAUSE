@@ -279,7 +279,7 @@ async function dispatch() {
   } catch {}
 }
 async function instanceLabel() {
-  return (await instanceSettings()).name || "Flowplan";
+  return (await instanceSettings()).name || "Unpause";
 }
 // Where the person who published, and the notifier, can turn to.
 async function contactLine(say: (de: string, en: string) => string) {

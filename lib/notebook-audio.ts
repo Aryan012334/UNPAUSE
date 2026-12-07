@@ -67,7 +67,7 @@ const MAX_STAGED_PER_USER = 3;
 const RECORDING_ID = z.uuid();
 const MB = 1024 * 1024;
 
-const dataDir = () => process.env.FLOWPLAN_DATA_DIR || "./data";
+const dataDir = () => process.env.UNPAUSE_DATA_DIR || "./data";
 // The upload waits in lib/staging.ts (the data folder, or the bucket in
 // cluster mode, where every chunk may reach another instance): per
 // recording "meta.json" and the chunks, each named by its offset.
@@ -155,9 +155,9 @@ export async function listRecordings(user: Identity, pageId: string) {
 // ---- Staging (chunked upload) ----
 
 // Chunks of one upload take turns (a retry may overlap the request it repeats).
-const runtime = globalThis as typeof globalThis & { flowplanRecordingQueues?: Map<string, Promise<unknown>>; flowplanRecordingSweep?: number };
+const runtime = globalThis as typeof globalThis & { unpauseRecordingQueues?: Map<string, Promise<unknown>>; unpauseRecordingSweep?: number };
 async function serial<T>(key: string, fn: () => Promise<T>): Promise<T> {
-  const queues = (runtime.flowplanRecordingQueues ??= new Map());
+  const queues = (runtime.unpauseRecordingQueues ??= new Map());
   const before = queues.get(key) || Promise.resolve();
   const next = before.catch(() => {}).then(fn);
   queues.set(key, next);
@@ -194,8 +194,8 @@ async function stagedSize(recId: string, chunks?: { offset: number; size: number
 const stagedBytes = (recId: string) => stagedSize(recId);
 // Removes uploads nobody finished within a week (at most every ten minutes).
 export async function sweepRecordingUploads(now = Date.now(), force = false) {
-  if (!force && runtime.flowplanRecordingSweep && now - runtime.flowplanRecordingSweep < 10 * 60_000) return;
-  runtime.flowplanRecordingSweep = now;
+  if (!force && runtime.unpauseRecordingSweep && now - runtime.unpauseRecordingSweep < 10 * 60_000) return;
+  runtime.unpauseRecordingSweep = now;
   for (const folder of await staged().folders("").catch(() => [])) {
     const meta = await readMeta(folder.name);
     const at = Math.max(meta?.at ?? 0, folder.at);

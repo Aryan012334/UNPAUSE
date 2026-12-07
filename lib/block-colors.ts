@@ -4,7 +4,7 @@
 // data-block-color="red" or "red-background" – never as a colour value, so
 // the theme decides the shade (globals.css, light and dark) and a pasted
 // or imported value cannot inject styles. In Markdown a comment before the
-// block keeps it: <!-- flowplan:color red --> (lib/markdown.ts,
+// block keeps it: <!-- unpause:color red --> (lib/markdown.ts,
 // lib/markdown-html.ts); other Markdown tools ignore it.
 import { Extension } from "@tiptap/core";
 
@@ -63,22 +63,22 @@ export const BlockColorAttribute = Extension.create({
 // The comment lib/markdown.ts writes before a coloured block.
 export const blockColorComment = (value: unknown) => {
   const color = blockColor(value);
-  return color ? `<!-- flowplan:color ${color} -->` : "";
+  return color ? `<!-- unpause:color ${color} -->` : "";
 };
-export const BLOCK_COLOR_COMMENT = /^<!-- flowplan:color ([a-z]+(?:-background)?) -->\s*$/;
+export const BLOCK_COLOR_COMMENT = /^<!-- unpause:color ([a-z]+(?:-background)?) -->\s*$/;
 
 // Cell colours of a table in Markdown (#240): one comment before the table
 // lists them by row and column of the Markdown grid, e.g.
-// <!-- flowplan:cells 0.1=red-background 2.0=blue --> (lib/markdown.ts,
+// <!-- unpause:cells 0.1=red-background 2.0=blue --> (lib/markdown.ts,
 // lib/markdown-html.ts).
 export function cellColorsComment(colors: { row: number; column: number; color: unknown }[]) {
   const parts = colors.flatMap(({ row, column, color }) => {
     const value = blockColor(color);
     return value ? [`${row}.${column}=${value}`] : [];
   });
-  return parts.length ? `<!-- flowplan:cells ${parts.join(" ")} -->` : "";
+  return parts.length ? `<!-- unpause:cells ${parts.join(" ")} -->` : "";
 }
-export const CELL_COLORS_COMMENT = /^<!-- flowplan:cells ((?:\d{1,4}\.\d{1,4}=[a-z]+(?:-background)?\s*)+)-->\s*$/;
+export const CELL_COLORS_COMMENT = /^<!-- unpause:cells ((?:\d{1,4}\.\d{1,4}=[a-z]+(?:-background)?\s*)+)-->\s*$/;
 // "0.1=red-background 2.0=blue" → the valid ones by "row.column".
 export function parseCellColors(spec: string): Map<string, string> {
   const result = new Map<string, string>();

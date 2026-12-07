@@ -163,8 +163,8 @@ const tidy = (items: (BlockMenuItem | false | null | undefined)[]): BlockMenuIte
 const SOUND = 0.02;
 // Per person and device: record everyone through the browser (Chrome/Edge),
 // and microphone and call as one track.
-const PREF_BROWSER = "flowplan-meeting-capture-all";
-const PREF_MIX = "flowplan-meeting-mix";
+const PREF_BROWSER = "unpause-meeting-capture-all";
+const PREF_MIX = "unpause-meeting-mix";
 const readPref = (key: string) => {
   try {
     return localStorage.getItem(key) === "1";
@@ -419,8 +419,8 @@ function MeetingView({ node, updateAttributes, editor, extension, getPos }: Node
   const systemNotice = (reason?: string) =>
     reason === "permission"
       ? t(
-          "Kein Zugriff auf den Systemton: Systemeinstellungen → Datenschutz & Sicherheit → Bildschirm- & Systemaudioaufnahme, Flowplan erlauben und neu starten. Es wird nur das Mikrofon aufgenommen.",
-          "No access to the system sound: System Settings → Privacy & Security → Screen & System Audio Recording, allow Flowplan and restart it. Only the microphone is recorded.",
+          "Kein Zugriff auf den Systemton: Systemeinstellungen → Datenschutz & Sicherheit → Bildschirm- & Systemaudioaufnahme, Unpause erlauben und neu starten. Es wird nur das Mikrofon aufgenommen.",
+          "No access to the system sound: System Settings → Privacy & Security → Screen & System Audio Recording, allow Unpause and restart it. Only the microphone is recorded.",
         )
       : reason === "update"
         ? t("Desktop-App aktualisieren, um Systemton aufzunehmen.", "Update the desktop app to record the system sound.")
@@ -566,7 +566,7 @@ function MeetingView({ node, updateAttributes, editor, extension, getPos }: Node
         {
           onResponse: (r) => {
             try {
-              sids = JSON.parse(atob(r.headers.get("X-Flowplan-Segments") || "") || "[]");
+              sids = JSON.parse(atob(r.headers.get("X-Unpause-Segments") || "") || "[]");
             } catch {}
           },
           onText: (_piece, all) => setAnswer({ text: all, sids }),

@@ -1,4 +1,4 @@
-// Flowplan web clipper – reading the page. Injected into the active tab on
+// Unpause web clipper – reading the page. Injected into the active tab on
 // demand (never on every page), and loaded by the Node tests with a DOM
 // (tests/clipper-extension.test.ts). A plain script without imports so it
 // runs as a content script in Chromium and Firefox alike; the result is
@@ -171,5 +171,5 @@
     return meta(doc);
   }
 
-  root.FlowplanExtract = { meta, extractArticle, selection, collect, absolutize };
+  root.UnpauseExtract = { meta, extractArticle, selection, collect, absolutize };
 })(globalThis);

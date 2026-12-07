@@ -7,7 +7,7 @@ import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { crc32 } from "node:zlib";
-process.env.FLOWPLAN_DATA_DIR = mkdtempSync(join(tmpdir(), "flowplan-zip-names-"));
+process.env.UNPAUSE_DATA_DIR = mkdtempSync(join(tmpdir(), "unpause-zip-names-"));
 const { readZip } = await import("../lib/archive");
 const { zipEntries } = await import("../lib/importers");
 const { parseObsidian } = await import("../lib/importers/obsidian");

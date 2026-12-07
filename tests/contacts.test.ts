@@ -8,8 +8,8 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { Identity } from "../lib/types";
 
-process.env.FLOWPLAN_DATA_DIR = mkdtempSync(join(tmpdir(), "flowplan-contacts-"));
-process.env.APP_URL = "https://flowplan.test";
+process.env.UNPAUSE_DATA_DIR = mkdtempSync(join(tmpdir(), "unpause-contacts-"));
+process.env.APP_URL = "https://unpause.test";
 const { id, run, one } = await import("../lib/db");
 const { command, database, bootstrap, pageData } = await import("../lib/api");
 const { createWorkspace, databaseSetup } = await import("../lib/seed");
@@ -142,13 +142,13 @@ test("CardDAV: discovery, authentication, permissions and read-only address book
   assert.ok(await hasCardDavAccess(viewer, pageId));
   const auth = (password = access.password) => `Basic ${Buffer.from(`${access.username}:${password}`).toString("base64")}`;
   const dav = (method: string, path: string, body = "", headers: Record<string, string> = {}, password?: string) =>
-    handleCardDav(new Request(`https://flowplan.test${path}`, { method, body: body || undefined, headers: { authorization: auth(password), ...headers } }));
+    handleCardDav(new Request(`https://unpause.test${path}`, { method, body: body || undefined, headers: { authorization: auth(password), ...headers } }));
   const book = new URL(access.addressBook).pathname;
-  const wellKnown = await handleCardDav(new Request("https://flowplan.test/.well-known/carddav", { method: "PROPFIND" }));
+  const wellKnown = await handleCardDav(new Request("https://unpause.test/.well-known/carddav", { method: "PROPFIND" }));
   assert.equal(wellKnown.status, 301);
-  assert.equal(wellKnown.headers.get("location"), "https://flowplan.test/api/carddav/");
+  assert.equal(wellKnown.headers.get("location"), "https://unpause.test/api/carddav/");
   assert.equal((await dav("PROPFIND", "/api/carddav/", "", {}, "wrong")).status, 401);
-  assert.equal((await handleCardDav(new Request("https://flowplan.test/api/carddav/", { method: "PROPFIND" }))).status, 401);
+  assert.equal((await handleCardDav(new Request("https://unpause.test/api/carddav/", { method: "PROPFIND" }))).status, 401);
   const root = await (await dav("PROPFIND", "/api/carddav/")).text();
   assert.match(root, /current-user-principal><d:href>\/api\/carddav\/principal\//);
   const principal = await (await dav("PROPFIND", "/api/carddav/principal/")).text();
@@ -201,7 +201,7 @@ test("the iOS configuration profile is downloaded once and holds a CardDAV accou
   const token = new URL(link.url).searchParams.get("profile")!;
   const profile = (await redeemCardDavProfileLink(token))!;
   assert.match(profile, /com\.apple\.carddav\.account/);
-  assert.match(profile, /<key>CardDAVPrincipalURL<\/key><string>https:\/\/flowplan\.test\/api\/carddav\/principal\/<\/string>/);
+  assert.match(profile, /<key>CardDAVPrincipalURL<\/key><string>https:\/\/unpause\.test\/api\/carddav\/principal\/<\/string>/);
   assert.match(profile, /<key>CardDAVUseSSL<\/key><true\/>/);
   assert.equal(await redeemCardDavProfileLink(token), null);
   assert.ok(await hasCardDavAccess(owner, pageId));

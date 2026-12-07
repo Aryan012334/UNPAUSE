@@ -143,7 +143,7 @@ function eventIcs(ctx: Context, row: Row) {
   const lines = [
     "BEGIN:VCALENDAR",
     "VERSION:2.0",
-    "PRODID:-//Flowplan//CalDAV//DE",
+    "PRODID:-//Unpause//CalDAV//DE",
     "BEGIN:VEVENT",
     `UID:${row.id}`,
     `DTSTAMP:${utc(new Date().toISOString())}`,
@@ -214,7 +214,7 @@ export function parseEvent(body: string) {
 export function eventRecurrence(event: ReturnType<typeof parseEvent>, zone: string): Recurrence | null {
   if (!event.rrule) return null;
   const refuse = (): never => {
-    throw new HttpError(403, "Diese Wiederholung kann Flowplan nicht abbilden (nur täglich, wöchentlich, monatlich oder jährlich mit Intervall, Anzahl oder Enddatum).");
+    throw new HttpError(403, "Diese Wiederholung kann Unpause nicht abbilden (nur täglich, wöchentlich, monatlich oder jährlich mit Intervall, Anzahl oder Enddatum).");
   };
   const parts = new Map<string, string>();
   for (const part of event.rrule.split(";")) {
@@ -285,7 +285,7 @@ function calendarProps(ctx: Context, rows: Row[]) {
     : "<d:privilege><d:read/></d:privilege>";
   return (
     `<d:resourcetype><d:collection/><c:calendar/></d:resourcetype>` +
-    `<d:displayname>${esc(`${ctx.page.title || "Flowplan"} – ${ctx.view.name}`)}</d:displayname>` +
+    `<d:displayname>${esc(`${ctx.page.title || "Unpause"} – ${ctx.view.name}`)}</d:displayname>` +
     `<c:supported-calendar-component-set><c:comp name="VEVENT"/></c:supported-calendar-component-set>` +
     `<cs:getctag>${ctag(rows)}</cs:getctag><d:sync-token>${ctag(rows)}</d:sync-token>` +
     `<d:current-user-privilege-set>${privileges}</d:current-user-privilege-set>` +
@@ -313,7 +313,7 @@ export async function handleCalDav(request: Request): Promise<Response> {
   if (!ctx)
     return new Response("Anmeldung erforderlich", {
       status: 401,
-      headers: { "WWW-Authenticate": 'Basic realm="Flowplan CalDAV", charset="UTF-8"', DAV: "1, 2, calendar-access" },
+      headers: { "WWW-Authenticate": 'Basic realm="Unpause CalDAV", charset="UTF-8"', DAV: "1, 2, calendar-access" },
     });
   // Calendar apps write with PUT and DELETE; not while the instance moves
   // (lib/instance-read-only.ts). 403: the app keeps its change and reports it.
@@ -355,7 +355,7 @@ export async function handleCalDav(request: Request): Promise<Response> {
         );
       }
       if (request.method === "GET" || request.method === "HEAD")
-        return new Response(request.method === "HEAD" ? null : `Flowplan: ${ctx.page.title} – ${ctx.view.name}`, { headers: { "Content-Type": "text/plain; charset=utf-8" } });
+        return new Response(request.method === "HEAD" ? null : `Unpause: ${ctx.page.title} – ${ctx.view.name}`, { headers: { "Content-Type": "text/plain; charset=utf-8" } });
       return new Response(null, { status: 405 });
     }
     // A single event.

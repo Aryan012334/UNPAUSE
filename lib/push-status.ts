@@ -3,14 +3,14 @@
 // and whether it works.
 //
 // - The relay (lib/push-relay.ts): the address in use – the official
-//   https://push.flowplan.org or PUSH_RELAY_URL –, switched on or why not
+//   https://github.com/Aryan012334/UNPAUSE or PUSH_RELAY_URL –, switched on or why not
 //   (PUSH_RELAY=off, APP_URL not https, PUSH_RELAY_URL invalid), the
 //   instance origin it knows this instance by, whether
-//   /.well-known/flowplan-push is published and the signing keys
+//   /.well-known/unpause-push is published and the signing keys
 //   (lib/push-identity.ts: ids and dates only).
 // - Live checks, cached for a minute: GET <relay>/healthz (PROTOCOL.md of
-//   flowplan-push: `{"status":"ok"}`, perhaps a version) and this instance's
-//   own /.well-known/flowplan-push fetched at its public address (APP_URL),
+//   unpause-push: `{"status":"ok"}`, perhaps a version) and this instance's
+//   own /.well-known/unpause-push fetched at its public address (APP_URL),
 //   as the relay would. Five seconds, https only (http for localhost, as
 //   for the relay), no redirect followed, at most a few KB read. Only codes
 //   come back – never a response body, header, token or key.
@@ -36,7 +36,7 @@ export const PROBE_TIMEOUT_MS = 5000;
 export const PROBE_MAX_AGE_MS = 60_000;
 const HEALTH_MAX_BYTES = 4 * 1024;
 const WELL_KNOWN_MAX_BYTES = 16 * 1024;
-export const WELL_KNOWN_PATH = "/.well-known/flowplan-push";
+export const WELL_KNOWN_PATH = "/.well-known/unpause-push";
 
 // Why a check failed: timeout, refused (connection refused), dns (name not
 // found), tls (certificate or handshake), network (reset, unreachable …),
@@ -107,7 +107,7 @@ export async function probeJson(url: string, maxBytes: number, options: ProbeOpt
   try {
     const response = await fetch(url, {
       method: "GET",
-      headers: { Accept: "application/json", "User-Agent": "Flowplan push status" },
+      headers: { Accept: "application/json", "User-Agent": "Unpause push status" },
       // Never followed: a redirect is reported as such.
       redirect: "manual",
       cache: "no-store",
@@ -156,8 +156,8 @@ export async function checkWellKnown(instance: string, signingKid: string | null
 /* ---------- Cache (a minute, one check at a time per address) ---------- */
 
 type Entry = { probe?: Probe; pending?: Promise<Probe> };
-const holder = globalThis as unknown as { flowplanPushProbes?: Map<string, Entry> };
-const probes = () => (holder.flowplanPushProbes ??= new Map());
+const holder = globalThis as unknown as { unpausePushProbes?: Map<string, Entry> };
+const probes = () => (holder.unpausePushProbes ??= new Map());
 
 function cachedProbe(key: string, check: () => Promise<Probe>, force: boolean, now: number): Promise<Probe> {
   const map = probes();
@@ -206,7 +206,7 @@ export function relaySetup() {
   const config = relayConfig();
   const custom = !!process.env.PUSH_RELAY_URL?.trim();
   const raw = process.env.PUSH_RELAY_URL?.trim() || DEFAULT_PUSH_RELAY;
-  const url = config.enabled ? config.relay : strictOrigin(raw) || displayUrl(raw);
+  const url = config.enabled ? config.relay : strictOrigin(raw) || (raw ? displayUrl(raw) : null);
   let appUrl: string | null = null;
   try {
     appUrl = new URL(process.env.APP_URL || "http://localhost:3000").origin;
@@ -216,10 +216,10 @@ export function relaySetup() {
     enabled: config.enabled,
     reason: config.enabled ? null : config.reason,
     url,
-    official: url === DEFAULT_PUSH_RELAY,
+    official: config.enabled && url === DEFAULT_PUSH_RELAY,
     custom,
     instance,
-    // app/.well-known/flowplan-push answers exactly while the relay is on.
+    // app/.well-known/unpause-push answers exactly while the relay is on.
     wellKnown: config.enabled,
     wellKnownUrl: instance ? `${instance}${WELL_KNOWN_PATH}` : null,
   };

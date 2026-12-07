@@ -11,9 +11,9 @@ import { test, expect, type Page } from "@playwright/test";
 // and the sidebar opens a little further in, as before.
 
 const IPHONE_APP_UA =
-  "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 FlowplanMobile/1.4.0";
+  "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 UnpauseMobile/1.4.0";
 const IPAD_APP_UA =
-  "Mozilla/5.0 (iPad; CPU OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 FlowplanMobile/1.4.0";
+  "Mozilla/5.0 (iPad; CPU OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 UnpauseMobile/1.4.0";
 
 // The app's web view has no back swipe of its own (the app's is native and
 // not emulated here); Chromium's – overscroll history navigation – would go
@@ -32,15 +32,15 @@ async function setUp(page: Page, inApp: boolean) {
   await page.request.post("/api/command", { headers: { origin: origin() }, data: { action: "profile.onboarded" } });
   await page.addInitScript((inApp) => {
     try {
-      localStorage.setItem("flowplan-app-promo", "1");
+      localStorage.setItem("unpause-app-promo", "1");
     } catch {}
     const w = window as unknown as Record<string, unknown>;
-    // What the page told the app (src/bridge-script.ts in flowplan-app).
+    // What the page told the app (src/bridge-script.ts in unpause-app).
     const edge: string[] = [];
     w.__edge = edge;
     if (inApp) {
       w.ReactNativeWebView = { postMessage: () => {} };
-      w.FlowplanApp = {
+      w.UnpauseApp = {
         platform: "ios",
         version: "1.1.0",
         refresh: () => {},
@@ -160,7 +160,7 @@ test.describe("iPhone (app)", () => {
     test.skip(info.project.name !== "mobile", "Touch emulation runs in the mobile project.");
     await setUp(page, true);
     // A width stored before (#285) no longer applies on the phone.
-    await page.addInitScript(() => localStorage.setItem("flowplan-sidebar-overlay-width", "260"));
+    await page.addInitScript(() => localStorage.setItem("unpause-sidebar-overlay-width", "260"));
     await page.goto("/#home");
     await swipeReady(page);
     await swipe(page, 3, 300);
@@ -224,7 +224,7 @@ test.describe("iPhone (app)", () => {
     // (the app's own, not emulated here) – the page stays out of it.
     await page.goto(`/#page=${pageId}`);
     await expect(page.locator(".page-content, .ProseMirror").first()).toBeVisible({ timeout: 15000 });
-    await expect.poll(() => page.evaluate(() => (window as unknown as { FlowplanNavigation?: { canGoBack: () => boolean } }).FlowplanNavigation?.canGoBack())).toBe(true);
+    await expect.poll(() => page.evaluate(() => (window as unknown as { UnpauseNavigation?: { canGoBack: () => boolean } }).UnpauseNavigation?.canGoBack())).toBe(true);
     await swipe(page, 6, 300);
     await page.waitForTimeout(400);
     await expectOverlay(page, false);
@@ -259,7 +259,7 @@ test.describe("iPad (app)", () => {
     const { pageId } = await setUp(page, true);
     await page.addInitScript(() => {
       // A docked width of this device, before the page reads it.
-      if (!localStorage.getItem("flowplan-sidebar-width")) localStorage.setItem("flowplan-sidebar-width", "280");
+      if (!localStorage.getItem("unpause-sidebar-width")) localStorage.setItem("unpause-sidebar-width", "280");
     });
     await openPage(page, pageId);
     await expect.poll(() => sidebarWidth(page)).toBe(280);
@@ -296,8 +296,8 @@ test.describe("iPad (app)", () => {
     const handle = (await sidebar(page).locator(".sidebar-resize").boundingBox())!;
     await swipe(page, handle.x + handle.width / 2, 480);
     await expect.poll(() => sidebarWidth(page)).toBe(480);
-    expect(await page.evaluate(() => localStorage.getItem("flowplan-sidebar-overlay-width"))).toBe("480");
-    expect(await page.evaluate(() => localStorage.getItem("flowplan-sidebar-width"))).toBe("280");
+    expect(await page.evaluate(() => localStorage.getItem("unpause-sidebar-overlay-width"))).toBe("480");
+    expect(await page.evaluate(() => localStorage.getItem("unpause-sidebar-width"))).toBe("280");
 
     // A tap beside it closes it; still collapsed, still the same page.
     await page.touchscreen.tap(700, 600);

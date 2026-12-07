@@ -4,7 +4,7 @@
 //
 // writes .github/assets/social-preview.png (paper) and
 // social-preview-dark.png (night), 1280×640. A small HTML scene in the
-// look of the website's social kit (flowplan-website/scripts/social-kit.ts):
+// look of the website's social kit (unpause-website/scripts/social-kit.ts):
 // the app's fonts (public/fonts.css), logo and colours (DESIGN.md) and the
 // README screenshots, rendered by Playwright's Chromium (QUALITY_CHROMIUM,
 // /opt/pw-browsers/chromium or Playwright's own, see scripts/chromium.mjs).
@@ -73,7 +73,7 @@ function scene(dark) {
     <p class="lead" style="margin-top:18px;width:540px">The open alternative to Notion and Confluence –<br>self-hosted in one container, your data stays yours.</p>
     <div class="chips" style="margin-top:24px">${FEATURES.map((f) => `<span${f.startsWith("AI") ? ' class="ai"' : ""}>${f}</span>`).join("")}</div>
   </div>
-  <div class="abs foot" style="left:64px;bottom:54px"><span>AGPL-3.0</span><i class="dot"></i><span class="url">github.com/<b>yannicschuller/flowplan</b></span></div>
+  <div class="abs foot" style="left:64px;bottom:54px"><span class="url">github.com/<b>Aryan012334/UNPAUSE</b></span></div>
   <div class="window" style="left:744px;top:64px;width:760px;height:475px"><img src="${shot("database")}" alt=""></div>
   ${
     // The whiteboard's canvas stays light in the dark theme, so the night
@@ -87,7 +87,7 @@ function scene(dark) {
 
 const { browser, error } = await launchChromium();
 if (!browser) throw new Error(`No Chromium: ${error}`);
-const dir = mkdtempSync(join(tmpdir(), "flowplan-social-preview-"));
+const dir = mkdtempSync(join(tmpdir(), "unpause-social-preview-"));
 try {
   const page = await browser.newPage({ viewport: { width: W, height: H } });
   for (const dark of [false, true]) {

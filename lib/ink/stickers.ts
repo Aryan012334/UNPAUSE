@@ -1,4 +1,4 @@
-// The built-in stickers of notebooks: simple shapes drawn for Flowplan
+// The built-in stickers of notebooks: simple shapes drawn for Unpause
 // (public domain, CC0), each a few SVG paths in a 100 × 100 box. One source
 // for every renderer: the ink layer and the SVG export draw the paths, the
 // PDF export draws them as vectors (pdf-lib), and public/stickers/<id>.svg

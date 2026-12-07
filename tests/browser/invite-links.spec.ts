@@ -8,11 +8,11 @@ import { join } from "node:path";
 // are closed and joins the workspace; the owner sees the use, revokes the
 // link, and a third browser is refused.
 test("an invite link lets a new person sign up and join until it is revoked", async ({ browser }, info) => {
-  test.skip(!process.env.FLOWPLAN_DATA_DIR, "FLOWPLAN_DATA_DIR of the test server is required.");
+  test.skip(!process.env.UNPAUSE_DATA_DIR, "UNPAUSE_DATA_DIR of the test server is required.");
   test.skip(info.project.name !== "desktop", "Instance settings are global; once is enough.");
   test.setTimeout(180_000);
   const origin = process.env.TEST_BASE_URL || "http://127.0.0.1:3000";
-  const db = new DatabaseSync(join(process.env.FLOWPLAN_DATA_DIR!, "flowplan.sqlite"));
+  const db = new DatabaseSync(join(process.env.UNPAUSE_DATA_DIR!, "unpause.sqlite"));
   db.exec("PRAGMA busy_timeout=5000;");
   // Sign-ups closed: only the link lets the new person in.
   db.prepare("INSERT INTO instance_settings(key,value) VALUES('allowSignup','false') ON CONFLICT(key) DO UPDATE SET value=excluded.value").run();
@@ -21,8 +21,8 @@ test("an invite link lets a new person sign up and join until it is revoked", as
   db.prepare("INSERT INTO users(id,subject,name,email,onboarded_at) VALUES(?,?,?,?,?)").run(uid, `il:${uid}`, "Olga Owner", `${uid}@example.test`, Date.now());
   db.prepare("INSERT INTO sessions(token,user_id,groups_json,expires) VALUES(?,?,?,?)").run(createHash("sha256").update(token).digest("hex"), uid, "[]", Date.now() + 600000);
   const open = async (b: Browser, session?: string) => {
-    const context = await b.newContext({ locale: "de-DE", storageState: { cookies: [], origins: [{ origin, localStorage: [{ name: "flowplan-offline-offer", value: "never" }] }] } });
-    if (session) await context.addCookies([{ name: "flowplan_session", value: session, url: origin, httpOnly: true, sameSite: "Lax" }]);
+    const context = await b.newContext({ locale: "de-DE", storageState: { cookies: [], origins: [{ origin, localStorage: [{ name: "unpause-offline-offer", value: "never" }] }] } });
+    if (session) await context.addCookies([{ name: "unpause_session", value: session, url: origin, httpOnly: true, sameSite: "Lax" }]);
     const page = await context.newPage();
     const errors: string[] = [];
     page.on("pageerror", (e) => errors.push(e.message));
@@ -65,7 +65,7 @@ test("an invite link lets a new person sign up and join until it is revoked", as
     await n.page.getByLabel("E-Mail-Adresse").fill(email);
     await n.page.locator("input[name=password]").fill("ein-langes-passwort");
     await n.page.getByRole("button", { name: "Konto erstellen" }).click();
-    const intro = n.page.getByRole("dialog", { name: "Willkommen bei Flowplan" });
+    const intro = n.page.getByRole("dialog", { name: "Willkommen bei Unpause" });
     await expect(intro.or(n.page.locator(".workspace-switch").first())).toBeVisible({ timeout: 90_000 });
     if (await intro.isVisible()) await intro.getByRole("button", { name: "Überspringen" }).click();
     const joined = await (await n.page.request.get("/api/bootstrap")).json();

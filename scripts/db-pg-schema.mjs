@@ -8,8 +8,8 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 
 const target = new URL("../lib/db-driver/postgres-schema.json", import.meta.url);
-const dir = mkdtempSync(join(tmpdir(), "flowplan-pgschema-"));
-process.env.FLOWPLAN_DATA_DIR = dir;
+const dir = mkdtempSync(join(tmpdir(), "unpause-pgschema-"));
+process.env.UNPAUSE_DATA_DIR = dir;
 delete process.env.DATABASE_URL;
 const { db } = await import("../lib/db.ts");
 const { translateSqliteSchema } = await import("../lib/db-driver/pg-schema.ts");

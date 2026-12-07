@@ -7,11 +7,11 @@ import { runInNewContext } from "node:vm";
 import { APP_BARS_ATTRIBUTE, APP_BARS_SCRIPT, appDrawsBars } from "../lib/app-safe-areas";
 
 const ANDROID_APP =
-  "Mozilla/5.0 (Linux; Android 15; 24117RN76G Build/AP3A.240617.008; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/141.0.7390.122 Mobile Safari/537.36 FlowplanMobile/1.0.3";
-const IOS_APP = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 FlowplanMobile/1.0.3";
-const IPAD_APP = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) FlowplanMobile/1.0.3";
+  "Mozilla/5.0 (Linux; Android 15; 24117RN76G Build/AP3A.240617.008; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/141.0.7390.122 Mobile Safari/537.36 UnpauseMobile/1.0.3";
+const IOS_APP = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 UnpauseMobile/1.0.3";
+const IPAD_APP = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) UnpauseMobile/1.0.3";
 const CHROME_ANDROID = "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/141.0.0.0 Mobile Safari/537.36";
-const DESKTOP_APP = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Flowplan/1.2.0 Chrome/138.0.0.0 Electron/37.0.0 Safari/537.36 FlowplanDesktop/1.2.0";
+const DESKTOP_APP = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Unpause/1.2.0 Chrome/138.0.0.0 Electron/37.0.0 Safari/537.36 UnpauseDesktop/1.2.0";
 
 function runScript(userAgent: string) {
   const attributes = new Map<string, string>();

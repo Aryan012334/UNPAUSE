@@ -1,5 +1,5 @@
-"use client";
-// "Parameter optimieren" (docs/specs/flashcards.md §23): fits the FSRS
+﻿"use client";
+// "Parameter optimieren" (docs/specs/flashcards.md Â§23): fits the FSRS
 // weights to the person's own ratings of this deck, of a part of it (a
 // sub-deck or a card type, #344) or of all their decks and recommends a
 // retention. The log comes from the server (study.history); the fit runs
@@ -8,8 +8,8 @@
 // The result in plain words (do the new weights predict the ratings
 // better?), the recommended retention with the workload per desired
 // retention (cards per day, simulated within the person's limits and an
-// optional time budget, #344); the measures behind it – log loss and RMSE
-// (bins) of FSRS-6's defaults, of the weights in use and of the new ones –
+// optional time budget, #344); the measures behind it â€“ log loss and RMSE
+// (bins) of FSRS-6's defaults, of the weights in use and of the new ones â€“
 // in a disclosure. The person decides whether to apply them. Loaded on
 // demand from the deck's "Meine Einstellungen" (components/database-
 // study.tsx), never with the app shell.
@@ -161,19 +161,19 @@ export default function StudyOptimize({
       scope === "group" ? t("Dieser Teil nutzt wieder die Parameter des Stapels.", "This part uses the deck's parameters again.") : t("Wieder die Standardparameter von FSRS-6.", "FSRS-6's default parameters again."),
     );
   const applyRetention = (retention: number) =>
-    void send({ action: "study.prefs", retention }, t(`Behaltensrate ${Math.round(retention * 100)} % übernommen.`, `Retention ${Math.round(retention * 100)} % applied.`));
+    void send({ action: "study.prefs", retention }, t(`Behaltensrate ${Math.round(retention * 100)} % Ã¼bernommen.`, `Retention ${Math.round(retention * 100)} % applied.`));
 
   const date = (at: number | null) => (at ? new Intl.DateTimeFormat(LOCALE_TAG, { day: "numeric", month: "long", year: "numeric" }).format(new Date(at)) : "");
   const decimal = (n: number, digits: number) => formatNumber(n, "", digits);
   const percent = (n: number) => `${formatNumber(n * 100, "", 1)} %`;
   const typeNames: Record<string, string> = {
-    basic: t("Vorder-/Rückseite", "Front/back"),
-    cloze: t("Lückentext", "Cloze"),
+    basic: t("Vorder-/RÃ¼ckseite", "Front/back"),
+    cloze: t("LÃ¼ckentext", "Cloze"),
     typed: t("Antwort eintippen", "Type the answer"),
     choice: t("Multiple Choice", "Multiple choice"),
     occlusion: t("Bildverdeckung", "Image occlusion"),
   };
-  const groupName = (g: Group) => (g.kind === "subdeck" ? t(`Unterstapel „${g.value}“`, `Sub-deck “${g.value}”`) : t(`Kartentyp ${typeNames[g.value] || g.value}`, `Card type ${typeNames[g.value] || g.value}`));
+  const groupName = (g: Group) => (g.kind === "subdeck" ? t(`Unterstapel â€ž${g.value}â€œ`, `Sub-deck â€œ${g.value}â€`) : t(`Kartentyp ${typeNames[g.value] || g.value}`, `Card type ${typeNames[g.value] || g.value}`));
   const enough = !!history && history.reviews >= history.minimum;
   const fits = result?.fits;
   const baseline = fits ? (fits.current ?? fits.defaults) : null;
@@ -199,8 +199,8 @@ export default function StudyOptimize({
     <Modal open={open} onClose={onClose} title={t("Parameter optimieren", "Optimise parameters")} className="study-optimize" sheet>
       <p className="muted">
         {t(
-          "Flowplan passt das Gedächtnismodell (FSRS) an deine eigenen Wertungen an. Gerechnet wird in deinem Browser; gespeichert werden nur die 21 Parameter.",
-          "Flowplan fits the memory model (FSRS) to your own ratings. The calculation runs in your browser; only the 21 parameters are stored.",
+          "UNPAUSE passt das GedÃ¤chtnismodell (FSRS) an deine eigenen Wertungen an. Gerechnet wird in deinem Browser; gespeichert werden nur die 21 Parameter.",
+          "UNPAUSE fits the memory model (FSRS) to your own ratings. The calculation runs in your browser; only the 21 parameters are stored.",
         )}
       </p>
       <div className="segmented study-optimize-scope" role="group" aria-label={t("Wertungen", "Ratings")}>
@@ -237,7 +237,7 @@ export default function StudyOptimize({
           {error}
         </p>
       )}
-      {!history && !error && <p className="muted">{t("Wertungen werden geladen …", "Loading ratings …")}</p>}
+      {!history && !error && <p className="muted">{t("Wertungen werden geladen â€¦", "Loading ratings â€¦")}</p>}
       {history && (
         <p className="study-optimize-status">
           {scope === "group"
@@ -246,10 +246,10 @@ export default function StudyOptimize({
               : t("Dieser Teil nutzt die Parameter des Stapels.", "This part uses the deck's parameters.")
             : storedHere?.at
               ? scope === "all"
-                ? t(`Für alle Stapel gelten deine Parameter vom ${date(storedHere.at)}.`, `Your parameters of ${date(storedHere.at)} apply to all decks.`)
+                ? t(`FÃ¼r alle Stapel gelten deine Parameter vom ${date(storedHere.at)}.`, `Your parameters of ${date(storedHere.at)} apply to all decks.`)
                 : t(`Dieser Stapel nutzt deine Parameter vom ${date(storedHere.at)}.`, `This deck uses your parameters of ${date(storedHere.at)}.`)
               : scope === "deck" && history.model.source === "all"
-                ? t(`Dieser Stapel nutzt deine Parameter für alle Stapel vom ${date(history.model.at)}.`, `This deck uses your parameters for all decks of ${date(history.model.at)}.`)
+                ? t(`Dieser Stapel nutzt deine Parameter fÃ¼r alle Stapel vom ${date(history.model.at)}.`, `This deck uses your parameters for all decks of ${date(history.model.at)}.`)
                 : t("Derzeit gelten die Standardparameter von FSRS-6.", "FSRS-6's default parameters apply now.")}{" "}
           {t(`${formatNumber(history.reviews)} Wertungen.`, `${formatNumber(history.reviews)} ratings.`)}
         </p>
@@ -257,16 +257,16 @@ export default function StudyOptimize({
       {history && !enough && (
         <p className="study-optimize-few" role="status">
           {t(
-            `Zum Optimieren braucht es mindestens ${formatNumber(history.minimum)} Wertungen – hier sind es ${formatNumber(history.reviews)}. Lerne weiter; bis dahin passen die Standardparameter gut.`,
-            `Optimising needs at least ${formatNumber(history.minimum)} ratings – there are ${formatNumber(history.reviews)} here. Keep studying; until then the default parameters work well.`,
+            `Zum Optimieren braucht es mindestens ${formatNumber(history.minimum)} Wertungen â€“ hier sind es ${formatNumber(history.reviews)}. Lerne weiter; bis dahin passen die Standardparameter gut.`,
+            `Optimising needs at least ${formatNumber(history.minimum)} ratings â€“ there are ${formatNumber(history.reviews)} here. Keep studying; until then the default parameters work well.`,
           )}
         </p>
       )}
-      {history?.truncated && <p className="muted">{t("Es zählen die 200 000 Wertungen der am längsten gelernten Karten.", "The 200,000 ratings of the cards studied longest count.")}</p>}
+      {history?.truncated && <p className="muted">{t("Es zÃ¤hlen die 200 000 Wertungen der am lÃ¤ngsten gelernten Karten.", "The 200,000 ratings of the cards studied longest count.")}</p>}
       {progress !== null && (
         <div className="study-optimize-progress" role="status">
           <progress max={1} value={progress} aria-label={t("Fortschritt", "Progress")} />
-          <span>{t(`Berechne … ${Math.round(progress * 100)} %`, `Calculating … ${Math.round(progress * 100)} %`)}</span>
+          <span>{t(`Berechne â€¦ ${Math.round(progress * 100)} %`, `Calculating â€¦ ${Math.round(progress * 100)} %`)}</span>
         </div>
       )}
       {result && fits && history && (
@@ -276,14 +276,14 @@ export default function StudyOptimize({
               <>
                 <strong className="better">{t("Die neuen Parameter passen besser zu dir.", "The new parameters fit you better.")}</strong>{" "}
                 {t(
-                  `Flowplan sagt damit genauer voraus, wann du eine Karte vergisst – ausgewertet aus ${formatNumber(fits.fitted.items)} Wiederholungen nach mindestens einem Tag.`,
-                  `With them Flowplan predicts more accurately when you forget a card – based on ${formatNumber(fits.fitted.items)} reviews after a day or more.`,
+                  `UNPAUSE sagt damit genauer voraus, wann du eine Karte vergisst â€“ ausgewertet aus ${formatNumber(fits.fitted.items)} Wiederholungen nach mindestens einem Tag.`,
+                  `With them UNPAUSE predicts more accurately when you forget a card â€“ based on ${formatNumber(fits.fitted.items)} reviews after a day or more.`,
                 )}
               </>
             ) : (
               t(
-                `Keine Verbesserung – deine bisherigen Parameter passen schon gut (ausgewertet aus ${formatNumber(fits.fitted.items)} Wiederholungen nach mindestens einem Tag).`,
-                `No improvement – your current parameters already fit well (based on ${formatNumber(fits.fitted.items)} reviews after a day or more).`,
+                `Keine Verbesserung â€“ deine bisherigen Parameter passen schon gut (ausgewertet aus ${formatNumber(fits.fitted.items)} Wiederholungen nach mindestens einem Tag).`,
+                `No improvement â€“ your current parameters already fit well (based on ${formatNumber(fits.fitted.items)} reviews after a day or more).`,
               )
             )}
           </p>
@@ -294,12 +294,12 @@ export default function StudyOptimize({
                 <span className="muted">
                   {minutes
                     ? t(
-                        `(jetzt ${now} %) – damit behältst du laut Modell am meisten für deine Zeit, mit deinen Tagesgrenzen und ${minutes} Minuten am Tag.`,
-                        `(now ${now} %) – the model says this keeps the most in memory for your time, with your daily limits and ${minutes} minutes a day.`,
+                        `(jetzt ${now} %) â€“ damit behÃ¤ltst du laut Modell am meisten fÃ¼r deine Zeit, mit deinen Tagesgrenzen und ${minutes} Minuten am Tag.`,
+                        `(now ${now} %) â€“ the model says this keeps the most in memory for your time, with your daily limits and ${minutes} minutes a day.`,
                       )
                     : t(
-                        `(jetzt ${now} %) – damit verbringst du laut Modell am wenigsten Zeit je behaltener Karte, mit deinen Tagesgrenzen.`,
-                        `(now ${now} %) – the model says this costs you the least time per card remembered, with your daily limits.`,
+                        `(jetzt ${now} %) â€“ damit verbringst du laut Modell am wenigsten Zeit je behaltener Karte, mit deinen Tagesgrenzen.`,
+                        `(now ${now} %) â€“ the model says this costs you the least time per card remembered, with your daily limits.`,
                       )}
                 </span>
               </p>
@@ -319,7 +319,7 @@ export default function StudyOptimize({
               <div className="study-optimize-workload">
                 <LineChart
                   title={t("Karten pro Tag je Behaltensrate", "Cards per day by retention")}
-                  description={t("Simuliert über ein Jahr mit deinen Karten und Tagesgrenzen", "Simulated over a year with your cards and daily limits")}
+                  description={t("Simuliert Ã¼ber ein Jahr mit deinen Karten und Tagesgrenzen", "Simulated over a year with your cards and daily limits")}
                   x={work.curve.map((p) => Math.round(p.retention * 100))}
                   series={[{ key: "cards", label: t("Karten pro Tag", "Cards per day"), values: work.curve.map((p) => p.cardsPerDay), color: 0 }]}
                   formatX={(p) => `${p} %`}
@@ -359,8 +359,8 @@ export default function StudyOptimize({
             <table className="study-stats-table">
               <caption>
                 {t(
-                  "Wie weit die Vorhersagen des Modells von deinen tatsächlichen Wertungen abweichen – kleiner ist besser. Log-Loss bewertet jede einzelne Vorhersage, RMSE die Abweichung in Gruppen ähnlicher Wiederholungen.",
-                  "How far the model's predictions are from your actual ratings – lower is better. Log loss scores every single prediction, RMSE the deviation in groups of similar reviews.",
+                  "Wie weit die Vorhersagen des Modells von deinen tatsÃ¤chlichen Wertungen abweichen â€“ kleiner ist besser. Log-Loss bewertet jede einzelne Vorhersage, RMSE die Abweichung in Gruppen Ã¤hnlicher Wiederholungen.",
+                  "How far the model's predictions are from your actual ratings â€“ lower is better. Log loss scores every single prediction, RMSE the deviation in groups of similar reviews.",
                 )}
               </caption>
               <thead>
@@ -394,7 +394,7 @@ export default function StudyOptimize({
       <div className="modal-actions study-optimize-actions">
         {storedHere?.at && (
           <button type="button" className="button" disabled={busy || progress !== null} onClick={reset}>
-            {scope === "group" ? t("Parameter des Stapels nutzen", "Use the deck's parameters") : t("Auf Vorgabe zurücksetzen", "Reset to defaults")}
+            {scope === "group" ? t("Parameter des Stapels nutzen", "Use the deck's parameters") : t("Auf Vorgabe zurÃ¼cksetzen", "Reset to defaults")}
           </button>
         )}
         {result && better ? (
@@ -403,12 +403,12 @@ export default function StudyOptimize({
               {storedHere?.at || history?.model.source !== "default" || scope === "group" ? t("Bisherige behalten", "Keep current") : t("Vorgabe behalten", "Keep defaults")}
             </button>
             <button type="button" className="button primary" disabled={busy} onClick={apply}>
-              {t("Parameter übernehmen", "Use parameters")}
+              {t("Parameter Ã¼bernehmen", "Use parameters")}
             </button>
           </>
         ) : result ? (
           <button type="button" className="button" onClick={onClose}>
-            {t("Schließen", "Close")}
+            {t("SchlieÃŸen", "Close")}
           </button>
         ) : progress !== null ? (
           <button type="button" className="button" onClick={stop}>

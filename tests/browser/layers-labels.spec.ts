@@ -65,18 +65,18 @@ test("a toast stays readable and clickable during a presentation (#683)", async 
 });
 
 test("the maintenance notice is a bar in the page, not over the top bar or a dialog (#683)", async ({ page, browser }, info) => {
-  test.skip(!process.env.FLOWPLAN_DATA_DIR, "Needs the test server data directory.");
+  test.skip(!process.env.UNPAUSE_DATA_DIR, "Needs the test server data directory.");
   test.skip(info.project.name !== "desktop", "The notice is for the whole instance.");
   // An administrator announces a maintenance (Administration → Operations).
-  const db = new DatabaseSync(join(process.env.FLOWPLAN_DATA_DIR!, "flowplan.sqlite"));
+  const db = new DatabaseSync(join(process.env.UNPAUSE_DATA_DIR!, "unpause.sqlite"));
   db.exec("PRAGMA foreign_keys=ON; PRAGMA busy_timeout=5000;");
   const uid = randomUUID(),
     token = randomBytes(32).toString("hex");
   db.prepare("INSERT INTO users(id,subject,name,email,onboarded_at) VALUES(?,?,?,?,?)").run(uid, `maintenance-admin:${uid}`, "Wartung Admin", `${uid}@example.test`, Date.now());
-  db.prepare("INSERT INTO sessions(token,user_id,groups_json,expires) VALUES(?,?,?,?)").run(createHash("sha256").update(token).digest("hex"), uid, JSON.stringify(["flowplan-admins"]), Date.now() + 300000);
+  db.prepare("INSERT INTO sessions(token,user_id,groups_json,expires) VALUES(?,?,?,?)").run(createHash("sha256").update(token).digest("hex"), uid, JSON.stringify(["unpause-admins"]), Date.now() + 300000);
   db.close();
   const admin = await browser.newContext();
-  await admin.addCookies([{ name: "flowplan_session", value: token, url: origin, httpOnly: true, sameSite: "Lax" }]);
+  await admin.addCookies([{ name: "unpause_session", value: token, url: origin, httpOnly: true, sameSite: "Lax" }]);
   const save = (notice: unknown) => admin.request.post(`${origin}/api/admin/operations`, { headers: { origin }, data: { action: "maintenance.save", notice } });
   const saved = await save({ message: "Update auf eine neue Version", start: Date.now() + 3_600_000, end: Date.now() + 7_200_000 });
   expect(saved.ok(), await saved.text()).toBe(true);
@@ -164,8 +164,8 @@ test("page break and callout labels follow the interface language, also in print
   for (const [lang, labels] of Object.entries(expected)) {
     // A device of its own per language, with the language chosen.
     const context = await browser.newContext({ baseURL: origin, viewport: { width: 1440, height: 1000 } });
-    await context.addCookies([{ name: "flowplan-lang", value: lang, url: origin }]);
-    await context.addInitScript(() => localStorage.setItem("flowplan-offline-offer", "never"));
+    await context.addCookies([{ name: "unpause-lang", value: lang, url: origin }]);
+    await context.addInitScript(() => localStorage.setItem("unpause-offline-offer", "never"));
     const page = await context.newPage();
     const id = await documentPage(page, '<p>Eins</p><div data-page-break="" class="page-break"></div><aside data-callout="caution"><p>Vorsicht</p></aside><aside data-callout="note"><p>Notiz</p></aside>');
     await page.goto(`/#page=${id}`);

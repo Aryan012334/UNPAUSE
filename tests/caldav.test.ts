@@ -5,8 +5,8 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { Identity } from "../lib/types";
 
-process.env.FLOWPLAN_DATA_DIR = mkdtempSync(join(tmpdir(), "flowplan-caldav-"));
-process.env.APP_URL = "https://flowplan.test";
+process.env.UNPAUSE_DATA_DIR = mkdtempSync(join(tmpdir(), "unpause-caldav-"));
+process.env.APP_URL = "https://unpause.test";
 const { id, run, one } = await import("../lib/db");
 const { command, database, bootstrap } = await import("../lib/api");
 const { createWorkspace } = await import("../lib/seed");
@@ -40,7 +40,7 @@ await act({ action: "row.create", pageId, cells: { title: "Ohne Datum" } });
 const access = await act({ action: "calendar.caldav", pageId, viewId: "cal" });
 const auth = (password = access.password) => `Basic ${Buffer.from(`${access.username}:${password}`).toString("base64")}`;
 const dav = (method: string, path: string, body = "", headers: Record<string, string> = {}, password?: string) =>
-  handleCalDav(new Request(`https://flowplan.test${path}`, { method, body: body || undefined, headers: { authorization: auth(password), ...headers } }));
+  handleCalDav(new Request(`https://unpause.test${path}`, { method, body: body || undefined, headers: { authorization: auth(password), ...headers } }));
 const calendar = new URL(access.calendar).pathname;
 const cells = async (rid: string) => JSON.parse((await one<{ cells: string }>("SELECT cells FROM rows WHERE id=?", rid))!.cells);
 
@@ -77,7 +77,7 @@ test("changes write back: move, rename, create, delete", async () => {
 test("readers cannot write; accesses are personal", async () => {
   const mine = await act({ action: "calendar.caldav", pageId, viewId: "cal" }, viewer);
   const response = await handleCalDav(
-    new Request(`https://flowplan.test${new URL(mine.calendar).pathname}${meeting}.ics`, {
+    new Request(`https://unpause.test${new URL(mine.calendar).pathname}${meeting}.ics`, {
       method: "DELETE",
       headers: { authorization: `Basic ${Buffer.from(`v:${mine.password}`).toString("base64")}` },
     }),

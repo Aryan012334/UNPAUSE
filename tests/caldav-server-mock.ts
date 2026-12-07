@@ -27,7 +27,7 @@ export type MockOptions = {
   // Tokens up to this number are refused as expired (valid-sync-token).
   expiredBefore: number;
   // Called after a GET of an event was answered: a change "in the calendar
-  // app" between Flowplan's read and its write (If-Match → 412).
+  // app" between Unpause's read and its write (If-Match → 412).
   afterGet?: (calendar: string, file: string) => void;
 };
 

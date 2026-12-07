@@ -7,11 +7,11 @@ import { join } from "node:path";
 // the contact accepts and requests, and after the waiting period reads the
 // holder's private pages in the viewer – read and export only.
 test("a trusted contact requests emergency access and reads the holder's pages", async ({ browser }, info) => {
-  test.skip(!process.env.FLOWPLAN_DATA_DIR, "FLOWPLAN_DATA_DIR of the test server is required.");
+  test.skip(!process.env.UNPAUSE_DATA_DIR, "UNPAUSE_DATA_DIR of the test server is required.");
   test.skip(info.project.name !== "desktop", "Once is enough.");
   test.setTimeout(180_000);
   const origin = process.env.TEST_BASE_URL || "http://127.0.0.1:3000";
-  const db = new DatabaseSync(join(process.env.FLOWPLAN_DATA_DIR!, "flowplan.sqlite"));
+  const db = new DatabaseSync(join(process.env.UNPAUSE_DATA_DIR!, "unpause.sqlite"));
   db.exec("PRAGMA busy_timeout=5000;");
   const make = (name: string) => {
     const uid = randomUUID(),
@@ -23,7 +23,7 @@ test("a trusted contact requests emergency access and reads the holder's pages",
   };
   const open = async (b: Browser, token: string) => {
     const context = await b.newContext({ locale: "de-DE" });
-    await context.addCookies([{ name: "flowplan_session", value: token, url: origin, httpOnly: true, sameSite: "Lax" }]);
+    await context.addCookies([{ name: "unpause_session", value: token, url: origin, httpOnly: true, sameSite: "Lax" }]);
     const page = await context.newPage();
     const errors: string[] = [];
     page.on("pageerror", (e) => errors.push(e.message));

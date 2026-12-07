@@ -37,7 +37,7 @@ test("the haptics only reach the app's bridge, and never throw", () => {
     dropCommitted();
     dropTicker()("a");
     const kinds: string[] = [];
-    g.window = { FlowplanApp: { platform: "ios", version: "1", haptic: (kind: string) => kinds.push(kind) } };
+    g.window = { UnpauseApp: { platform: "ios", version: "1", haptic: (kind: string) => kinds.push(kind) } };
     const tick = dropTicker();
     tick("a");
     tick("b");
@@ -45,7 +45,7 @@ test("the haptics only reach the app's bridge, and never throw", () => {
     dropCommitted();
     assert.deepEqual(kinds, ["light", "success"]);
     // An app whose bridge throws does not break the drag.
-    g.window = { FlowplanApp: { platform: "ios", version: "1", haptic: () => { throw new Error("gone"); } } };
+    g.window = { UnpauseApp: { platform: "ios", version: "1", haptic: () => { throw new Error("gone"); } } };
     assert.doesNotThrow(() => dropCommitted());
   } finally {
     g.window = saved;

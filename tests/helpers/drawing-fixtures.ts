@@ -27,7 +27,7 @@ export function dxfPlan(options: DxfOptions = {}): string {
     ["Gefroren", 4, 1, "CONTINUOUS"],
   ];
   const pairs: Pair[] = [
-    [999, "Flowplan test drawing"],
+    [999, "Unpause test drawing"],
     [0, "SECTION"],
     [2, "HEADER"],
     [9, "$ACADVER"],

@@ -3,18 +3,18 @@ import assert from "node:assert/strict";
 import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-process.env.FLOWPLAN_DATA_DIR = mkdtempSync(join(tmpdir(), "flowplan-first-account-"));
-process.env.APP_URL = "https://flowplan.example.test";
-delete process.env.FLOWPLAN_SETUP_TOKEN;
+process.env.UNPAUSE_DATA_DIR = mkdtempSync(join(tmpdir(), "unpause-first-account-"));
+process.env.APP_URL = "https://unpause.example.test";
+delete process.env.UNPAUSE_SETUP_TOKEN;
 const { all } = await import("../lib/db");
 const auth = await import("../lib/local-auth");
 
 test("without a setup token on a public address the setup is flagged", async () => {
   assert.equal(await auth.firstAccount(), true);
   assert.equal(auth.unprotectedSetup(), true);
-  assert.match(await auth.setupWarning(), /FLOWPLAN_SETUP_TOKEN/);
+  assert.match(await auth.setupWarning(), /UNPAUSE_SETUP_TOKEN/);
   // The warning and the hint with a token show the same link, with a placeholder.
-  assert.match(await auth.setupWarning(), /https:\/\/flowplan\.example\.test\/register\?setup=<your FLOWPLAN_SETUP_TOKEN>/);
+  assert.match(await auth.setupWarning(), /https:\/\/unpause\.example\.test\/register\?setup=<your UNPAUSE_SETUP_TOKEN>/);
   assert.equal(await auth.setupHint(), "", "no token: the warning says it");
   assert.equal((await auth.loginOptions()).unprotectedSetup, true);
   const before = process.env.APP_URL;
@@ -26,12 +26,12 @@ test("without a setup token on a public address the setup is flagged", async () 
       assert.equal(await auth.setupWarning(), "", url);
     }
     process.env.APP_URL = before;
-    process.env.FLOWPLAN_SETUP_TOKEN = "einrichten";
+    process.env.UNPAUSE_SETUP_TOKEN = "einrichten";
     assert.equal(auth.unprotectedSetup(), false);
     assert.equal((await auth.loginOptions("einrichten")).unprotectedSetup, false);
   } finally {
     process.env.APP_URL = before;
-    delete process.env.FLOWPLAN_SETUP_TOKEN;
+    delete process.env.UNPAUSE_SETUP_TOKEN;
   }
 });
 

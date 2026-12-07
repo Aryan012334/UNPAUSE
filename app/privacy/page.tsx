@@ -49,8 +49,6 @@ export default function PrivacyPage() {
 
         <p style={{ marginTop: 40 }}>
           <a href="https://github.com/Aryan012334/UNPAUSE" style={{ color: "#a5b4fc" }}>Source code</a>
-          {" · "}
-          <a href="https://www.gnu.org/licenses/agpl-3.0.html" style={{ color: "#a5b4fc" }}>AGPL-3.0 licence</a>
         </p>
       </article>
     </main>

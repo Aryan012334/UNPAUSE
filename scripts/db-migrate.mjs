@@ -1,26 +1,26 @@
-// Moves a Flowplan database between SQLite and PostgreSQL, both ways
+// Moves a Unpause database between SQLite and PostgreSQL, both ways
 // (docs/architecture/database.md, §6 "Migration tool": the whole procedure
 // with downtime, files and checks). Every table by default; --tables slice
 // (the spike's sign-in/tags tables) or a list for tests.
 //
-//   node scripts/db-migrate.mjs --from sqlite:./data/flowplan.sqlite --to postgres://user@host:5432/flowplan
-//   node scripts/db-migrate.mjs --from postgres://user@host:5432/flowplan --to sqlite:./new/flowplan.sqlite
+//   node scripts/db-migrate.mjs --from sqlite:./data/unpause.sqlite --to postgres://user@host:5432/unpause
+//   node scripts/db-migrate.mjs --from postgres://user@host:5432/unpause --to sqlite:./new/unpause.sqlite
 //
 // Options: --tables all|slice|a,b,c   --batch 1000   --schema public (Postgres)
 //          --verify-only (compare counts and checksums, copy nothing)
 //          --quiet (no progress lines)
 //
-// Stop Flowplan first (or use a copy of the database): the tool reads a
+// Stop Unpause first (or use a copy of the database): the tool reads a
 // consistent state only when nothing writes. The schema comes from
 // lib/db-driver/postgres-schema.json (the version that wrote the source
-// must be this one: PRAGMA user_version / flowplan_meta). Into Postgres the
+// must be this one: PRAGMA user_version / unpause_meta). Into Postgres the
 // target tables must be empty; into SQLite the file must not exist yet.
 // Each table is copied in batches in the order of its primary key (seq
 // columns – the order of insertion, schema 94 – keep their values), foreign
 // keys are checked after the copy, triggers created after it (they would
 // fire for every copied row), identity sequences moved on, and every table
 // is compared by row count and an order-independent checksum of its
-// canonical values. Derived data is not copied but rebuilt by Flowplan at
+// canonical values. Derived data is not copied but rebuilt by Unpause at
 // its first start: the search index (FTS5 / the trigram table), pgvector's
 // table (from ai_embeddings, lib/ai/vector-store.ts).
 // First: started with docker exec as root, continue as PUID:PGID (#193).
@@ -205,7 +205,7 @@ async function sqliteToPostgres(file, url) {
   const d = new DatabaseSync(file, { readOnly: true });
   const version = Number(d.prepare("PRAGMA user_version").get().user_version);
   if (version !== schema.sqliteVersion)
-    throw new Error(`${file} has schema ${version}, this version writes ${schema.sqliteVersion}: start this Flowplan version on it once (or use the matching version of the tool).`);
+    throw new Error(`${file} has schema ${version}, this version writes ${schema.sqliteVersion}: start this Unpause version on it once (or use the matching version of the tool).`);
   const p = await postgres(url);
   const readSqlite = (t) => sqliteBatches(d, t);
   const readPg = (t) => pgBatches(p, t);
@@ -248,13 +248,13 @@ async function sqliteToPostgres(file, url) {
       await p.client.query("COMMIT");
       if (!quiet) console.log(`\r${t.name.padEnd(26)} ${String(copied).padStart(8)} rows  `);
     }
-    // The search index's table (empty: Flowplan fills it) besides the copy.
+    // The search index's table (empty: Unpause fills it) besides the copy.
     await ensurePostgresSchema(p, schema, [...wanted, "search_index"], { triggers: false, seed: false });
     // Triggers last: they would have fired for every copied row.
     await ensurePostgresTriggers(p, schema, wanted);
     // The search index is built anew from the data.
     if (wanted.includes("search_state")) await p.client.query("DELETE FROM search_state");
-    await p.client.query("INSERT INTO flowplan_meta(key,value) VALUES('migrated_from',$1) ON CONFLICT(key) DO UPDATE SET value=excluded.value", [
+    await p.client.query("INSERT INTO unpause_meta(key,value) VALUES('migrated_from',$1) ON CONFLICT(key) DO UPDATE SET value=excluded.value", [
       JSON.stringify({ from: "sqlite", at: new Date().toISOString(), tables: wanted.length }),
     ]);
     // Statistics for the planner, of the copied tables (not the whole database).
@@ -271,7 +271,7 @@ async function sqliteToPostgres(file, url) {
 
 async function postgresToSqlite(url, file) {
   const p = await postgres(url);
-  const stored = (await p.client.query("SELECT value FROM flowplan_meta WHERE key='sqlite_schema'").catch(() => ({ rows: [] }))).rows[0]?.value;
+  const stored = (await p.client.query("SELECT value FROM unpause_meta WHERE key='sqlite_schema'").catch(() => ({ rows: [] }))).rows[0]?.value;
   if (stored && Number(stored) !== schema.sqliteVersion) throw new Error(`the Postgres database has schema ${stored}, this version ${schema.sqliteVersion}`);
   if (!verifyOnly && existsSync(file)) throw new Error(`${file} exists already: the way back writes a new file.`);
   if (!verifyOnly) mkdirSync(dirname(file), { recursive: true });
@@ -298,7 +298,7 @@ async function postgresToSqlite(url, file) {
       if (!quiet) console.log(`\r${t.name.padEnd(26)} ${String(copied).padStart(8)} rows  `);
     }
     for (const o of schema.sqlite.filter((x) => x.type !== "table")) d.exec(o.sql);
-    // The search index is not in Postgres: Flowplan rebuilds it on start.
+    // The search index is not in Postgres: Unpause rebuilds it on start.
     d.exec("DELETE FROM search_state");
     d.exec(`PRAGMA user_version=${schema.sqliteVersion}`);
     d.exec("PRAGMA foreign_keys=ON");

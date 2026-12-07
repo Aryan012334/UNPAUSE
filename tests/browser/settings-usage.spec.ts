@@ -15,11 +15,11 @@ keepInstanceAi();
 // is made – the usage is written into the counts.
 // USAGE_SHOTS=<dir>: screenshots of the landing page and the page, light and dark.
 test("Speicher & KI: tile, page, notice at 80 % and the old addresses", async ({ browser }, info) => {
-  test.skip(!process.env.FLOWPLAN_DATA_DIR, "FLOWPLAN_DATA_DIR of the test server is required.");
+  test.skip(!process.env.UNPAUSE_DATA_DIR, "UNPAUSE_DATA_DIR of the test server is required.");
   test.setTimeout(180_000);
   const errors: string[] = [];
   const origin = process.env.TEST_BASE_URL || "http://127.0.0.1:3000";
-  const db = new DatabaseSync(join(process.env.FLOWPLAN_DATA_DIR!, "flowplan.sqlite"));
+  const db = new DatabaseSync(join(process.env.UNPAUSE_DATA_DIR!, "unpause.sqlite"));
   db.exec("PRAGMA busy_timeout=5000;");
   const phone = info.project.name === "mobile";
   const device = phone ? { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true } : {};
@@ -55,7 +55,7 @@ test("Speicher & KI: tile, page, notice at 80 % and the old addresses", async ({
   await command(adminPage, { action: "admin.aiQuotas", settings: { unit: "tokens", timeZone: "UTC", weekStart: "monday", warnAt: 80, workflowsCountInstance: true }, rules: [{ scope: "default", limits: { month: 1000 } }] });
 
   const context = await browser.newContext({ ...device, locale: "de-DE" });
-  await context.addCookies([{ name: "flowplan_session", value: token, url: origin, httpOnly: true, sameSite: "Lax" }]);
+  await context.addCookies([{ name: "unpause_session", value: token, url: origin, httpOnly: true, sameSite: "Lax" }]);
   const page = await context.newPage();
   page.on("pageerror", (e) => errors.push(e.message));
   const shots = process.env.USAGE_SHOTS;

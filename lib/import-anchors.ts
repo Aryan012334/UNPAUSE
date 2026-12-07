@@ -1,10 +1,10 @@
 // Links to a block or heading of another document in imports (#88): the
 // sources name the target with an anchor – a block id (AFFiNE, Notion,
-// Obsidian "^id", Flowplan's own markers) or a heading ("#Heading",
+// Obsidian "^id", Unpause's own markers) or a heading ("#Heading",
 // "#my-heading", Confluence's "#PageTitle-Heading"). The importers keep
 // the source's ids on the blocks (data-block-id) and write links with the
 // anchor; once every document is converted, these helpers give the blocks
-// their Flowplan ids and turn the anchors into block links
+// their Unpause ids and turn the anchors into block links
 // (/#page=…&block=…). An anchor nothing matches leads to the page.
 import { parseDocument, DomUtils } from "htmlparser2";
 import type { Element } from "domhandler";

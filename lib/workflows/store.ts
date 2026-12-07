@@ -39,7 +39,7 @@ const uuid = z.string().uuid();
 
 /* ---------- The workflow row and rights ---------- */
 
-// FLOWPLAN_WORKFLOWS=off (or the administration): no new workflow pages.
+// UNPAUSE_WORKFLOWS=off (or the administration): no new workflow pages.
 export async function assertWorkflowsEnabled() {
   if (!(await workflowLimits()).enabled) throw new HttpError(409, "Workflows sind auf dieser Instanz abgeschaltet.");
 }
@@ -597,7 +597,7 @@ const testInput = z.object({
     .default({ kind: "sample" }),
   // Dry runs: approvals assumed as approved (default) or rejected (§10.3).
   assume: z.enum(["approved", "rejected"]).default("approved"),
-  // A dry run that reaches nothing outside Flowplan, not even a GET marked
+  // A dry run that reaches nothing outside Unpause, not even a GET marked
   // "also in dry runs" (the MCP server's tests, lib/workflows/mcp-tools.ts).
   offline: z.boolean().default(false),
 });

@@ -3,7 +3,7 @@ import { useT } from "./i18n";
 import { Select } from "./select";
 import { useCallback, useEffect, useState } from "react";
 import { ChatCircle, Quotes } from "@phosphor-icons/react";
-import { api, Avatar } from "./ui";
+import { ApiError, api, Avatar } from "./ui";
 import { PageComment } from "./page-comment";
 import { CommentQuote } from "./comment-quote";
 import { pageLocationHash } from "@/lib/page-location";
@@ -46,16 +46,22 @@ export function CommentHub({
   const [threads, setThreads] = useState<InlineThread[]>([]),
     [kind, setKind] = useState<"all" | "page" | "text">("all"),
     [status, setStatus] = useState<"open" | "resolved" | "all">("open"),
-    [error, setError] = useState("");
+    [error, setError] = useState(""),
+    [missingPage, setMissingPage] = useState(false);
   const load = useCallback(async () => {
-    if (!textComments) return setThreads([]);
+    if (missingPage || !textComments) return setThreads([]);
     try {
       setThreads(await api<InlineThread[]>(`/api/threads?page=${pageId}`));
     } catch (e) {
-      setError((e as Error).message);
+      if (e instanceof ApiError && e.status === 404 && !e.transient) {
+        setThreads([]);
+        setMissingPage(true);
+        window.dispatchEvent(new Event("unpause:pages-changed"));
+      } else setError((e as Error).message);
     }
-  }, [pageId, textComments]);
+  }, [pageId, textComments, missingPage]);
   useEffect(() => {
+    if (missingPage) return;
     void load();
     // Like the inline threads: by the live channel's signal, else every 5 s.
     let last = Date.now();
@@ -74,7 +80,7 @@ export function CommentHub({
       clearInterval(timer);
       window.removeEventListener(THREADS_EVENT, signal);
     };
-  }, [load, pageId]);
+  }, [load, pageId, missingPage]);
   const items: Item[] = [
     ...comments
       .filter((c) => !c.row_id)

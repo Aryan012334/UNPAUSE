@@ -36,7 +36,7 @@ export const NODE_IMPLS: Record<string, NodeImpl> = {
   "ai.prompt": aiPrompt,
   "http.request": httpRequest,
 };
-// Nodes whose effect lies outside Flowplan's database (§8.4): run outside
+// Nodes whose effect lies outside Unpause's database (§8.4): run outside
 // a transaction, then finished with the lease check. E-mail and chat are
 // internal: they queue into mail_queue / webhook_deliveries in the step's
 // transaction, the existing queues deliver.

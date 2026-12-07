@@ -4,8 +4,8 @@ import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { Identity } from "../lib/types";
-process.env.FLOWPLAN_DATA_DIR = mkdtempSync(join(tmpdir(), "flowplan-share-protection-"));
-process.env.APP_URL = "https://flowplan.example.test";
+process.env.UNPAUSE_DATA_DIR = mkdtempSync(join(tmpdir(), "unpause-share-protection-"));
+process.env.APP_URL = "https://unpause.example.test";
 const { id, run, one } = await import("../lib/db");
 const { command, bootstrap } = await import("../lib/api");
 const { createWorkspace } = await import("../lib/seed");
@@ -74,7 +74,7 @@ test("a link with a password needs it for pages, records, files, live updates an
     assert.equal((await shareAccess(token, pid)).id, pid);
   });
   // The cookie parsed from a request header works the same way.
-  const req = new Request("https://flowplan.example.test/api/share/x", { headers: { cookie: `other=1; ${access.SHARE_COOKIE}=${encodeURIComponent(value)}` } });
+  const req = new Request("https://unpause.example.test/api/share/x", { headers: { cookie: `other=1; ${access.SHARE_COOKIE}=${encodeURIComponent(value)}` } });
   assert.equal(await access.withShareRequest(req, async () => (await publicPage(token)).page.id), pid);
   // A made-up or altered value does not open it.
   await status(async () => await access.withShareCookie(`${Date.now() + 60_000}.abc`, async () => await publicPage(token)), 401);

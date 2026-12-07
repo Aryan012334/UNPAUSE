@@ -7,7 +7,7 @@ import assert from "node:assert/strict";
 import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-process.env.FLOWPLAN_DATA_DIR = mkdtempSync(join(tmpdir(), "flowplan-wf-meta-"));
+process.env.UNPAUSE_DATA_DIR = mkdtempSync(join(tmpdir(), "unpause-wf-meta-"));
 const { NODE_TYPES } = await import("../lib/workflows/catalog");
 const { NODE_ICON_PATHS } = await import("../lib/workflows/node-icon-paths");
 const { workflowMeta, referenceGaps, WORKFLOW_META_PATH } = await import("../lib/marketplace-workflow-meta");
@@ -37,7 +37,7 @@ test("official workflow packages: meta with exactly the node types used, gaps in
     const entries = await readZip(pkg.bytes, { foreign: true });
     const workflow = JSON.parse(entries.get("payload/workflow.json")!.toString());
     const meta = JSON.parse(entries.get(WORKFLOW_META_PATH)!.toString());
-    assert.equal(meta.format, "flowplan.workflow-meta");
+    assert.equal(meta.format, "unpause.workflow-meta");
     assert.equal(meta.version, 1);
     const used = [...new Set(workflow.graph.nodes.map((n: { type: string }) => n.type))].sort();
     assert.deepEqual(Object.keys(meta.nodes).sort(), used, pkg.file);
@@ -71,7 +71,7 @@ test("meta never holds a setting's value; reference gaps without people's names"
     ],
   });
   const data = {
-    format: "flowplan.workflow" as const,
+    format: "unpause.workflow" as const,
     version: 1,
     graph,
     references: {

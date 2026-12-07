@@ -10,14 +10,14 @@ test("admins see operations metrics and quotas block uploads beyond the limit", 
   browser,
 }, testInfo) => {
   test.skip(
-    !process.env.FLOWPLAN_DATA_DIR,
-    "FLOWPLAN_DATA_DIR of the test server is required.",
+    !process.env.UNPAUSE_DATA_DIR,
+    "UNPAUSE_DATA_DIR of the test server is required.",
   );
   const origin = process.env.TEST_BASE_URL || "http://127.0.0.1:3000";
   await page.request.post("/api/auth/demo", { headers: { origin } });
   const boot = await (await page.request.get("/api/bootstrap")).json();
   const db = new DatabaseSync(
-    join(process.env.FLOWPLAN_DATA_DIR!, "flowplan.sqlite"),
+    join(process.env.UNPAUSE_DATA_DIR!, "unpause.sqlite"),
   );
   db.exec("PRAGMA foreign_keys=ON; PRAGMA busy_timeout=5000;");
   const uid = randomUUID(),
@@ -34,7 +34,7 @@ test("admins see operations metrics and quotas block uploads beyond the limit", 
   ).run(
     createHash("sha256").update(token).digest("hex"),
     uid,
-    JSON.stringify(["flowplan-admins"]),
+    JSON.stringify(["unpause-admins"]),
     Date.now() + 300000,
   );
   const adminContext = await browser.newContext(
@@ -48,7 +48,7 @@ test("admins see operations metrics and quotas block uploads beyond the limit", 
   );
   await adminContext.addCookies([
     {
-      name: "flowplan_session",
+      name: "unpause_session",
       value: token,
       url: origin,
       httpOnly: true,
@@ -70,7 +70,7 @@ test("admins see operations metrics and quotas block uploads beyond the limit", 
     // The running version and commit (the test server runs from a checkout).
     const build = admin.locator(".admin-build");
     await expect(build).toContainText(/^v\d+\.\d+\.\d+/);
-    await expect(build.getByRole("link")).toHaveAttribute("href", /github\.com\/yannicschuller\/flowplan\/commit\/[0-9a-f]{40}$/);
+    await expect(build.getByRole("link")).toHaveAttribute("href", /github\.com\/aryan012334\/unpause\/commit\/[0-9a-f]{40}$/);
     await admin.screenshot({ path: `test-results/admin-verification/${testInfo.project.name}-version.png` });
     await admin.goto(`${origin}/#settings/instance/monitoring`);
     // The live dashboard: health of each part, charts, queues.

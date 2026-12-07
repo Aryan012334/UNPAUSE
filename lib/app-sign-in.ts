@@ -2,8 +2,8 @@
 // sign-in page inside the iPhone, iPad and Android app (#109). The app opens
 // the sign-in in the system's sheet (lib/desktop-sign-in.ts):
 //
-// - "bridge": newer apps offer window.FlowplanApp.signIn and answer with the
-//   event "flowplan:sign-in" ({ status: "opened" } or { status: "failed",
+// - "bridge": newer apps offer window.UnpauseApp.signIn and answer with the
+//   event "unpause:sign-in" ({ status: "opened" } or { status: "failed",
 //   stage, error }) – no navigation the app has to catch;
 // - "link": older apps (and the desktop app) catch the link to
 //   /api/auth/desktop, which stays the href of the buttons.
@@ -25,14 +25,14 @@ export function appSignInAction(
   agent: string = typeof navigator === "undefined" ? "" : navigator.userAgent,
 ): "bridge" | "link" | null {
   if (app && typeof app.signIn === "function") return "bridge";
-  return /Flowplan(Desktop|Mobile)\//.test(agent) ? "link" : null;
+  return /Unpause(Desktop|Mobile)\//.test(agent) ? "link" : null;
 }
 
 // Only the Android app's sign-in covers the page (a Custom Tab or the browser).
-export const watchesAppSignIn = (agent: string) => /\bFlowplanMobile\//.test(agent) && /\bAndroid\b/.test(agent);
+export const watchesAppSignIn = (agent: string) => /\bUnpauseMobile\//.test(agent) && /\bAndroid\b/.test(agent);
 
 export function appVersionOf(agent: string) {
-  return /\bFlowplanMobile\/([\w.-]{1,20})/.exec(agent)?.[1] || "";
+  return /\bUnpauseMobile\/([\w.-]{1,20})/.exec(agent)?.[1] || "";
 }
 
 type Env = {
@@ -77,12 +77,12 @@ export function startAppSignIn(
     if (finished) return;
     finished = true;
     if (timer !== null) env.clearTimer(timer);
-    env.target.removeEventListener("flowplan:sign-in", answer);
+    env.target.removeEventListener("unpause:sign-in", answer);
     env.target.removeEventListener("visibilitychange", left);
     env.target.removeEventListener("pagehide", left);
     if (failure) {
       const detail = failure.reason === "failed" ? `${failure.stage}: ${failure.error}` : "no answer";
-      console.warn(`Flowplan app sign-in (${how}${via ? `, ${via}` : ""}) failed: ${detail}`);
+      console.warn(`Unpause app sign-in (${how}${via ? `, ${via}` : ""}) failed: ${detail}`);
       env.report({
         via: via || "passkey",
         how,
@@ -103,7 +103,7 @@ export function startAppSignIn(
   const left = () => {
     if (!env.visible()) finish(null);
   };
-  env.target.addEventListener("flowplan:sign-in", answer);
+  env.target.addEventListener("unpause:sign-in", answer);
   env.target.addEventListener("visibilitychange", left);
   env.target.addEventListener("pagehide", left);
   if (watchesAppSignIn(env.agent)) timer = env.setTimer(() => finish(env.visible() ? { reason: "no-answer" } : null), APP_SIGN_IN_WAIT_MS);
@@ -114,7 +114,7 @@ export function startAppSignIn(
       env.app!.signIn!(via);
     } catch (e) {
       // The link still goes; the watch stays.
-      console.warn("Flowplan app sign-in: the bridge failed, the link goes instead", e);
+      console.warn("Unpause app sign-in: the bridge failed, the link goes instead", e);
       how = "link";
     }
   }

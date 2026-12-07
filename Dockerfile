@@ -23,17 +23,17 @@ ARG SOURCE_COMMIT=""
 # Next.js's deployment id (skew protection during a rolling update,
 # next.config.ts): empty = v<version>-<commit> from the commit above,
 # "off" = none.
-ARG FLOWPLAN_DEPLOYMENT_ID=""
-# "beta" or "release", shown in Settings → Über Flowplan (docker.yml).
-ARG FLOWPLAN_CHANNEL=""
+ARG UNPAUSE_DEPLOYMENT_ID=""
+# "beta" or "release", shown in Settings → Über Unpause (docker.yml).
+ARG UNPAUSE_CHANNEL=""
 # The type check already runs in CI; image builds there skip it.
-ARG FLOWPLAN_SKIP_TYPECHECK=""
+ARG UNPAUSE_SKIP_TYPECHECK=""
 # Next's build cache survives between builds as well.
-# FLOWPLAN_E2E_BUILD emptied: an image is never the browser specs' build,
+# UNPAUSE_E2E_BUILD emptied: an image is never the browser specs' build,
 # whose server takes the demo sign-in (lib/e2e-build.ts) – whatever a build
 # argument or a later ENV says.
-RUN --mount=type=cache,target=/app/.next/cache FLOWPLAN_E2E_BUILD= npm run build
-# The draw.io editor Flowplan ships (#454): the web app of the jgraph/drawio
+RUN --mount=type=cache,target=/app/.next/cache UNPAUSE_E2E_BUILD= npm run build
+# The draw.io editor Unpause ships (#454): the web app of the jgraph/drawio
 # release pinned in scripts/drawio.json (Apache-2.0), checked against its
 # SHA-256 and pruned to what the embed mode needs (scripts/drawio-fetch.mjs),
 # served same-origin under /drawio/<version>/. The same for every platform;
@@ -56,12 +56,12 @@ RUN --mount=type=cache,target=/root/.npm node /tmp/standalone-arch.mjs /out "$TA
 # dumps servers up to its own version, never newer ones. Only the three
 # programs and the packages of the libraries they link go into the image:
 # the package postgresql-client-<n> also brings postgresql-client-common,
-# whose wrappers are Perl scripts, and with them perl and libperl. Flowplan
+# whose wrappers are Perl scripts, and with them perl and libperl. Unpause
 # calls the programs in /usr/lib/postgresql/<n>/bin directly and needs no
 # Perl; image scans listed Perl's findings (Pod::Text) all the same.
 # curl only fetches the repository key here, in a stage of its own: image
 # scans showed critical curl findings that Debian has no fix for, and
-# Flowplan never needs it.
+# Unpause never needs it.
 FROM node:26-trixie-slim AS pgclient
 ARG PG_CLIENT_MAJOR=18
 RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates curl \
@@ -104,12 +104,11 @@ RUN version=0.5.18 \
   && go version -m /usr/local/bin/litestream | grep -q 'golang.org/x/net\s*v0.62.0' \
   && rm -rf /root/go /root/.cache /src
 FROM node:26-trixie-slim AS runtime
-LABEL org.opencontainers.image.title="Flowplan" \
+LABEL org.opencontainers.image.title="Unpause" \
   org.opencontainers.image.description="Documents, databases, whiteboards and a daily journal for teams – self-hosted." \
-  org.opencontainers.image.source="https://github.com/yannicschuller/flowplan" \
-  org.opencontainers.image.url="https://flowplan.org" \
-  org.opencontainers.image.documentation="https://docs.flowplan.org/installation" \
-  org.opencontainers.image.licenses="AGPL-3.0-only"
+  org.opencontainers.image.source="https://github.com/Aryan012334/UNPAUSE" \
+  org.opencontainers.image.url="https://github.com/Aryan012334/UNPAUSE" \
+  org.opencontainers.image.documentation="https://github.com/Aryan012334/UNPAUSE" \
 WORKDIR /app
 # Certificates for HTTPS to the S3 endpoint (Litestream is a static binary).
 # The base image's Debian packages get their security updates (apt and others
@@ -152,7 +151,7 @@ COPY --chmod=755 docker/entrypoint.sh /app/entrypoint.sh
 # process after a few ZIP imports). Two arenas is the usual setting for
 # Node in containers; it can be overridden in the environment.
 ENV MALLOC_ARENA_MAX=2
-ENV NODE_ENV=production NEXT_TELEMETRY_DISABLED=1 HOSTNAME=0.0.0.0 PORT=3000 FLOWPLAN_DATA_DIR=/app/data
+ENV NODE_ENV=production NEXT_TELEMETRY_DISABLED=1 HOSTNAME=0.0.0.0 PORT=3000 UNPAUSE_DATA_DIR=/app/data
 RUN mkdir /app/data && chown node:node /app/data
 COPY --from=standalone --chown=node:node /out ./
 COPY --from=build --chown=node:node /app/.next/static ./.next/static
@@ -160,15 +159,15 @@ COPY --from=build --chown=node:node /app/public ./public
 # The shipped draw.io (lib/drawio-bundle.ts reads /app/vendor/drawio), owned
 # by root and read-only for the app like its code.
 COPY --from=drawio /out/drawio ./vendor/drawio
-# The curated release notes for "Neu in Flowplan" (#223; next.config.ts also
+# The curated release notes for "Neu in Unpause" (#223; next.config.ts also
 # traces them into the standalone output).
 COPY --from=build --chown=node:node /app/release-notes ./release-notes
-# Several Flowplan processes behind one port (FLOWPLAN_PROCESSES, #383):
+# Several Unpause processes behind one port (UNPAUSE_PROCESSES, #383):
 # the supervisor next to server.js; docker/entrypoint.sh starts it instead
-# of server.js when FLOWPLAN_PROCESSES is more than 1.
+# of server.js when UNPAUSE_PROCESSES is more than 1.
 COPY --chmod=644 scripts/processes.mjs /app/processes.mjs
 # Uploads of up to 10 GB: Node.js's 5 minutes for a whole request become
-# FLOWPLAN_REQUEST_TIMEOUT (docker/entrypoint.sh loads it before the app).
+# UNPAUSE_REQUEST_TIMEOUT (docker/entrypoint.sh loads it before the app).
 COPY --chmod=644 docker/request-timeout.mjs /app/request-timeout.mjs
 # Emergency decryption of encrypted backups and objects (docs: storage).
 COPY --chmod=644 scripts/decrypt.mjs /app/decrypt.mjs
@@ -210,8 +209,8 @@ COPY --chmod=644 scripts/drop-root.mjs /app/scripts/drop-root.mjs
 # runAsUser) starts it as that user directly. docker exec and the
 # HEALTHCHECK below run as root unless -u is given; the healthcheck only
 # fetches /api/health and writes nothing, the helper scripts drop root
-# themselves (FLOWPLAN_DROP_ROOT).
-ENV FLOWPLAN_DROP_ROOT=1
+# themselves (UNPAUSE_DROP_ROOT).
+ENV UNPAUSE_DROP_ROOT=1
 EXPOSE 3000
 HEALTHCHECK --interval=30s --timeout=5s --start-period=20s --retries=3 \
   CMD node -e "fetch('http://127.0.0.1:3000/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"

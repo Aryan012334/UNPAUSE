@@ -11,7 +11,7 @@ test("databases for notes: kind on creation, capture, share and Markdown import"
   await page.request.post("/api/auth/demo", { headers: { origin } });
   const stamp = `${info.project.name} ${Date.now()}`;
   await page.goto("/#home");
-  await page.evaluate(() => localStorage.removeItem("flowplan-database-kind"));
+  await page.evaluate(() => localStorage.removeItem("unpause-database-kind"));
 
   // #26: "Documents" as kind, remembered for the next database.
   await page.goto("about:blank");

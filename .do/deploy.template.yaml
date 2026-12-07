@@ -1,9 +1,9 @@
-# DigitalOcean App Platform template for Flowplan – the "Deploy to
+# DigitalOcean App Platform template for Unpause – the "Deploy to
 # DigitalOcean" button in the README
-# (https://cloud.digitalocean.com/apps/new?repo=https://github.com/yannicschuller/flowplan/tree/main).
+# (https://cloud.digitalocean.com/apps/new?repo=https://github.com/Aryan012334/UNPAUSE/tree/main).
 #
 # App Platform has no persistent volumes: the container's disk is reset on
-# every deploy and restart. So Flowplan runs on PostgreSQL (a dev database,
+# every deploy and restart. So Unpause runs on PostgreSQL (a dev database,
 # below) instead of SQLite in /app/data, and uploaded files need S3 object
 # storage – a Spaces bucket – or they are lost on the next deploy. Fill in
 # the S3_* values when you create the app (or later under Settings → App-Level
@@ -15,22 +15,22 @@
 #
 # Secrets: App Platform cannot generate values, so you enter them when
 # creating the app (marked "required" below) – e.g. with
-#   openssl rand -hex 24       (FLOWPLAN_SETUP_TOKEN)
-#   openssl rand -base64 32    (FLOWPLAN_ENCRYPTION_KEY)
-# Docs: https://docs.flowplan.org/en/one-click-deploy#digitalocean-app-platform
+#   openssl rand -hex 24       (UNPAUSE_SETUP_TOKEN)
+#   openssl rand -base64 32    (UNPAUSE_ENCRYPTION_KEY)
+# Docs: https://github.com/Aryan012334/UNPAUSE
 spec:
-  name: flowplan
+  name: unpause
   region: fra
   services:
     - name: web
       image:
         registry_type: GHCR
-        registry: yannicschuller
-        repository: flowplan
+        registry: aryan012334
+        repository: unpause
         tag: latest
       http_port: 3000
       # SQLite is not used here, but keep one instance unless you set up
-      # cluster mode (Redis, shared keys): https://docs.flowplan.org/en/cluster
+      # cluster mode (Redis, shared keys): https://github.com/Aryan012334/UNPAUSE
       instance_count: 1
       instance_size_slug: apps-s-1vcpu-1gb
       health_check:
@@ -49,13 +49,13 @@ spec:
           scope: RUN_TIME
           value: ${db.DATABASE_URL}&uselibpqcompat=true
         # Required: the first account only via <APP_URL>/register?setup=<token>.
-        - key: FLOWPLAN_SETUP_TOKEN
+        - key: UNPAUSE_SETUP_TOKEN
           scope: RUN_TIME
           type: SECRET
           value: ""
         # Required here: the container's disk is not kept, so the key for
         # stored secrets (and for files in the bucket) must not live on it.
-        - key: FLOWPLAN_ENCRYPTION_KEY
+        - key: UNPAUSE_ENCRYPTION_KEY
           scope: RUN_TIME
           type: SECRET
           value: ""

@@ -1,7 +1,7 @@
 // A worker thread of lib/worker-pool.ts: runs one job of lib/worker-jobs.ts
 // at a time and answers with its result (or its error, serialised). It
 // reads the database on a read-only connection of its own (workerData
-// flowplanDbReader, lib/db-driver/context.ts); its audit entries go back
+// unpauseDbReader, lib/db-driver/context.ts); its audit entries go back
 // with the result, the request thread writes them.
 import "./job-worker-globals";
 import { parentPort } from "node:worker_threads";

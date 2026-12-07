@@ -1,15 +1,15 @@
-// Push to the apps through the Flowplan push relay (flowplan-push,
-// PROTOCOL.md v1). The relay holds Flowplan's APNs key and Firebase
+// Push to the apps through the Unpause push relay (unpause-push,
+// PROTOCOL.md v1). The relay holds Unpause's APNs key and Firebase
 // credentials; this instance needs none of its own. What it sends is end-to-
 // end encrypted to the app installation's X25519 key (§4): the relay, Apple
 // and Google only see ciphertext, the message type, the button category and
 // the badge. Requests are signed with the instance's Ed25519 key
 // (lib/push-identity.ts) over the exact body bytes (§3).
 //
-//   PUSH_RELAY_URL   the relay's origin (default https://push.flowplan.org);
-//                    https only, http only for localhost; no path, no
-//                    credentials. Requests go nowhere else and follow no
-//                    redirects.
+//   PUSH_RELAY_URL   the relay's origin; there is no default relay, the
+//                    feature is off until one is named (https only, http
+//                    only for localhost; no path, no credentials).
+//                    Requests go nowhere else and follow no redirects.
 //   PUSH_RELAY=off   no relay: the apps get push through Expo only (when
 //                    they registered an Expo token).
 //
@@ -19,8 +19,8 @@ import { z } from "zod";
 import { signRelayRequest } from "./push-identity";
 import { notePushResult } from "./metrics";
 
-export const DEFAULT_PUSH_RELAY = "https://push.flowplan.org";
-export const PUSH_CONTEXT = "flowplan-push-v1";
+export const DEFAULT_PUSH_RELAY = "";
+export const PUSH_CONTEXT = "unpause-push-v1";
 export const MAX_BATCH = 100;
 // Decoded payload limit of the relay (§6.1, v1.1: 2800 so that the final
 // APNs/FCM message stays under 4096 bytes).
@@ -60,7 +60,11 @@ export type RelayConfig = { enabled: true; relay: string; instance: string } | {
 // Read on every use, so tests and a changed environment take effect.
 export function relayConfig(): RelayConfig {
   if (off(process.env.PUSH_RELAY)) return { enabled: false, reason: "off" };
-  const relay = strictOrigin(process.env.PUSH_RELAY_URL?.trim() || DEFAULT_PUSH_RELAY);
+  const configured = process.env.PUSH_RELAY_URL?.trim() || DEFAULT_PUSH_RELAY;
+  // No relay of our own: the relay is only used when PUSH_RELAY_URL names
+  // one (https only, http only for localhost).
+  if (!configured) return { enabled: false, reason: "off" };
+  const relay = strictOrigin(configured);
   if (!relay) {
     warnOnce("PUSH_RELAY_URL must be an https origin (http only for localhost); the relay is off");
     return { enabled: false, reason: "relay-url" };
@@ -113,7 +117,7 @@ export function validDeviceKey(base64url: string) {
 const rawX25519 = (key: KeyObject) => Buffer.from(key.export({ format: "jwk" }).x as string, "base64url");
 
 // HKDF info and AES-GCM additional data (§6.9, v1.1): bound to the instance
-// origin exactly as sent in Flowplan-Instance, so a payload made for one
+// origin exactly as sent in Unpause-Instance, so a payload made for one
 // instance does not open as another's.
 export const bindingContext = (instance: string) => Buffer.from(`${PUSH_CONTEXT}\n${instance}`, "utf8");
 
@@ -196,7 +200,7 @@ export type RelayStatus = "ok" | "gone" | "forbidden" | "invalid" | "rate_limite
 // signature (401: the relay could not verify this instance's key), blocked
 // (403), rejected (another 4xx; httpStatus says which), upstream (APNs/FCM
 // failed, per message), keys (502 instance_keys_unavailable: the relay could
-// not fetch this instance's /.well-known/flowplan-push), response (an
+// not fetch this instance's /.well-known/unpause-push), response (an
 // unexpected answer), off.
 export type RelayFailure = "unreachable" | "signature" | "blocked" | "rejected" | "upstream" | "keys" | "response" | "off";
 export type RelayResult = { status: RelayStatus; retryAfter?: number; reason?: RelayFailure; httpStatus?: number };
@@ -226,7 +230,7 @@ export async function relayRequest(config: { relay: string; instance: string }, 
   return {
     url: `${config.relay}/v1/send`,
     body,
-    headers: { "Content-Type": "application/json", Accept: "application/json", "Flowplan-Instance": config.instance, "Flowplan-Signature": header },
+    headers: { "Content-Type": "application/json", Accept: "application/json", "Unpause-Instance": config.instance, "Unpause-Signature": header },
   };
 }
 
@@ -271,7 +275,7 @@ export const sendToRelay: RelaySender = async (messages) => {
     if (!response.ok) {
       // The relay's error code (§6.6), read only where it tells two causes
       // apart: a 502 is either the instance's keys (fetched from
-      // APP_URL/.well-known/flowplan-push) or Apple/Google (#414).
+      // APP_URL/.well-known/unpause-push) or Apple/Google (#414).
       let code = "";
       if (response.status === 502) {
         try {
@@ -286,12 +290,12 @@ export const sendToRelay: RelaySender = async (messages) => {
       // says nothing about a device. All are retried with the backoff.
       const reasons: Record<number, string> = {
         400: "invalid request",
-        401: "signature not accepted (is /.well-known/flowplan-push reachable at APP_URL?)",
+        401: "signature not accepted (is /.well-known/unpause-push reachable at APP_URL?)",
         403: "this instance is blocked by the relay",
         409: "request replayed",
         413: "request too large",
         415: "not JSON",
-        502: code === "instance_keys_unavailable" ? "the relay could not fetch /.well-known/flowplan-push from APP_URL" : "upstream push service failed",
+        502: code === "instance_keys_unavailable" ? "the relay could not fetch /.well-known/unpause-push from APP_URL" : "upstream push service failed",
       };
       warnOnce(`the relay answered HTTP ${response.status}${reasons[response.status] ? ` (${reasons[response.status]})` : ""}`);
       const reason: RelayFailure =

@@ -6,7 +6,7 @@
 // compaction, so they pile up and a restore through the bad file fails.
 //
 // Detection, every 15 minutes, only on the container that holds the data
-// folder lock and replicates (it wrote <data>/.flowplan-replicating when
+// folder lock and replicates (it wrote <data>/.unpause-replicating when
 // Litestream started): one bounded listing of <prefix>/db/0000/. Stuck means
 // an L0 object older than an hour while Litestream has run here for more
 // than 30 minutes – right after a downtime old L0 files legitimately wait
@@ -33,7 +33,7 @@
 // then starts afresh with a full snapshot. An empty marker (written by
 // hand, as before) still resets only the local state. Before the marker is
 // written, a scheduled backup is taken when they are on; when it fails, the
-// automatic path writes no marker. FLOWPLAN_LITESTREAM_AUTOHEAL=off keeps
+// automatic path writes no marker. UNPAUSE_LITESTREAM_AUTOHEAL=off keeps
 // detection and warning but never writes the marker by itself; the button
 // in Administration (rebuildReplica) still does. Nothing here ever touches
 // the database file, and nothing here restarts by itself.
@@ -73,12 +73,12 @@ export const LITESTREAM_CHECK = {
   maxKeys: 1000,
 } as const;
 
-const dataDir = () => resolve(/* turbopackIgnore: true */ process.env.FLOWPLAN_DATA_DIR || "./data");
+const dataDir = () => resolve(/* turbopackIgnore: true */ process.env.UNPAUSE_DATA_DIR || "./data");
 export const resetMarkerPath = () => resolve(dataDir(), "litestream-reset");
-export const replicatingPath = () => resolve(dataDir(), ".flowplan-replicating");
+export const replicatingPath = () => resolve(dataDir(), ".unpause-replicating");
 const STATE_KEY = "litestreamReplica";
 
-export const autohealEnabled = (env: Record<string, string | undefined> = process.env) => env.FLOWPLAN_LITESTREAM_AUTOHEAL?.trim().toLowerCase() !== "off";
+export const autohealEnabled = (env: Record<string, string | undefined> = process.env) => env.UNPAUSE_LITESTREAM_AUTOHEAL?.trim().toLowerCase() !== "off";
 
 // Where the replica lies in the bucket: <prefix>/db/ (docker/litestream.yml).
 export function replicaPrefix(prefix: string) {
@@ -93,7 +93,7 @@ export function replicaPrefix(prefix: string) {
 // it (the exec path: Litestream keeps the entrypoint's PID).
 function replicating(): { since: number; pid: number | null } | null {
   if (postgresUrl() || !storageConfig()) return null;
-  if (process.env.FLOWPLAN_LITESTREAM === "off" || process.env.FLOWPLAN_LITESTREAM_ACTIVE !== "1") return null;
+  if (process.env.UNPAUSE_LITESTREAM === "off" || process.env.UNPAUSE_LITESTREAM_ACTIVE !== "1") return null;
   if (waitingContainer()?.self) return null;
   try {
     const fields = new Map<string, string>();
@@ -199,7 +199,7 @@ async function store(value: Stored) {
 }
 
 // The backup before the replica goes: a scheduled backup when they are on
-// (encrypted with FLOWPLAN_ENCRYPTION_KEY, to <prefix>/backups/ – outside
+// (encrypted with UNPAUSE_ENCRYPTION_KEY, to <prefix>/backups/ – outside
 // db/, so it stays). null when scheduled backups are off.
 async function backupFirst(now: number): Promise<BackupNote | null> {
   const { runScheduledBackup, scheduledBackupStatus } = await import("./scheduled-backup");
@@ -226,7 +226,7 @@ const mb = (bytes: number) => `${Math.round(bytes / (1024 * 1024))} MB`;
 const l0Of = (incident: LitestreamIncident) => incident.l0 ?? incident.cause !== "memory";
 
 // Opens or continues an incident (either check) and runs the repair path:
-// backup, marker "remote" (unless FLOWPLAN_LITESTREAM_AUTOHEAL=off), the
+// backup, marker "remote" (unless UNPAUSE_LITESTREAM_AUTOHEAL=off), the
 // warning and – on opening – one alert and the activity log entry.
 async function stuck(
   previous: Stored,
@@ -272,7 +272,7 @@ async function stuck(
       : `Litestream's memory ${mb(incident.memory!.rss)} and still climbing, threshold ${mb(incident.memory!.threshold)}`;
     console.error(
       `Litestream: the replica in the bucket looks stuck (${detail}): compaction does not clean up level 0. ${
-        incident.repair === "scheduled" ? "It is rebuilt on the next restart." : incident.repair === "backup_failed" ? "The backup before the repair failed; nothing is scheduled." : "Automatic repair is off (FLOWPLAN_LITESTREAM_AUTOHEAL=off)."
+        incident.repair === "scheduled" ? "It is rebuilt on the next restart." : incident.repair === "backup_failed" ? "The backup before the repair failed; nothing is scheduled." : "Automatic repair is off (UNPAUSE_LITESTREAM_AUTOHEAL=off)."
       }`,
     );
     await audit(
@@ -323,11 +323,11 @@ export function checkLitestreamReplica(now = Date.now(), list: () => Promise<L0L
 
 // The samples of this process (one Litestream at a time), on globalThis:
 // the worker and the requests for Überwachung may run in different bundles.
-const memoryState = globalThis as unknown as { flowplanLitestreamMemory?: { samples: MemorySample[]; last: LitestreamMemory | null } };
-const memoryHolder = () => (memoryState.flowplanLitestreamMemory ??= { samples: [], last: null });
+const memoryState = globalThis as unknown as { unpauseLitestreamMemory?: { samples: MemorySample[]; last: LitestreamMemory | null } };
+const memoryHolder = () => (memoryState.unpauseLitestreamMemory ??= { samples: [], last: null });
 // Tests start from no samples.
 export function resetLitestreamMemory() {
-  memoryState.flowplanLitestreamMemory = { samples: [], last: null };
+  memoryState.unpauseLitestreamMemory = { samples: [], last: null };
 }
 
 export type MemoryCheckResult =
@@ -410,7 +410,7 @@ export type LitestreamStatus = {
 // For Administration → Überwachung (lib/cluster/system.ts): null when it
 // does not apply at all (PostgreSQL, no S3, Litestream off).
 export async function litestreamStatus(): Promise<LitestreamStatus | null> {
-  if (postgresUrl() || !storageConfig() || process.env.FLOWPLAN_LITESTREAM === "off" || process.env.FLOWPLAN_LITESTREAM_ACTIVE !== "1") return null;
+  if (postgresUrl() || !storageConfig() || process.env.UNPAUSE_LITESTREAM === "off" || process.env.UNPAUSE_LITESTREAM_ACTIVE !== "1") return null;
   const where = replicating();
   const since = where?.since ?? null;
   const s = await stored();
@@ -434,7 +434,7 @@ export async function openLitestreamIncident() {
 }
 
 // Administration → Überwachung → "Replik jetzt neu aufbauen": the same
-// marker by hand (also with FLOWPLAN_LITESTREAM_AUTOHEAL=off), after a
+// marker by hand (also with UNPAUSE_LITESTREAM_AUTOHEAL=off), after a
 // backup when scheduled backups are on. Only where Litestream replicates
 // here, with the lock held.
 export async function rebuildReplica(actorId: string, now = Date.now()) {
@@ -485,39 +485,39 @@ export async function litestreamAdminAction(user: Identity, action: LitestreamAc
 }
 
 const runtime = globalThis as unknown as {
-  flowplanLitestreamTimer?: ReturnType<typeof setInterval>;
-  flowplanLitestreamMemoryTimer?: ReturnType<typeof setInterval>;
-  flowplanLitestreamBusy?: boolean;
-  flowplanLitestreamMemoryBusy?: boolean;
+  unpauseLitestreamTimer?: ReturnType<typeof setInterval>;
+  unpauseLitestreamMemoryTimer?: ReturnType<typeof setInterval>;
+  unpauseLitestreamBusy?: boolean;
+  unpauseLitestreamMemoryBusy?: boolean;
 };
 export function startLitestreamWorker() {
-  if (runtime.flowplanLitestreamTimer) return;
-  if (postgresUrl() || !storageConfig() || process.env.FLOWPLAN_LITESTREAM_ACTIVE !== "1") return;
+  if (runtime.unpauseLitestreamTimer) return;
+  if (postgresUrl() || !storageConfig() || process.env.UNPAUSE_LITESTREAM_ACTIVE !== "1") return;
   const tick = async () => {
-    if (runtime.flowplanLitestreamBusy) return;
-    runtime.flowplanLitestreamBusy = true;
+    if (runtime.unpauseLitestreamBusy) return;
+    runtime.unpauseLitestreamBusy = true;
     try {
       await checkLitestreamReplica();
     } catch (error) {
       console.error("Litestream check failed", (error as Error)?.message);
     } finally {
-      runtime.flowplanLitestreamBusy = false;
+      runtime.unpauseLitestreamBusy = false;
     }
   };
-  runtime.flowplanLitestreamTimer = setInterval(() => void tick(), LITESTREAM_CHECK.interval);
-  runtime.flowplanLitestreamTimer.unref?.();
+  runtime.unpauseLitestreamTimer = setInterval(() => void tick(), LITESTREAM_CHECK.interval);
+  runtime.unpauseLitestreamTimer.unref?.();
   // Litestream's memory, every minute (only /proc).
   const sample = async () => {
-    if (runtime.flowplanLitestreamMemoryBusy) return;
-    runtime.flowplanLitestreamMemoryBusy = true;
+    if (runtime.unpauseLitestreamMemoryBusy) return;
+    runtime.unpauseLitestreamMemoryBusy = true;
     try {
       await checkLitestreamMemory();
     } catch (error) {
       console.error("Litestream memory check failed", (error as Error)?.message);
     } finally {
-      runtime.flowplanLitestreamMemoryBusy = false;
+      runtime.unpauseLitestreamMemoryBusy = false;
     }
   };
-  runtime.flowplanLitestreamMemoryTimer = setInterval(() => void sample(), LITESTREAM_MEMORY.interval);
-  runtime.flowplanLitestreamMemoryTimer.unref?.();
+  runtime.unpauseLitestreamMemoryTimer = setInterval(() => void sample(), LITESTREAM_MEMORY.interval);
+  runtime.unpauseLitestreamMemoryTimer.unref?.();
 }

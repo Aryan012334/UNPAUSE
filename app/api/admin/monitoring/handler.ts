@@ -103,7 +103,7 @@ export const POST = withRequestLocale(async (req: Request) => {
     if (body.action === "litestream.rebuild" || body.action === "litestream.cancel" || body.action === "litestream.restart")
       return Response.json(await litestreamAdminAction(user, body.action), noStore);
     if (body.action === "metrics.save") {
-      if ((await metricsSetting()).locked) throw new HttpError(409, "Die Statistik ist mit FLOWPLAN_METRICS=off ausgeschaltet.");
+      if ((await metricsSetting()).locked) throw new HttpError(409, "Die Statistik ist mit UNPAUSE_METRICS=off ausgeschaltet.");
       await saveMetricsSetting(body.enabled);
       await audit(user.id, "admin.metrics", "instance", body.enabled ? "on" : "off");
     } else if (body.action === "metrics.clear") {

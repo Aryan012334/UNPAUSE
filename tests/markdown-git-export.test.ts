@@ -5,8 +5,8 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { execFileSync, spawn } from "node:child_process";
 import type { Identity } from "../lib/types";
-process.env.FLOWPLAN_DATA_DIR = mkdtempSync(join(tmpdir(), "flowplan-git-export-"));
-process.env.APP_URL = "https://flowplan.example.test";
+process.env.UNPAUSE_DATA_DIR = mkdtempSync(join(tmpdir(), "unpause-git-export-"));
+process.env.APP_URL = "https://unpause.example.test";
 const { run, one, id } = await import("../lib/db");
 const { createWorkspace } = await import("../lib/seed");
 const { command, bootstrap } = await import("../lib/api");
@@ -58,7 +58,7 @@ test("the scheduled export writes ZIPs next to the backups and keeps as many", a
     const [result] = await runMarkdownExports(Date.UTC(2026, 9, day, 3));
     assert.equal(result.error, null);
   }
-  const folder = join(process.env.FLOWPLAN_DATA_DIR!, "exports");
+  const folder = join(process.env.UNPAUSE_DATA_DIR!, "exports");
   const zips = readdirSync(folder).sort();
   assert.equal(zips.length, 2);
   assert.match(zips[1], /^Haus-[0-9a-f]{8}-2026-10-03-03-00\.zip$/);
@@ -86,7 +86,7 @@ test("a chosen page that went to the trash drops out of the choice instead of bl
 // A Git server for the test, in a process of its own (needs git's
 // http-backend, which comes with git on Linux).
 const backend = "/usr/lib/git-core/git-http-backend";
-const repos = mkdtempSync(join(tmpdir(), "flowplan-git-remote-"));
+const repos = mkdtempSync(join(tmpdir(), "unpause-git-remote-"));
 let port = 0;
 if (existsSync(backend)) {
   execFileSync("git", ["init", "--bare", "-q", "-b", "main", join(repos, "notes.git")]);
@@ -101,14 +101,14 @@ test("exports are pushed to Git, and changes made there come back", { skip: !exi
   process.env.EXPORT_GIT_URL = `http://127.0.0.1:${port}/notes.git`;
   process.env.EXPORT_GIT_TOKEN = "secret-token";
   process.env.EXPORT_GIT_IMPORT = "true";
-  process.env.FLOWPLAN_GIT_ALLOW_HTTP = "1";
+  process.env.UNPAUSE_GIT_ALLOW_HTTP = "1";
   await runMarkdownExports(Date.UTC(2026, 9, 4, 3));
   const status = (await markdownExportStatus()).git;
   assert.equal(status.last?.error, null, String(status.last?.error));
   assert.equal(status.last?.pushed, true);
   // A person edits the copy in Git: the record and the page.
-  const clone = mkdtempSync(join(tmpdir(), "flowplan-git-clone-"));
-  const auth = `http://flowplan:secret-token@127.0.0.1:${port}/notes.git`;
+  const clone = mkdtempSync(join(tmpdir(), "unpause-git-clone-"));
+  const auth = `http://unpause:secret-token@127.0.0.1:${port}/notes.git`;
   execFileSync("git", ["clone", "-q", auth, clone]);
   const folder = readdirSync(clone).find((f) => f.startsWith("Haus-"))!;
   assert.ok(existsSync(join(clone, folder, "index.md")));
@@ -127,11 +127,11 @@ test("exports are pushed to Git, and changes made there come back", { skip: !exi
   assert.match((await one<{ html: string }>("SELECT html FROM documents WHERE page_id=?", house))!.html, /Wartung im Frühjahr/);
   // The previous text stays as a version.
   assert.ok(await one("SELECT 1 FROM snapshots WHERE page_id=? AND html LIKE '%Wartung im Herbst%'", house));
-  // The remote history has both: Flowplan's export and the person's edit.
+  // The remote history has both: Unpause's export and the person's edit.
   execFileSync("git", ["-C", clone, "pull", "-q", "origin", "main"]);
   const log = execFileSync("git", ["-C", clone, "log", "--format=%s"]).toString();
   assert.match(log, /Notes/);
-  assert.match(log, /Flowplan export/);
+  assert.match(log, /Unpause export/);
 });
 
 test("a repository cannot read server files or reach pages it was not given", { skip: !existsSync(backend) && "git http-backend missing" }, async () => {
@@ -139,11 +139,11 @@ test("a repository cannot read server files or reach pages it was not given", { 
   await write(other, "<p>Bleibt so.</p>");
   const otherDb = String((await act({ action: "page.create", spaceId: space, title: "Andere Datenbank", kind: "database" })).id);
   const before = (await one<{ n: number }>("SELECT count(*) n FROM rows WHERE page_id=?", otherDb))!.n;
-  const clone = mkdtempSync(join(tmpdir(), "flowplan-git-attack-"));
-  execFileSync("git", ["clone", "-q", `http://flowplan:secret-token@127.0.0.1:${port}/notes.git`, clone]);
+  const clone = mkdtempSync(join(tmpdir(), "unpause-git-attack-"));
+  execFileSync("git", ["clone", "-q", `http://unpause:secret-token@127.0.0.1:${port}/notes.git`, clone]);
   const folder = readdirSync(clone).find((f) => f.startsWith("Haus-"))!;
   // A symlink to a file outside the working copy …
-  const secretFile = join(mkdtempSync(join(tmpdir(), "flowplan-secret-")), "secret.txt");
+  const secretFile = join(mkdtempSync(join(tmpdir(), "unpause-secret-")), "secret.txt");
   writeFileSync(secretFile, "TOP-SECRET-ENV");
   execFileSync("rm", [join(clone, folder, "index.md")]);
   execFileSync("ln", ["-s", secretFile, join(clone, folder, "index.md")]);

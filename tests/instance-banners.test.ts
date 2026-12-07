@@ -5,7 +5,7 @@ import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { Identity } from "../lib/types";
-process.env.FLOWPLAN_DATA_DIR = mkdtempSync(join(tmpdir(), "flowplan-banners-"));
+process.env.UNPAUSE_DATA_DIR = mkdtempSync(join(tmpdir(), "unpause-banners-"));
 const { id, run } = await import("../lib/db");
 const { adminGroup } = await import("../lib/auth");
 const { bannersFor, deleteBanner, dismissBanner, listBanners, safeBannerLink, saveBanner, showBannerAgain } = await import("../lib/instance-banners");
@@ -22,7 +22,7 @@ test("banners: shown until closed, per person; links are checked", async () => {
   const admin = await person(true);
   const mia = await person();
   const ben = await person();
-  const bannerId = await saveBanner(admin, { message: "Die App ist da", linkUrl: "https://flowplan.org/download", linkLabel: "Ansehen", tone: "promo" }, T);
+  const bannerId = await saveBanner(admin, { message: "Die App ist da", linkUrl: "https://github.com/Aryan012334/UNPAUSE", linkLabel: "Ansehen", tone: "promo" }, T);
   assert.deepEqual((await bannersFor(mia, T)).map((b) => b.id), [bannerId]);
   await dismissBanner(mia, bannerId, true, T);
   assert.equal((await bannersFor(mia, T)).length, 0, "closed: never again");

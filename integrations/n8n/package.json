@@ -1,28 +1,28 @@
 {
-  "name": "n8n-nodes-flowplan",
+  "name": "n8n-nodes-unpause",
   "version": "0.1.0",
-  "description": "n8n nodes for Flowplan: workspaces, pages, database records and search, plus a trigger on Flowplan webhooks.",
+  "description": "n8n nodes for Unpause: workspaces, pages, database records and search, plus a trigger on Unpause webhooks.",
   "license": "MIT",
-  "homepage": "https://docs.flowplan.org/api-and-webhooks",
+  "homepage": "https://github.com/Aryan012334/UNPAUSE",
   "keywords": [
     "n8n-community-node-package",
-    "flowplan",
+    "unpause",
     "notes",
     "wiki",
     "database"
   ],
   "author": {
-    "name": "Yannic Schuller",
-    "email": "76843349+yannicschuller@users.noreply.github.com",
-    "url": "https://github.com/yannicschuller"
+    "name": "UNPAUSE maintainers",
+    "email": "maintainers@unpause.local",
+    "url": "https://github.com/aryan012334"
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/yannicschuller/flowplan.git",
+    "url": "git+https://github.com/Aryan012334/UNPAUSE.git",
     "directory": "integrations/n8n"
   },
   "bugs": {
-    "url": "https://github.com/yannicschuller/flowplan/issues"
+    "url": "https://github.com/Aryan012334/UNPAUSE/issues"
   },
   "scripts": {
     "build": "n8n-node build",
@@ -42,11 +42,11 @@
     "n8nNodesApiVersion": 1,
     "strict": true,
     "credentials": [
-      "dist/credentials/FlowplanApi.credentials.js"
+      "dist/credentials/UnpauseApi.credentials.js"
     ],
     "nodes": [
-      "dist/nodes/Flowplan/Flowplan.node.js",
-      "dist/nodes/FlowplanTrigger/FlowplanTrigger.node.js"
+      "dist/nodes/Unpause/Unpause.node.js",
+      "dist/nodes/UnpauseTrigger/UnpauseTrigger.node.js"
     ]
   },
   "devDependencies": {

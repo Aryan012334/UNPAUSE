@@ -8,8 +8,8 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import * as Y from "yjs";
 import type { Identity } from "../lib/types";
-process.env.FLOWPLAN_DATA_DIR = mkdtempSync(join(tmpdir(), "flowplan-captions-"));
-process.env.APP_URL = "https://flowplan.example.test";
+process.env.UNPAUSE_DATA_DIR = mkdtempSync(join(tmpdir(), "unpause-captions-"));
+process.env.APP_URL = "https://unpause.example.test";
 const { generateHTML, generateJSON } = await import("@tiptap/html/server");
 const { documentExtensions, documentSchema } = await import("../lib/document-schema");
 const { cleanHtml, htmlState, stateHtml } = await import("../lib/document-server");
@@ -204,11 +204,11 @@ test("the page switch: stored, copied, exported to Word, print and Markdown", as
   assert.match(print, /<span class="caption-label">Tabelle 1:<\/span> Kosten 2026/);
 
   const file = (await exportMarkdown(owner, { pageId, format: "markdown", includeSubpages: false })).bytes.toString("utf8");
-  assert.match(file, /^---\nflowplan:\n {2}captions: numbered\n---/);
+  assert.match(file, /^---\nunpause:\n {2}captions: numbered\n---/);
   assert.match(file, /Table: Kosten 2026/);
   const { splitFrontmatter } = await import("../lib/frontmatter");
   assert.equal(numberedInFrontmatter(splitFrontmatter(file).data), true);
-  assert.equal(numberedInFrontmatter({ flowplan: { id: "x" } }), false);
+  assert.equal(numberedInFrontmatter({ unpause: { id: "x" } }), false);
 
   await command(owner, { action: "page.update", pageId, patch: { caption_numbers: false } });
   const unnumbered = (await readExportZip((await exportDocx(owner, { pageId })).bytes)).get("word/document.xml")!.toString("utf8");

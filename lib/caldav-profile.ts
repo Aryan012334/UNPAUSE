@@ -116,16 +116,16 @@ export async function redeemProfileLink(token: string, now = Date.now()) {
     const name = `${page.title || say("Ohne Titel", "Untitled")} · ${view.name || say("Kalender", "Calendar")}`;
     accounts.push(
       `<dict>${[
-        entry("CalDAVAccountDescription", `Flowplan – ${name}`),
+        entry("CalDAVAccountDescription", `Unpause – ${name}`),
         entry("CalDAVHostName", base.hostname),
         entry("CalDAVPort", port),
         entry("CalDAVPrincipalURL", `${base.origin}/api/caldav/principal/`),
         entry("CalDAVUseSSL", ssl),
         entry("CalDAVUsername", user.email || user.name),
         entry("CalDAVPassword", password),
-        entry("PayloadDescription", say("Richtet einen Flowplan-Kalender mit CalDAV ein.", "Sets up a Flowplan calendar with CalDAV.")),
+        entry("PayloadDescription", say("Richtet einen Unpause-Kalender mit CalDAV ein.", "Sets up a Unpause calendar with CalDAV.")),
         entry("PayloadDisplayName", name),
-        entry("PayloadIdentifier", `org.flowplan.caldav.${base.hostname}.${access}`),
+        entry("PayloadIdentifier", `org.unpause.caldav.${base.hostname}.${access}`),
         entry("PayloadType", "com.apple.caldav.account"),
         entry("PayloadUUID", randomUUID().toUpperCase()),
         entry("PayloadVersion", 1),
@@ -135,12 +135,12 @@ export async function redeemProfileLink(token: string, now = Date.now()) {
   if (!accounts.length) return null;
   const body = [
     `<key>PayloadContent</key><array>${accounts.join("")}</array>`,
-    entry("PayloadDescription", say("Deine Flowplan-Kalender in Apple Kalender – Änderungen dort landen in Flowplan.", "Your Flowplan calendars in Apple Calendar – changes there land in Flowplan.")),
-    entry("PayloadDisplayName", say(`Flowplan-Kalender (${base.hostname})`, `Flowplan calendars (${base.hostname})`)),
+    entry("PayloadDescription", say("Deine Unpause-Kalender in Apple Kalender – Änderungen dort landen in Unpause.", "Your Unpause calendars in Apple Calendar – changes there land in Unpause.")),
+    entry("PayloadDisplayName", say(`Unpause-Kalender (${base.hostname})`, `Unpause calendars (${base.hostname})`)),
     // The same per person and instance: installing again replaces the
     // previous profile on that device.
-    entry("PayloadIdentifier", `org.flowplan.caldav.${base.hostname}.${hash(user.id).slice(0, 16)}`),
-    entry("PayloadOrganization", "Flowplan"),
+    entry("PayloadIdentifier", `org.unpause.caldav.${base.hostname}.${hash(user.id).slice(0, 16)}`),
+    entry("PayloadOrganization", "Unpause"),
     entry("PayloadRemovalDisallowed", false),
     entry("PayloadType", "Configuration"),
     entry("PayloadUUID", randomUUID().toUpperCase()),

@@ -82,10 +82,10 @@ export const embedProviders: EmbedProvider[] = [
         );
       if (!m) return null;
       const source = `https://www.figma.com/${m[1]}/${m[2]}`;
-      return `https://www.figma.com/embed?embed_host=flowplan&url=${encodeURIComponent(source)}`;
+      return `https://www.figma.com/embed?embed_host=unpause&url=${encodeURIComponent(source)}`;
     },
     player:
-      /^https:\/\/www\.figma\.com\/embed\?embed_host=flowplan&url=https%3A%2F%2Fwww\.figma\.com%2F(file|design|proto|board)%2F[A-Za-z0-9]{10,40}$/,
+      /^https:\/\/www\.figma\.com\/embed\?embed_host=unpause&url=https%3A%2F%2Fwww\.figma\.com%2F(file|design|proto|board)%2F[A-Za-z0-9]{10,40}$/,
   },
   {
     name: "CodePen",

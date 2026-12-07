@@ -67,7 +67,7 @@ async function startMock(tag: string): Promise<Mock> {
 // A signed-in editor of the demo workspace (the demo guest may not import
 // from another server).
 async function person(browser: Browser, workspaceId: string, mobile: boolean) {
-  const db = new DatabaseSync(join(process.env.FLOWPLAN_DATA_DIR!, "flowplan.sqlite"));
+  const db = new DatabaseSync(join(process.env.UNPAUSE_DATA_DIR!, "unpause.sqlite"));
   db.exec("PRAGMA busy_timeout=5000;");
   const uid = randomUUID(),
     token = randomBytes(32).toString("hex");
@@ -79,14 +79,14 @@ async function person(browser: Browser, workspaceId: string, mobile: boolean) {
     ...(mobile ? { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true } : { viewport: { width: 1280, height: 900 } }),
     locale: "de-DE",
     extraHTTPHeaders: { "Accept-Language": "de-DE,de;q=0.9" },
-    storageState: { cookies: [], origins: [{ origin, localStorage: [{ name: "flowplan-offline-offer", value: "never" }] }] },
+    storageState: { cookies: [], origins: [{ origin, localStorage: [{ name: "unpause-offline-offer", value: "never" }] }] },
   });
-  await context.addCookies([{ name: "flowplan_session", value: token, url: origin, httpOnly: true, sameSite: "Lax" }]);
+  await context.addCookies([{ name: "unpause_session", value: token, url: origin, httpOnly: true, sameSite: "Lax" }]);
   return { context, page: await context.newPage() };
 }
 
 test("import from BookStack: token, shelves and books, preview, import", async ({ page: demo, browser }, info) => {
-  test.skip(!process.env.FLOWPLAN_DATA_DIR, "Needs the isolated test data directory");
+  test.skip(!process.env.UNPAUSE_DATA_DIR, "Needs the isolated test data directory");
   const mobile = info.project.name === "mobile";
   const tag = `${info.project.name}${Date.now()}`;
   await demo.request.post("/api/auth/demo", { headers: { origin } });

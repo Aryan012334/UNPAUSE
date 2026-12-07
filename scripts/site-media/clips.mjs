@@ -1,5 +1,5 @@
 // db-dialect-scan: sqlite-only file – edits the SQLite file of the media instance.
-// Short clips for the website (public/demos/ in flowplan-website): raw
+// Short clips for the website (public/demos/ in unpause-website): raw
 // 25 fps H.264 masters in MEDIA_DIR/raw, then encode.sh makes the WebM, MP4
 // and WebP poster the site serves. Needs seed.mjs and ai-mock.mjs.
 //
@@ -19,7 +19,7 @@ const { DatabaseSync } = require("node:sqlite");
 const I = ids();
 const only = process.argv.slice(2);
 const sql = (fn) => {
-  const db = new DatabaseSync(join(DATA, "flowplan.sqlite"));
+  const db = new DatabaseSync(join(DATA, "unpause.sqlite"));
   db.exec("PRAGMA busy_timeout=10000");
   try {
     return fn(db);
@@ -268,7 +268,7 @@ const MIA = {
     // The Launch plan as before (other shots use it).
     const original = await para.innerText();
     act.after = async () => {
-      const short = main(page).locator(".ProseMirror p").filter({ hasText: /^Flowplan 2\.0 (launches|startet)/ }).first();
+      const short = main(page).locator(".ProseMirror p").filter({ hasText: /^Unpause 2\.0 (launches|startet)/ }).first();
       await short.click({ clickCount: 3 });
       await sleep(300);
       await page.keyboard.insertText(original);

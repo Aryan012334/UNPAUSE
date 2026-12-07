@@ -7,7 +7,7 @@ import { api } from "./ui";
 import { Select } from "./select";
 import { moduleShown, useHiddenModules } from "@/lib/feature-modules-client";
 
-export const DATABASE_KIND_KEY = "flowplan-database-kind";
+export const DATABASE_KIND_KEY = "unpause-database-kind";
 export type DatabaseChoice = "tasks" | "documents" | "contacts" | "flashcards" | "empty" | `template:${string}`;
 type Template = { id: string; name: string; kind: string };
 

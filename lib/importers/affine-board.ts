@@ -1,4 +1,4 @@
-// The edgeless (whiteboard) side of an AFFiNE document as Flowplan
+// The edgeless (whiteboard) side of an AFFiNE document as Unpause
 // whiteboard items. Where things are in AFFiNE (verified against the
 // BlockSuite model sources, blocksuite/affine/model/src/elements and
 // …/blocks):

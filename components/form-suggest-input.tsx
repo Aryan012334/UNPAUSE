@@ -7,7 +7,7 @@
 // no duplicates. ArrowUp/Down choose (in an empty field ArrowDown shows the
 // fixed list), Enter takes one, Escape closes, a tap picks. Without it the browser's own form history may offer
 // what was typed on this device before: the field keeps a stable name per
-// question and autocomplete on – nothing is stored by Flowplan.
+// question and autocomplete on – nothing is stored by Unpause.
 import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from "react";
 import { useT } from "./i18n";
 import { matchSuggestionList, mergeSuggestions, SUGGESTION_BROWSE } from "@/lib/form-suggestion-list";
@@ -139,7 +139,7 @@ export function FormSuggestInput({
         aria-label={field.name}
         type="text"
         // The browser's form history for this question on this device.
-        name={`flowplan-question-${field.id}`}
+        name={`unpause-question-${field.id}`}
         autoComplete="on"
         disabled={disabled}
         value={text}
@@ -159,7 +159,7 @@ export function FormSuggestInput({
         aria-activedescendant={expanded && current >= 0 ? `${listId}-${current}` : undefined}
         // Our list replaces the browser's, so the two never overlap.
         autoComplete="off"
-        name={`flowplan-question-${field.id}`}
+        name={`unpause-question-${field.id}`}
         disabled={disabled}
         value={text}
         placeholder={placeholder}

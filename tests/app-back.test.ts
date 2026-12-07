@@ -57,7 +57,7 @@ test("the list of places counts a place once in a row and stays short", () => {
 });
 
 test("in the page: drawer, then dialogs, then the route; the app hears whether back is possible", async () => {
-  const win = new Window({ url: "https://flowplan.test/#home" });
+  const win = new Window({ url: "https://unpause.test/#home" });
   const states: boolean[] = [];
   Object.assign(globalThis, {
     window: win,
@@ -68,7 +68,7 @@ test("in the page: drawer, then dialogs, then the route; the app hears whether b
     requestAnimationFrame: (fn: () => void) => setTimeout(fn, 0),
     cancelAnimationFrame: (id: ReturnType<typeof setTimeout>) => clearTimeout(id),
   });
-  (win as unknown as { FlowplanApp: unknown }).FlowplanApp = { backState: (value: boolean) => states.push(value) };
+  (win as unknown as { UnpauseApp: unknown }).UnpauseApp = { backState: (value: boolean) => states.push(value) };
   const { addBackCloser, installAppBack } = await import("../lib/app-back");
   const tick = () => new Promise((done) => setTimeout(done, 5));
   const hashChange = async (hash: string) => {
@@ -77,7 +77,7 @@ test("in the page: drawer, then dialogs, then the route; the app hears whether b
     await tick();
   };
   const uninstall = installAppBack();
-  const nav = (win as unknown as { FlowplanNavigation: { back: () => boolean; canGoBack: () => boolean } }).FlowplanNavigation;
+  const nav = (win as unknown as { UnpauseNavigation: { back: () => boolean; canGoBack: () => boolean } }).UnpauseNavigation;
   await tick();
   assert.equal(nav.canGoBack(), false);
   assert.equal(nav.back(), false);
@@ -134,6 +134,6 @@ test("in the page: drawer, then dialogs, then the route; the app hears whether b
   await new Promise((done) => setTimeout(done, 200));
   assert.equal(win.location.hash, "#home");
   uninstall();
-  assert.equal((win as unknown as { FlowplanNavigation?: unknown }).FlowplanNavigation, undefined);
+  assert.equal((win as unknown as { UnpauseNavigation?: unknown }).UnpauseNavigation, undefined);
   await win.happyDOM.close();
 });

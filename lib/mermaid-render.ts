@@ -58,7 +58,7 @@ export function renderDiagram(source: string, theme: DiagramTheme = pageDiagramT
     document.body.append(container);
     try {
       const { svg } = await mermaid.render(
-        `flowplan-diagram-${++sequence}`,
+        `unpause-diagram-${++sequence}`,
         source,
         container,
       );

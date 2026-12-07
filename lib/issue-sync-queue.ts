@@ -5,8 +5,8 @@
 import { one, run } from "./db";
 
 type QueueState = { quiet: number; onQueued?: (pageId: string) => void };
-const runtime = globalThis as typeof globalThis & { flowplanIssueQueue?: QueueState };
-const state = (runtime.flowplanIssueQueue ??= { quiet: 0 });
+const runtime = globalThis as typeof globalThis & { unpauseIssueQueue?: QueueState };
+const state = (runtime.unpauseIssueQueue ??= { quiet: 0 });
 
 export async function quietly<T>(fn: () => T): Promise<T> {
   state.quiet++;

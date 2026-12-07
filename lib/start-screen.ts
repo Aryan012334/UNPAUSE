@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 // "Beim Öffnen auf dem Handy" (Settings → Appearance & language → Start):
-// what a phone shows when Flowplan is opened fresh.
+// what a phone shows when Unpause is opened fresh.
 //   home    – the app as always (the start page or the last workspace).
 //   capture – the quick capture (components/start-capture.tsx) first:
 //             the title field focused, the target as in the capture

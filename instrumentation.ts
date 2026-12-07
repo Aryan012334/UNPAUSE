@@ -23,7 +23,7 @@ export async function register() {
     // this run writes anything (lib/restarts/tracker.ts).
     const { installLogCapture } = await import("./lib/restarts/log-file");
     installLogCapture();
-    // Several processes on this host (FLOWPLAN_PROCESSES, scripts/processes.mjs):
+    // Several processes on this host (UNPAUSE_PROCESSES, scripts/processes.mjs):
     // process 1 runs what must run once per host – the restart history, the
     // setup checks and every timed job below; the others only answer
     // requests (lib/cluster/processes.ts, docs/architecture/multi-process.md).
@@ -32,16 +32,16 @@ export async function register() {
     const { buildInfo, versionLine } = await import("./lib/build-info");
     const { startRestartTracker, setTrackerInstance } = await import("./lib/restarts/tracker");
     if (primary) startRestartTracker({ version: buildInfo().version || null });
-    // What is running, as the first line Flowplan writes (#194).
+    // What is running, as the first line Unpause writes (#194).
     console.log(versionLine());
-    // Cluster mode (FLOWPLAN_CLUSTER=1): PostgreSQL, Redis and S3 are
+    // Cluster mode (UNPAUSE_CLUSTER=1): PostgreSQL, Redis and S3 are
     // checked first – the process exits naming what is missing – then the
     // bus, the leader election and the heartbeat start (lib/cluster). Both
     // modes: a graceful shutdown on SIGTERM/SIGINT.
     const { startInstance } = await import("./lib/cluster/runtime");
     const { poolStats } = await import("./lib/db-driver");
     await startInstance({ pool: poolStats, version: buildInfo().version || null });
-    // Event-loop delay and SQLite time for load tests (FLOWPLAN_METRICS_LOOP=1).
+    // Event-loop delay and SQLite time for load tests (UNPAUSE_METRICS_LOOP=1).
     const { startRuntimeMetrics } = await import("./lib/runtime-metrics");
     startRuntimeMetrics();
     // Catalogues of further languages for server-side texts: loaded on first
@@ -65,7 +65,7 @@ export async function register() {
     setTrackerInstance(instanceId());
     const { startRestartWorker } = await import("./lib/restarts/history");
     await startRestartWorker().catch((e) => console.error("Restart history failed:", (e as Error)?.message));
-    // A new instance on a public address without FLOWPLAN_SETUP_TOKEN: the
+    // A new instance on a public address without UNPAUSE_SETUP_TOKEN: the
     // first visitor could create the administrator (lib/local-auth.ts).
     // With the token: where the first account is created (without the token).
     try {
@@ -159,7 +159,7 @@ export async function register() {
     const { startErrorDigestWorker } = await import("./lib/error-digest");
     startErrorDigestWorker();
     // Usage statistics: requests per minute, active people, storage per day
-    // (lib/metrics.ts; FLOWPLAN_METRICS=off switches them off).
+    // (lib/metrics.ts; UNPAUSE_METRICS=off switches them off).
     const { startMetricsWorker } = await import("./lib/metrics-worker");
     startMetricsWorker();
   }

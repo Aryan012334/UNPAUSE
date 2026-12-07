@@ -204,7 +204,7 @@ export function SettingsSkeleton() {
 
 // The view a database showed last in this tab, so its placeholder has that
 // shape the next time it opens (only the view type, no content).
-const SHAPE_KEY = "flowplan:view-shape";
+const SHAPE_KEY = "unpause:view-shape";
 let shapes: Record<string, ViewShape> | null = null;
 function readShapes() {
   if (shapes) return shapes;

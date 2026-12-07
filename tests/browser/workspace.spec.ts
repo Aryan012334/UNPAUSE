@@ -480,7 +480,7 @@ test("content archives download and restore through settings with files intact",
     .getByRole("button", { name: "ZIP mit Dateien exportieren", exact: true })
     .click();
   const download = await downloadPromise;
-  expect(download.suggestedFilename()).toMatch(/^flowplan-.*\.zip$/);
+  expect(download.suggestedFilename()).toMatch(/^unpause-.*\.zip$/);
   const stream = await download.createReadStream();
   const chunks: Buffer[] = [];
   for await (const chunk of stream!) chunks.push(chunk);

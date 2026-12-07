@@ -1,4 +1,4 @@
-// One Flowplan instance for tests/workflows-cluster.test.ts: a child
+// One Unpause instance for tests/workflows-cluster.test.ts: a child
 // process in cluster mode on the test's PostgreSQL schema and Redis that
 // runs the workflow queue (unless WF_NO_WORKER=1), driven by JSON lines on
 // stdin:
@@ -7,7 +7,7 @@
 //   {"op":"stop"}                                      → graceful stop
 import { createInterface } from "node:readline";
 
-process.env.FLOWPLAN_CLUSTER = "1";
+process.env.UNPAUSE_CLUSTER = "1";
 const { startBus } = await import("../../lib/cluster/bus");
 const { startLeaderElection } = await import("../../lib/cluster/leader");
 const { startHeartbeat } = await import("../../lib/cluster/instances");

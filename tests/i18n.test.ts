@@ -131,7 +131,7 @@ test("server catalogues load on first use: English before, the language after, o
   assert.equal(await ensureCatalog("en-US"), null);
   // The browser's script, versioned by its content.
   const script = await catalogScript("zh");
-  assert.ok(script && /^[0-9a-f]{12}$/.test(script.version) && script.body.includes("flowplanCatalogs"));
+  assert.ok(script && /^[0-9a-f]{12}$/.test(script.version) && script.body.includes("unpauseCatalogs"));
   assert.equal(await catalogScript("de"), null);
   assert.equal(await catalogScript("xx"), null);
 });

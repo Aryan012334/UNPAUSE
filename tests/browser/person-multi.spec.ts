@@ -18,7 +18,7 @@ async function setup(page: Page, title: string) {
   await page.request.post("/api/command", { headers: { origin }, data: { action: "profile.onboarded" } });
   const boot = await (await page.request.get("/api/bootstrap")).json();
   // Two more members to choose from.
-  const store = new DatabaseSync(join(process.env.FLOWPLAN_DATA_DIR!, "flowplan.sqlite"));
+  const store = new DatabaseSync(join(process.env.UNPAUSE_DATA_DIR!, "unpause.sqlite"));
   // The same people for every test of the workspace (the demo's).
   const member = (name: string) => {
     const known = store
@@ -63,7 +63,7 @@ async function setup(page: Page, title: string) {
 test.use({ deviceScaleFactor: 2 });
 
 test("several people: chips with a search, both columns on the board, off keeps the first", async ({ page }, info) => {
-  test.skip(!process.env.FLOWPLAN_DATA_DIR, "Needs the test server data directory.");
+  test.skip(!process.env.UNPAUSE_DATA_DIR, "Needs the test server data directory.");
   test.skip(info.project.name !== "desktop", "The table and the board on a desktop; the phone has its own test.");
   test.setTimeout(150_000);
   const errors: string[] = [];
@@ -148,7 +148,7 @@ test("several people: chips with a search, both columns on the board, off keeps 
 });
 
 test("the picker on a phone, in the dark", async ({ browser }, info) => {
-  test.skip(!process.env.FLOWPLAN_DATA_DIR, "Needs the test server data directory.");
+  test.skip(!process.env.UNPAUSE_DATA_DIR, "Needs the test server data directory.");
   test.skip(info.project.name !== "mobile", "A phone's own context, once.");
   test.setTimeout(120_000);
   const context = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, colorScheme: "dark" });

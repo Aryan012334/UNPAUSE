@@ -71,7 +71,7 @@ import { followCarets, type Point } from "./motion";
 
 export type Peer = CursorPeer & { deadline: number };
 type PresenceState = { peers: Peer[]; decorations: DecorationSet };
-const key = new PluginKey<PresenceState>("flowplanCursors");
+const key = new PluginKey<PresenceState>("unpauseCursors");
 
 export function decorations(state: EditorState, peers: Peer[]) {
   const sync = ySyncPluginKey.getState(state);
@@ -169,7 +169,7 @@ export function collaborationCursors(
   liveClientId?: string,
 ) {
   return Extension.create({
-    name: "flowplanCursors",
+    name: "unpauseCursors",
     addProseMirrorPlugins() {
       return [
         new Plugin<PresenceState>({
@@ -381,7 +381,7 @@ export function collaborationCursors(
               // Opened: one request now (what was missed); closed: back to asking.
               schedule(liveOpen ? 0 : POLL_ALONE_WITHOUT_LIVE_MS);
             };
-            window.addEventListener("flowplan:presence", ping);
+            window.addEventListener("unpause:presence", ping);
             window.addEventListener(CURSOR_EVENT, pushed);
             window.addEventListener(AUDIENCE_EVENT, audience);
             window.addEventListener(LIVE_EVENT, liveState);
@@ -406,7 +406,7 @@ export function collaborationCursors(
                 leave();
                 clearInterval(expiry);
                 cancelAnimationFrame(layoutFrame);
-                window.removeEventListener("flowplan:presence", ping);
+                window.removeEventListener("unpause:presence", ping);
                 window.removeEventListener(CURSOR_EVENT, pushed);
                 window.removeEventListener(AUDIENCE_EVENT, audience);
                 window.removeEventListener(LIVE_EVENT, liveState);

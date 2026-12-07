@@ -13,8 +13,8 @@ import {
 } from "../lib/database-timeline";
 import { htmlState, escaped } from "../lib/document-server";
 import type { Identity, Field, View } from "../lib/types";
-process.env.FLOWPLAN_DATA_DIR = mkdtempSync(
-  join(tmpdir(), "flowplan-timeline-"),
+process.env.UNPAUSE_DATA_DIR = mkdtempSync(
+  join(tmpdir(), "unpause-timeline-"),
 );
 const { id, run, one, all } = await import("../lib/db");
 const { command, database, rows, bootstrap } = await import("../lib/api");

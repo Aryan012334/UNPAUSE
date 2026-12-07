@@ -4,7 +4,7 @@
 // matches the configured moment.js date format become days of the journal;
 // the notes of the core Templates plugin's folder (.obsidian/templates.json)
 // become saved page templates, their variables {{title}}, {{date}} and
-// {{time}} Flowplan's placeholders (lib/page-placeholders.ts). Both are
+// {{time}} Unpause's placeholders (lib/page-placeholders.ts). Both are
 // switched on in the import preview unless the person turns them off.
 import { posix } from "node:path";
 import { ct } from "../content-locale";
@@ -212,7 +212,7 @@ export function specialNotes(
   return result;
 }
 
-// Obsidian's template variables as Flowplan's placeholders, filled when a
+// Obsidian's template variables as Unpause's placeholders, filled when a
 // page is created from the template: {{title}} → {{Title}}, {{date}} →
 // {{Today}}, {{time}} → {{Now}}. A format (":YYYY-MM-DD") has no
 // counterpart and is dropped; other variables and Templater commands stay

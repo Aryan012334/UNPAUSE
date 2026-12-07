@@ -52,7 +52,7 @@ type BusMessage = { trees: string[]; people: string[]; pages: string[]; versions
 
 const TICK_MS = 250;
 const hub = globalThis as unknown as {
-  flowplanWorkspaceLive?: {
+  unpauseWorkspaceLive?: {
     listeners: Set<Listener>;
     // Found here, to deliver (and, cluster mode: to publish).
     local: Changes;
@@ -67,7 +67,7 @@ const hub = globalThis as unknown as {
   };
 };
 const empty = (): Changes => ({ trees: new Set(), people: new Set(), pages: new Set(), notices: false });
-const state = (hub.flowplanWorkspaceLive ??= {
+const state = (hub.unpauseWorkspaceLive ??= {
   listeners: new Set(),
   local: empty(),
   remote: empty(),
@@ -123,7 +123,7 @@ export function instanceNoticesChanged() {
 }
 
 // Every new notification, wherever it is inserted (lib/db.ts).
-(globalThis as { flowplanNotificationHook?: (userId: string) => void }).flowplanNotificationHook = (userId) => notificationsChanged([userId]);
+(globalThis as { unpauseNotificationHook?: (userId: string) => void }).unpauseNotificationHook = (userId) => notificationsChanged([userId]);
 
 function received(message: BusMessage) {
   for (const w of message.trees ?? []) state.remote.trees.add(w);

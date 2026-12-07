@@ -31,7 +31,7 @@ export function eraseWith(items: InkItem[], path: XY[], mode: EraserMode, radius
 export const clampEraserSize = (value: number) =>
   Number.isFinite(value) ? Math.round(Math.min(ERASER_SIZE.max, Math.max(ERASER_SIZE.min, value))) : ERASER_SIZE.default;
 
-const KEY = "flowplan-ink-eraser";
+const KEY = "unpause-ink-eraser";
 export type EraserSetting = { mode: EraserMode; size: number };
 export function cleanEraserSetting(raw: unknown): EraserSetting {
   const value = (raw && typeof raw === "object" ? raw : {}) as Record<string, unknown>;

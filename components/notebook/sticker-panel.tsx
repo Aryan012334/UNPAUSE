@@ -1,5 +1,5 @@
 "use client";
-// The sticker panel of a notebook: Flowplan's own stickers (lib/ink/stickers.ts,
+// The sticker panel of a notebook: Unpause's own stickers (lib/ink/stickers.ts,
 // pictures in public/stickers), stamps with today's date or the time (ink:
 // text in a frame), and the person's own collection in this workspace –
 // pictures and lasso selections saved as stickers (lib/notebook-library.ts).
@@ -152,7 +152,7 @@ export function StickerPanel({
     <Modal open={open} onClose={onClose} title={t("Sticker", "Stickers")} className="notebook-sticker-dialog" sheet>
       <div className="notebook-sticker-tabs" role="tablist" aria-label={t("Sticker", "Stickers")}>
         <button type="button" role="tab" aria-selected={tab === "builtin"} className={tab === "builtin" ? "active" : ""} onClick={() => setTab("builtin")}>
-          {t("Flowplan", "Flowplan")}
+          {t("Unpause", "UNPAUSE")}
         </button>
         <button type="button" role="tab" aria-selected={tab === "own"} className={tab === "own" ? "active" : ""} onClick={() => setTab("own")}>
           {t("Meine Sticker", "My stickers")}

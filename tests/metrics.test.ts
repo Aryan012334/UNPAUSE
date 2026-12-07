@@ -10,8 +10,8 @@ import type { AddressInfo } from "node:net";
 import type { Identity } from "../lib/types";
 import { mapAsync } from "../lib/each-async";
 
-process.env.FLOWPLAN_DATA_DIR = mkdtempSync(join(tmpdir(), "flowplan-metrics-"));
-delete process.env.FLOWPLAN_METRICS;
+process.env.UNPAUSE_DATA_DIR = mkdtempSync(join(tmpdir(), "unpause-metrics-"));
+delete process.env.UNPAUSE_METRICS;
 const { run, id, one, all, tableNames, tableColumns } = await import("../lib/db");
 const metrics = await import("../lib/metrics");
 const { startRequestMetrics, countedPath } = await import("../lib/request-metrics");
@@ -23,7 +23,7 @@ const { streamChat } = await import("../lib/ai/providers");
 const MINUTE = 60_000,
   HOUR = 3_600_000,
   DAY = 86_400_000;
-const state = () => (globalThis as unknown as { flowplanMetrics: { current: unknown; done: unknown[]; hour: { at: number; people: Map<string, number> } } }).flowplanMetrics;
+const state = () => (globalThis as unknown as { unpauseMetrics: { current: unknown; done: unknown[]; hour: { at: number; people: Map<string, number> } } }).unpauseMetrics;
 
 async function account(name: string, isAdmin = false): Promise<Identity> {
   const uid = id();
@@ -234,14 +234,14 @@ test("switched off: nothing is counted, successful sign-ins neither; clearing re
   assert.equal((await one<{ n: number }>("SELECT COUNT(*) n FROM ops_events WHERE kind='login_success'"))?.n, 0);
 });
 
-test("FLOWPLAN_METRICS=off locks the switch", async () => {
-  process.env.FLOWPLAN_METRICS = "off";
+test("UNPAUSE_METRICS=off locks the switch", async () => {
+  process.env.UNPAUSE_METRICS = "off";
   try {
     assert.deepEqual(await metrics.metricsSetting(), { enabled: false, locked: true });
     assert.equal(await metrics.refreshMetricsEnabled(), false);
     assert.match(readFileSync(join(import.meta.dirname, "../app/api/admin/monitoring/handler.ts"), "utf8"), /\(await metricsSetting\(\)\)\.locked/);
   } finally {
-    delete process.env.FLOWPLAN_METRICS;
+    delete process.env.UNPAUSE_METRICS;
     await metrics.refreshMetricsEnabled();
   }
 });

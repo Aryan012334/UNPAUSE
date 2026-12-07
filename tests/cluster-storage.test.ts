@@ -14,14 +14,14 @@ import { join } from "node:path";
 import { startFakeS3 } from "./helpers/fake-s3";
 
 const s3 = await startFakeS3();
-const dir = mkdtempSync(join(tmpdir(), "flowplan-cluster-storage-"));
-process.env.FLOWPLAN_DATA_DIR = dir;
-process.env.FLOWPLAN_CLUSTER = "1";
+const dir = mkdtempSync(join(tmpdir(), "unpause-cluster-storage-"));
+process.env.UNPAUSE_DATA_DIR = dir;
+process.env.UNPAUSE_CLUSTER = "1";
 process.env.S3_ENDPOINT = s3.endpoint;
 process.env.S3_BUCKET = "bucket";
 process.env.S3_ACCESS_KEY_ID = "key";
 process.env.S3_SECRET_ACCESS_KEY = "secret";
-process.env.FLOWPLAN_ENCRYPTION_KEY = randomBytes(32).toString("base64");
+process.env.UNPAUSE_ENCRYPTION_KEY = randomBytes(32).toString("base64");
 const { run, id, one, all } = await import("../lib/db");
 const storage = await import("../lib/storage");
 const { staging } = await import("../lib/staging");
@@ -41,7 +41,7 @@ const space = String((await one<{ id: string }>("SELECT id FROM spaces WHERE wor
 const pageId = await createPage(workspace, space, uid, "Dateien");
 const page = { id: pageId, workspace_id: workspace };
 const uploads = join(dir, "uploads");
-const object = (key: string) => `/bucket/flowplan/uploads/${key}`;
+const object = (key: string) => `/bucket/unpause/uploads/${key}`;
 const puts = (key: string) => s3.requests.filter((r) => r === `PUT ${object(key)}`).length;
 const until = async (check: () => boolean | Promise<boolean>, label: string) => {
   for (let i = 0; i < 300; i++) {
@@ -57,7 +57,7 @@ test("a stored file is in the bucket when the upload answers – sealed, and upl
   // No waiting: the request answered only once the object was there.
   const stored = s3.objects.get(object(fid));
   assert.ok(stored, "in the bucket before the answer");
-  assert.ok(isEncrypted(stored.body), "sealed with FLOWPLAN_ENCRYPTION_KEY");
+  assert.ok(isEncrypted(stored.body), "sealed with UNPAUSE_ENCRYPTION_KEY");
   assert.ok(await one("SELECT 1 FROM storage_sealed WHERE key=?", fid));
   // The queue's job (from the files trigger) finds it sealed and only goes.
   storage.kickStorage();
@@ -101,7 +101,7 @@ test("an instance without the file reads it through the storage layer", async ()
   assert.deepEqual(readdirSync(uploads).filter((name) => name.startsWith(fid)), [], "no temporary file left");
 });
 
-test("the cache is kept below FLOWPLAN_CACHE_MAX_MB: least recently used first, recent and pending files stay", async () => {
+test("the cache is kept below UNPAUSE_CACHE_MAX_MB: least recently used first, recent and pending files stay", async () => {
   const old = Date.now() - 3 * 3600_000;
   const files: string[] = [];
   for (let i = 0; i < 4; i++) {
@@ -153,7 +153,7 @@ test("staging in the bucket: parts sealed, listed with their plain size, removed
   await parts.put("a/1", Buffer.from("zwei!"));
   await parts.put("a/sub/x", Buffer.from("x"));
   await parts.put("b/0", Buffer.from("drei"));
-  const raw = s3.objects.get("/bucket/flowplan/tmp/probe/a/0")!;
+  const raw = s3.objects.get("/bucket/unpause/tmp/probe/a/0")!;
   assert.ok(isEncrypted(raw.body), "sealed in the bucket");
   assert.equal((await parts.get("a/1"))?.toString(), "zwei!");
   assert.deepEqual((await parts.list("a")).map((o) => [o.name, o.size]), [["0", 4], ["1", 5]]);
@@ -219,8 +219,8 @@ test("every file that is read goes through the storage layer (no direct reads of
       if (entry.isDirectory()) walk(rel);
       else if (/\.tsx?$/.test(entry.name)) {
         const text = readFileSync(join(root, rel), "utf8");
-        // A read of a file below "uploads" built from FLOWPLAN_DATA_DIR in one expression.
-        if (/(readFileSync|readFile|createReadStream|open)\(\s*resolve\(\s*(process\.env\.FLOWPLAN_DATA_DIR[^,]*|dataDir\(\)),\s*"uploads"/.test(text)) offenders.push(rel);
+        // A read of a file below "uploads" built from UNPAUSE_DATA_DIR in one expression.
+        if (/(readFileSync|readFile|createReadStream|open)\(\s*resolve\(\s*(process\.env\.UNPAUSE_DATA_DIR[^,]*|dataDir\(\)),\s*"uploads"/.test(text)) offenders.push(rel);
       }
     }
   };

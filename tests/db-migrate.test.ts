@@ -16,8 +16,8 @@ import { onPostgres } from "./helpers/backend";
 
 const url = process.env.DATABASE_URL || "";
 const root = join(import.meta.dirname, "..");
-const work = mkdtempSync(join(tmpdir(), "flowplan-migrate-"));
-const schema = `flowplan_test_migrate_${process.pid}_${randomBytes(3).toString("hex")}`;
+const work = mkdtempSync(join(tmpdir(), "unpause-migrate-"));
+const schema = `unpause_test_migrate_${process.pid}_${randomBytes(3).toString("hex")}`;
 after(async () => {
   rmSync(work, { recursive: true, force: true });
   if (!onPostgres) return;
@@ -31,7 +31,7 @@ after(async () => {
 function fixture(mode: "seed" | "query", env: Record<string, string | undefined>) {
   const clean = { ...process.env };
   delete clean.DATABASE_URL;
-  delete clean.FLOWPLAN_PG_SCHEMA;
+  delete clean.UNPAUSE_PG_SCHEMA;
   const out = execFileSync(process.execPath, ["--import", "tsx", join(root, "tests/helpers/migrate-fixture.ts"), mode], {
     cwd: root,
     env: { ...clean, ...env } as NodeJS.ProcessEnv,
@@ -47,18 +47,18 @@ const migrate = (from: string, to: string) =>
 
 test("SQLite → PostgreSQL → SQLite: verified, and each finds the same", { skip: !onPostgres && "needs PostgreSQL (DATABASE_URL)", timeout: 600_000 }, async () => {
   const sqliteDir = join(work, "sqlite");
-  fixture("seed", { FLOWPLAN_DATA_DIR: sqliteDir });
-  const onSqlite = fixture("query", { FLOWPLAN_DATA_DIR: sqliteDir });
+  fixture("seed", { UNPAUSE_DATA_DIR: sqliteDir });
+  const onSqlite = fixture("query", { UNPAUSE_DATA_DIR: sqliteDir });
   assert.ok(onSqlite.counts.ai_embeddings >= 160 && onSqlite.counts.rows >= 60, JSON.stringify(onSqlite.counts));
 
-  const there = migrate(`sqlite:${join(sqliteDir, "flowplan.sqlite")}`, url);
+  const there = migrate(`sqlite:${join(sqliteDir, "unpause.sqlite")}`, url);
   assert.match(there, /verified: every table has the same rows/);
-  const onPostgresDb = fixture("query", { FLOWPLAN_DATA_DIR: join(work, "pg-data"), DATABASE_URL: url, FLOWPLAN_PG_SCHEMA: schema });
+  const onPostgresDb = fixture("query", { UNPAUSE_DATA_DIR: join(work, "pg-data"), DATABASE_URL: url, UNPAUSE_PG_SCHEMA: schema });
 
   const back = join(work, "back");
-  const returned = migrate(url, `sqlite:${join(back, "flowplan.sqlite")}`);
+  const returned = migrate(url, `sqlite:${join(back, "unpause.sqlite")}`);
   assert.match(returned, /verified: every table has the same rows/);
-  const onSqliteAgain = fixture("query", { FLOWPLAN_DATA_DIR: back });
+  const onSqliteAgain = fixture("query", { UNPAUSE_DATA_DIR: back });
 
   const { pgvector, ...pgResults } = onPostgresDb;
   delete onSqlite.pgvector;

@@ -10,9 +10,9 @@ import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
-process.env.FLOWPLAN_DATA_DIR = mkdtempSync(join(tmpdir(), "flowplan-gates-"));
-process.env.APP_URL = "https://flowplan.example.test";
-process.env.FLOWPLAN_TRUSTED_PROXIES = "1";
+process.env.UNPAUSE_DATA_DIR = mkdtempSync(join(tmpdir(), "unpause-gates-"));
+process.env.APP_URL = "https://unpause.example.test";
+process.env.UNPAUSE_TRUSTED_PROXIES = "1";
 const { run, one, id } = await import("../lib/db");
 const { createWorkspace } = await import("../lib/seed");
 const { identityFromToken, checkOrigin } = await import("../lib/auth");
@@ -39,7 +39,7 @@ const createPageCall = (title: string) =>
   JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/call", params: { name: "create_page", arguments: { workspaceId: wid, spaceId: space, title } } });
 const mcp = (body: string, headers: Record<string, string> = {}) =>
   mcpRoute.POST(
-    new Request("https://flowplan.example.test/api/mcp", {
+    new Request("https://unpause.example.test/api/mcp", {
       method: "POST",
       headers: { authorization: `Bearer ${token}`, "content-type": "application/json", ...headers },
       body,
@@ -47,7 +47,7 @@ const mcp = (body: string, headers: Record<string, string> = {}) =>
   );
 const clip = (headers: Record<string, string> = {}) =>
   clipperRoute.POST(
-    new Request("https://flowplan.example.test/api/clipper/save", {
+    new Request("https://unpause.example.test/api/clipper/save", {
       method: "POST",
       headers: { authorization: `Bearer ${token}`, "content-type": "application/json", ...headers },
       body: JSON.stringify({ mode: "page", target: { workspaceId: wid, spaceId: space }, url: "https://news.example/a", title: "Clip", html: "<p>x</p>" }),
@@ -61,7 +61,7 @@ test("while the instance moves: MCP write tools, the extension and SCIM answer 4
   await freeze();
   try {
     await assert.rejects(
-      async () => await checkOrigin(new Request("https://flowplan.example.test/api/command", { method: "POST", headers: { authorization: `Bearer ${token}` } })),
+      async () => await checkOrigin(new Request("https://unpause.example.test/api/command", { method: "POST", headers: { authorization: `Bearer ${token}` } })),
       (e: { status?: number }) => e.status === 423,
       "/api/command as the reference",
     );
@@ -107,7 +107,7 @@ test("a blocked address is signed out on /api/mcp and the extension's endpoints"
   assert.equal((await mcp(createPageCall("from a blocked address"), blocked)).status, 401);
   assert.equal((await clip(blocked)).status, 401);
   const targets = await clipperRoute.GET(
-    new Request("https://flowplan.example.test/api/clipper/targets", { headers: { authorization: `Bearer ${token}`, ...blocked } }),
+    new Request("https://unpause.example.test/api/clipper/targets", { headers: { authorization: `Bearer ${token}`, ...blocked } }),
     { params: Promise.resolve({ action: "targets" }) },
   );
   assert.equal(targets.status, 401);

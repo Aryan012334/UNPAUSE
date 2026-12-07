@@ -412,7 +412,7 @@ export async function processAiCellJobs(limit = 12, now = Date.now()) {
   return done;
 }
 
-const PROPOSAL_SYSTEM = `Du entwirfst eine Datenbank für Flowplan nach der Beschreibung der Person.
+const PROPOSAL_SYSTEM = `Du entwirfst eine Datenbank für Unpause nach der Beschreibung der Person.
 Antworte ausschließlich mit einem JSON-Objekt ohne weiteren Text:
 {"title": "Name der Datenbank", "fields": [{"name": "…", "type": "…", "options": ["…"]}], "rows": [{"<Name der Eigenschaft>": <Wert>}]}
 Regeln:
@@ -438,15 +438,15 @@ export async function proposeDatabase(user: Identity, workspaceId: string, descr
 
 // The background job (instrumentation.ts): changed inputs, the queue and the
 // semantic index, one step every few seconds.
-const runtime = globalThis as typeof globalThis & { flowplanAiTimer?: ReturnType<typeof setInterval>; flowplanAiBusy?: boolean };
+const runtime = globalThis as typeof globalThis & { unpauseAiTimer?: ReturnType<typeof setInterval>; unpauseAiBusy?: boolean };
 // One round; false when it did not run (busy, the instance moving, AI off).
 export async function aiWorkerRound(): Promise<boolean> {
-  if (runtime.flowplanAiBusy || (await workersPaused())) return false;
+  if (runtime.unpauseAiBusy || (await workersPaused())) return false;
   // AI switched off for the instance (#386, lib/instance-modules.ts): the
   // round pauses – changed inputs, queued cells and the semantic index
   // stay queued and are worked off once it is on again.
   if (await moduleOff("ai")) return false;
-  runtime.flowplanAiBusy = true;
+  runtime.unpauseAiBusy = true;
   // CPU per area (lib/server-metrics.ts).
   const area = enterArea("ai");
   try {
@@ -460,14 +460,14 @@ export async function aiWorkerRound(): Promise<boolean> {
     console.error("KI-Hintergrundarbeit fehlgeschlagen:", redactSecrets(String((error as Error)?.message || error)));
   } finally {
     area();
-    runtime.flowplanAiBusy = false;
+    runtime.unpauseAiBusy = false;
   }
   return true;
 }
 export function startAiWorker() {
-  if (runtime.flowplanAiTimer) return;
+  if (runtime.unpauseAiTimer) return;
   // Cluster mode: the leader only (lib/cluster/leader.ts).
   const tick = () => leaderDuty("ai", aiWorkerRound);
-  runtime.flowplanAiTimer = setInterval(() => void tick(), 5000);
-  runtime.flowplanAiTimer.unref();
+  runtime.unpauseAiTimer = setInterval(() => void tick(), 5000);
+  runtime.unpauseAiTimer.unref();
 }

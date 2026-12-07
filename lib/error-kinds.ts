@@ -91,7 +91,7 @@ function classifyKind(error: unknown): ClassifiedError {
   if (error && typeof error === "object" && typeof (error as Statusful).status === "number") {
     const e = error as Statusful;
     const status = e.status as number;
-    // No answer from Flowplan itself (gateway page, restart).
+    // No answer from Unpause itself (gateway page, restart).
     if (e.transient === true) return { kind: status === 0 ? "offline" : "server" };
     const kind = kindForStatus(status, message);
     const detail = typeof e.detail === "string" ? e.detail : message;

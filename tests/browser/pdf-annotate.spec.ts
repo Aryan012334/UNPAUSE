@@ -138,7 +138,7 @@ test("write on a PDF with the pen, fingers scroll, save, reload, download with a
   await expect(page.locator('.pdf-page-wrap[data-page="2"] .ink-highlights > g[clip-path] > path:not(.ink-draft)')).toHaveCount(1);
 
   // Apple Pencil double-tap (iPad app) switches to the eraser and back.
-  const tap = () => page.evaluate(() => window.dispatchEvent(new CustomEvent("flowplan:pencil", { detail: { gesture: "tap", preferred: "switchEraser" } })));
+  const tap = () => page.evaluate(() => window.dispatchEvent(new CustomEvent("unpause:pencil", { detail: { gesture: "tap", preferred: "switchEraser" } })));
   await tap();
   await expect(tools.getByRole("radio", { name: "Radierer" })).toHaveAttribute("aria-checked", "true");
   await tap();

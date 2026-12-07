@@ -17,11 +17,11 @@ export type PdfDocument = import("pdfjs-dist").PDFDocumentProxy;
 // the side panel (pdf-panel.tsx, #392).
 const PdfViewerDialog = lazy(() => loadView(() => import("./pdf-viewer-dialog"), { viewer: true }));
 const PdfPanel = lazy(() => loadView(() => import("./pdf-panel"), { viewer: true }));
-const EVENT = "flowplan:pdf";
+const EVENT = "unpause:pdf";
 // Sent with { src } when the annotations of a PDF were saved
 // (pdf-annotations.tsx): PDFs on whiteboards show them (#455).
-export const PDF_INK_EVENT = "flowplan:pdf-ink";
-const PANEL_EVENT = "flowplan:pdf-panel";
+export const PDF_INK_EVENT = "unpause:pdf-ink";
+const PANEL_EVENT = "unpause:pdf-panel";
 
 export function openPdf(src: string, title: string, page?: number) {
   window.dispatchEvent(new CustomEvent(EVENT, { detail: { src, title, page } }));
@@ -33,7 +33,7 @@ export function openPdfPanel(src: string, title: string, page?: number) {
 }
 // Whether the side panel can open here (the app's shell has its place).
 export const pdfPanelAvailable = () => typeof document !== "undefined" && !!document.getElementById("side-dock-root");
-// A link or file name that points at a PDF in Flowplan.
+// A link or file name that points at a PDF in Unpause.
 export const isPdfName = (name: string) => /\.pdf$/i.test(name.trim());
 
 let library: Promise<typeof import("pdfjs-dist")> | null = null;
@@ -174,7 +174,7 @@ function decorate(root: ParentNode) {
 }
 
 // The PDF a right-click or a long press is on: a PDF card (editor, read-only
-// page), a link to a PDF in Flowplan, a file of the media library or a hit
+// page), a link to a PDF in Unpause, a file of the media library or a hit
 // of the search ([data-pdf-src]).
 function pdfAt(target: EventTarget | null): { src: string; title: string; element: HTMLElement } | null {
   const el = (target as Element | null)?.closest?.<HTMLElement>(".pdf-block[data-pdf], [data-pdf-src], a[href]");
@@ -253,7 +253,7 @@ export function PdfViewerHost() {
       document.removeEventListener("click", click, true);
     };
   }, []);
-  // Links to PDFs in Flowplan open the viewer instead of downloading.
+  // Links to PDFs in Unpause open the viewer instead of downloading.
   // In text being edited only with ⌘/Ctrl, so clicking still places the caret.
   useEffect(() => {
     const click = (event: MouseEvent) => {

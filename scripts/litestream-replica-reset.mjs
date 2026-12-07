@@ -26,7 +26,7 @@ const MAX_PAGES = 10_000;
 
 /** The replica's prefix from S3_PREFIX (as lib/storage.ts reads it), or an error. */
 export function replicaPrefixFrom(env) {
-  const raw = env.S3_PREFIX ?? "flowplan";
+  const raw = env.S3_PREFIX ?? "unpause";
   // eslint-disable-next-line no-control-regex
   if (/[\u0000-\u001f\u007f\\]/.test(raw)) return { error: "S3_PREFIX contains control characters or a backslash." };
   const prefix = raw.replace(/^\/+|\/+$/g, "");

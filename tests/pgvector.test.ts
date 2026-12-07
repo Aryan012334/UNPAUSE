@@ -1,14 +1,14 @@
 // Semantic search through pgvector (lib/ai/vector-store.ts): on PostgreSQL
 // with the extension the database finds the nearest chunks – the same ones
 // the JavaScript scan finds – and its table follows ai_embeddings whatever
-// writes it; without the extension (or FLOWPLAN_PGVECTOR=off) the scan
+// writes it; without the extension (or UNPAUSE_PGVECTOR=off) the scan
 // answers. SQLite: not applicable.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-process.env.FLOWPLAN_DATA_DIR = mkdtempSync(join(tmpdir(), "flowplan-pgvector-"));
+process.env.UNPAUSE_DATA_DIR = mkdtempSync(join(tmpdir(), "unpause-pgvector-"));
 const { run, one, id, transaction } = await import("../lib/db");
 const { onPostgres } = await import("./helpers/backend");
 const { toVector, fromVector } = await import("../lib/ai/semantic");
@@ -109,14 +109,14 @@ test("rows that bypassed the trigger (a restore, the migration tool) are filled 
   assert.deepEqual(keys(await store.nearestVectors(workspaces[1], "embed", query, 10)), keys(await bruteForce(workspaces[1], query, 10)));
 });
 
-test("FLOWPLAN_PGVECTOR=off: the scan, the trigger gone", { skip }, async () => {
-  process.env.FLOWPLAN_PGVECTOR = "off";
+test("UNPAUSE_PGVECTOR=off: the scan, the trigger gone", { skip }, async () => {
+  process.env.UNPAUSE_PGVECTOR = "off";
   try {
     assert.equal(await store.ensureVectorStore(), false);
     assert.equal(await store.nearestVectors(workspaces[0], "embed", fromVector(vector(1)), 5), null);
     assert.equal(await one("SELECT 1 FROM pg_trigger t JOIN pg_class c ON c.oid=t.tgrelid WHERE t.tgname='ai_embeddings_vector_sync' AND c.relnamespace=current_schema()::regnamespace"), undefined);
   } finally {
-    delete process.env.FLOWPLAN_PGVECTOR;
+    delete process.env.UNPAUSE_PGVECTOR;
   }
   assert.equal(await store.ensureVectorStore(), true);
   await store.syncVectors();

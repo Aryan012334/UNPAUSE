@@ -13,12 +13,12 @@
 //
 // Route files of their own stay where Next.js needs them or where the core
 // is not involved: pages and metadata files, proxy.ts and instrumentation.ts,
-// and the routes outside /api (/.well-known/flowplan-push, /i18n, /llms.txt,
+// and the routes outside /api (/.well-known/unpause-push, /i18n, /llms.txt,
 // and the files served from packages: /libredwg, /occt, /pdfjs, /typst, and
 // the shipped draw.io, /drawio) –
 // moving those here would need rewrites, which give each a second address
 // under /api (with the API's headers and proxy rules), for little gain: of
-// them only /.well-known/flowplan-push and /llms.txt load the core.
+// them only /.well-known/unpause-push and /llms.txt load the core.
 import type { NextRequest } from "next/server";
 import { apiRoutes, matchApiRoute, routeMethod, type RouteModule } from "@/lib/api-routes";
 import { blockedRequest } from "@/lib/security-events";

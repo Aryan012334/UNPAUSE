@@ -35,7 +35,7 @@ export function relationClick(
 // an entry with the same address, marked in its state. Back leaves that
 // entry (the overlay closes); closing the overlay goes back to the entry
 // before, so the address and the history are as before opening it.
-export const RELATED_STATE = "flowplanRelated";
+export const RELATED_STATE = "unpauseRelated";
 type HistoryLike = Pick<History, "state" | "pushState" | "replaceState">;
 export function pushRelatedEntry(history: HistoryLike, token: string, replace = false) {
   const state = { [RELATED_STATE]: token };

@@ -38,16 +38,16 @@ await new Promise<void>((done) => server.listen(0, "127.0.0.1", done));
 // server gone. unref() lets the process end without it.
 server.unref();
 
-const dir = mkdtempSync(join(tmpdir(), "flowplan-encryption-"));
-process.env.FLOWPLAN_DATA_DIR = dir;
+const dir = mkdtempSync(join(tmpdir(), "unpause-encryption-"));
+process.env.UNPAUSE_DATA_DIR = dir;
 // The scheduled backups here are the portable SQLite copy on PostgreSQL too
 // (the pg_dump archives: tests/pg-backup.test.ts).
-process.env.FLOWPLAN_BACKUP_FORMAT = "sqlite";
+process.env.UNPAUSE_BACKUP_FORMAT = "sqlite";
 process.env.S3_ENDPOINT = `http://127.0.0.1:${(server.address() as { port: number }).port}`;
 process.env.S3_BUCKET = "bucket";
 process.env.S3_ACCESS_KEY_ID = "key";
 process.env.S3_SECRET_ACCESS_KEY = "secret";
-delete process.env.FLOWPLAN_ENCRYPTION_KEY;
+delete process.env.UNPAUSE_ENCRYPTION_KEY;
 const { run, id, one } = await import("../lib/db");
 const { seal, unseal, isEncrypted, sealStream, unsealFile, encryptionKeyStatus } = await import("../lib/encryption");
 const { ensureLocal, storageEncryption, encryptExistingObjects } = await import("../lib/storage");
@@ -60,10 +60,10 @@ const { encryptionOverview } = await import("../lib/encryption-status");
 const first = randomBytes(32).toString("base64");
 const second = randomBytes(32).toString("base64");
 const useKey = (current?: string, previous?: string) => {
-  if (current) process.env.FLOWPLAN_ENCRYPTION_KEY = current;
-  else delete process.env.FLOWPLAN_ENCRYPTION_KEY;
-  if (previous) process.env.FLOWPLAN_ENCRYPTION_KEY_PREVIOUS = previous;
-  else delete process.env.FLOWPLAN_ENCRYPTION_KEY_PREVIOUS;
+  if (current) process.env.UNPAUSE_ENCRYPTION_KEY = current;
+  else delete process.env.UNPAUSE_ENCRYPTION_KEY;
+  if (previous) process.env.UNPAUSE_ENCRYPTION_KEY_PREVIOUS = previous;
+  else delete process.env.UNPAUSE_ENCRYPTION_KEY_PREVIOUS;
 };
 
 const uid = id();
@@ -74,7 +74,7 @@ const space = String((await one<{ id: string }>("SELECT id FROM spaces WHERE wor
 const page = await createPage(workspace, space, uid, "Unterlagen");
 const uploads = join(dir, "uploads");
 mkdirSync(uploads, { recursive: true });
-const object = (key: string) => `/bucket/flowplan/uploads/${key}`;
+const object = (key: string) => `/bucket/unpause/uploads/${key}`;
 const until = async (check: () => boolean | Promise<boolean>, label: string) => {
   for (let i = 0; i < 250; i++) {
     if (await check()) return;
@@ -110,7 +110,7 @@ test("encrypt and decrypt: round trip, plain data passes, wrong or earlier keys"
   // Without a key nothing changes.
   useKey();
   assert.equal(seal(Buffer.from("klar")).toString(), "klar");
-  process.env.FLOWPLAN_ENCRYPTION_KEY = "zu-kurz";
+  process.env.UNPAUSE_ENCRYPTION_KEY = "zu-kurz";
   assert.match(String(encryptionKeyStatus().problem), /32 Bytes/);
   useKey();
 });
@@ -161,28 +161,28 @@ test("scheduled backups and Markdown exports are encrypted; the emergency script
   useKey(first);
   const result = await runScheduledBackup(Date.UTC(2026, 9, 1, 3));
   assert.equal(result.error, null);
-  assert.match(result.name, /^flowplan-2026-10-01-03-00\.sqlite\.enc$/);
-  const stored = objects.get(`/bucket/flowplan/backups/${result.name}`)!;
+  assert.match(result.name, /^unpause-2026-10-01-03-00\.sqlite\.enc$/);
+  const stored = objects.get(`/bucket/unpause/backups/${result.name}`)!;
   assert.ok(isEncrypted(stored));
   // Old plain and new encrypted copies count together when cleaning up.
   await run("INSERT INTO instance_settings(key,value) VALUES('backupKeep','2') ON CONFLICT(key) DO UPDATE SET value=excluded.value");
-  objects.set("/bucket/flowplan/backups/flowplan-2026-09-01-03-00.sqlite", Buffer.from("alt"));
+  objects.set("/bucket/unpause/backups/unpause-2026-09-01-03-00.sqlite", Buffer.from("alt"));
   await runScheduledBackup(Date.UTC(2026, 9, 2, 3));
   assert.deepEqual(
     [...objects.keys()].filter((k) => k.includes("/backups/")).sort(),
-    ["/bucket/flowplan/backups/flowplan-2026-10-01-03-00.sqlite.enc", "/bucket/flowplan/backups/flowplan-2026-10-02-03-00.sqlite.enc"],
+    ["/bucket/unpause/backups/unpause-2026-10-01-03-00.sqlite.enc", "/bucket/unpause/backups/unpause-2026-10-02-03-00.sqlite.enc"],
   );
 
   // Without a running instance: node scripts/decrypt.mjs.
   const file = join(dir, result.name);
   writeFileSync(file, stored);
   const script = join(import.meta.dirname, "..", "scripts", "decrypt.mjs");
-  const out = execFileSync(process.execPath, [script, file], { env: { ...process.env, FLOWPLAN_ENCRYPTION_KEY: "", FLOWPLAN_ENCRYPTION_KEY_PREVIOUS: `${second},${first}` } });
+  const out = execFileSync(process.execPath, [script, file], { env: { ...process.env, UNPAUSE_ENCRYPTION_KEY: "", UNPAUSE_ENCRYPTION_KEY_PREVIOUS: `${second},${first}` } });
   assert.equal(String(out).trim(), file.slice(0, -4));
   const db = new DatabaseSync(file.slice(0, -4), { readOnly: true });
   assert.equal((db.prepare("SELECT name FROM users WHERE id=?").get(uid) as { name: string }).name, "Ada");
   db.close();
-  const wrong = spawnSync(process.execPath, [script, file, join(dir, "wrong.sqlite")], { env: { ...process.env, FLOWPLAN_ENCRYPTION_KEY: second } });
+  const wrong = spawnSync(process.execPath, [script, file, join(dir, "wrong.sqlite")], { env: { ...process.env, UNPAUSE_ENCRYPTION_KEY: second } });
   assert.equal(wrong.status, 1);
   assert.match(String(wrong.stderr), /mit dem Schlüssel [0-9a-f]{16}/);
 
@@ -190,7 +190,7 @@ test("scheduled backups and Markdown exports are encrypted; the emergency script
   const [exported] = await runMarkdownExports(Date.UTC(2026, 9, 2, 3));
   assert.equal(exported.error, null);
   assert.match(exported.name, /\.zip\.enc$/);
-  const zip = objects.get(`/bucket/flowplan/exports/${exported.name}`)!;
+  const zip = objects.get(`/bucket/unpause/exports/${exported.name}`)!;
   assert.equal(unseal(zip).subarray(0, 2).toString(), "PK");
 });
 

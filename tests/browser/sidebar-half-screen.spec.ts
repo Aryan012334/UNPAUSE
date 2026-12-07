@@ -1,6 +1,6 @@
 import { test, expect, type Page } from "@playwright/test";
 
-// #510: Flowplan in half of a Windows screen. With 125 % display scaling the
+// #510: Unpause in half of a Windows screen. With 125 % display scaling the
 // window is about 767.2 CSS px wide – neither the phone layout (up to
 // 767 px) nor the docked sidebar (from 768 px) applied: the sidebar stayed
 // docked, its hide button did nothing and there was no button to open it.
@@ -15,8 +15,8 @@ async function signIn(page: Page) {
   await page.request.post("/api/command", { headers: { origin }, data: { action: "profile.onboarded" } });
   await page.addInitScript(() => {
     try {
-      localStorage.setItem("flowplan-app-promo", "1");
-      localStorage.setItem("flowplan-offline-offer", "never");
+      localStorage.setItem("unpause-app-promo", "1");
+      localStorage.setItem("unpause-offline-offer", "never");
     } catch {}
   });
 }

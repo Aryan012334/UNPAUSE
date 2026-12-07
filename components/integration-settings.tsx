@@ -27,15 +27,15 @@ type McpClient = "claude-code" | "claude-desktop" | "chatgpt" | "other";
 // How Claude, ChatGPT and other AI clients connect (lib/mcp.ts, app/api/mcp).
 function mcpConfig(client: McpClient, url: string, token: string) {
   if (client === "claude-code")
-    return `claude mcp add --transport http flowplan ${url} \\\n  --header "Authorization: Bearer ${token}"`;
+    return `claude mcp add --transport http unpause ${url} \\\n  --header "Authorization: Bearer ${token}"`;
   if (client === "claude-desktop")
     return JSON.stringify(
       {
         mcpServers: {
-          flowplan: {
+          unpause: {
             command: "npx",
-            args: ["-y", "mcp-remote", url, "--header", "Authorization:${FLOWPLAN_AUTH}"],
-            env: { FLOWPLAN_AUTH: `Bearer ${token}` },
+            args: ["-y", "mcp-remote", url, "--header", "Authorization:${UNPAUSE_AUTH}"],
+            env: { UNPAUSE_AUTH: `Bearer ${token}` },
           },
         },
       },
@@ -44,7 +44,7 @@ function mcpConfig(client: McpClient, url: string, token: string) {
     );
   if (client === "chatgpt") return `URL: ${url}\nAuthorization: Bearer ${token}`;
   return JSON.stringify(
-    { mcpServers: { flowplan: { type: "http", url, headers: { Authorization: `Bearer ${token}` } } } },
+    { mcpServers: { unpause: { type: "http", url, headers: { Authorization: `Bearer ${token}` } } } },
     null,
     2,
   );

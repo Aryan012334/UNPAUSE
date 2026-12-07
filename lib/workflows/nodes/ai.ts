@@ -5,7 +5,7 @@
 // activated graph alone. Every page and record a value in the prompt comes
 // from must pass aiMayRead (AI blocks, personal rules, journal PIN, E2EE).
 // Foreign text goes into marked blocks with a random boundary. Tokens count
-// against the workflow's budget per day (FLOWPLAN_WORKFLOW_AI_TOKENS_PER_DAY)
+// against the workflow's budget per day (UNPAUSE_WORKFLOW_AI_TOKENS_PER_DAY)
 // under a rate key of the workflow, not the person's hourly AI limit.
 import { randomBytes } from "node:crypto";
 import { z } from "zod";

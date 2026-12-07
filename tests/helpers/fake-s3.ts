@@ -7,7 +7,7 @@
 //
 //   const s3 = await startFakeS3();
 //   process.env.S3_ENDPOINT = s3.endpoint; process.env.S3_BUCKET = "bucket";
-//   s3.objects.get("/bucket/flowplan/uploads/<id>")
+//   s3.objects.get("/bucket/unpause/uploads/<id>")
 import { createServer } from "node:http";
 
 export type FakeS3 = {

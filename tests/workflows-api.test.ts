@@ -10,10 +10,10 @@ import { mkdtempSync, existsSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
-process.env.FLOWPLAN_DATA_DIR = mkdtempSync(join(tmpdir(), "flowplan-wf-api-"));
-process.env.FLOWPLAN_AI_REQUESTS_PER_HOUR = "100000";
-process.env.APP_URL = "https://flowplan.example.test";
-delete process.env.FLOWPLAN_AI;
+process.env.UNPAUSE_DATA_DIR = mkdtempSync(join(tmpdir(), "unpause-wf-api-"));
+process.env.UNPAUSE_AI_REQUESTS_PER_HOUR = "100000";
+process.env.APP_URL = "https://unpause.example.test";
+delete process.env.UNPAUSE_AI;
 const { run, one, all } = await import("../lib/db");
 const { drainWorkflows } = await import("../lib/workflows/queue");
 const { startOllamaMock } = await import("./helpers/ai-mock");
@@ -239,8 +239,8 @@ test("export → import elsewhere: references mapped by title and name, secrets 
   const hookView = await act({ action: "workflow.hook", pageId, nodeId: hook.id });
   const file = await get(`workflows/${pageId}/export`);
   const text = JSON.stringify(file);
-  assert.equal(file.format, "flowplan.workflow");
-  assert.equal(file.source.instance, "https://flowplan.example.test");
+  assert.equal(file.format, "unpause.workflow");
+  assert.equal(file.source.instance, "https://unpause.example.test");
   assert.ok(!text.includes("ghp_SUPERSECRET123"));
   assert.ok(!text.includes(hookView.hook.secret));
   assert.ok(!text.includes(hookView.hook.url.split("/").pop()));
@@ -285,7 +285,7 @@ test("export → import elsewhere: references mapped by title and name, secrets 
 test("imports refuse what is not a workflow, a newer format and pages the person cannot read", async () => {
   const pageId = await newWorkflowPage("Ziel");
   await assert.rejects(() => act({ action: "workflow.import", pageId, data: { hello: "world" } }), /Keine Workflow-Datei/);
-  await assert.rejects(() => act({ action: "workflow.import", pageId, data: { format: "flowplan.workflow", version: 99, graph: { nodes: [], edges: [] } } }), /neueren Flowplan-Version/);
+  await assert.rejects(() => act({ action: "workflow.import", pageId, data: { format: "unpause.workflow", version: 99, graph: { nodes: [], edges: [] } } }), /neueren Unpause-Version/);
   // Nested thousands of levels deep (as JSON.parse reads a body of 60 KB):
   // refused, not a stack overflow (a 500).
   for (const deep of ["[".repeat(30_000) + "]".repeat(30_000), '{"a":'.repeat(30_000) + "1" + "}".repeat(30_000)])
@@ -313,7 +313,7 @@ test("after an instance move, active workflows arrive paused with their runs hel
   await S.manual(pageId);
   await drainWorkflows();
   assert.equal((await runsOf(pageId))[0].status, "waiting");
-  const copy = join(process.env.FLOWPLAN_DATA_DIR!, "moved.sqlite");
+  const copy = join(process.env.UNPAUSE_DATA_DIR!, "moved.sqlite");
   await run(`VACUUM INTO '${copy.replace(/'/g, "''")}'`);
   assert.ok(existsSync(copy));
   assert.ok(pauseMovedWorkflows(copy) >= 1);

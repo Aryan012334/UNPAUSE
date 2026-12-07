@@ -7,7 +7,7 @@ import { Window } from "happy-dom";
 import { generateJSON } from "@tiptap/html/server";
 import { EditorState } from "@tiptap/pm/state";
 import type { Identity } from "../lib/types";
-process.env.FLOWPLAN_DATA_DIR = mkdtempSync(join(tmpdir(), "flowplan-footnotes-"));
+process.env.UNPAUSE_DATA_DIR = mkdtempSync(join(tmpdir(), "unpause-footnotes-"));
 const { id, run } = await import("../lib/db");
 const { createWorkspace } = await import("../lib/seed");
 const { command, bootstrap } = await import("../lib/api");

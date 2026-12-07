@@ -13,12 +13,12 @@ const origin = process.env.TEST_BASE_URL || "http://127.0.0.1:3000";
 const shots = process.env.SHOTS_DIR || "test-results/security-incidents";
 
 function seed() {
-  const d = new DatabaseSync(join(process.env.FLOWPLAN_DATA_DIR!, "flowplan.sqlite"));
+  const d = new DatabaseSync(join(process.env.UNPAUSE_DATA_DIR!, "unpause.sqlite"));
   d.exec("PRAGMA busy_timeout=5000;");
   const uid = randomUUID(),
     token = randomBytes(32).toString("hex");
   d.prepare("INSERT INTO users(id,subject,name,email,onboarded_at) VALUES(?,?,?,?,?)").run(uid, `incidents:${uid}`, "Ida Admin", `${uid}@example.test`, Date.now());
-  d.prepare("INSERT INTO sessions(token,user_id,groups_json,expires) VALUES(?,?,?,?)").run(createHash("sha256").update(token).digest("hex"), uid, JSON.stringify(["flowplan-admins"]), Date.now() + 600_000);
+  d.prepare("INSERT INTO sessions(token,user_id,groups_json,expires) VALUES(?,?,?,?)").run(createHash("sha256").update(token).digest("hex"), uid, JSON.stringify(["unpause-admins"]), Date.now() + 600_000);
   // A word only these incidents have: other specs may open incidents too.
   const marker = `m${randomBytes(4).toString("hex")}`;
   const now = Date.now();
@@ -38,17 +38,17 @@ function seed() {
 }
 
 async function signIn(page: Page, token: string) {
-  await page.context().addCookies([{ name: "flowplan_session", value: token, url: origin, httpOnly: true, sameSite: "Lax" }]);
+  await page.context().addCookies([{ name: "unpause_session", value: token, url: origin, httpOnly: true, sameSite: "Lax" }]);
   await page.addInitScript(() => {
     try {
-      localStorage.setItem("flowplan-app-promo", "1");
-      localStorage.setItem("flowplan-offline-offer", "never");
+      localStorage.setItem("unpause-app-promo", "1");
+      localStorage.setItem("unpause-offline-offer", "never");
     } catch {}
   });
 }
 
 test("incidents: search, filters, pages of 20 and a deep link past the first page", async ({ page }, testInfo) => {
-  test.skip(!process.env.FLOWPLAN_DATA_DIR, "FLOWPLAN_DATA_DIR of the test server is required.");
+  test.skip(!process.env.UNPAUSE_DATA_DIR, "UNPAUSE_DATA_DIR of the test server is required.");
   const { token, marker, oldest } = seed();
   await signIn(page, token);
   await page.goto(`${origin}/#settings/instance/threats/incidents`);

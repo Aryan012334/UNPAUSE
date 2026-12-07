@@ -1,9 +1,9 @@
 # The UI gallery (npm run gallery, scripts/gallery) as a website:
-# https://gallery.flowplan.org, rebuilt every night from main and on demand
+# https://github.com/Aryan012334/UNPAUSE, rebuilt every night from main and on demand
 # (Actions → UI gallery → Run workflow). Every page, dialog, menu and
 # popover of the app – desktop and phone, light and dark – with seeded
 # example content only, plus a "Changed" view against the previous night's
-# site (its manifest.json and images, fetched from gallery.flowplan.org).
+# site (its manifest.json and images, fetched from github.com/Aryan012334/UNPAUSE).
 # A run from another branch builds the site as the artifact "github-pages"
 # but does not publish it. See CONTRIBUTING.md ("UI gallery").
 name: UI gallery
@@ -29,7 +29,7 @@ env:
 jobs:
   build:
     # The nightly run only in this repository, not in forks.
-    if: github.event_name != 'schedule' || github.repository == 'yannicschuller/flowplan'
+    if: github.event_name != 'schedule' || github.repository == 'Aryan012334/UNPAUSE'
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
@@ -73,12 +73,12 @@ jobs:
       # it needs no demo sign-in and no e2e switch.
       - run: npm run build
         env:
-          FLOWPLAN_SKIP_TYPECHECK: "1"
+          UNPAUSE_SKIP_TYPECHECK: "1"
       # WebP images, the comparison with last night's site, CNAME and a
       # robots.txt. Failed scenes do not fail the run: they show as red
       # cards on the site.
       - name: Gallery
-        run: npm run gallery -- --out "$RUNNER_TEMP/site" --webp --compare https://gallery.flowplan.org --cname gallery.flowplan.org
+        run: npm run gallery -- --out "$RUNNER_TEMP/site" --webp --compare https://github.com/Aryan012334/UNPAUSE --cname github.com/Aryan012334/UNPAUSE
       - name: Summary
         run: |
           node -e '

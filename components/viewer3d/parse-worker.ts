@@ -2,7 +2,7 @@
 // and OBJ with three.js's loaders, STEP and IGES with OpenCascade
 // (occt-import-js, WebAssembly, LGPL-2.1), which triangulates the exact
 // surfaces in millimetres. The WebAssembly file (about 7 MB) is fetched
-// from Flowplan's own origin (app/occt) only when the first STEP or IGES
+// from Unpause's own origin (app/occt) only when the first STEP or IGES
 // file is opened. glTF/GLB and 3MF are read on the page (their loaders need
 // the DOM for textures and XML); see load.ts.
 import { transferables, type MeshData, type ParseJob, type ParseResult } from "./mesh-data";

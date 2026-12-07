@@ -1,10 +1,10 @@
 // Creates a record in the first database of your workspace and finds it again.
-//   FLOWPLAN_URL=https://flowplan.example.com FLOWPLAN_TOKEN=fp_… node --experimental-strip-types example.ts
-import { FlowplanClient, FlowplanError } from "./flowplan.js";
+//   UNPAUSE_URL=https://unpause.example.com UNPAUSE_TOKEN=fp_… node --experimental-strip-types example.ts
+import { UnpauseClient, UnpauseError } from "./unpause.js";
 
-const client = new FlowplanClient({
-  baseUrl: process.env.FLOWPLAN_URL ?? "http://localhost:3000",
-  token: process.env.FLOWPLAN_TOKEN,
+const client = new UnpauseClient({
+  baseUrl: process.env.UNPAUSE_URL ?? "http://localhost:3000",
+  token: process.env.UNPAUSE_TOKEN,
 });
 
 try {
@@ -26,6 +26,6 @@ try {
 
   await client.command({ action: "row.delete", pageId: database.id, rowId: id });
 } catch (error) {
-  if (error instanceof FlowplanError) console.error(`Flowplan answered ${error.status}: ${error.message}`);
+  if (error instanceof UnpauseError) console.error(`Unpause answered ${error.status}: ${error.message}`);
   else throw error;
 }

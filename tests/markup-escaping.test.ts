@@ -7,7 +7,7 @@ import assert from "node:assert/strict";
 import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-process.env.FLOWPLAN_DATA_DIR = mkdtempSync(join(tmpdir(), "flowplan-markup-escaping-"));
+process.env.UNPAUSE_DATA_DIR = mkdtempSync(join(tmpdir(), "unpause-markup-escaping-"));
 const { parseHtml, renderNodes } = await import("../lib/importers/html");
 const { cleanHtml } = await import("../lib/document-server");
 const { renderCode } = await import("../lib/code-highlight");

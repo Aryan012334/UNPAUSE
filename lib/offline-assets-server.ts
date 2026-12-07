@@ -35,7 +35,7 @@ export function listStaticAssets(staticDir: string): OfflineAsset[] {
 // The files of public/ the app's page loads besides the build: its fonts
 // (fonts.css and the .woff2 it names) and icons. A service worker stores
 // them as it serves them; the iPhone and iPad app, which has none, needs
-// them listed to show the stored page in Flowplan's type.
+// them listed to show the stored page in Unpause's type.
 export function listPublicAssets(publicDir: string): OfflineAsset[] {
   const result: OfflineAsset[] = [];
   const add = (path: string, url: string) => {
@@ -69,9 +69,9 @@ export function readBuildId(distDir: string, files: OfflineAsset[]): string {
 }
 
 // Where the build lies: the standalone server names it in its config,
-// otherwise FLOWPLAN_DIST_DIR (a second development server) or .next.
+// otherwise UNPAUSE_DIST_DIR (a second development server) or .next.
 export function distDir(cwd = process.cwd()) {
-  let dir = process.env.FLOWPLAN_DIST_DIR || ".next";
+  let dir = process.env.UNPAUSE_DIST_DIR || ".next";
   try {
     const config = JSON.parse(process.env.__NEXT_PRIVATE_STANDALONE_CONFIG || "{}") as { distDir?: string };
     if (config.distDir) dir = config.distDir;
@@ -84,7 +84,7 @@ export function distDir(cwd = process.cwd()) {
 // (also scripts loaded later and fonts named in style sheets) – the list
 // names them the same way, so the copy (public/sw.js, the iPhone and iPad
 // app) finds them by the address the page uses.
-export function buildOfflineAssets(dir: string, version: string, publicDir?: string, deployment = process.env.FLOWPLAN_DEPLOYMENT_ID || ""): OfflineAssets {
+export function buildOfflineAssets(dir: string, version: string, publicDir?: string, deployment = process.env.UNPAUSE_DEPLOYMENT_ID || ""): OfflineAssets {
   const listed = listStaticAssets(join(dir, "static"));
   // The build id comes from the build's own files only.
   const build = readBuildId(dir, listed);
@@ -104,9 +104,9 @@ export function buildOfflineAssets(dir: string, version: string, publicDir?: str
 let cached: OfflineAssets | null = null;
 export function offlineAssets(): OfflineAssets {
   if (process.env.NODE_ENV === "development")
-    return { build: "development", version: process.env.FLOWPLAN_VERSION || "", files: [], bytes: 0 };
+    return { build: "development", version: process.env.UNPAUSE_VERSION || "", files: [], bytes: 0 };
   if (cached) return cached;
-  const result = buildOfflineAssets(distDir(), process.env.FLOWPLAN_VERSION || "", join(/*turbopackIgnore: true*/ process.cwd(), "public"));
+  const result = buildOfflineAssets(distDir(), process.env.UNPAUSE_VERSION || "", join(/*turbopackIgnore: true*/ process.cwd(), "public"));
   if (process.env.NODE_ENV === "production" && result.files.length) cached = result;
   return result;
 }
@@ -114,5 +114,5 @@ export function offlineAssets(): OfflineAssets {
 // The running build's id (#61): what proxy.ts names in every answer and
 // app/layout.tsx in every page, so a stored copy of an older build can be
 // told from the live one. The same id names the copy's cache of the app's
-// files (flowplan-static-<build>).
+// files (unpause-static-<build>).
 export const runningBuild = () => offlineAssets().build;

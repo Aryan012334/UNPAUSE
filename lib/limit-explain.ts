@@ -1,6 +1,6 @@
 // The explanation of a storage limit made of a base and add-on groups
-// (lib/user-limits.ts), e.g. "25 GB aus Gruppe Flowplan Plus + 50 GB aus
-// Gruppe Flowplan +50 GB". Pure, for "Deine Grenzen" and the
+// (lib/user-limits.ts), e.g. "25 GB aus Gruppe Unpause Plus + 50 GB aus
+// Gruppe Unpause +50 GB". Pure, for "Deine Grenzen" and the
 // administration's account panel.
 import type { LimitSource } from "./user-limits";
 

@@ -531,7 +531,7 @@ function People({ d }: { d: MonitoringOverview }) {
     <Card id="people" title={t("Aktive Personen", "Active people")} description={t(`Je Stunde, letzte 7 Tage · Spitze ${num(peak)} · aus Sitzungen, ohne Adressen`, `Per hour, last 7 days · peak ${num(peak)} · from sessions, without addresses`)}>
       <LineChart
         title={t("Aktive Personen je Stunde", "Active people per hour")}
-        description={t("Angemeldete Personen, die in der Stunde Flowplan benutzt haben.", "Signed-in people who used Flowplan in that hour.")}
+        description={t("Angemeldete Personen, die in der Stunde Unpause benutzt haben.", "Signed-in people who used Unpause in that hour.")}
         x={d.active.map((p) => p.at)}
         series={[{ key: "people", label: t("Personen", "People"), values: d.active.map((p) => p.people) }]}
         formatX={weekday}
@@ -752,7 +752,7 @@ function eventText(e: MonitoringEvent, t: T): { title: string; detail?: string }
     case "rate_limit_spike":
       return { title: t(`Viele Anfragen über dem Limit (${num(e.count || 0)} in einer Stunde)`, `Many requests over the limit (${num(e.count || 0)} in one hour)`) };
     case "update":
-      return { title: t(`Flowplan ${e.subject} ist verfügbar`, `Flowplan ${e.subject} is available`) };
+      return { title: t(`Unpause ${e.subject} ist verfügbar`, `Unpause ${e.subject} is available`) };
     case "mail_failed":
       return { title: t(`${num(e.count || 0)} E-Mails aufgegeben`, `${num(e.count || 0)} e-mails given up`) };
     case "webhook_failed":
@@ -762,7 +762,7 @@ function eventText(e: MonitoringEvent, t: T): { title: string; detail?: string }
     case "restore_pending":
       return { title: t("Wiederherstellung wartet auf den Neustart", "Restore waits for a restart") };
     case "started":
-      return { title: t("Flowplan gestartet", "UNPAUSE started"), detail: e.subject ? `v${e.subject}` : undefined };
+      return { title: t("Unpause gestartet", "UNPAUSE started"), detail: e.subject ? `v${e.subject}` : undefined };
     case "restart":
       return { title: restartTitle(e.subject || "", t), detail: e.detail };
     case "admin": {
@@ -1016,12 +1016,12 @@ function SecondInstanceWarning({ s }: { s: SystemOverview }) {
         <span>
           {waiting.self
             ? t(
-                `Dieser Container (${host}) wartet seit ${since} auf das Datenverzeichnis: Ein anderer Flowplan-Container nutzt dieselbe SQLite-Datenbank.`,
-                `This container (${host}) has been waiting for the data folder since ${since}: another Flowplan container uses the same SQLite database.`,
+                `Dieser Container (${host}) wartet seit ${since} auf das Datenverzeichnis: Ein anderer Unpause-Container nutzt dieselbe SQLite-Datenbank.`,
+                `This container (${host}) has been waiting for the data folder since ${since}: another Unpause container uses the same SQLite database.`,
               )
             : t(
-                `Ein zweiter Flowplan-Container (${host}) nutzt seit ${since} dasselbe Datenverzeichnis und wartet darauf, dass dieser Container beendet wird.`,
-                `A second Flowplan container (${host}) has been using the same data folder since ${since} and waits for this container to stop.`,
+                `Ein zweiter Unpause-Container (${host}) nutzt seit ${since} dasselbe Datenverzeichnis und wartet darauf, dass dieser Container beendet wird.`,
+                `A second Unpause container (${host}) has been using the same data folder since ${since} and waits for this container to stop.`,
               )}{" "}
           {waiting.litestream
             ? t(
@@ -1048,8 +1048,8 @@ function SecondInstanceWarning({ s }: { s: SystemOverview }) {
       <WarningCircle size={16} aria-hidden />
       <span>
         {t(
-          `Eine zweite Flowplan-Instanz läuft ohne Cluster-Modus gegen dieselbe Datenbank (${names}, seit ${dateTime(since)}). Geplante Aufgaben wie Erinnerungen, Zusammenfassungen, Sicherungen und Workflows laufen dann doppelt, und Live-Änderungen erreichen die andere Instanz nicht. Schalte auf allen Instanzen den Cluster-Modus ein (FLOWPLAN_CLUSTER=1 mit Redis und S3) oder beende eine der Instanzen. Während eines Neustarts im laufenden Betrieb ist das kurz normal.`,
-          `A second Flowplan instance is running against the same database without cluster mode (${names}, since ${dateTime(since)}). Timed jobs such as reminders, digests, backups and workflows then run twice, and live changes do not reach the other instance. Switch cluster mode on for every instance (FLOWPLAN_CLUSTER=1 with Redis and S3) or stop one of the instances. During a rolling restart this is normal for a moment.`,
+          `Eine zweite Unpause-Instanz läuft ohne Cluster-Modus gegen dieselbe Datenbank (${names}, seit ${dateTime(since)}). Geplante Aufgaben wie Erinnerungen, Zusammenfassungen, Sicherungen und Workflows laufen dann doppelt, und Live-Änderungen erreichen die andere Instanz nicht. Schalte auf allen Instanzen den Cluster-Modus ein (UNPAUSE_CLUSTER=1 mit Redis und S3) oder beende eine der Instanzen. Während eines Neustarts im laufenden Betrieb ist das kurz normal.`,
+          `A second Unpause instance is running against the same database without cluster mode (${names}, since ${dateTime(since)}). Timed jobs such as reminders, digests, backups and workflows then run twice, and live changes do not reach the other instance. Switch cluster mode on for every instance (UNPAUSE_CLUSTER=1 with Redis and S3) or stop one of the instances. During a rolling restart this is normal for a moment.`,
         )}{" "}
         <a href={docs("cluster")} target="_blank" rel="noreferrer">
           {t("Cluster-Modus", "Cluster mode")}
@@ -1253,15 +1253,15 @@ function Statistics({ d, onChange }: { d: MonitoringOverview; onChange: () => vo
         id="metrics"
         title={t("Statistik", "Statistics")}
         description={t(
-          `Flowplan zählt Anfragen, Fehler und Antwortzeiten je Minute, aktive Personen je Stunde, Speicher je Tag und KI-Tokens je Funktion – nur Zahlen, keine Adressen, Pfade oder Namen. Minuten bleiben ${d.keep.minuteHours} Stunden, Stunden ${d.keep.hourDays} Tage, Tage ${d.keep.days} Tage.`,
-          `Flowplan counts requests, errors and response times per minute, active people per hour, storage per day and AI tokens per feature – numbers only, no addresses, paths or names. Minutes are kept ${d.keep.minuteHours} hours, hours ${d.keep.hourDays} days, days ${d.keep.days} days.`,
+          `Unpause zählt Anfragen, Fehler und Antwortzeiten je Minute, aktive Personen je Stunde, Speicher je Tag und KI-Tokens je Funktion – nur Zahlen, keine Adressen, Pfade oder Namen. Minuten bleiben ${d.keep.minuteHours} Stunden, Stunden ${d.keep.hourDays} Tage, Tage ${d.keep.days} Tage.`,
+          `Unpause counts requests, errors and response times per minute, active people per hour, storage per day and AI tokens per feature – numbers only, no addresses, paths or names. Minutes are kept ${d.keep.minuteHours} hours, hours ${d.keep.hourDays} days, days ${d.keep.days} days.`,
         )}
       >
         <SettingRow
           label={t("Nutzungsstatistik erfassen", "Collect usage statistics")}
           description={
             d.collecting.locked
-              ? t("Mit FLOWPLAN_METRICS=off in der Umgebung ausgeschaltet.", "Switched off with FLOWPLAN_METRICS=off in the environment.")
+              ? t("Mit UNPAUSE_METRICS=off in der Umgebung ausgeschaltet.", "Switched off with UNPAUSE_METRICS=off in the environment.")
               : d.collecting.since
                 ? t(`Erfasst seit ${dateTime(d.collecting.since)}.`, `Collected since ${dateTime(d.collecting.since)}.`)
                 : t("Noch nichts erfasst.", "Nothing collected yet.")

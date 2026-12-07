@@ -38,7 +38,7 @@ test("a proxy's 404 during a server restart keeps the page and the typed text", 
   await page.keyboard.press("End");
   await page.keyboard.type(" – während des Neustarts getippt");
   // The workspace's next reload (every 10 s; here at once) meets the proxy.
-  await page.evaluate(() => window.dispatchEvent(new Event("flowplan:pages-changed")));
+  await page.evaluate(() => window.dispatchEvent(new Event("unpause:pages-changed")));
   await page.waitForTimeout(3000);
   expect(page.url()).toBe(url);
   await expect(page.getByText("404 page not found")).toHaveCount(0);

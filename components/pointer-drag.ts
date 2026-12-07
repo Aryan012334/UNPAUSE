@@ -40,8 +40,8 @@ import {
 // A record dragged from a database onto a database in the sidebar moves
 // there (with Alt held, a copy): components/database-view.tsx sends these,
 // components/workspace-app.tsx highlights the page and moves the record.
-export const RECORD_OVER_EVENT = "flowplan:record-over";
-export const RECORD_DROP_EVENT = "flowplan:record-drop";
+export const RECORD_OVER_EVENT = "unpause:record-over";
+export const RECORD_DROP_EVENT = "unpause:record-drop";
 export type RecordOverDetail = { targetPageId: string | null };
 export type RecordDropDetail = {
   pageId: string;

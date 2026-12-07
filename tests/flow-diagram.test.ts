@@ -7,7 +7,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { Field, Row } from "../lib/types";
 
-process.env.FLOWPLAN_DATA_DIR = mkdtempSync(join(tmpdir(), "flowplan-flow-"));
+process.env.UNPAUSE_DATA_DIR = mkdtempSync(join(tmpdir(), "unpause-flow-"));
 const { parseAmount, parseFlow, flowGraph, layoutFlow, flowSvg, flowSourceSvg, flowFormat, flowFenceMeta, flowFenceUnit, isFlowSource, cleanFlowSource, MAX_FLOWS, MAX_FLOW_SOURCE } = await import(
   "../lib/flow-diagram"
 );

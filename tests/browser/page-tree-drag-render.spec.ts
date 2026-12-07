@@ -19,7 +19,7 @@ async function fixture(page: Page) {
   await page.request.post("/api/command", { headers: { origin }, data: { action: "profile.onboarded" } });
   await page.addInitScript(() => {
     try {
-      localStorage.setItem("flowplan-app-promo", "1");
+      localStorage.setItem("unpause-app-promo", "1");
     } catch {}
   });
   const boot = await (await page.request.get("/api/bootstrap")).json();
@@ -214,7 +214,7 @@ test("phone: a held page follows the finger as a copy, the hints switch without 
   await page.addInitScript(() => {
     const haptics: string[] = [];
     (window as unknown as { __haptics: string[] }).__haptics = haptics;
-    (window as unknown as { FlowplanApp: unknown }).FlowplanApp = { platform: "ios", version: "1.2.0", haptic: (kind: string) => haptics.push(kind) };
+    (window as unknown as { UnpauseApp: unknown }).UnpauseApp = { platform: "ios", version: "1.2.0", haptic: (kind: string) => haptics.push(kind) };
   });
   const { create, parentOf } = await fixture(page);
   const stamp = Date.now();

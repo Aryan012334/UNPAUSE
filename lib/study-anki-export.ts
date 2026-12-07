@@ -1,13 +1,13 @@
-// db-dialect-scan: sqlite-only file – writes an Anki collection (its own SQLite file), never Flowplan's database.
+// db-dialect-scan: sqlite-only file – writes an Anki collection (its own SQLite file), never Unpause's database.
 // The Anki export (docs/specs/flashcards.md §8.2): a deck as an .apkg in the
 // legacy format (collection.anki2, schema 11, and the `media` JSON), which
 // every Anki version (desktop, AnkiDroid, AnkiMobile) imports. Note types:
 // "Basic", "Basic (and reversed card)", "Basic (type in the answer)" and
-// "Cloze" (each with Hint and Extra; named "… (Flowplan)" so they do not
+// "Cloze" (each with Hint and Extra; named "… (Unpause)" so they do not
 // merge with a collection's own), multiple choice as Basic with the options
 // on the front, image occlusion as Anki's "Image Occlusion" (one note per
 // picture, read by Anki ≥ 23.10). Cards come as new – the learning state
-// stays in Flowplan.
+// stays in Unpause.
 // The collection is written with node:sqlite into a temporary file and
 // zipped with the media (lib/archive.ts writeZip).
 import { createHash, randomBytes } from "node:crypto";
@@ -51,13 +51,13 @@ const OCCLUSION_CSS =
   "#image-occlusion-canvas { --inactive-shape-color: #ffeba2; --active-shape-color: #ff8e8e; --inactive-shape-border: 1px #212121; --active-shape-border: 1px #212121; --highlight-shape-color: #ff8e8e00; --highlight-shape-border: 1px #ff8e8e; }\n.card { font-family: arial; font-size: 20px; text-align: center; color: black; background-color: white; }";
 const MODELS: Record<AnkiModelKind, { name: string; type: 0 | 1; stock?: number; css?: string; fields: string[]; templates: { name: string; qfmt: string; afmt: string }[] }> = {
   basic: {
-    name: "Basic (Flowplan)",
+    name: "Basic (Unpause)",
     type: 0,
     fields: ["Front", "Back", "Hint", "Extra"],
     templates: [{ name: "Card 1", qfmt: `{{Front}}${HINT}`, afmt: `{{FrontSide}}\n\n<hr id=answer>\n\n{{Back}}${EXTRA}` }],
   },
   reversed: {
-    name: "Basic (and reversed card) (Flowplan)",
+    name: "Basic (and reversed card) (Unpause)",
     type: 0,
     fields: ["Front", "Back", "Hint", "Extra"],
     templates: [
@@ -66,19 +66,19 @@ const MODELS: Record<AnkiModelKind, { name: string; type: 0 | 1; stock?: number;
     ],
   },
   typed: {
-    name: "Basic (type in the answer) (Flowplan)",
+    name: "Basic (type in the answer) (Unpause)",
     type: 0,
     fields: ["Front", "Back", "Hint", "Extra"],
     templates: [{ name: "Card 1", qfmt: `{{Front}}${HINT}\n\n{{type:Back}}`, afmt: `{{Front}}\n\n<hr id=answer>\n\n{{type:Back}}${EXTRA}` }],
   },
   cloze: {
-    name: "Cloze (Flowplan)",
+    name: "Cloze (Unpause)",
     type: 1,
     fields: ["Text", "Back Extra", "Hint", "Extra"],
     templates: [{ name: "Cloze", qfmt: `{{cloze:Text}}${HINT}`, afmt: `{{cloze:Text}}<br>\n{{Back Extra}}${EXTRA}` }],
   },
   occlusion: {
-    name: "Image Occlusion (Flowplan)",
+    name: "Image Occlusion (Unpause)",
     type: 1,
     stock: 6,
     css: OCCLUSION_CSS,
@@ -185,13 +185,13 @@ const DCONF = {
 
 // The .apkg of a deck.
 export async function buildAnkiPackage(deckName: string, notes: AnkiExportNote[], media: AnkiExportMedia[], now = Date.now()) {
-  const dir = mkdtempSync(join(tmpdir(), "flowplan-anki-export-"));
+  const dir = mkdtempSync(join(tmpdir(), "unpause-anki-export-"));
   const path = join(dir, "collection.anki2");
   try {
     const db = new DatabaseSync(path);
     try {
       db.exec(SCHEMA);
-      const name = deckName.replace(/::+/g, ":").trim() || "Flowplan";
+      const name = deckName.replace(/::+/g, ":").trim() || "Unpause";
       // Ids are milliseconds in Anki; models and decks get their own range.
       const baseId = now - (now % 1000);
       const decks: Record<string, unknown> = { 1: deckJson(1, "Default", now) };

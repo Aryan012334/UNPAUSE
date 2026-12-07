@@ -15,7 +15,7 @@ import { isHtmlName } from "@/lib/html-files";
 import { fileLink } from "./pdf-viewer";
 
 const HtmlViewerDialog = lazy(() => loadView(() => import("./html-viewer-dialog"), { viewer: true }));
-const EVENT = "flowplan:html";
+const EVENT = "unpause:html";
 
 export function openHtml(src: string, title: string) {
   window.dispatchEvent(new CustomEvent(EVENT, { detail: { src, title } }));

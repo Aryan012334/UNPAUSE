@@ -4,7 +4,7 @@
 // chart of one colour – one series in the first colour, a sparkline, a
 // usage ring – follows the workspace's accent (#590, --chart-accent: the
 // accent as the look derives it per mode, readable on every background;
-// Flowplan's own --chart-1 without a look). Status colours are never used
+// Unpause's own --chart-1 without a look). Status colours are never used
 // for series.
 export const SERIES = ["var(--chart-1)", "var(--chart-2)", "var(--chart-3)", "var(--chart-4)", "var(--chart-5)", "var(--chart-other)"] as const;
 export const ACCENT_SERIES = "var(--chart-accent)";

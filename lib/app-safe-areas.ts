@@ -1,4 +1,4 @@
-// The Android app (flowplan-app) shows the page between bars of its own above
+// The Android app (unpause-app) shows the page between bars of its own above
 // and below the web view, in the colours of the page's edges, and so keeps
 // the page clear of the status bar and the navigation bar itself. Newer
 // Android System WebViews (Chromium 136 and later) report those system bars
@@ -15,13 +15,13 @@
 // navigation bar once) and the home screen app keep the insets as they are.
 //
 // Every version of the app names itself in the user agent
-// ("FlowplanMobile/<version>"), so the page knows before the app's bridge
-// (window.FlowplanApp) is there.
+// ("UnpauseMobile/<version>"), so the page knows before the app's bridge
+// (window.UnpauseApp) is there.
 export const APP_BARS_ATTRIBUTE = "data-app-bars";
 
 export function appDrawsBars(userAgent: string) {
-  return /\bFlowplanMobile\//.test(userAgent) && /\bAndroid\b/i.test(userAgent);
+  return /\bUnpauseMobile\//.test(userAgent) && /\bAndroid\b/i.test(userAgent);
 }
 
 // The same rule as appDrawsBars(), for <head> (app/layout.tsx).
-export const APP_BARS_SCRIPT = `(function(){try{var u=navigator.userAgent||"";if(/\\bFlowplanMobile\\//.test(u)&&/\\bAndroid\\b/i.test(u))document.documentElement.setAttribute(${JSON.stringify(APP_BARS_ATTRIBUTE)},"")}catch(e){}})()`;
+export const APP_BARS_SCRIPT = `(function(){try{var u=navigator.userAgent||"";if(/\\bUnpauseMobile\\//.test(u)&&/\\bAndroid\\b/i.test(u))document.documentElement.setAttribute(${JSON.stringify(APP_BARS_ATTRIBUTE)},"")}catch(e){}})()`;

@@ -20,7 +20,7 @@ import { HttpError, appUrl } from "./auth";
 import { DUMMY_HASH, hashPasswordSync, verifyPassword } from "./local-auth";
 import { signValue, validSignature } from "./secret-box";
 
-export const SHARE_COOKIE = "flowplan_share";
+export const SHARE_COOKIE = "unpause_share";
 const UNLOCK_SECONDS = 12 * 3600;
 const MAX_FAILURES = 10;
 const FAILURE_WINDOW = 15 * 60_000;

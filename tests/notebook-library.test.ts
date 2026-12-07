@@ -13,7 +13,7 @@ import { deflateSync } from "node:zlib";
 import { PDFDocument } from "pdf-lib";
 import type { Identity, Page } from "../lib/types";
 import { samplePdf } from "./helpers/pdf";
-process.env.FLOWPLAN_DATA_DIR = mkdtempSync(join(tmpdir(), "flowplan-notebook-library-"));
+process.env.UNPAUSE_DATA_DIR = mkdtempSync(join(tmpdir(), "unpause-notebook-library-"));
 const { run, id, one, all, transaction } = await import("../lib/db");
 const { notebookSheets } = await import("../lib/notebook");
 const { createWorkspace } = await import("../lib/seed");

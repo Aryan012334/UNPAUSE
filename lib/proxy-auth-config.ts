@@ -1,5 +1,5 @@
 // Sign-in through a trusted reverse proxy ("proxy auth", forward auth): a
-// portal in front of Flowplan – YunoHost's SSOwat, Authelia, Authentik –
+// portal in front of Unpause – YunoHost's SSOwat, Authelia, Authentik –
 // signs the person in and names them in request headers (YNH_USER,
 // Remote-User …). This module holds what needs no database: the settings
 // (AUTH_PROXY_*), the address of the proxy the request came from, and the
@@ -54,7 +54,7 @@ const warned = new Set<string>();
 function warnOnce(message: string) {
   if (warned.has(message)) return;
   warned.add(message);
-  console.warn(`flowplan: ${message}`);
+  console.warn(`unpause: ${message}`);
 }
 
 // "::ffff:127.0.0.1" → "127.0.0.1"; anything that is no address → "".
@@ -142,7 +142,7 @@ export function proxyAuthConfig(env: NodeJS.ProcessEnv = process.env): ProxyAuth
 }
 
 // Trusted proxies beyond this machine (anything but 127.0.0.0/8 and ::1):
-// then everyone who can reach Flowplan's port from there can name any user.
+// then everyone who can reach Unpause's port from there can name any user.
 export function wideTrustedProxies(config: Pick<ProxyAuthConfig, "trustedProxies">) {
   const loopback = new BlockList();
   loopback.addSubnet("127.0.0.0", 8, "ipv4");
@@ -157,7 +157,7 @@ export function wideTrustedProxies(config: Pick<ProxyAuthConfig, "trustedProxies
 
 // ---- The peer address ----
 
-const PEER_KEY = Symbol.for("flowplan.peerHeader");
+const PEER_KEY = Symbol.for("unpause.peerHeader");
 type PeerGlobal = { [PEER_KEY]?: string };
 
 // The header the peer address is written to, once installPeerStamp() ran.
@@ -172,7 +172,7 @@ type EmitterPrototype = { emit: (this: unknown, event: string | symbol, ...args:
 export function installPeerStamp(server: { prototype: unknown }) {
   const g = globalThis as PeerGlobal;
   if (g[PEER_KEY]) return g[PEER_KEY]!;
-  const name = `x-flowplan-peer-${randomBytes(12).toString("hex")}`;
+  const name = `x-unpause-peer-${randomBytes(12).toString("hex")}`;
   const proto = server.prototype as EmitterPrototype;
   const emit = proto.emit;
   proto.emit = function (this: unknown, event: string | symbol, ...args: unknown[]) {
@@ -283,5 +283,5 @@ export function portalAddress(template: string, returnUrl: string) {
 }
 
 export function proxyDebug(config: ProxyAuthConfig | null, message: string) {
-  if (config?.debug) console.log(`flowplan proxy auth: ${message}`);
+  if (config?.debug) console.log(`unpause proxy auth: ${message}`);
 }

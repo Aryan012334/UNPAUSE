@@ -7,13 +7,13 @@ import { test, expect, type Page } from "@playwright/test";
 // device's choice. Now the device's own layout (localStorage, else its
 // cookie) wins once the app runs, and the choice is kept. The iOS app runs
 // no service worker but loads its own stored copy of the same page with the
-// instance's origin (flowplan-app src/offline/document.ts): the same case.
+// instance's origin (unpause-app src/offline/document.ts): the same case.
 //
 // Loading while offline needs the production build (TEST_BASE_URL, see
 // tests/browser/offline-app.spec.ts).
 
 const origin = process.env.TEST_BASE_URL || "http://127.0.0.1:3000";
-const layoutCookie = async (page: Page) => (await page.context().cookies()).find((c) => c.name === "flowplan-layout")?.value;
+const layoutCookie = async (page: Page) => (await page.context().cookies()).find((c) => c.name === "unpause-layout")?.value;
 const shell = (page: Page) => page.locator(".app-shell");
 const sidebar = (page: Page) => page.locator(".app-shell > .sidebar");
 
@@ -61,7 +61,7 @@ test("a sidebar hidden and resized online stays so after a restart offline (#641
   await page.goto("/?start=1#home");
   await expect(sidebar(page)).toBeVisible();
   const storedPage = () =>
-    page.evaluate(async () => (await (await caches.open("flowplan-data-v1")).match("/"))?.text() ?? "");
+    page.evaluate(async () => (await (await caches.open("unpause-data-v1")).match("/"))?.text() ?? "");
   await expect.poll(async () => await storedPage()).toContain(`--sidebar-width:${before}px`);
 
   // Then resized again and hidden.
@@ -94,12 +94,12 @@ test("a sidebar hidden and resized online stays so after a restart offline (#641
   // Nothing wrote the copy's layout back.
   expect(await layoutCookie(page)).toBe(`${width}.0.0.1`);
   expect(
-    await page.evaluate(() => ["flowplan-layout", "flowplan-sidebar-collapsed", "flowplan-sidebar-width"].map((key) => localStorage.getItem(key))),
+    await page.evaluate(() => ["unpause-layout", "unpause-sidebar-collapsed", "unpause-sidebar-width"].map((key) => localStorage.getItem(key))),
   ).toEqual([`${width}.0.0.1`, "1", String(width)]);
 
   // Another start offline, with the cookie of the copy's time (WebKit may
   // not keep the latest cookie when the app is closed): still hidden.
-  await page.evaluate((before) => (document.cookie = `flowplan-layout=${before}.0.0.0; path=/; max-age=31536000; samesite=lax`), before);
+  await page.evaluate((before) => (document.cookie = `unpause-layout=${before}.0.0.0; path=/; max-age=31536000; samesite=lax`), before);
   await page.goto("/?start=3#home");
   await expect(page.locator(".offline-status-button")).toBeVisible({ timeout: 15_000 });
   await expect(shell(page)).toHaveClass(/\bdesktop-collapsed\b/);

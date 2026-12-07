@@ -3,7 +3,7 @@ import { stepBox, stlCube } from "../helpers/model-fixtures";
 
 // The 3D viewer (#384): a 3D file in a document is a card that opens the
 // viewer – an STL cube (three.js) and a STEP box (OpenCascade's
-// WebAssembly from Flowplan's own origin). The canvas draws the model, the
+// WebAssembly from Unpause's own origin). The canvas draws the model, the
 // standard views change it, and two clicks on the surface measure a
 // distance.
 

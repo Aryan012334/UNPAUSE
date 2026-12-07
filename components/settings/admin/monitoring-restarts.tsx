@@ -96,7 +96,7 @@ export function RestartsCard() {
           failed ? <p className="muted">{failed}</p> : <p className="muted">{t("Lädt …", "Loading …")}</p>
         ) : !data.counts.all ? (
           <EmptyState icon={<CheckCircle size={20} />} title={t("Keine Neustarts in den letzten 30 Tagen.", "No restarts in the last 30 days.")}>
-            {t("Startet Flowplan neu, steht hier, wann und warum.", "When Flowplan restarts, this shows when and why.")}
+            {t("Startet Unpause neu, steht hier, wann und warum.", "When Unpause restarts, this shows when and why.")}
           </EmptyState>
         ) : (
           <>
@@ -152,7 +152,7 @@ function Restart({ r, t }: { r: RestartRow; t: T }) {
   const download = () => {
     if (!detail) return;
     const head = [
-      `Flowplan ${t("Neustart", "restart")} ${new Date(r.at).toISOString()}`,
+      `Unpause ${t("Neustart", "restart")} ${new Date(r.at).toISOString()}`,
       `${t("Grund", "Reason")}: ${reasonLabel(r.reason, t)}`,
       `${t("Instanz", "Instance")}: ${r.instance || "–"}${r.version ? ` · v${r.version}` : ""}`,
       `${t("Gestartet", "Started")}: ${new Date(r.previousStart).toISOString()} · ${t("Laufzeit", "Uptime")}: ${uptime(r.uptimeMs / 1000, t)}`,
@@ -161,7 +161,7 @@ function Restart({ r, t }: { r: RestartRow; t: T }) {
       "",
     ];
     const stamp = new Date(r.at).toISOString().slice(0, 19).replace(/[:T]/g, "-");
-    downloadBlob(`flowplan-restart-${stamp}.txt`, new Blob([[...head, ...detail.logLines].join("\n") + "\n"], { type: "text/plain;charset=utf-8" }));
+    downloadBlob(`unpause-restart-${stamp}.txt`, new Blob([[...head, ...detail.logLines].join("\n") + "\n"], { type: "text/plain;charset=utf-8" }));
   };
   return (
     <li className="mon-errgroup" data-testid="restart-row">
@@ -199,8 +199,8 @@ function Restart({ r, t }: { r: RestartRow; t: T }) {
               {r.reason === "killed" && (
                 <p className="muted mon-error-hint">
                   {t(
-                    "Der Prozess endete ohne Signal an Flowplan und ohne Fehler: etwa SIGKILL nach einem fehlgeschlagenen Healthcheck, durch den Host oder kill -9, oder ein OOM-Kill ohne Spur.",
-                    "The process ended without a signal to Flowplan and without an error: e.g. SIGKILL after a failed healthcheck, by the host or kill -9, or an OOM kill that left no trace.",
+                    "Der Prozess endete ohne Signal an Unpause und ohne Fehler: etwa SIGKILL nach einem fehlgeschlagenen Healthcheck, durch den Host oder kill -9, oder ein OOM-Kill ohne Spur.",
+                    "The process ended without a signal to Unpause and without an error: e.g. SIGKILL after a failed healthcheck, by the host or kill -9, or an OOM kill that left no trace.",
                   )}
                 </p>
               )}
@@ -226,7 +226,7 @@ function Restart({ r, t }: { r: RestartRow; t: T }) {
                     </div>
                   </>
                 ) : (
-                  <p className="muted">{t("Keine Log-Zeilen gespeichert (FLOWPLAN_LOG_FILE=off, oder der Ordner logs war nicht beschreibbar).", "No log lines saved (FLOWPLAN_LOG_FILE=off, or the logs folder was not writable).")}</p>
+                  <p className="muted">{t("Keine Log-Zeilen gespeichert (UNPAUSE_LOG_FILE=off, oder der Ordner logs war nicht beschreibbar).", "No log lines saved (UNPAUSE_LOG_FILE=off, or the logs folder was not writable).")}</p>
                 ))}
               {!unexpected && <p className="muted">{t(`Sauber beendet${r.signal ? ` (${r.signal})` : ""}: Update, Neustart oder docker stop.`, `Ended cleanly${r.signal ? ` (${r.signal})` : ""}: an update, a restart or docker stop.`)}</p>}
             </>

@@ -1,21 +1,21 @@
 // Restore from a backup while setting up a new instance (#128): on the first
 // start, before any account exists, "Restore from a backup" on the setup
 // screen takes
-//   - an uploaded file: a scheduled backup (flowplan-….sqlite[.enc], only the
-//     database; flowplan-….dump[.enc] from a PostgreSQL instance, only into
-//     PostgreSQL) or a download of the whole instance (flowplan-instanz-….zip
+//   - an uploaded file: a scheduled backup (unpause-….sqlite[.enc], only the
+//     database; unpause-….dump[.enc] from a PostgreSQL instance, only into
+//     PostgreSQL) or a download of the whole instance (unpause-instanz-….zip
 //     [.enc], database and files), or
 //   - the newest scheduled backup from an S3 bucket or SFTP server entered
 //     there, with the files mirrored next to it (S3: <prefix>/uploads/, SFTP:
 //     <folder>/uploads/; files deleted since then from .deleted/uploads/).
-// Encrypted backups need the old instance's FLOWPLAN_ENCRYPTION_KEY (entered
+// Encrypted backups need the old instance's UNPAUSE_ENCRYPTION_KEY (entered
 // in the form, or configured here). The database is checked (integrity,
-// a Flowplan database, schema not newer than this version; older ones are
+// a Unpause database, schema not newer than this version; older ones are
 // migrated when they open) and swapped in right away; with Litestream the
 // container's start does it (docker/entrypoint.sh), after a restart.
 //
 // Guarded: only while the instance has no account, only with the setup
-// token when FLOWPLAN_SETUP_TOKEN is set (and only with it when password
+// token when UNPAUSE_SETUP_TOKEN is set (and only with it when password
 // sign-in is off), with the origin check and a limit per address. Once an
 // account exists, every endpoint refuses.
 import { copyFileSync, createWriteStream, mkdirSync, openSync, readSync, closeSync, renameSync, rmSync, statSync, writeFileSync } from "node:fs";
@@ -36,7 +36,7 @@ import { HostKeyError, connectSftp, remoteDirectory, remotePath, sftpDownload, s
 import { storageConfig } from "./storage";
 import { answerPeers, askPeers, multiProcess } from "./cluster/processes";
 
-const dataDir = () => resolve(/* turbopackIgnore: true */ process.env.FLOWPLAN_DATA_DIR || "./data");
+const dataDir = () => resolve(/* turbopackIgnore: true */ process.env.UNPAUSE_DATA_DIR || "./data");
 const UPLOAD = /^[A-Za-z0-9_-]{1,100}$/;
 export const SETUP_RESTORE_LIMIT = INSTANCE_ARCHIVE_LIMIT;
 
@@ -53,9 +53,9 @@ export type RestoreProgress = {
   needsKey: boolean;
   result: RestoreResult | null;
 };
-const runtime = globalThis as unknown as { flowplanSetupRestore?: RestoreProgress | null };
+const runtime = globalThis as unknown as { unpauseSetupRestore?: RestoreProgress | null };
 const running = () => {
-  const p = runtime.flowplanSetupRestore;
+  const p = runtime.unpauseSetupRestore;
   return !!p && p.phase !== "done" && p.phase !== "error";
 };
 
@@ -67,7 +67,7 @@ export class KeyRequired extends HttpError {
       400,
       given
         ? "Der Schlüssel passt nicht zu dieser Sicherung."
-        : "Die Sicherung ist verschlüsselt. Bitte den Schlüssel der alten Instanz (FLOWPLAN_ENCRYPTION_KEY) eingeben.",
+        : "Die Sicherung ist verschlüsselt. Bitte den Schlüssel der alten Instanz (UNPAUSE_ENCRYPTION_KEY) eingeben.",
     );
   }
 }
@@ -84,13 +84,13 @@ export async function requireSetupRestore(token: unknown) {
 }
 // The swap of the file needs a restart of the container with Litestream
 // (it replicates the file that is open) and with several processes
-// (FLOWPLAN_PROCESSES: the others have it open).
-const restartNeeded = () => process.env.FLOWPLAN_LITESTREAM_ACTIVE === "1" || multiProcess();
+// (UNPAUSE_PROCESSES: the others have it open).
+const restartNeeded = () => process.env.UNPAUSE_LITESTREAM_ACTIVE === "1" || multiProcess();
 export function setupRestoreStatus() {
   return {
-    progress: runtime.flowplanSetupRestore ?? null,
+    progress: runtime.unpauseSetupRestore ?? null,
     // With Litestream the swap needs a restart of the container.
-    litestream: process.env.FLOWPLAN_LITESTREAM_ACTIVE === "1",
+    litestream: process.env.UNPAUSE_LITESTREAM_ACTIVE === "1",
     encryption: (() => {
       try {
         return encryptionEnabled();
@@ -102,9 +102,9 @@ export function setupRestoreStatus() {
 }
 
 // The status as the browser polls it: with several processes on the host
-// (FLOWPLAN_PROCESSES) the poll may reach another process than the one
+// (UNPAUSE_PROCESSES) the poll may reach another process than the one
 // restoring – that one's progress then.
-answerPeers("setup-restore", () => runtime.flowplanSetupRestore ?? null);
+answerPeers("setup-restore", () => runtime.unpauseSetupRestore ?? null);
 export async function sharedSetupRestoreStatus() {
   const status = setupRestoreStatus();
   if (status.progress || !multiProcess()) return status;
@@ -134,9 +134,9 @@ export function head(path: string, length: number) {
 const SQLITE = Buffer.from("SQLite format 3\0");
 const ZIP = Buffer.from([0x50, 0x4b, 0x03, 0x04]);
 
-// flowplan-2026-11-06-03-00.sqlite → when the scheduled backup was made.
+// unpause-2026-11-06-03-00.sqlite → when the scheduled backup was made.
 export function dateFromName(name: unknown) {
-  const m = typeof name === "string" ? /flowplan-(\d{4}-\d{2}-\d{2})-(\d{2})-(\d{2})\.(sqlite|dump)/.exec(name) : null;
+  const m = typeof name === "string" ? /unpause-(\d{4}-\d{2}-\d{2})-(\d{2})-(\d{2})\.(sqlite|dump)/.exec(name) : null;
   return m ? `${m[1]}T${m[2]}:${m[3]}:00.000Z` : "";
 }
 
@@ -172,7 +172,7 @@ export async function restoreBackupFile(path: string, keys: Key[], progress: Res
       let checked: Omit<Summary, "createdAt" | "files">;
       let ids: string[];
       if (start.equals(SQLITE)) {
-        const database = resolve(staging, "flowplan.sqlite");
+        const database = resolve(staging, "unpause.sqlite");
         if (file === plain) renameSync(plain, database);
         else copyFileSync(file, database);
         checked = checkBackupDatabase(database);
@@ -187,7 +187,7 @@ export async function restoreBackupFile(path: string, keys: Key[], progress: Res
         // lib/pg-backup.ts): restored with pg_restore, so only into
         // PostgreSQL. lib/db-restore.ts loads it when the database opens.
         if (sql.name !== "postgres") await checkDumpBackup(file);
-        const dump = resolve(staging, "flowplan.dump");
+        const dump = resolve(staging, "unpause.dump");
         if (file === plain) renameSync(plain, dump);
         else copyFileSync(file, dump);
         const found = await checkDumpBackup(dump);
@@ -212,7 +212,7 @@ export async function restoreBackupFile(path: string, keys: Key[], progress: Res
       writeFileSync(resolve(staging, "READY"), JSON.stringify(summary));
       cancelRestore();
       renameSync(staging, resolve(dataDir(), "restore-pending"));
-    } else throw new HttpError(400, "Das ist keine Flowplan-Sicherung (weder Datenbank noch Instanzsicherung).");
+    } else throw new HttpError(400, "Das ist keine Unpause-Sicherung (weder Datenbank noch Instanzsicherung).");
     // Someone set the instance up in the meantime: nothing is replaced.
     if (!(await firstAccount())) {
       cancelRestore();
@@ -223,7 +223,7 @@ export async function restoreBackupFile(path: string, keys: Key[], progress: Res
     if (!restart) await reopenDatabase();
     const keyHint = keys.length > 0 && !setupRestoreStatus().encryption;
     await audit("", "instance.restore.setup", "", JSON.stringify({ ...summary, missingFiles, source: progress.source, restart }));
-    const restartFor = !restart ? undefined : process.env.FLOWPLAN_LITESTREAM_ACTIVE === "1" ? ("litestream" as const) : ("processes" as const);
+    const restartFor = !restart ? undefined : process.env.UNPAUSE_LITESTREAM_ACTIVE === "1" ? ("litestream" as const) : ("processes" as const);
     return { ...summary, missingFiles, restart, restartFor, keyHint };
   } finally {
     rmSync(plain, { force: true });
@@ -259,7 +259,7 @@ export async function restoreUpload(path: string, keyText: unknown, fileName?: u
     needsKey: false,
     result: null,
   };
-  runtime.flowplanSetupRestore = progress;
+  runtime.unpauseSetupRestore = progress;
   try {
     progress.result = await restoreBackupFile(path, keys, progress, undefined, dateFromName(fileName));
     progress.phase = "done";
@@ -289,7 +289,7 @@ const sftpSchema = z.object({
   password: z.string().max(1000).optional(),
   privateKey: z.string().max(20_000).optional(),
   passphrase: z.string().max(1000).optional(),
-  directory: z.string().max(500).default("flowplan-backups"),
+  directory: z.string().max(500).default("unpause-backups"),
   fingerprint: z.string().max(200).optional(),
 });
 
@@ -298,7 +298,7 @@ function s3Target(input: unknown) {
   if (!parsed.success) throw new HttpError(400, "Bitte Adresse, Bucket und Zugangsschlüssel des S3-Speichers angeben.");
   const b = parsed.data;
   if (!/^https?:\/\//.test(b.endpoint)) throw new HttpError(400, "Die Adresse des S3-Speichers muss mit https:// oder http:// beginnen.");
-  const prefix = (b.prefix ?? "flowplan").replace(/^\/+|\/+$/g, "");
+  const prefix = (b.prefix ?? "unpause").replace(/^\/+|\/+$/g, "");
   if (!/^[A-Za-z0-9._\-/]*$/.test(prefix) || prefix.split("/").includes("..")) throw new HttpError(400, "Ungültiger Ordner im Bucket.");
   const region = b.region || "us-east-1";
   const aws = new AwsClient({ accessKeyId: b.accessKeyId, secretAccessKey: b.secretAccessKey, service: "s3", region, retries: 1 });
@@ -509,7 +509,7 @@ export function startRemoteRestore(source: "s3" | "sftp", input: unknown, keyTex
     needsKey: false,
     result: null,
   };
-  runtime.flowplanSetupRestore = progress;
+  runtime.unpauseSetupRestore = progress;
   void (source === "s3" ? fromS3(input, keys, progress) : fromSftp(input, keys, progress))
     .then((result) => {
       progress.result = result;
@@ -527,7 +527,7 @@ export function startRemoteRestore(source: "s3" | "sftp", input: unknown, keyTex
 // Waits for a running restore (tests).
 export async function setupRestoreSettled() {
   while (running()) await new Promise((done) => setTimeout(done, 20));
-  return runtime.flowplanSetupRestore ?? null;
+  return runtime.unpauseSetupRestore ?? null;
 }
 // Where an upload is streamed to (the data folder's tmp).
 export function uploadTarget() {

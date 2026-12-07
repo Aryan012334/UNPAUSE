@@ -189,8 +189,8 @@ test("signing out leaves nothing in the tab's cache", async ({ page }) => {
   await page.goto(`/#page=${id}`);
   await expect(page.getByText("Geheimer Inhalt")).toBeVisible({ timeout: 20_000 });
   await expect
-    .poll(() => page.evaluate(() => Object.keys(sessionStorage).filter((k) => k.startsWith("flowplan:swr:")).length))
+    .poll(() => page.evaluate(() => Object.keys(sessionStorage).filter((k) => k.startsWith("unpause:swr:")).length))
     .toBeGreaterThan(0);
-  await page.evaluate(() => window.dispatchEvent(new CustomEvent("flowplan:signed-out", { cancelable: true })));
-  expect(await page.evaluate(() => Object.keys(sessionStorage).filter((k) => k.startsWith("flowplan:swr:")).length)).toBe(0);
+  await page.evaluate(() => window.dispatchEvent(new CustomEvent("unpause:signed-out", { cancelable: true })));
+  expect(await page.evaluate(() => Object.keys(sessionStorage).filter((k) => k.startsWith("unpause:swr:")).length)).toBe(0);
 });

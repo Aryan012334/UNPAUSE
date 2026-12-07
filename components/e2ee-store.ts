@@ -50,7 +50,7 @@ export function useE2ee() {
 
 // ---- Auto-lock after inactivity ----
 
-const AUTOLOCK_KEY = "flowplan:e2ee:autolock";
+const AUTOLOCK_KEY = "unpause:e2ee:autolock";
 export const AUTOLOCK_CHOICES = [5, 15, 30, 60];
 export function autoLockMinutes() {
   try {
@@ -111,7 +111,7 @@ export function lock() {
   opening.clear();
   titles.clear();
   changed();
-  window.dispatchEvent(new CustomEvent("flowplan:e2ee-locked"));
+  window.dispatchEvent(new CustomEvent("unpause:e2ee-locked"));
 }
 function unlocked(key: CryptoKey) {
   privateKey = key;

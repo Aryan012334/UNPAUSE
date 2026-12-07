@@ -42,10 +42,10 @@ export const docsLanguage = (_locale: string): "en" => "en";
 export const textLocale = (locale: Locale) => locale.split("-")[0] as TextLocale;
 export const LOCALES = Object.keys(LANGUAGES) as Locale[];
 
-// Cookie key kept as "flowplan-lang" for backwards compatibility with existing
+// Cookie key kept as "unpause-lang" for backwards compatibility with existing
 // user sessions — the key is read but its value is always overridden to English
 // for the UI by pickLocale().
-export const LOCALE_COOKIE = "flowplan-lang";
+export const LOCALE_COOKIE = "unpause-lang";
 
 export function isLocale(value: unknown): value is Locale {
   return typeof value === "string" && Object.hasOwn(LANGUAGES, value);

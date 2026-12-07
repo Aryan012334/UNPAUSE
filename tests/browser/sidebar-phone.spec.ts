@@ -15,7 +15,7 @@ const origin = process.env.TEST_BASE_URL || "http://127.0.0.1:3000";
 // folds are stored with the account, and the shared demo account carries
 // those of other specs.
 async function setUp(page: Page) {
-  const db = new DatabaseSync(join(process.env.FLOWPLAN_DATA_DIR!, "flowplan.sqlite"));
+  const db = new DatabaseSync(join(process.env.UNPAUSE_DATA_DIR!, "unpause.sqlite"));
   db.exec("PRAGMA foreign_keys=ON; PRAGMA busy_timeout=5000;");
   const uid = randomUUID(),
     token = randomBytes(32).toString("hex");
@@ -27,10 +27,10 @@ async function setUp(page: Page) {
     Date.now() + 300000,
   );
   db.close();
-  await page.context().addCookies([{ name: "flowplan_session", value: token, url: origin, httpOnly: true, sameSite: "Lax" }]);
+  await page.context().addCookies([{ name: "unpause_session", value: token, url: origin, httpOnly: true, sameSite: "Lax" }]);
   await page.addInitScript(() => {
     try {
-      localStorage.setItem("flowplan-app-promo", "1");
+      localStorage.setItem("unpause-app-promo", "1");
     } catch {}
   });
   const command = async (data: Record<string, unknown>) => {
@@ -58,7 +58,7 @@ async function openDrawer(page: Page) {
 }
 
 test("Favoriten and Sammlungen start folded on phones, the spaces open; a choice is kept (#616)", async ({ page }, info) => {
-  test.skip(!process.env.FLOWPLAN_DATA_DIR, "FLOWPLAN_DATA_DIR of the test server is required.");
+  test.skip(!process.env.UNPAUSE_DATA_DIR, "UNPAUSE_DATA_DIR of the test server is required.");
   const phone = info.project.name === "mobile";
   const { boot, command, create } = await setUp(page);
   const favourite = await create(`Favorit ${Date.now()}`);
@@ -110,7 +110,7 @@ async function noMarks(page: Page) {
 }
 // How often WorkspaceApp has rendered (the specs' build counts, #610).
 const renders = (page: Page) =>
-  page.evaluate(() => (window as unknown as { __flowplanWorkspaceRenders?: number }).__flowplanWorkspaceRenders ?? -1);
+  page.evaluate(() => (window as unknown as { __unpauseWorkspaceRenders?: number }).__unpauseWorkspaceRenders ?? -1);
 // Exactly one row carries a drop mark: the one given.
 async function onlyMarked(page: Page, id: string, placement: "before" | "after" | "inside") {
   await expect(page.locator(`.page-nav[data-page-id="${id}"].drop-${placement}`)).toHaveCount(1);
@@ -136,7 +136,7 @@ async function liftAndMove(page: Page, hand: ReturnType<typeof finger>, from: st
 
 test("a page dragged by its handle with a finger lands where it is let go, without stray drop marks (#618)", async ({ page }, info) => {
   test.skip(info.project.name !== "mobile", "Touch: the phone's drawer.");
-  test.skip(!process.env.FLOWPLAN_DATA_DIR, "FLOWPLAN_DATA_DIR of the test server is required.");
+  test.skip(!process.env.UNPAUSE_DATA_DIR, "UNPAUSE_DATA_DIR of the test server is required.");
   const { boot, create } = await setUp(page);
   const stamp = Date.now();
   const a = await create(`Erste ${stamp}`);

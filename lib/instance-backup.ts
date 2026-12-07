@@ -23,9 +23,9 @@ import { localCacheMode, localUploadNames, openUploadStream } from "./storage";
 // Whole-instance backups for admins: a consistent SQLite copy, all uploads
 // and a manifest, streamed as ZIP. Restores are validated and applied on
 // the next start (see instance-restore-apply.ts).
-export const INSTANCE_FORMAT = "flowplan-instance-1";
+export const INSTANCE_FORMAT = "unpause-instance-1";
 export const INSTANCE_ARCHIVE_LIMIT = 50 * 1024 * 1024 * 1024;
-const dataDir = () => resolve(/*turbopackIgnore: true*/ process.env.FLOWPLAN_DATA_DIR || "./data");
+const dataDir = () => resolve(/*turbopackIgnore: true*/ process.env.UNPAUSE_DATA_DIR || "./data");
 const UPLOAD = /^uploads\/[A-Za-z0-9_-]{1,100}$/;
 
 export async function instanceBackupStream() {
@@ -55,7 +55,7 @@ export async function instanceBackupStream() {
     ),
     "manifest.json",
   );
-  zip.addFile(copy, "flowplan.sqlite");
+  zip.addFile(copy, "unpause.sqlite");
   for (const name of files)
     if (!cached) zip.addFile(resolve(uploads, name), `uploads/${name}`);
     else
@@ -74,7 +74,7 @@ export async function instanceBackupStream() {
   return stream;
 }
 
-// The database of a backup must be intact, look like a Flowplan database
+// The database of a backup must be intact, look like a Unpause database
 // and not come from a newer version (PRAGMA user_version, SCHEMA_VERSION in
 // lib/db.ts); an older one is brought up to date when it opens.
 export function checkBackupDatabase(path: string) {
@@ -82,7 +82,7 @@ export function checkBackupDatabase(path: string) {
   try {
     db = new DatabaseSync(path, { readOnly: true });
   } catch {
-    throw new HttpError(400, "Die Sicherung enthält keine gültige Flowplan-Datenbank.");
+    throw new HttpError(400, "Die Sicherung enthält keine gültige Unpause-Datenbank.");
   }
   try {
     // sqlite-only: the backup or moved file itself
@@ -91,7 +91,7 @@ export function checkBackupDatabase(path: string) {
     // sqlite-only
     const version = Number((db.prepare("PRAGMA user_version").get() as { user_version: number }).user_version);
     if (version > SCHEMA_VERSION)
-      throw new HttpError(400, "Die Sicherung stammt aus einer neueren Flowplan-Version. Bitte zuerst Flowplan auf diese Version aktualisieren.");
+      throw new HttpError(400, "Die Sicherung stammt aus einer neueren Unpause-Version. Bitte zuerst Unpause auf diese Version aktualisieren.");
     const count = (table: string) => Number((db.prepare(`SELECT count(*) n FROM ${table}`).get() as { n: number }).n);
     return {
       users: count("users"),
@@ -101,7 +101,7 @@ export function checkBackupDatabase(path: string) {
     };
   } catch (e) {
     if (e instanceof HttpError) throw e;
-    throw new HttpError(400, "Die Sicherung enthält keine gültige Flowplan-Datenbank.");
+    throw new HttpError(400, "Die Sicherung enthält keine gültige Unpause-Datenbank.");
   } finally {
     db.close();
   }
@@ -169,7 +169,7 @@ export async function stageInstanceRestore(zipPath: string): Promise<Summary> {
               entry.isEncrypted() ||
               !(
                 name === "manifest.json" ||
-                name === "flowplan.sqlite" ||
+                name === "unpause.sqlite" ||
                 UPLOAD.test(name)
               )
             )
@@ -211,7 +211,7 @@ export async function stageInstanceRestore(zipPath: string): Promise<Summary> {
               });
               out.on("error", fail);
               out.once("finish", () => {
-                if (name === "flowplan.sqlite") database = true;
+                if (name === "unpause.sqlite") database = true;
                 else uploads++;
                 zip.readEntry();
               });
@@ -223,10 +223,10 @@ export async function stageInstanceRestore(zipPath: string): Promise<Summary> {
       ),
     );
     if (manifest.format !== INSTANCE_FORMAT || !database)
-      throw new HttpError(400, "Keine Flowplan-Instanzsicherung.");
+      throw new HttpError(400, "Keine Unpause-Instanzsicherung.");
     const summary: Summary = {
       createdAt: String(manifest.createdAt || ""),
-      ...checkBackupDatabase(resolve(staging, "flowplan.sqlite")),
+      ...checkBackupDatabase(resolve(staging, "unpause.sqlite")),
       files: uploads,
     };
     writeFileSync(resolve(staging, "READY"), JSON.stringify(summary));
@@ -241,7 +241,7 @@ export async function stageInstanceRestore(zipPath: string): Promise<Summary> {
 // pg_dump's custom format: a scheduled backup of a PostgreSQL instance.
 export const PGDUMP_MAGIC = Buffer.from("PGDMP");
 // Checks a pg_dump backup (lib/pg-backup.ts): only into PostgreSQL, a
-// Flowplan database, not from a newer version. Its counts and the files it
+// Unpause database, not from a newer version. Its counts and the files it
 // refers to.
 export async function checkDumpBackup(dump: string) {
   if (sql.name !== "postgres")
@@ -253,21 +253,21 @@ export async function checkDumpBackup(dump: string) {
   try {
     found = await dumpSummary(dump);
   } catch (error) {
-    // Functions, triggers, views … that Flowplan does not make: a restore
+    // Functions, triggers, views … that Unpause does not make: a restore
     // would not run them (lib/pg-backup.ts restoreDump), but such a dump
-    // was not made by Flowplan – refused before it is staged.
+    // was not made by Unpause – refused before it is staged.
     if (error instanceof ForeignObjectsError) {
       console.error("Wiederherstellung: Dump mit fremden Objekten abgelehnt", error.message);
-      throw new HttpError(400, "Die Sicherung enthält Datenbankobjekte, die Flowplan nicht selbst anlegt (etwa Funktionen oder Trigger), und wird deshalb nicht wiederhergestellt.");
+      throw new HttpError(400, "Die Sicherung enthält Datenbankobjekte, die Unpause nicht selbst anlegt (etwa Funktionen oder Trigger), und wird deshalb nicht wiederhergestellt.");
     }
     console.error("Wiederherstellung: Dump nicht lesbar", (error as Error)?.message);
-    throw new HttpError(400, "Die Sicherung enthält keine gültige Flowplan-Datenbank.");
+    throw new HttpError(400, "Die Sicherung enthält keine gültige Unpause-Datenbank.");
   }
   if (found.version > SCHEMA_VERSION)
-    throw new HttpError(400, "Die Sicherung stammt aus einer neueren Flowplan-Version. Bitte zuerst Flowplan auf diese Version aktualisieren.");
+    throw new HttpError(400, "Die Sicherung stammt aus einer neueren Unpause-Version. Bitte zuerst Unpause auf diese Version aktualisieren.");
   return { checked: { users: found.users, workspaces: found.workspaces, pages: found.pages, schema: found.version }, fileIds: found.fileIds };
 }
-// Stages a scheduled backup of a PostgreSQL instance (flowplan-….dump,
+// Stages a scheduled backup of a PostgreSQL instance (unpause-….dump,
 // moved here from `dumpPath`) for Administration → Aus Sicherung
 // wiederherstellen. Only the database: the files stay as they are (the
 // dump refers to them by id; the bucket has them in cluster mode). It is
@@ -280,7 +280,7 @@ export async function stageDumpRestore(dumpPath: string, createdAt = ""): Promis
     staging = resolve(dir, `restore-staging-${id()}`);
   mkdirSync(staging, { recursive: true });
   try {
-    const dump = resolve(staging, "flowplan.dump");
+    const dump = resolve(staging, "unpause.dump");
     renameSync(dumpPath, dump);
     const { checked } = await checkDumpBackup(dump);
     const summary: Summary = { createdAt, ...checked, files: 0 };

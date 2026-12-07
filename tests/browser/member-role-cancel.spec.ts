@@ -7,7 +7,7 @@ import { join } from "node:path";
 // the role select back on the member's role – the styled Select used to keep
 // showing "Entfernen" until the next change or a reload.
 test("cancelling a member's removal shows their role again", async ({ page }, info) => {
-  test.skip(!process.env.FLOWPLAN_DATA_DIR, "Needs the test server data directory.");
+  test.skip(!process.env.UNPAUSE_DATA_DIR, "Needs the test server data directory.");
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
   const origin = process.env.TEST_BASE_URL || "http://127.0.0.1:3000";
@@ -16,7 +16,7 @@ test("cancelling a member's removal shows their role again", async ({ page }, in
   const boot = await (await page.request.get("/api/bootstrap")).json();
   const name = `Rolle ${info.project.name} ${Date.now()}`;
   const uid = randomUUID();
-  const db = new DatabaseSync(join(process.env.FLOWPLAN_DATA_DIR!, "flowplan.sqlite"));
+  const db = new DatabaseSync(join(process.env.UNPAUSE_DATA_DIR!, "unpause.sqlite"));
   db.exec("PRAGMA busy_timeout=5000;");
   db.prepare("INSERT INTO users(id,subject,name,email,onboarded_at) VALUES(?,?,?,?,?)").run(uid, `role:${uid}`, name, `${uid}@example.test`, Date.now());
   db.prepare("INSERT INTO members(workspace_id,user_id,role) VALUES(?,?,'editor')").run(boot.workspace.id, uid);

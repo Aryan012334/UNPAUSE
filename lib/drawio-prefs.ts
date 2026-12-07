@@ -4,7 +4,7 @@ import { DRAWIO_THEMES, DRAWIO_UIS, resolveDrawioConfig, type DrawioConfig, type
 // The draw.io editor in the browser (#110): which draw.io the instance uses
 // (from the start data, components/workspace-app.tsx) and how this person
 // wants it on this device (Settings → Appearance → Editor, like the code
-// blocks' line numbers): its theme – automatic follows Flowplan's light or
+// blocks' line numbers): its theme – automatic follows Unpause's light or
 // dark mode – and its interface. Kept in the browser; other tabs follow.
 
 let instance: DrawioConfig | null = null;
@@ -14,7 +14,7 @@ export const setDrawioEditor = (config: DrawioConfig | null | undefined) => {
 };
 export const drawioEditor = () => instance;
 
-const KEYS = { theme: "flowplan.drawio-theme", ui: "flowplan.drawio-ui" } as const;
+const KEYS = { theme: "unpause.drawio-theme", ui: "unpause.drawio-ui" } as const;
 type Prefs = { theme: DrawioTheme; ui: DrawioUi };
 const DEFAULTS: Prefs = { theme: "auto", ui: "kennedy" };
 const listeners = new Set<() => void>();
@@ -64,7 +64,7 @@ export function useDrawioPrefs(): Prefs {
 
 // The editor's dialog maximized to the whole window (#110), remembered on
 // this device: the next diagram opens the way the last one was left.
-const MAXIMIZED = "flowplan.drawio-maximized";
+const MAXIMIZED = "unpause.drawio-maximized";
 export const drawioMaximized = () => read(MAXIMIZED) === "1";
 export function setDrawioMaximized(value: boolean) {
   try {

@@ -13,7 +13,7 @@ import type { Identity } from "./types";
 
 // Portable template files: template.json (manifest and content) plus the
 // attachments under files/<original id>, verified by SHA-256.
-export const TEMPLATE_FORMAT = "flowplan-template-1";
+export const TEMPLATE_FORMAT = "unpause-template-1";
 const manifestSchema = z.object({
   format: z.literal(TEMPLATE_FORMAT),
   name: z.string().trim().min(1).max(200),
@@ -90,7 +90,7 @@ export async function importTemplate(
   try {
     manifest = manifestSchema.parse(JSON.parse(raw.toString("utf8")));
   } catch {
-    throw new HttpError(400, "Keine gültige Flowplan-Vorlage.");
+    throw new HttpError(400, "Keine gültige Unpause-Vorlage.");
   }
   let content: unknown;
   try {

@@ -4,7 +4,7 @@ import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { Identity } from "../lib/types";
-process.env.FLOWPLAN_DATA_DIR = mkdtempSync(join(tmpdir(), "flowplan-pubtpl-"));
+process.env.UNPAUSE_DATA_DIR = mkdtempSync(join(tmpdir(), "unpause-pubtpl-"));
 const { run, id, one } = await import("../lib/db");
 const { createWorkspace } = await import("../lib/seed");
 const { command, bootstrap } = await import("../lib/api");
@@ -24,7 +24,7 @@ async function account(name: string, isAdmin = false) {
     id: uid,
     name,
     email: `${name}@example.test`,
-    groups: isAdmin ? ["flowplan-admins"] : [],
+    groups: isAdmin ? ["unpause-admins"] : [],
     isAdmin,
     disabled: 0,
     created_at: "",
@@ -45,7 +45,7 @@ test("admins publish templates to the public gallery with their files", async ()
     })) as { id: string }
   ).id;
   const fid = id(),
-    dir = join(process.env.FLOWPLAN_DATA_DIR!, "uploads");
+    dir = join(process.env.UNPAUSE_DATA_DIR!, "uploads");
   mkdirSync(dir, { recursive: true });
   writeFileSync(join(dir, fid), "PNGDATA");
   await run(

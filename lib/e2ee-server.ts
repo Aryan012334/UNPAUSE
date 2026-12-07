@@ -570,7 +570,7 @@ export async function encryptedArchive(user: Identity, spaceId: string) {
     space.id,
   ), async (page) => await pageRole(user, page));
   return {
-    format: "flowplan-e2ee-1",
+    format: "unpause-e2ee-1",
     exportedAt: new Date().toISOString(),
     space: { id: space.id, name: space.name, keyVersion: space.key_version, encryptTitles: !!space.encrypt_titles },
     identity: await identityOf(user.id),

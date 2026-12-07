@@ -17,8 +17,8 @@ import { ZipFile } from "yazl";
 import type { Field, Identity } from "../lib/types";
 import { NUMBERS_BOOK, numbersFile } from "./helpers/numbers-fixture";
 
-const dir = mkdtempSync(join(tmpdir(), "flowplan-sheet-numbers-"));
-process.env.FLOWPLAN_DATA_DIR = dir;
+const dir = mkdtempSync(join(tmpdir(), "unpause-sheet-numbers-"));
+process.env.UNPAUSE_DATA_DIR = dir;
 const { all, one, run, id } = await import("../lib/db");
 const { command, bootstrap } = await import("../lib/api");
 const { createWorkspace } = await import("../lib/seed");
@@ -216,13 +216,13 @@ test("the preview route: the download's permissions; .numbers read, the preview'
   // A viewer of the workspace reads it as the download; a stranger does not.
   assert.equal((await readableFile(viewer, fid)).id, fid);
   await refused(readableFile(stranger, fid), [403, 404]);
-  const previous = process.env.FLOWPLAN_SHEET_PREVIEW_MB;
-  process.env.FLOWPLAN_SHEET_PREVIEW_MB = "0.01";
+  const previous = process.env.UNPAUSE_SHEET_PREVIEW_MB;
+  process.env.UNPAUSE_SHEET_PREVIEW_MB = "0.01";
   try {
     await refused(sheetPreviewResponse(new Request(`http://x/api/files/${fid}/sheet`), stored), 413);
   } finally {
-    if (previous === undefined) delete process.env.FLOWPLAN_SHEET_PREVIEW_MB;
-    else process.env.FLOWPLAN_SHEET_PREVIEW_MB = previous;
+    if (previous === undefined) delete process.env.UNPAUSE_SHEET_PREVIEW_MB;
+    else process.env.UNPAUSE_SHEET_PREVIEW_MB = previous;
   }
   // A .numbers that is something else: 415 with a message, not a crash.
   const fake = await file("Fake.numbers", Buffer.from("hello"));

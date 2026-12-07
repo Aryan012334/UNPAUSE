@@ -23,10 +23,10 @@ test("onto another file system it copies, renames next to the target and removes
   const from = mkdtempSync(join(tmpdir(), "move-file-from-"));
   const to = mkdtempSync(join(tmpdir(), "move-file-to-"));
   writeFileSync(join(from, "backup.sqlite"), "daten");
-  moveFile(join(from, "backup.sqlite"), join(to, "flowplan-2026-11-06-23-59.sqlite"), crossDevice);
-  assert.equal(readFileSync(join(to, "flowplan-2026-11-06-23-59.sqlite"), "utf8"), "daten");
+  moveFile(join(from, "backup.sqlite"), join(to, "unpause-2026-11-06-23-59.sqlite"), crossDevice);
+  assert.equal(readFileSync(join(to, "unpause-2026-11-06-23-59.sqlite"), "utf8"), "daten");
   assert.ok(!existsSync(join(from, "backup.sqlite")));
-  assert.deepEqual(readdirSync(to), ["flowplan-2026-11-06-23-59.sqlite"], "no .part file left");
+  assert.deepEqual(readdirSync(to), ["unpause-2026-11-06-23-59.sqlite"], "no .part file left");
 });
 
 test("other errors still fail, and a failed copy leaves no partial file", () => {

@@ -2,7 +2,7 @@
 // person created and edited this week, month or year, against the same
 // stretch of the period before, and per day (per month for a year).
 //
-// Only what Flowplan stores anyway, nothing is recorded for this:
+// Only what Unpause stores anyway, nothing is recorded for this:
 //   created  pages.created_by and pages.created_at
 //   edited   the page's version history (automatic versions, snapshots.created_by),
 //            the activity log (audit, the content commands of lib/api.ts

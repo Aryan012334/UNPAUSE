@@ -37,7 +37,7 @@ export function iconType(name: string): IconType {
   return "named";
 }
 
-// The page (and record, block) a link points to: Flowplan's own links
+// The page (and record, block) a link points to: Unpause's own links
 // ("/#page=…", "https://this-host/#page=…") and, on published pages, links
 // between the published pages ("/share/<token>/<page>").
 export function linkLocation(href: string | null | undefined, origin?: string): PageLocation | null {

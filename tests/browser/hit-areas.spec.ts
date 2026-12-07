@@ -250,7 +250,7 @@ const touchContext = (browser: Browser, width: number, height: number, touch = t
     hasTouch: touch,
     locale: "de-DE",
     extraHTTPHeaders: { "Accept-Language": "de-DE,de;q=0.9" },
-    storageState: { cookies: [], origins: [{ origin, localStorage: [{ name: "flowplan-offline-offer", value: "never" }] }] },
+    storageState: { cookies: [], origins: [{ origin, localStorage: [{ name: "unpause-offline-offer", value: "never" }] }] },
   });
 for (const viewport of [
   { width: 810, height: 1080, name: "an iPad in portrait" },

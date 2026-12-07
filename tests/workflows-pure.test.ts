@@ -49,7 +49,7 @@ test("the graph check: triggers, ports, edges, cycles, labels, placeholders befo
   // Ids and labels follow §5.1; a newer format is refused.
   assert.throws(() => parseGraph({ nodes: [node("x", "logic.set")], edges: [] }));
   assert.throws(() => parseGraph({ nodes: [{ ...a, label: "a.b" }], edges: [] }));
-  assert.throws(() => parseGraph({ version: 2, nodes: [], edges: [] }), /neueren Flowplan-Version/);
+  assert.throws(() => parseGraph({ version: 2, nodes: [], edges: [] }), /neueren Unpause-Version/);
 });
 
 const scope = (values: Record<string, unknown>, extra: Partial<RenderScope> = {}): RenderScope => ({ values, timeZone: "Europe/Berlin", locale: "de", ...extra });

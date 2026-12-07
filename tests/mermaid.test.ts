@@ -68,8 +68,8 @@ test("Mermaid nodes roundtrip through HTML/Yjs and Markdown without storing gene
     /<script/i,
   );
 });
-process.env.FLOWPLAN_DATA_DIR = mkdtempSync(
-  join(tmpdir(), "flowplan-mermaid-"),
+process.env.UNPAUSE_DATA_DIR = mkdtempSync(
+  join(tmpdir(), "unpause-mermaid-"),
 );
 const { run, id, one } = await import("../lib/db");
 const { command, bootstrap, pageData } = await import("../lib/api");

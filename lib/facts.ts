@@ -1,4 +1,4 @@
-// Numbers about Flowplan that the website and the documentation quote –
+// Numbers about Unpause that the website and the documentation quote –
 // "ten views", "23 property types", "three languages". They are counted
 // here from the code itself, so the texts never drift from what the app
 // does. `npm run facts` writes them to facts.json in the repository root

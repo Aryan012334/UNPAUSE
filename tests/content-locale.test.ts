@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-process.env.FLOWPLAN_DATA_DIR = mkdtempSync(join(tmpdir(), "flowplan-locale-"));
+process.env.UNPAUSE_DATA_DIR = mkdtempSync(join(tmpdir(), "unpause-locale-"));
 const { run, id, all, one } = await import("../lib/db");
 const { ensureWorkspace } = await import("../lib/seed");
 const { withContentLocale, localeOfRequest } = await import("../lib/content-locale");
@@ -38,7 +38,7 @@ test("new product-created workspaces use English", async () => {
 
 test("request-created product content ignores legacy language preferences", () => {
   const req = (headers: Record<string, string>) => new Request("http://x/", { headers });
-  assert.equal(localeOfRequest(req({ cookie: "a=1; flowplan-lang=en", "accept-language": "de" })), "en");
+  assert.equal(localeOfRequest(req({ cookie: "a=1; unpause-lang=en", "accept-language": "de" })), "en");
   assert.equal(localeOfRequest(req({ "accept-language": "de-DE" })), "en");
   assert.equal(localeOfRequest(req({})), "en");
 });

@@ -3,13 +3,13 @@
 // hand). Adds what is missing (tables, columns, indexes, foreign keys,
 // triggers, seed rows), never drops; does nothing when the database is
 // current or newer. Instances apply the same at their first start anyway
-// (FLOWPLAN_PG_SCHEMA_AUTO, default on); this makes it a separate step
+// (UNPAUSE_PG_SCHEMA_AUTO, default on); this makes it a separate step
 // that fails loudly. Takes the same advisory lock as the app.
 //
 //   DATABASE_URL=postgres://… node scripts/db-schema.mjs          (from the repository)
 //   DATABASE_URL=postgres://… node /app/scripts/db-schema.mjs     (in the image)
 //
-// FLOWPLAN_PG_SCHEMA picks the schema (namespace; default public). Behind
+// UNPAUSE_PG_SCHEMA picks the schema (namespace; default public). Behind
 // PgBouncer in transaction mode the session commands (search_path) need a
 // session of their own: DATABASE_SESSION_URL is used when set.
 // First: started as root (docker exec, the cluster compose's schema
@@ -23,9 +23,9 @@ if (!/^postgres(ql)?:\/\//i.test(url || "")) {
   console.error("DATABASE_URL=postgres://… (or DATABASE_SESSION_URL) is needed.");
   process.exit(2);
 }
-const schemaName = process.env.FLOWPLAN_PG_SCHEMA?.trim() || "public";
+const schemaName = process.env.UNPAUSE_PG_SCHEMA?.trim() || "public";
 if (!/^[a-z_][a-z0-9_]{0,62}$/.test(schemaName)) {
-  console.error(`FLOWPLAN_PG_SCHEMA is not a plain identifier: ${schemaName}`);
+  console.error(`UNPAUSE_PG_SCHEMA is not a plain identifier: ${schemaName}`);
   process.exit(2);
 }
 // The repository (scripts/ next to lib/) or the image (/app/db-driver/).
@@ -38,7 +38,7 @@ if (!driver) {
 const { ensureSchemaVersion } = await import(new URL("pg-ddl.mjs", driver).href);
 const schema = JSON.parse(readFileSync(new URL("postgres-schema.json", driver), "utf8"));
 
-const client = new pg.Client({ connectionString: url, application_name: "flowplan-schema" });
+const client = new pg.Client({ connectionString: url, application_name: "unpause-schema" });
 await client.connect();
 const numbered = (sql) => {
   let n = 0;
@@ -56,7 +56,7 @@ try {
   await client.query("BEGIN");
   await client.query("SET LOCAL statement_timeout=0");
   await client.query("SET LOCAL lock_timeout=0");
-  await client.query("SELECT pg_advisory_xact_lock(hashtextextended($1,0))", [`flowplan:schema:${schemaName}`]);
+  await client.query("SELECT pg_advisory_xact_lock(hashtextextended($1,0))", [`unpause:schema:${schemaName}`]);
   const result = await ensureSchemaVersion(db, schema);
   await client.query("COMMIT");
   console.log(result.applied ? `Schema ${schemaName}: ${result.from || "(new)"} → ${result.to}` : `Schema ${schemaName}: ${result.from} is current (this version: ${schema.sqliteVersion})`);

@@ -12,7 +12,7 @@ import { join } from "node:path";
 import { PDFDocument, degrees } from "pdf-lib";
 import type { Identity } from "../lib/types";
 import { samplePdf } from "./helpers/pdf";
-process.env.FLOWPLAN_DATA_DIR = mkdtempSync(join(tmpdir(), "flowplan-goodnotes-"));
+process.env.UNPAUSE_DATA_DIR = mkdtempSync(join(tmpdir(), "unpause-goodnotes-"));
 const { one, all, run, id } = await import("../lib/db");
 const { createWorkspace } = await import("../lib/seed");
 const { bootstrap } = await import("../lib/api");
@@ -201,12 +201,12 @@ test("limits: at most 500 pages per PDF, the import's page limit, quota, rights,
   assert.deepEqual(preview.warnings.map(englishMessage), ["Dick.pdf: only the first 500 of 503 pages are imported."]);
 
   const zip = await writeZip(new Map([["a.pdf", await pdf([{ size: A4 }])], ["b.pdf", await pdf([{ size: A4 }])], ["c.pdf", await pdf([{ size: A4 }])]]));
-  process.env.FLOWPLAN_IMPORT_MAX_DOCS = "2";
+  process.env.UNPAUSE_IMPORT_MAX_DOCS = "2";
   try {
     assert.equal((await importFromSource(owner, wid, space, { name: "drei.zip", bytes: zip }, { dryRun: true })).tooMany, true);
     await assert.rejects(importFromSource(owner, wid, space, { name: "drei.zip", bytes: zip }), { status: 413 });
   } finally {
-    delete process.env.FLOWPLAN_IMPORT_MAX_DOCS;
+    delete process.env.UNPAUSE_IMPORT_MAX_DOCS;
   }
 
   const bytes = await pdf([{ size: A4 }], 2 * 1024 * 1024);

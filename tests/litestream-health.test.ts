@@ -3,8 +3,8 @@
 // run here for more than 30 minutes open an incident – warning, one alert,
 // an activity log entry and, after a backup, the marker "remote" for the
 // entrypoint. Only on the container that replicates (it wrote
-// .flowplan-replicating under the lock), never with Litestream off or on
-// PostgreSQL; FLOWPLAN_LITESTREAM_AUTOHEAL=off keeps the marker away.
+// .unpause-replicating under the lock), never with Litestream off or on
+// PostgreSQL; UNPAUSE_LITESTREAM_AUTOHEAL=off keeps the marker away.
 import { test, after, beforeEach } from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
@@ -16,16 +16,16 @@ import { startFakeS3 } from "./helpers/fake-s3";
 import { fakeProc } from "./helpers/fake-proc";
 
 const s3 = await startFakeS3();
-process.env.FLOWPLAN_DATA_DIR = mkdtempSync(join(tmpdir(), "flowplan-litestream-health-"));
+process.env.UNPAUSE_DATA_DIR = mkdtempSync(join(tmpdir(), "unpause-litestream-health-"));
 process.env.S3_ENDPOINT = s3.endpoint;
 process.env.S3_BUCKET = "bucket";
 process.env.S3_ACCESS_KEY_ID = "test";
 process.env.S3_SECRET_ACCESS_KEY = "test";
-process.env.S3_PREFIX = "flowplan";
-process.env.FLOWPLAN_LITESTREAM_ACTIVE = "1";
-delete process.env.FLOWPLAN_LITESTREAM;
-delete process.env.FLOWPLAN_LITESTREAM_AUTOHEAL;
-const data = process.env.FLOWPLAN_DATA_DIR;
+process.env.S3_PREFIX = "unpause";
+process.env.UNPAUSE_LITESTREAM_ACTIVE = "1";
+delete process.env.UNPAUSE_LITESTREAM;
+delete process.env.UNPAUSE_LITESTREAM_AUTOHEAL;
+const data = process.env.UNPAUSE_DATA_DIR;
 const { run, id, one, all } = await import("../lib/db");
 const health = await import("../lib/litestream-health");
 const { systemOverview } = await import("../lib/cluster/system");
@@ -34,15 +34,15 @@ after(() => s3.close());
 
 const MIN = 60_000;
 const marker = join(data, "litestream-reset");
-const replicating = join(data, ".flowplan-replicating");
-const waiting = join(data, ".flowplan-waiting");
+const replicating = join(data, ".unpause-replicating");
+const waiting = join(data, ".unpause-waiting");
 const replicatingFor = (ms: number, host = hostname(), now = Date.now()) => writeFileSync(replicating, `since=${Math.floor((now - ms) / 1000)}\nhost=${host}\n`);
 const listing = (oldestAgeMs: number | null, files = 3, now = Date.now()) => async () => ({ files: oldestAgeMs === null ? 0 : files, oldestAt: oldestAgeMs === null ? null : now - oldestAgeMs, truncated: false });
 const listingFails = async () => {
   throw new Error("Liste der Litestream-Replik: HTTP 503");
 };
 const auditActions = async () => (await all<{ action: string }>("SELECT action FROM audit WHERE action LIKE '%litestream%' ORDER BY rowid")).map((r) => r.action);
-const backupsInBucket = () => [...s3.objects.keys()].filter((k) => k.startsWith("/bucket/flowplan/backups/"));
+const backupsInBucket = () => [...s3.objects.keys()].filter((k) => k.startsWith("/bucket/unpause/backups/"));
 
 async function account(name: string, isAdmin: boolean): Promise<Identity> {
   const uid = id();
@@ -54,9 +54,9 @@ beforeEach(async () => {
   rmSync(marker, { force: true });
   rmSync(waiting, { force: true });
   rmSync(replicating, { force: true });
-  delete process.env.FLOWPLAN_LITESTREAM_AUTOHEAL;
-  process.env.FLOWPLAN_LITESTREAM_ACTIVE = "1";
-  delete process.env.FLOWPLAN_LITESTREAM;
+  delete process.env.UNPAUSE_LITESTREAM_AUTOHEAL;
+  process.env.UNPAUSE_LITESTREAM_ACTIVE = "1";
+  delete process.env.UNPAUSE_LITESTREAM;
   s3.failing.clear();
   await run("DELETE FROM instance_state WHERE key='litestreamReplica'");
   await run("DELETE FROM ops_alerts");
@@ -79,7 +79,7 @@ test("stuck: old L0 files and Litestream running for an hour – backup, marker 
   assert.equal(status.incident.repair, "scheduled");
   assert.equal(status.incident.files, 120);
   assert.equal(status.marker, "remote");
-  assert.ok(status.incident.backup?.name.startsWith("flowplan-"));
+  assert.ok(status.incident.backup?.name.startsWith("unpause-"));
   assert.deepEqual(await auditActions(), ["litestream.replica.reset_scheduled", "litestream.replica.stuck"]);
   // The tiles of the landing page count it; the daily health alerts leave it
   // to the alert per incident.
@@ -121,13 +121,13 @@ test("disabled: Litestream off, not started by the entrypoint, or no S3 – no c
     listed = true;
     return { files: 9, oldestAt: 0, truncated: false };
   };
-  process.env.FLOWPLAN_LITESTREAM = "off";
+  process.env.UNPAUSE_LITESTREAM = "off";
   assert.deepEqual(await health.checkLitestreamReplica(Date.now(), list), { state: "inactive" });
   assert.equal(await health.litestreamStatus(), null);
-  delete process.env.FLOWPLAN_LITESTREAM;
-  delete process.env.FLOWPLAN_LITESTREAM_ACTIVE;
+  delete process.env.UNPAUSE_LITESTREAM;
+  delete process.env.UNPAUSE_LITESTREAM_ACTIVE;
   assert.deepEqual(await health.checkLitestreamReplica(Date.now(), list), { state: "inactive" });
-  process.env.FLOWPLAN_LITESTREAM_ACTIVE = "1";
+  process.env.UNPAUSE_LITESTREAM_ACTIVE = "1";
   const bucket = process.env.S3_BUCKET;
   delete process.env.S3_BUCKET;
   try {
@@ -172,8 +172,8 @@ test("no lock: another container replicates (its file), or this one waits for th
   assert.equal(status?.incident, null);
 });
 
-test("FLOWPLAN_LITESTREAM_AUTOHEAL=off: detection and warning, but no marker and no backup", sqlite, async () => {
-  process.env.FLOWPLAN_LITESTREAM_AUTOHEAL = "off";
+test("UNPAUSE_LITESTREAM_AUTOHEAL=off: detection and warning, but no marker and no backup", sqlite, async () => {
+  process.env.UNPAUSE_LITESTREAM_AUTOHEAL = "off";
   replicatingFor(60 * MIN);
   const before = backupsInBucket().length;
   const result = await health.checkLitestreamReplica(Date.now(), listing(2 * 60 * MIN));
@@ -213,10 +213,10 @@ test("a bucket that does not answer is no incident", sqlite, async () => {
 
 test("the real listing: one bounded page of <prefix>/db/0000/ with LastModified", sqlite, async () => {
   const old = Date.now() - 3 * 60 * MIN;
-  s3.objects.set("/bucket/flowplan/db/0000/0000000000000001-0000000000000001.ltx", { body: Buffer.from("x"), at: old });
-  s3.objects.set("/bucket/flowplan/db/0000/0000000000000002-0000000000000002.ltx", { body: Buffer.from("x"), at: Date.now() });
-  s3.objects.set("/bucket/flowplan/db/0001/0000000000000001-0000000000000002.ltx", { body: Buffer.from("x"), at: old - 1 });
-  s3.objects.set("/bucket/flowplan/uploads/abc", { body: Buffer.from("x"), at: old - 2 });
+  s3.objects.set("/bucket/unpause/db/0000/0000000000000001-0000000000000001.ltx", { body: Buffer.from("x"), at: old });
+  s3.objects.set("/bucket/unpause/db/0000/0000000000000002-0000000000000002.ltx", { body: Buffer.from("x"), at: Date.now() });
+  s3.objects.set("/bucket/unpause/db/0001/0000000000000001-0000000000000002.ltx", { body: Buffer.from("x"), at: old - 1 });
+  s3.objects.set("/bucket/unpause/uploads/abc", { body: Buffer.from("x"), at: old - 2 });
   const requests = s3.requests.length;
   const l0 = await health.listLevel0();
   assert.equal(l0.files, 2);
@@ -224,7 +224,7 @@ test("the real listing: one bounded page of <prefix>/db/0000/ with LastModified"
   assert.equal(l0.truncated, false);
   const sent = s3.requests.slice(requests);
   assert.equal(sent.length, 1, "one list call");
-  assert.match(sent[0], /^GET \/bucket\?list-type=2&max-keys=1000&prefix=flowplan%2Fdb%2F0000%2F$/);
+  assert.match(sent[0], /^GET \/bucket\?list-type=2&max-keys=1000&prefix=unpause%2Fdb%2F0000%2F$/);
   // Detected through the bucket.
   replicatingFor(60 * MIN);
   assert.equal((await health.checkLitestreamReplica()).state, "stuck");
@@ -243,7 +243,7 @@ test("the alert goes out once per incident (webhook and chat apps), not with the
     });
   });
   await new Promise<void>((done) => hook.listen(0, "127.0.0.1", done));
-  process.env.FLOWPLAN_WEBHOOK_ALLOW_PRIVATE = "true";
+  process.env.UNPAUSE_WEBHOOK_ALLOW_PRIVATE = "true";
   const { saveAlertSettings, alertSettingsForAdmin } = await import("../lib/admin-ops");
   const admin = await account("alert-admin", true);
   try {
@@ -275,7 +275,7 @@ test("alert settings saved before this event get it as well", sqlite, async () =
 test("the button: administrators only, a backup and the marker, audited; cancel; restart only with a marker", sqlite, async () => {
   const admin = await account("ls-admin", true);
   const member = await account("ls-member", false);
-  process.env.FLOWPLAN_LITESTREAM_AUTOHEAL = "off";
+  process.env.UNPAUSE_LITESTREAM_AUTOHEAL = "off";
   replicatingFor(60 * MIN);
   await assert.rejects(health.litestreamAdminAction(member, "litestream.rebuild"), /Administrator/);
   await assert.rejects(health.litestreamAdminAction({ ...admin, apiScope: "write" }, "litestream.rebuild"), /API-Token/);
@@ -294,7 +294,7 @@ test("the button: administrators only, a backup and the marker, audited; cancel;
   assert.equal(backupsInBucket().length, before + 1);
   const row = await one<{ actor_id: string; detail: string }>("SELECT actor_id,detail FROM audit WHERE action='admin.litestream.rebuild'");
   assert.equal(row?.actor_id, admin.id);
-  assert.match(row?.detail || "", /"backup":"flowplan-/);
+  assert.match(row?.detail || "", /"backup":"unpause-/);
 
   // Cancel takes the marker back (a local-only marker would stay).
   await health.litestreamAdminAction(admin, "litestream.cancel");
@@ -411,9 +411,9 @@ test("memory: high but flat or a saw tooth is only the hint; right after the sta
   assert.deepEqual(await auditActions(), []);
 });
 
-test("memory with FLOWPLAN_LITESTREAM_AUTOHEAL=off: warning and log entry, no marker", sqlite, async () => {
+test("memory with UNPAUSE_LITESTREAM_AUTOHEAL=off: warning and log entry, no marker", sqlite, async () => {
   health.resetLitestreamMemory();
-  process.env.FLOWPLAN_LITESTREAM_AUTOHEAL = "off";
+  process.env.UNPAUSE_LITESTREAM_AUTOHEAL = "off";
   const start = Date.now() + 40 * 60 * MIN;
   writeFileSync(replicating, `since=${Math.floor((start - 60 * MIN) / 1000)}\nhost=${hostname()}\n`);
   const result = await sampleMinutes(climb(10), start, 31);

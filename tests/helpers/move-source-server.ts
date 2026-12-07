@@ -1,4 +1,4 @@
-// A second Flowplan instance for tests/instance-move.test.ts: its own data
+// A second Unpause instance for tests/instance-move.test.ts: its own data
 // folder in its own process, with a page and an upload, a move token, and
 // the move endpoints (app/api/move) behind an HTTP server. Prints one line of
 // JSON ({ url, token, pageId, fileId }) once it listens; GET /state answers
@@ -9,8 +9,8 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { AddressInfo } from "node:net";
 
-const dir = mkdtempSync(join(tmpdir(), "flowplan-move-source-"));
-process.env.FLOWPLAN_DATA_DIR = dir;
+const dir = mkdtempSync(join(tmpdir(), "unpause-move-source-"));
+process.env.UNPAUSE_DATA_DIR = dir;
 process.env.APP_URL = "https://source.example.test";
 const { run, id } = await import("../../lib/db");
 const { createWorkspace } = await import("../../lib/seed");
@@ -21,7 +21,7 @@ const route = await import("../../app/api/move/[...path]/handler");
 
 const uid = id();
 await run("INSERT INTO users(id,subject,name,email) VALUES(?,?,?,?)", uid, `source:${uid}`, "Quelle", `${uid}@example.test`);
-const owner = { id: uid, name: "Quelle", email: `${uid}@example.test`, groups: ["flowplan-admins"], isAdmin: true, disabled: 0, created_at: "" } as never;
+const owner = { id: uid, name: "Quelle", email: `${uid}@example.test`, groups: ["unpause-admins"], isAdmin: true, disabled: 0, created_at: "" } as never;
 const wid = await createWorkspace(uid, "Quelle");
 const pageId = ((await command(owner, { action: "page.create", workspaceId: wid, spaceId: (await bootstrap(owner, wid)).spaces[0].id, title: "Auf der Quelle" })) as { id: string }).id;
 mkdirSync(join(dir, "uploads"), { recursive: true });

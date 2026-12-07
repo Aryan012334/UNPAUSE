@@ -2,7 +2,7 @@
 // Settings → Kalender & Issues → "Kalender auf iPhone, iPad und Mac": the
 // person picks calendar views and gets a configuration profile with a CalDAV
 // account for each (lib/caldav-profile.ts). In the app the profile opens in
-// Safari (window.FlowplanApp.openInBrowser), on Apple devices the link
+// Safari (window.UnpauseApp.openInBrowser), on Apple devices the link
 // downloads it, elsewhere a QR code carries it to the phone.
 import { useEffect, useMemo, useState } from "react";
 import { DeviceMobile, DownloadSimple } from "@phosphor-icons/react";

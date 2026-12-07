@@ -1,6 +1,6 @@
 // Custom domains for publications: an owner gives a published page its own
 // host name (docs.example.org), proves control over it with a DNS TXT record
-// (_flowplan-verify.<host>) – only DNS: a file served under the host would
+// (_unpause-verify.<host>) – only DNS: a file served under the host would
 // prove nothing once the host already points at this instance – and the
 // proxy (proxy.ts,
 // lib/custom-domain-routing.ts) then serves that publication – and nothing
@@ -17,7 +17,7 @@ import { publicFile, publicTree } from "./publication";
 import type { HostState } from "./custom-domain-routing";
 import type { Identity } from "./types";
 
-export const VERIFY_PREFIX = "_flowplan-verify";
+export const VERIFY_PREFIX = "_unpause-verify";
 const uuid = z.uuid();
 
 export function appHost() {
@@ -190,7 +190,7 @@ export async function addDomain(user: Identity, input: Record<string, unknown>) 
       "INSERT INTO custom_domains(host,page_id,token,created_by,created_at) VALUES(?,?,?,?,?)",
       host,
       page.id,
-      `flowplan-verify-${randomBytes(16).toString("hex")}`,
+      `unpause-verify-${randomBytes(16).toString("hex")}`,
       user.id,
       Date.now(),
     );

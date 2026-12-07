@@ -7,7 +7,7 @@ import { mkdtempSync, mkdirSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { Identity, Page } from "../lib/types";
-process.env.FLOWPLAN_DATA_DIR = mkdtempSync(join(tmpdir(), "flowplan-template-drafts-"));
+process.env.UNPAUSE_DATA_DIR = mkdtempSync(join(tmpdir(), "unpause-template-drafts-"));
 const { id, one, all, run } = await import("../lib/db");
 const { command, bootstrap, pageData } = await import("../lib/api");
 const { createWorkspace } = await import("../lib/seed");
@@ -28,7 +28,7 @@ await run("INSERT INTO members VALUES(?,?,?)", wid, editor.id, "editor");
 await run("INSERT INTO members VALUES(?,?,?)", wid, viewer.id, "viewer");
 const sid = (await bootstrap(owner, wid)).spaces[0].id;
 const act = async (b: Record<string, unknown>, as = owner) => (await command(as, b)) as Record<string, unknown> & { id: string };
-const uploads = join(process.env.FLOWPLAN_DATA_DIR!, "uploads");
+const uploads = join(process.env.UNPAUSE_DATA_DIR!, "uploads");
 mkdirSync(uploads, { recursive: true });
 
 async function documentWithFile(title: string, text: string, as = owner) {

@@ -1,14 +1,14 @@
-/* Flowplan service worker: Web Push and, only after opting in on this
+/* Unpause service worker: Web Push and, only after opting in on this
    device, offline copies of the app shell, workspace and page data. */
-const DATA_CACHE = "flowplan-data-v1",
-  SETTINGS_CACHE = "flowplan-settings",
-  OFFLINE_MARKER = "/__flowplan-offline";
-/* The app's own files live in one cache per build (flowplan-static-<build>,
+const DATA_CACHE = "unpause-data-v1",
+  SETTINGS_CACHE = "unpause-settings",
+  OFFLINE_MARKER = "/__unpause-offline";
+/* The app's own files live in one cache per build (unpause-static-<build>,
    #47): components/offline.ts stores every file of the build there and
    removes the caches of older builds. Mirrors lib/offline-assets.ts
    (tests/offline-assets.test.ts compares them). */
-const STATIC_PREFIX = "flowplan-static-",
-  LEGACY_STATIC_CACHE = "flowplan-static-v1",
+const STATIC_PREFIX = "unpause-static-",
+  LEGACY_STATIC_CACHE = "unpause-static-v1",
   STORAGE_RESERVE = 20 * 1024 * 1024;
 const offlineAssets = {
   staticCacheName(build) {
@@ -33,8 +33,8 @@ const offlineAssets = {
 /* The shipped draw.io (#454): its files of /drawio/<version>/ in a cache of
    that version, older versions removed once a newer one is stored. Mirrors
    lib/drawio-offline.ts (tests/drawio-offline.test.ts compares them). */
-const DRAWIO_PREFIX = "flowplan-drawio-",
-  DRAWIO_OFFLINE_LIST = "flowplan-offline.json",
+const DRAWIO_PREFIX = "unpause-drawio-",
+  DRAWIO_OFFLINE_LIST = "unpause-offline.json",
   DRAWIO_FILE = /^\/drawio\/(\d{1,4}\.\d{1,4}\.\d{1,4})\/(.*)$/;
 const drawioOffline = {
   drawioCacheName(version) {
@@ -75,7 +75,7 @@ async function offlineReady() {
 }
 // Pages post this after switching offline use on or off.
 self.addEventListener("message", (event) => {
-  if (event.data?.type === "flowplan-offline") {
+  if (event.data?.type === "unpause-offline") {
     offlineEnabled = undefined;
     staticCache = undefined;
   }
@@ -84,7 +84,7 @@ function offlineKind(request, url) {
   if (request.method !== "GET" || url.origin !== self.location.origin)
     return null;
   // Refreshes of the copy (components/offline.ts) store answers themselves.
-  if (request.headers.get("x-flowplan-offline") === "1") return null;
+  if (request.headers.get("x-unpause-offline") === "1") return null;
   // draw.io's page (the editor's frame, a navigation) and files.
   if (drawioOffline.drawioRequest(url.pathname)) return "drawio";
   if (request.mode === "navigate") return url.pathname === "/" ? "data" : null;
@@ -121,10 +121,10 @@ async function pageComplete(response) {
   for (const path of pageAssets(await response.clone().text())) if (!(await caches.match(path))) return false;
   return true;
 }
-// An error page that did not come from Flowplan: every answer of Flowplan
+// An error page that did not come from Unpause: every answer of Unpause
 // carries its build (lib/stale-copy.ts BUILD_HEADER).
 function fromProxy(response) {
-  return !response.ok && !response.headers.get("X-Flowplan-Build");
+  return !response.ok && !response.headers.get("X-Unpause-Build");
 }
 // Network first; the stored copy is used only when the network fails. The
 // app's files are looked up in every build's cache: unchanged files keep
@@ -138,10 +138,10 @@ async function networkFirst(request, cacheName, key, anyCache = false) {
       const cached = await caches.match(key);
       if (cached) return cached;
     }
-    // The app's page answered by a proxy instead of Flowplan (#284): while
+    // The app's page answered by a proxy instead of Unpause (#284): while
     // the server restarts, Traefik and others say "404 page not found" or
-    // 502/503 – the stored app is better than that page. Flowplan's own
-    // answers name their build (X-Flowplan-Build, proxy.ts).
+    // 502/503 – the stored app is better than that page. Unpause's own
+    // answers name their build (X-Unpause-Build, proxy.ts).
     if (request.mode === "navigate" && fromProxy(response)) {
       const cached = await (await caches.open(cacheName)).match(key);
       if (cached && (await pageComplete(cached))) return cached;
@@ -159,7 +159,7 @@ async function networkFirst(request, cacheName, key, anyCache = false) {
 }
 // draw.io's files (#454): those of one version never change – from the
 // cache first; its page and settings from the network first. Only
-// answers of the shipped copy itself (X-Flowplan-Drawio) are kept.
+// answers of the shipped copy itself (X-Unpause-Drawio) are kept.
 async function drawioFile(request, url) {
   const { version, key, fresh } = drawioOffline.drawioRequest(url.pathname);
   const cacheName = drawioOffline.drawioCacheName(version);
@@ -175,7 +175,7 @@ async function drawioFile(request, url) {
     if (cached) return cached;
     throw error;
   }
-  if (response.ok && response.type === "basic" && response.headers.get("X-Flowplan-Drawio") === version) {
+  if (response.ok && response.type === "basic" && response.headers.get("X-Unpause-Drawio") === version) {
     await (await caches.open(cacheName)).put(key, response.clone());
     if (drawioCleaned !== version) {
       drawioCleaned = version;
@@ -327,7 +327,7 @@ const cacheKey = (request) => {
 };
 // JSON from a valid session only: a 401 or a sign-in page ends the run.
 async function offlineJson(url) {
-  const response = await fetch(url, { cache: "no-store", credentials: "same-origin", headers: { "x-flowplan-offline": "1" } });
+  const response = await fetch(url, { cache: "no-store", credentials: "same-origin", headers: { "x-unpause-offline": "1" } });
   if (response.status === 401) throw new Error("signed-out");
   if (!response.ok) return { response, text: null };
   if (!(response.headers.get("content-type") || "").includes("application/json")) throw new Error("signed-out");
@@ -433,7 +433,7 @@ async function backgroundRefresh() {
   // The app itself carries the page tree.
   let shell = false;
   if (newBuild || pages.fetch.length || pages.drop.length) {
-    const response = await fetch("/", { cache: "no-store", credentials: "same-origin", headers: { "x-flowplan-offline": "1" } }).catch(() => null);
+    const response = await fetch("/", { cache: "no-store", credentials: "same-origin", headers: { "x-unpause-offline": "1" } }).catch(() => null);
     const html = response?.ok ? await response.text() : "";
     if (html.includes(SIGNED_OUT)) throw new Error("signed-out");
     if (html && (await owner())) {
@@ -493,19 +493,19 @@ async function backgroundRefresh() {
   await (await caches.open(SETTINGS_CACHE)).put(OFFLINE_MARKER, new Response(JSON.stringify(next)));
 }
 self.addEventListener("periodicsync", (event) => {
-  if (event.tag !== "flowplan-offline") return;
+  if (event.tag !== "unpause-offline") return;
   event.waitUntil(
     (async () => {
       // An open window refreshes itself (records and files included).
       const windows = await self.clients.matchAll({ type: "window" });
       const visible = windows.filter((client) => client.visibilityState === "visible");
       if (visible.length) {
-        visible[0].postMessage({ type: "flowplan-offline-refresh" });
+        visible[0].postMessage({ type: "unpause-offline-refresh" });
         return;
       }
       const run = () => backgroundRefresh().catch(() => undefined);
       if (self.navigator.locks)
-        await self.navigator.locks.request("flowplan-offline-refresh", { ifAvailable: true }, (lock) => (lock ? run() : undefined));
+        await self.navigator.locks.request("unpause-offline-refresh", { ifAvailable: true }, (lock) => (lock ? run() : undefined));
       else await run();
     })(),
   );
@@ -525,14 +525,14 @@ self.addEventListener("push", (event) => {
     payload = event.data?.json() || {};
   } catch {}
   event.waitUntil(
-    self.registration.showNotification("Flowplan", {
+    self.registration.showNotification("Unpause", {
       body:
         typeof payload.body === "string"
           ? payload.body.slice(0, 300)
           : "Eine neue Benachrichtigung wartet im Posteingang.",
       icon: "/icons/icon-192.png",
       badge: "/icons/icon-192.png",
-      tag: typeof payload.tag === "string" ? payload.tag : "flowplan-inbox",
+      tag: typeof payload.tag === "string" ? payload.tag : "unpause-inbox",
       data: { url: notificationTarget(payload.url) },
     }),
   );

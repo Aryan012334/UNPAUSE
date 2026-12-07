@@ -10,7 +10,7 @@
 // contents in sheet order (lib/notebook-organize-model.ts outlineInsert).
 import { api } from "../ui";
 
-export const NOTEBOOK_STRUCTURE_EVENT = "flowplan:notebook-structure";
+export const NOTEBOOK_STRUCTURE_EVENT = "unpause:notebook-structure";
 export type NotebookStructureEvent = CustomEvent<{ pageId: string; answer: unknown }>;
 
 export async function addOutlineHeading(pageId: string, heading: { sheetId: string; title: string; y?: number; level?: 0 | 1 | 2 }) {

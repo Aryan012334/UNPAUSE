@@ -8,7 +8,7 @@
 // than 45 % of the window (on windows below ~710 px the minimum wins).
 import { PHONE_BELOW } from "./phone-media";
 
-export const ASK_WIDTH_KEY = "flowplan-ask-width";
+export const ASK_WIDTH_KEY = "unpause-ask-width";
 export const ASK_DEFAULT = 420;
 export const ASK_MIN = 320;
 export const ASK_MAX_SHARE = 0.45;
@@ -21,7 +21,7 @@ export const clampAsk = (value: number | null, viewport: number) =>
 // backdrop) instead of squeezing it – unless it is pinned ("Anheften"),
 // which docks it beside the page again. Phones (below 768 px) keep the
 // bottom sheet. app/globals.css has the same widths.
-export const ASK_PIN_KEY = "flowplan-ask-pinned";
+export const ASK_PIN_KEY = "unpause-ask-pinned";
 export const ASK_OVERLAY_BELOW = 1100;
 export const ASK_SHEET_BELOW = PHONE_BELOW;
 export const ASK_OVERLAY_MEDIA = `(min-width: ${ASK_SHEET_BELOW}px) and (max-width: ${ASK_OVERLAY_BELOW - 1}px)`;

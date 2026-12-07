@@ -1,5 +1,5 @@
 // Links to issues and pull requests (#654): the state icon at the link and
-// the hover card. The provider is mocked at Flowplan's own preview route
+// the hover card. The provider is mocked at Unpause's own preview route
 // (POST /api/issue-sync/preview) – the server's side towards GitHub, GitLab
 // and Forgejo is covered by tests/issue-preview.test.ts; no request leaves
 // the machine.

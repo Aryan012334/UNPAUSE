@@ -3,7 +3,7 @@
 // scripts/readme-media/ (the README's media):
 //
 //   MEDIA_URL   the running dev instance (default http://127.0.0.1:3000)
-//   MEDIA_DATA  its FLOWPLAN_DATA_DIR (seed.mjs edits the demo accounts there)
+//   MEDIA_DATA  its UNPAUSE_DATA_DIR (seed.mjs edits the demo accounts there)
 //   MEDIA_DIR   working directory for state, raw videos and PNGs
 //               (default ./.site-media, not committed)
 //   CHROMIUM    path to a Chromium binary (optional; Playwright's own otherwise)
@@ -50,11 +50,11 @@ export async function context(browser, { who, lang = PEOPLE[who] || "en", dark =
     storageState: who ? state(who) : undefined,
     ...extra,
   });
-  await ctx.addCookies([{ name: "flowplan-lang", value: lang, url: APP }]);
+  await ctx.addCookies([{ name: "unpause-lang", value: lang, url: APP }]);
   await ctx.addInitScript(
     ([css, dark]) => {
       try {
-        localStorage.setItem("flowplan-theme", dark ? "dark" : "light");
+        localStorage.setItem("unpause-theme", dark ? "dark" : "light");
       } catch {}
       const add = () => document.head.append(Object.assign(document.createElement("style"), { textContent: css }));
       if (document.head) add();
@@ -73,7 +73,7 @@ export async function open(page, hash, wait = 2500) {
     .waitForFunction(() => !/Seite wird geöffnet|Opening page/.test(document.body.innerText), null, { timeout: 300_000 })
     .catch(() => {});
   await page.waitForTimeout(wait);
-  for (const name of [/Willkommen bei Flowplan/i, /Welcome to Flowplan/i]) {
+  for (const name of [/Willkommen bei Unpause/i, /Welcome to Unpause/i]) {
     if (await page.getByRole("dialog", { name }).count()) {
       await page.keyboard.press("Escape");
       await page.waitForTimeout(500);

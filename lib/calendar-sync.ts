@@ -11,7 +11,7 @@
 // with time zones), record document (plain text) ↔ description with a link
 // back to the record. When both sides changed, the later change wins and an
 // audit line records it. Only records the connecting person may read and
-// edit leave Flowplan or are changed by the calendar.
+// edit leave Unpause or are changed by the calendar.
 //
 // Push notifications (Google watch channels, Graph subscriptions) are not
 // used: both need a public HTTPS endpoint the provider can reach and
@@ -77,7 +77,7 @@ export type CalendarRequest = {
   url: string;
   headers: Record<string, string>;
   body?: string;
-  // CalDAV servers in the own network, when the instance allows it (FLOWPLAN_CALDAV_ALLOW_PRIVATE).
+  // CalDAV servers in the own network, when the instance allows it (UNPAUSE_CALDAV_ALLOW_PRIVATE).
   allowPrivate?: boolean;
 };
 export type CalendarResponse = { status: number; body: string; headers?: Record<string, string> };
@@ -153,8 +153,8 @@ function requireProvider(provider: CalendarProvider) {
   if (!config) throw new HttpError(503, "Diese Kalenderverbindung ist auf dieser Instanz nicht eingerichtet.");
   return config;
 }
-// CalDAV needs no app registration: on unless FLOWPLAN_CALDAV_SYNC=off.
-export const caldavEnabled = () => (process.env.FLOWPLAN_CALDAV_SYNC || "").trim().toLowerCase() !== "off";
+// CalDAV needs no app registration: on unless UNPAUSE_CALDAV_SYNC=off.
+export const caldavEnabled = () => (process.env.UNPAUSE_CALDAV_SYNC || "").trim().toLowerCase() !== "off";
 export const providerConfigured = (provider: CalendarProvider) => (provider === "caldav" ? caldavEnabled() : !!providerConfig(provider));
 const redirectUri = (provider: CalendarProvider) => `${appUrl()}/api/calendar-sync/callback/${provider}`;
 
@@ -418,7 +418,7 @@ export function normalizeText(text: string) {
     .trim();
 }
 // The link back to the record at the end of a description.
-const FOOTER = /\s*— Flowplan: \S+\s*$/;
+const FOOTER = /\s*— Unpause: \S+\s*$/;
 export const stripFooter = (text: string) => normalizeText(text.replace(FOOTER, ""));
 export function htmlToText(html: string) {
   return normalizeText(
@@ -521,10 +521,10 @@ function toGoogle(event: EventContent, zone: string, rowId: string, link: string
     description: describe(event.description, link),
     start: time(event.start, event.allDay),
     end: time(event.allDay ? addDays(event.end, 1) : event.end, event.allDay),
-    extendedProperties: { private: { flowplanRow: rowId } },
+    extendedProperties: { private: { unpauseRow: rowId } },
   };
 }
-const describe = (text: string, link: string) => `${normalizeText(text)}${text.trim() ? "\n\n" : ""}— Flowplan: ${link}`;
+const describe = (text: string, link: string) => `${normalizeText(text)}${text.trim() ? "\n\n" : ""}— Unpause: ${link}`;
 const GOOGLE = "https://www.googleapis.com/calendar/v3";
 const googleEvents = (calendarId: string) => `${GOOGLE}/calendars/${encodeURIComponent(calendarId)}/events`;
 const google: Adapter = {
@@ -708,16 +708,16 @@ const CALDAV_REJECTED = "Der CalDAV-Server hat Benutzername oder App-Passwort ab
 // Plain http and addresses in the own network only when the instance allows
 // it, as for chat apps and webhooks.
 export function caldavAllowPrivate() {
-  const own = process.env.FLOWPLAN_CALDAV_ALLOW_PRIVATE?.trim();
-  return (own || process.env.FLOWPLAN_WEBHOOK_ALLOW_PRIVATE) === "true";
+  const own = process.env.UNPAUSE_CALDAV_ALLOW_PRIVATE?.trim();
+  return (own || process.env.UNPAUSE_WEBHOOK_ALLOW_PRIVATE) === "true";
 }
 // https everywhere; http (and with it Basic auth in the clear) only to a
 // server in the own network and only when allowed. safeSend checks the
 // addresses of https requests itself.
-// FLOWPLAN_CALDAV_ALLOWED_HOSTS: the servers people may connect ("cloud.example.org,
+// UNPAUSE_CALDAV_ALLOWED_HOSTS: the servers people may connect ("cloud.example.org,
 // *.icloud.com"; "*." for its subdomains); empty for every public server.
 export const caldavAllowedHosts = () =>
-  (process.env.FLOWPLAN_CALDAV_ALLOWED_HOSTS || "")
+  (process.env.UNPAUSE_CALDAV_ALLOWED_HOSTS || "")
     .split(",")
     .map((h) => h.trim().toLowerCase())
     .filter(Boolean);
@@ -748,7 +748,7 @@ function davSend(credentials: { username: string; password: string }, origins: s
         response = await transport({
           method: r.method,
           url: url.toString(),
-          headers: { ...r.headers, authorization, "user-agent": "Flowplan-CalendarSync/1.0" },
+          headers: { ...r.headers, authorization, "user-agent": "Unpause-CalendarSync/1.0" },
           body: r.body || "",
           allowPrivate: caldavAllowPrivate(),
         });
@@ -971,7 +971,7 @@ const caldav: Adapter = {
     });
   },
   // A single event, or one occurrence of a series (its override; the series
-  // itself is not changed from Flowplan, as with Google and Microsoft).
+  // itself is not changed from Unpause, as with Google and Microsoft).
   async update(conn, calendarId, eventId, event, zone, _rowId, link, etag) {
     return withDav(conn, async (client, secret) => {
       const url = canonicalUrl(resourceOf(eventId), davCalendar(secret, calendarId));
@@ -1049,7 +1049,7 @@ export async function connectCalDav(user: Identity, input: unknown) {
   } catch (error) {
     throw await davError(error, null);
   }
-  if (!calendars.length) throw new HttpError(400, "Dieses Konto hat keinen Kalender, in den Flowplan schreiben darf.");
+  if (!calendars.length) throw new HttpError(400, "Dieses Konto hat keinen Kalender, in den Unpause schreiben darf.");
   // "anna@cloud.example.org", or "anna@icloud.com (caldav.icloud.com)".
   const account = (b.username.includes("@") ? `${b.username} (${start.host})` : `${b.username}@${start.host}`).slice(0, 300);
   const existing = await one<{ id: string }>("SELECT id FROM calendar_connections WHERE user_id=? AND provider='caldav' AND account=?", user.id, account);
@@ -1576,24 +1576,24 @@ export async function syncOwnMapping(user: Identity, input: unknown) {
   return syncCalendarMapping(mid);
 }
 
-const runtime = globalThis as unknown as { flowplanCalendarTimer?: ReturnType<typeof setInterval>; flowplanCalendarBusy?: boolean };
+const runtime = globalThis as unknown as { unpauseCalendarTimer?: ReturnType<typeof setInterval>; unpauseCalendarBusy?: boolean };
 export async function syncDueCalendars(now = Date.now()) {
-  if (runtime.flowplanCalendarBusy || (await workersPaused())) return;
-  runtime.flowplanCalendarBusy = true;
+  if (runtime.unpauseCalendarBusy || (await workersPaused())) return;
+  runtime.unpauseCalendarBusy = true;
   try {
     for (const m of await all<{ id: string }>("SELECT id FROM calendar_sync_mappings WHERE next_at<=? ORDER BY next_at LIMIT 50", now))
       await syncCalendarMapping(m.id).catch(() => {});
   } finally {
-    runtime.flowplanCalendarBusy = false;
+    runtime.unpauseCalendarBusy = false;
   }
 }
 // Checks every minute for mappings that are due (each every ten minutes).
 export function startCalendarSyncWorker() {
-  if (runtime.flowplanCalendarTimer) return;
-  runtime.flowplanCalendarTimer = setInterval(() => {
+  if (runtime.unpauseCalendarTimer) return;
+  runtime.unpauseCalendarTimer = setInterval(() => {
     // Cluster mode: the leader only (lib/cluster/leader.ts).
     if (!calendarProviders.some(providerConfigured)) return;
     void leaderDuty("calendar-sync", () => syncDueCalendars()).catch((error) => console.error("Calendar sync worker", error));
   }, 60_000);
-  runtime.flowplanCalendarTimer.unref?.();
+  runtime.unpauseCalendarTimer.unref?.();
 }

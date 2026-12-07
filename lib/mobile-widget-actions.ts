@@ -167,7 +167,7 @@ async function captureUpload(user: Identity, input: z.infer<(typeof actionSchema
     input.title ||
     transcript.split(/(?<=[.!?])\s/)[0]?.slice(0, 120) ||
     (input.type === "photo" ? ct("Foto", "Photo") : ct("Sprachnotiz", "Voice memo"));
-  const dir = resolve(process.env.FLOWPLAN_DATA_DIR || "./data", "uploads");
+  const dir = resolve(process.env.UNPAUSE_DATA_DIR || "./data", "uploads");
   mkdirSync(dir, { recursive: true });
   const fileId = id();
   const fileUrl = `/api/files/${fileId}`;
@@ -240,7 +240,7 @@ async function captureShare(user: Identity, input: z.infer<(typeof actionSchemas
     kept[0]?.name ||
     ct("Geteilt", "Shared")
   ).slice(0, 300);
-  const dir = resolve(process.env.FLOWPLAN_DATA_DIR || "./data", "uploads");
+  const dir = resolve(process.env.UNPAUSE_DATA_DIR || "./data", "uploads");
   if (kept.length) mkdirSync(dir, { recursive: true });
   const stored = kept.map((file) => {
     const fileId = id();

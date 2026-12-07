@@ -4,8 +4,8 @@ import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { Field, Identity, View } from "../lib/types";
-process.env.FLOWPLAN_DATA_DIR = mkdtempSync(join(tmpdir(), "flowplan-notes-"));
-process.env.APP_URL = "https://flowplan.example.test";
+process.env.UNPAUSE_DATA_DIR = mkdtempSync(join(tmpdir(), "unpause-notes-"));
+process.env.APP_URL = "https://unpause.example.test";
 const { one, run, id } = await import("../lib/db");
 const { createWorkspace } = await import("../lib/seed");
 const { command, bootstrap } = await import("../lib/api");
@@ -49,7 +49,7 @@ test("a new database starts as tasks, documents or with only a title", async () 
 
 test("frontmatter is read as Obsidian writes it and written back readable", () => {
   const { data, body } = splitFrontmatter(
-    "---\npara: Resource\narea: House # the house\ntags: [heating, maintenance]\naliases:\n- Heizung\n- \"Heating: yearly\"\ncreated: 2026-03-14\ndone: false\ncount: 3\nflowplan:\n  id: abc\n---\n# Heating – maintenance\nText",
+    "---\npara: Resource\narea: House # the house\ntags: [heating, maintenance]\naliases:\n- Heizung\n- \"Heating: yearly\"\ncreated: 2026-03-14\ndone: false\ncount: 3\nunpause:\n  id: abc\n---\n# Heating – maintenance\nText",
   );
   assert.deepEqual(data, {
     para: "Resource",
@@ -59,7 +59,7 @@ test("frontmatter is read as Obsidian writes it and written back readable", () =
     created: "2026-03-14",
     done: false,
     count: 3,
-    flowplan: { id: "abc" },
+    unpause: { id: "abc" },
   });
   assert.equal(body, "# Heating – maintenance\nText");
   const written = toFrontmatter({ title: "Plan: 2027", tags: ["a b", "true"], when: "2026-01-02", n: 4, ok: true, empty: [] });
@@ -122,11 +122,11 @@ test("records are exported with frontmatter and come back with their properties"
   assert.equal(data.PARA, "Resource");
   assert.deepEqual(data.Tags, ["heating", "maintenance"]);
   assert.deepEqual(data.Area, ["House"]);
-  // Computed values only below "flowplan:", with the record id.
+  // Computed values only below "unpause:", with the record id.
   assert.ok(!("Erstellt" in data) && !("Bearbeitet" in data));
-  const flowplan = data.flowplan as Record<string, unknown>;
-  assert.equal(typeof flowplan.id, "string");
-  assert.ok("Erstellt" in flowplan);
+  const unpause = data.unpause as Record<string, unknown>;
+  assert.equal(typeof unpause.id, "string");
+  assert.ok("Erstellt" in unpause);
   assert.match(body, /^\n?# Heating – maintenance\n/);
   assert.match(body, /\*\*autumn\*\*/);
   assert.doesNotMatch(text, /\| Eigenschaft \| Wert \|/);
@@ -207,7 +207,7 @@ test("one record is exported with frontmatter, and a re-import updates it", asyn
   assert.match(single.name, /^Heating . maintenance\.md$/);
   const text = single.bytes.toString("utf8");
   const { data } = splitFrontmatter(text);
-  assert.equal((data.flowplan as Record<string, unknown>).id, row.id);
+  assert.equal((data.unpause as Record<string, unknown>).id, row.id);
   assert.match(text, /\n# Heating – maintenance\n/);
   assert.doesNotMatch(text, /\| Eigenschaft/);
   await assert.rejects(() => exportMarkdown(anna, { pageId: notes, format: "markdown", includeSubpages: false, rowId: id() }), /fehlt/);
@@ -290,7 +290,7 @@ test("a record turns into a page with its content, links, comments and versions"
     String((await act(anna, { action: "row.create", pageId: notes, cells: { title, para: "Resource", area: [house], tags: ["heating"] } })).id);
   const rid = await make("Wasser nachfüllen");
   const fid = id();
-  const uploads = join(process.env.FLOWPLAN_DATA_DIR!, "uploads");
+  const uploads = join(process.env.UNPAUSE_DATA_DIR!, "uploads");
   mkdirSync(uploads, { recursive: true });
   writeFileSync(join(uploads, fid), "png-bytes");
   await run("INSERT INTO files(id,page_id,name,mime,size,created_by) VALUES(?,?,?,?,?,?)", fid, notes, "druck.png", "image/png", 9, anna.id);

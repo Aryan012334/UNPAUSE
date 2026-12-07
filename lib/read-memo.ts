@@ -20,7 +20,7 @@ import { writeGeneration } from "./db";
 type Memo = { generation: number; since: number; values: Map<string, unknown>; tables?: Set<string>; until?: { at: number } };
 const MAX_AGE = 1000;
 // On globalThis: bundles may hold this module more than once.
-const store = ((globalThis as { flowplanReadMemo?: AsyncLocalStorage<Memo> }).flowplanReadMemo ??= new AsyncLocalStorage<Memo>());
+const store = ((globalThis as { unpauseReadMemo?: AsyncLocalStorage<Memo> }).unpauseReadMemo ??= new AsyncLocalStorage<Memo>());
 
 // Runs fn with a memo of its own, or within the one already in place.
 export async function withReadMemo<T>(fn: () => T): Promise<T> {

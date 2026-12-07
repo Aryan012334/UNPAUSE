@@ -21,7 +21,7 @@ import {
 } from "../lib/journal-offline";
 import { needsServer, onlineOnlyActions } from "../lib/offline-actions";
 import { queueableActions } from "../lib/offline-queue";
-process.env.FLOWPLAN_DATA_DIR = mkdtempSync(join(tmpdir(), "flowplan-journal-offline-"));
+process.env.UNPAUSE_DATA_DIR = mkdtempSync(join(tmpdir(), "unpause-journal-offline-"));
 const { run, id, one, all } = await import("../lib/db");
 const { createWorkspace } = await import("../lib/seed");
 const { command, bootstrap } = await import("../lib/api");

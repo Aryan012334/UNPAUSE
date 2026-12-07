@@ -113,7 +113,7 @@ export async function calendarFeed(token: string) {
   const lines = [
     "BEGIN:VCALENDAR",
     "VERSION:2.0",
-    "PRODID:-//Flowplan//Kalender//DE",
+    "PRODID:-//Unpause//Kalender//DE",
     "CALSCALE:GREGORIAN",
     "METHOD:PUBLISH",
     `X-WR-CALNAME:${text(`${page.title || "Kalender"} – ${view.name}`)}`,

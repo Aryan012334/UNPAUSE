@@ -1,9 +1,9 @@
-# Hello Flowplan – example block extension
+# Hello Unpause – example block extension
 
-A counter and a small poll as Flowplan blocks. Static files only:
+A counter and a small poll as Unpause blocks. Static files only:
 
-- `flowplan-plugin.json` – the manifest (name, version, block types, permissions, frame size, settings)
-- `index.html`, `hello.js`, `hello.css` – the page Flowplan loads into a sandboxed frame
+- `unpause-plugin.json` – the manifest (name, version, block types, permissions, frame size, settings)
+- `index.html`, `hello.js`, `hello.css` – the page Unpause loads into a sandboxed frame
 
 Try it:
 
@@ -15,5 +15,5 @@ Try it:
    `https://plugins.example.org/plugin-hello/` and register.
 4. Type `/` in a document: the blocks appear under "Extensions".
 
-The protocol is documented in the Flowplan documentation ("Block extensions") and in
+The protocol is documented in the Unpause documentation ("Block extensions") and in
 `lib/plugin-protocol.ts`.

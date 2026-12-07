@@ -5,7 +5,7 @@
 // section that is open is always shown open, whatever was chosen for it.
 import type { GroupMeta, SettingsArea } from "./settings-sections";
 
-export const NAV_GROUPS_STORAGE_KEY = "flowplan-settings-nav-groups";
+export const NAV_GROUPS_STORAGE_KEY = "unpause-settings-nav-groups";
 
 // The choices made, by group key ("settings-personal", "admin-data" …):
 // true open, false folded. A group without a choice has its default.

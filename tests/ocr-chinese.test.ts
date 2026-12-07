@@ -4,8 +4,8 @@ import { mkdtempSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 // Own file: the OCR worker loads its languages once per process.
-process.env.FLOWPLAN_DATA_DIR = mkdtempSync(join(tmpdir(), "flowplan-ocr-chinese-"));
-process.env.FLOWPLAN_OCR_LANGS = "chi_sim,eng";
+process.env.UNPAUSE_DATA_DIR = mkdtempSync(join(tmpdir(), "unpause-ocr-chinese-"));
+process.env.UNPAUSE_OCR_LANGS = "chi_sim,eng";
 const { ocrImage, stopOcr } = await import("../lib/ocr");
 after(() => stopOcr());
 

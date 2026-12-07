@@ -4,7 +4,7 @@ import { spawnSync } from "node:child_process";
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
-process.env.APP_URL = "https://flowplan.example.test";
+process.env.APP_URL = "https://unpause.example.test";
 const { openApiDocument, commandActionNames, commandActions, commandSchemaName, tokenRefusedActionPrefixes, routesOutsideSpec } = await import("../lib/openapi");
 const { generateSdks, outputs } = await import("../scripts/generate-sdk.mjs");
 
@@ -19,7 +19,7 @@ const walk = (dir: string): string[] =>
 
 test("the document is OpenAPI 3.1 with the instance address and bearer tokens", () => {
   assert.equal(doc.openapi, "3.1.0");
-  assert.deepEqual(doc.servers, [{ url: "https://flowplan.example.test", description: "This instance" }]);
+  assert.deepEqual(doc.servers, [{ url: "https://unpause.example.test", description: "This instance" }]);
   const security = (doc.components as { securitySchemes: Record<string, Json> }).securitySchemes;
   assert.equal(security.bearerAuth.scheme, "bearer");
   assert.ok(String((doc.info as Json).description).includes("429"));
@@ -100,10 +100,10 @@ test("every route handler under app/api (behind its one catch-all route) is desc
 
 test("GET /api/openapi.json answers with the document when public, 401 for visitors otherwise", async () => {
   const { GET } = await import("../app/api/openapi.json/handler");
-  const request = () => new Request("https://flowplan.example.test/api/openapi.json");
+  const request = () => new Request("https://unpause.example.test/api/openapi.json");
   assert.equal((await GET(request())).status, 401);
   // Access with a session or token: tests/instance-disclosure.test.ts.
-  process.env.FLOWPLAN_PUBLIC_API_DOCS = "true";
+  process.env.UNPAUSE_PUBLIC_API_DOCS = "true";
   try {
     const response = await GET(request());
     assert.equal(response.status, 200);
@@ -112,7 +112,7 @@ test("GET /api/openapi.json answers with the document when public, 401 for visit
     assert.equal(body.openapi, "3.1.0");
     assert.ok((body.paths as Json)["/api/command"]);
   } finally {
-    delete process.env.FLOWPLAN_PUBLIC_API_DOCS;
+    delete process.env.UNPAUSE_PUBLIC_API_DOCS;
   }
 });
 
@@ -125,7 +125,7 @@ test("the committed SDKs are what the generator produces from the document", () 
 
 test("the TypeScript SDK compiles under strict settings and types the command results", () => {
   const typescript = generated.typescript;
-  assert.ok(typescript.includes("export class FlowplanClient"));
+  assert.ok(typescript.includes("export class UnpauseClient"));
   assert.ok(typescript.includes("async command<A extends Command>(body: A"));
   for (const { op } of operations) assert.ok(typescript.includes(`async ${op.operationId}`), String(op.operationId));
   // The client needs only the DOM's fetch; the example reads process.env.
@@ -136,7 +136,7 @@ test("the TypeScript SDK compiles under strict settings and types the command re
 
 test("the Python SDK is valid Python without third-party imports", (t) => {
   const python = generated.python;
-  assert.ok(python.includes("class FlowplanClient"));
+  assert.ok(python.includes("class UnpauseClient"));
   assert.ok(!/^import requests|^from requests/m.test(python));
   for (const { op } of operations)
     assert.ok(python.includes(`def ${String(op.operationId).replace(/[A-Z]/g, (c) => `_${c.toLowerCase()}`)}(`), String(op.operationId));

@@ -39,7 +39,7 @@ async function handleGET(req: Request) {
         headers: {
           ...headers,
           "Content-Type": "application/x-apple-aspen-config; charset=utf-8",
-          "Content-Disposition": 'attachment; filename="flowplan-calendars.mobileconfig"',
+          "Content-Disposition": 'attachment; filename="unpause-calendars.mobileconfig"',
         },
       });
     }

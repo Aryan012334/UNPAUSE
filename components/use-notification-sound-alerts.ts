@@ -15,10 +15,10 @@
 // tab finds them heard. Tabs that may not make a sound (setting off, the
 // page never clicked – the browser's autoplay rule) do not ask at all.
 //
-// Elsewhere already: the Flowplan app on phones plays the push's own
+// Elsewhere already: the Unpause app on phones plays the push's own
 // sound, so its web view stays quiet; the desktop app shows a system
 // notification with its sound while its window is not in front (and none
-// while it is: lib/native-app.ts, flowplan-desktop notifier.js), so its
+// while it is: lib/native-app.ts, unpause-desktop notifier.js), so its
 // window plays only while focused – or always when its notifications are off.
 import { useEffect, useRef, type RefObject } from "react";
 import { api } from "./ui";
@@ -27,7 +27,7 @@ import { rememberKnown, soundDecision, type SoundItem } from "@/lib/notification
 import { armAudioUnlock, audioUnlocked, notificationSound, ownActionAgo, playNotificationSound } from "@/lib/notification-sound-client";
 
 type Feed = { now: string; notifications: SoundItem[] };
-const knownKey = (userId: string) => `flowplan:notifications-heard:${userId}`;
+const knownKey = (userId: string) => `unpause:notifications-heard:${userId}`;
 
 export function useNotificationSoundAlerts(
   userId: string,
@@ -112,7 +112,7 @@ export function useNotificationSoundAlerts(
           const locks = typeof navigator !== "undefined" && "locks" in navigator ? navigator.locks : null;
           if (locks)
             // Another tab looking right now: it got the same signal.
-            await locks.request(`flowplan-notification-sound:${userId}`, { ifAvailable: true }, async (lock) => {
+            await locks.request(`unpause-notification-sound:${userId}`, { ifAvailable: true }, async (lock) => {
               if (lock) await look();
             });
           else await look();

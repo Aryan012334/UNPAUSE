@@ -1,9 +1,9 @@
 // Encryption at rest for what leaves the server: objects in the S3 bucket
 // (uploads mirror, scheduled backups, Markdown exports) and the instance
 // backup download. AES-256-GCM with a key only the server has:
-//   FLOWPLAN_ENCRYPTION_KEY          32 bytes, base64 (or 64 hex characters)
-//   FLOWPLAN_ENCRYPTION_KEY_FILE     the same, read from a file (Docker secret)
-//   FLOWPLAN_ENCRYPTION_KEY_PREVIOUS earlier keys, comma-separated; only for
+//   UNPAUSE_ENCRYPTION_KEY          32 bytes, base64 (or 64 hex characters)
+//   UNPAUSE_ENCRYPTION_KEY_FILE     the same, read from a file (Docker secret)
+//   UNPAUSE_ENCRYPTION_KEY_PREVIOUS earlier keys, comma-separated; only for
 //                                    reading what was written with them
 // Without a key nothing changes. Plain and encrypted objects live side by
 // side: reading looks at the first bytes, so turning encryption on needs no
@@ -25,7 +25,7 @@ export const HEADER_BYTES = MAGIC.length + ID_BYTES + IV_BYTES;
 export const OVERHEAD = HEADER_BYTES + TAG_BYTES;
 
 export type Key = { id: Buffer; secret: Buffer };
-const keyId = (secret: Buffer) => createHash("sha256").update("flowplan-encryption-key-id\0").update(secret).digest().subarray(0, ID_BYTES);
+const keyId = (secret: Buffer) => createHash("sha256").update("unpause-encryption-key-id\0").update(secret).digest().subarray(0, ID_BYTES);
 const hex = (id: Buffer) => id.toString("hex");
 
 export function parseKey(text: string, name: string): Key {
@@ -38,21 +38,21 @@ export function parseKey(text: string, name: string): Key {
 
 // Read on every use, like the other settings from the environment.
 export function encryptionKeys(): { current: Key | null; all: Key[] } {
-  let text = process.env.FLOWPLAN_ENCRYPTION_KEY?.trim() || "";
-  const file = process.env.FLOWPLAN_ENCRYPTION_KEY_FILE?.trim();
+  let text = process.env.UNPAUSE_ENCRYPTION_KEY?.trim() || "";
+  const file = process.env.UNPAUSE_ENCRYPTION_KEY_FILE?.trim();
   if (!text && file) {
     try {
       text = readFileSync(file, "utf8").trim();
     } catch {
-      throw new Error(`FLOWPLAN_ENCRYPTION_KEY_FILE kann nicht gelesen werden: ${file}`);
+      throw new Error(`UNPAUSE_ENCRYPTION_KEY_FILE kann nicht gelesen werden: ${file}`);
     }
   }
-  const current = text ? parseKey(text, "FLOWPLAN_ENCRYPTION_KEY") : null;
-  const previous = (process.env.FLOWPLAN_ENCRYPTION_KEY_PREVIOUS || "")
+  const current = text ? parseKey(text, "UNPAUSE_ENCRYPTION_KEY") : null;
+  const previous = (process.env.UNPAUSE_ENCRYPTION_KEY_PREVIOUS || "")
     .split(",")
     .map((s) => s.trim())
     .filter(Boolean)
-    .map((s) => parseKey(s, "FLOWPLAN_ENCRYPTION_KEY_PREVIOUS"));
+    .map((s) => parseKey(s, "UNPAUSE_ENCRYPTION_KEY_PREVIOUS"));
   return { current, all: current ? [current, ...previous] : previous };
 }
 
@@ -152,7 +152,7 @@ export async function unsealFile(source: string, target: string, extra: Key[] = 
   } finally {
     closeSync(fd);
   }
-  if (size < OVERHEAD || !isEncrypted(Buffer.concat([head, tag]))) throw new Error("Keine verschlüsselte Flowplan-Datei.");
+  if (size < OVERHEAD || !isEncrypted(Buffer.concat([head, tag]))) throw new Error("Keine verschlüsselte Unpause-Datei.");
   const decipher = decipherFor(head, extra);
   decipher.setAuthTag(tag);
   try {

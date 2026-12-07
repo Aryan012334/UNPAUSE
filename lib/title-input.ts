@@ -19,7 +19,7 @@ type Member = { id: string; name: string; email?: string };
 // How a title of this type is edited in the record view:
 // "text" plain text, "typed" text read into the stored value, "editor"
 // the property's own editor (components/cell-input.tsx), "readonly" a
-// value Flowplan works out (formula, rollup; IDs and the like from before
+// value Unpause works out (formula, rollup; IDs and the like from before
 // #463).
 export type TitleMode = "text" | "typed" | "editor" | "readonly";
 const READONLY: FieldType[] = ["formula", "rollup", "id", "progress", "time", "created_at", "updated_at", "created_by", "updated_by"];

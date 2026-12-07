@@ -10,7 +10,7 @@ import { join } from "node:path";
 import { PDFDocument } from "pdf-lib";
 import type { Identity } from "../lib/types";
 import { samplePdf } from "./helpers/pdf";
-process.env.FLOWPLAN_DATA_DIR = mkdtempSync(join(tmpdir(), "flowplan-notebook-"));
+process.env.UNPAUSE_DATA_DIR = mkdtempSync(join(tmpdir(), "unpause-notebook-"));
 const { run, id, one, all, tableNames, tableColumns } = await import("../lib/db");
 const { createWorkspace } = await import("../lib/seed");
 const { command, bootstrap, pageData } = await import("../lib/api");
@@ -562,7 +562,7 @@ test("exports: a notebook as PDF next to a Markdown stub; drawing blocks as pict
   const printedNotebook = (await exportPrintHtml(owner, { pageId: pid })).html;
   assert.equal(printedNotebook.match(/data:image\/svg\+xml;base64/g)?.length, 2);
   assert.match(printedNotebook, /Blatt 2|Sheet 2/);
-  // One Markdown file alone: a link back to Flowplan.
+  // One Markdown file alone: a link back to Unpause.
   const single = (await exportMarkdown(owner, { pageId: pid, format: "markdown", includeSubpages: false })).bytes.toString();
   assert.match(single, /#page=/);
 

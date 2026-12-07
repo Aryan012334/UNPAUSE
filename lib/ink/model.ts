@@ -10,7 +10,7 @@
 import { isInkFont, type InkFont } from "./fonts";
 import { cleanShape, type InkShape } from "./shapes";
 
-export const INK_FORMAT = "flowplan-ink";
+export const INK_FORMAT = "unpause-ink";
 export const INK_VERSION = 1;
 export const INK_LIMITS = {
   pages: 5000,

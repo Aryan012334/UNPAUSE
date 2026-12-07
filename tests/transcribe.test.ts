@@ -133,9 +133,9 @@ test("errors keep their cause for administrators: refused connection, the servic
 });
 
 test("vocabulary: WHISPER_PROMPT and the glossary go along as prompt, without duplicates and cut after a whole term", async () => {
-  process.env.WHISPER_PROMPT = "Flowplan, OKR";
+  process.env.WHISPER_PROMPT = "Unpause, OKR";
   try {
-    assert.equal(whisperPrompt("Ada Lovelace\nokr; Kubernetes,  Grace   Hopper"), "Flowplan, OKR, Ada Lovelace, Kubernetes, Grace Hopper");
+    assert.equal(whisperPrompt("Ada Lovelace\nokr; Kubernetes,  Grace   Hopper"), "Unpause, OKR, Ada Lovelace, Kubernetes, Grace Hopper");
     const long = whisperPrompt(Array.from({ length: 300 }, (_, i) => `Begriff${i}`).join("\n"));
     assert.ok(long.length <= WHISPER_PROMPT_CHARS, String(long.length));
     assert.match(long, /, Begriff\d+$/);
@@ -143,10 +143,10 @@ test("vocabulary: WHISPER_PROMPT and the glossary go along as prompt, without du
     const fake = await slowWhisper(0);
     try {
       await transcribe(new Blob(["audio"], { type: "audio/webm" }), "a.webm", { prompt: whisperPrompt("Ada Lovelace") });
-      assert.match(fake.bodies[0], /name="prompt"\r\n\r\nFlowplan, OKR, Ada Lovelace\r\n/);
+      assert.match(fake.bodies[0], /name="prompt"\r\n\r\nUnpause, OKR, Ada Lovelace\r\n/);
       // Without a glossary: the instance's own.
       await transcribe(new Blob(["audio"], { type: "audio/webm" }), "a.webm");
-      assert.match(fake.bodies[1], /name="prompt"\r\n\r\nFlowplan, OKR\r\n/);
+      assert.match(fake.bodies[1], /name="prompt"\r\n\r\nUnpause, OKR\r\n/);
       assert.doesNotMatch(fake.bodies[1], /name="vad_filter"/);
       delete process.env.WHISPER_PROMPT;
       process.env.WHISPER_VAD = "on";

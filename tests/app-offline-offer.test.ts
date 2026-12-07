@@ -79,7 +79,7 @@ function deps(target: EventTarget, over: Partial<AppOfflineDeps> = {}): AppOffli
   return {
     app: undefined,
     target,
-    changedEvent: "flowplan:offline-changed",
+    changedEvent: "unpause:offline-changed",
     supported: () => true,
     secure: () => true,
     online: () => true,

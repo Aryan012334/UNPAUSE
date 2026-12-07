@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-process.env.FLOWPLAN_DATA_DIR = mkdtempSync(join(tmpdir(), "flowplan-sessions-"));
+process.env.UNPAUSE_DATA_DIR = mkdtempSync(join(tmpdir(), "unpause-sessions-"));
 const { run, one, id } = await import("../lib/db");
 const { hash, identityFromToken, rememberPolicy, carryOverSession } = await import("../lib/auth");
 const { registerMobileDevice, identityFromDeviceToken } = await import("../lib/mobile-devices");
@@ -157,7 +157,7 @@ test("own sessions are listed and signed out per device", async () => {
   const laptop = list.find((s) => s.current)!;
   assert.deepEqual([laptop.browser, laptop.system], ["Safari", "macOS"]);
   assert.ok(list.every((s) => !("token" in s)), "no tokens or hashes leave the server");
-  assert.deepEqual(deviceName("Mozilla/5.0 (iPhone) FlowplanMobile/1.0"), { app: "Flowplan app", browser: "", system: "iPhone" });
+  assert.deepEqual(deviceName("Mozilla/5.0 (iPhone) UnpauseMobile/1.0"), { app: "Unpause app", browser: "", system: "iPhone" });
   const phone = list.find((s) => !s.current)!;
   assert.deepEqual(await endMySessions(me, "laptop", { id: phone.id }), { ended: 1, current: false });
   await assert.rejects(async () => await endMySessions(me, "laptop", { id: phone.id }), /gibt es nicht mehr/);
@@ -169,8 +169,8 @@ test("own sessions are listed and signed out per device", async () => {
 // Issue #133: "after about 30 minutes of inactivity the session is gone" on
 // Android and the desktop. A session is created the way issueSession does
 // (sessionTerms), left alone for 31 minutes, then used again.
-const ANDROID = "Mozilla/5.0 (Linux; Android 15; Pixel 9) AppleWebKit/537.36 Chrome/131.0 Mobile Safari/537.36 FlowplanMobile/1.9.0";
-const DESKTOP = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/130.0 Electron/33.0 Safari/537.36 FlowplanDesktop/1.4.0";
+const ANDROID = "Mozilla/5.0 (Linux; Android 15; Pixel 9) AppleWebKit/537.36 Chrome/131.0 Mobile Safari/537.36 UnpauseMobile/1.9.0";
+const DESKTOP = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/130.0 Electron/33.0 Safari/537.36 UnpauseDesktop/1.4.0";
 const BROWSER = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/131.0 Safari/537.36";
 const MIN = 60_000;
 const DAY = 24 * HOUR;

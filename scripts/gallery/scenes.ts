@@ -518,7 +518,7 @@ const pages: Scene[] = [
   { id: "welcome-page", group: "Pages", title: "Example page (Welcome)", steps: async (page, ctx) => {
     await ctx.open("#home");
     if (ctx.phone) await openDrawer(page);
-    await page.getByRole("tree").getByRole("button", { name: "Welcome to Flowplan", exact: true }).click();
+    await page.getByRole("tree").getByRole("button", { name: "Welcome to Unpause", exact: true }).click();
     await editor(page).waitFor();
   } },
 ];
@@ -1973,7 +1973,7 @@ const dialogScenes: Scene[] = [
     covers: ["components/onboarding.tsx"],
     steps: async (page) => {
       await button(page, "Start introduction").click();
-      await waitDialog(page, "Welcome to Flowplan");
+      await waitDialog(page, "Welcome to Unpause");
     },
   },
   {

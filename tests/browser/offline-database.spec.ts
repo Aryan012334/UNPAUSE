@@ -80,7 +80,7 @@ test("database records are edited offline and conflicts are resolved on reconnec
   await page
     .evaluate(() =>
       Object.keys(localStorage).filter((k) =>
-        k.startsWith("flowplan-offline-queue"),
+        k.startsWith("unpause-offline-queue"),
       ),
     )
     .then((keys) => expect(keys.length).toBeGreaterThan(0));

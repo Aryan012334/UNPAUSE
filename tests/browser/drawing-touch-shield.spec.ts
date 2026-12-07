@@ -483,7 +483,7 @@ test("mouse users are not shielded: a click outside leaves drawing and does its 
   test.setTimeout(120_000);
   // browser.newContext() takes this file's test.use() (a touch tablet): a
   // mouse-only device says so.
-  const context = await browser.newContext({ viewport: { width: 1440, height: 1000 }, isMobile: false, hasTouch: false, locale: "de-DE", storageState: { cookies: [], origins: [{ origin, localStorage: [{ name: "flowplan-offline-offer", value: "never" }] }] } });
+  const context = await browser.newContext({ viewport: { width: 1440, height: 1000 }, isMobile: false, hasTouch: false, locale: "de-DE", storageState: { cookies: [], origins: [{ origin, localStorage: [{ name: "unpause-offline-offer", value: "never" }] }] } });
   const page = await context.newPage();
   const id = await setup(page);
   const block = await documentWithBlock(page, id, "mouse");
@@ -563,7 +563,7 @@ for (const device of menuDevices)
   test(`the drawing block's … menu moves, duplicates, resets the height and deletes it (${device.name})`, async ({ browser }, info) => {
     test.skip(info.project.name !== device.project, "One device per run.");
     test.setTimeout(180_000);
-    const context = await browser.newContext({ ...device.options, locale: "de-DE", storageState: { cookies: [], origins: [{ origin, localStorage: [{ name: "flowplan-offline-offer", value: "never" }] }] } });
+    const context = await browser.newContext({ ...device.options, locale: "de-DE", storageState: { cookies: [], origins: [{ origin, localStorage: [{ name: "unpause-offline-offer", value: "never" }] }] } });
     const page = await context.newPage();
     const errors: string[] = [];
     page.on("pageerror", (e) => errors.push(e.message));

@@ -3,7 +3,7 @@
 // (Settings → General → Appearance). THEME_SCRIPT runs in <head> of every
 // page, so the right colours are there before the first paint.
 export type ThemeChoice = "system" | "light" | "dark";
-export const THEME_KEY = "flowplan-theme";
+export const THEME_KEY = "unpause-theme";
 const SYSTEM_DARK = "(prefers-color-scheme: dark)";
 
 export function themeChoice(): ThemeChoice {

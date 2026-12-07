@@ -2,17 +2,17 @@
 // Storage, which the service worker (public/sw.js) serves from, or – in the
 // iPhone and iPad app, whose web view runs no service worker for an
 // instance's address – the app's own storage on the device, reached through
-// the bridge (window.FlowplanApp.offline, src/bridge-script.ts in
-// flowplan-app). Both hold the same caches under the same names and keys
+// the bridge (window.UnpauseApp.offline, src/bridge-script.ts in
+// unpause-app). Both hold the same caches under the same names and keys
 // (path and query), so the offline logic is the same for both; the app
 // loads the stored page from its storage when there is no connection.
 
 // The caches (public/sw.js uses the same names).
-export const DATA_CACHE = "flowplan-data-v1",
-  SETTINGS_CACHE = "flowplan-settings",
-  OFFLINE_MARKER = "/__flowplan-offline";
+export const DATA_CACHE = "unpause-data-v1",
+  SETTINGS_CACHE = "unpause-settings",
+  OFFLINE_MARKER = "/__unpause-offline";
 // Fired on window after the marker changed (components/offline.ts).
-export const OFFLINE_CHANGED = "flowplan:offline-changed";
+export const OFFLINE_CHANGED = "unpause:offline-changed";
 
 export type StoredEntry = {
   status: number;
@@ -21,7 +21,7 @@ export type StoredEntry = {
   // The body, base64.
   body: string;
 };
-// What the app offers (flowplan-app src/bridge-script.ts, protocol 1). The
+// What the app offers (unpause-app src/bridge-script.ts, protocol 1). The
 // app checks every key and answer again (src/offline/policy.ts there).
 export type AppOfflineBridge = {
   version: number;
@@ -57,7 +57,7 @@ export interface OfflineStore {
 }
 
 export const keyOf = (request: Request | string) => {
-  const url = new URL(typeof request === "string" ? request : request.url, "http://flowplan.invalid");
+  const url = new URL(typeof request === "string" ? request : request.url, "http://unpause.invalid");
   return url.pathname + url.search;
 };
 
@@ -128,7 +128,7 @@ export function appStore(bridge: AppOfflineBridge): OfflineStore {
     put: async (key, response) => {
       // The app refuses what it does not keep (keys, sizes, no-store) and
       // what does not fit (its 2 GB per profile, 300 MB of the disk kept
-      // free: flowplan-app src/offline/policy.ts); a refusal counts like a
+      // free: unpause-app src/offline/policy.ts); a refusal counts like a
       // failed request.
       if (!(await bridge.put(name, key, await responseEntry(response)))) throw new OfflineRefused();
     },
@@ -151,7 +151,7 @@ export function appStore(bridge: AppOfflineBridge): OfflineStore {
 // The app's storage, when this page runs in an app that offers it.
 export function appOfflineBridge(): AppOfflineBridge | null {
   if (typeof window === "undefined") return null;
-  const bridge = (window as unknown as { FlowplanApp?: { offline?: AppOfflineBridge } }).FlowplanApp?.offline;
+  const bridge = (window as unknown as { UnpauseApp?: { offline?: AppOfflineBridge } }).UnpauseApp?.offline;
   return bridge && bridge.version >= 1 && typeof bridge.put === "function" ? bridge : null;
 }
 // The app's stored copy is showing and the instance has not been reached

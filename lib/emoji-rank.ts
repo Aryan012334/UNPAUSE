@@ -99,7 +99,7 @@ export function exactEmoji(entries: EmojiEntry[], query: string, tone: number | 
 }
 
 // Recently inserted emojis of this browser, newest first.
-const RECENTS_KEY = "flowplan.emoji-recents";
+const RECENTS_KEY = "unpause.emoji-recents";
 export const MAX_EMOJI_RECENTS = 12;
 export function readEmojiRecents(): string[] {
   try {

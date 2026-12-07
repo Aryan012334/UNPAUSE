@@ -109,7 +109,7 @@ test("a text question suggests earlier answers while typing", async ({ page }, i
   // The other text question keeps the browser's own history.
   const name = page.getByRole("textbox", { name: "Name" });
   await expect(name).toHaveAttribute("autocomplete", "on");
-  await expect(name).toHaveAttribute("name", "flowplan-question-title");
+  await expect(name).toHaveAttribute("name", "unpause-question-title");
   await name.fill("Kim");
   await page.getByRole("button", { name: "Antwort senden" }).click();
   await expect(page.getByRole("heading", { name: "Vielen Dank!" })).toBeVisible();

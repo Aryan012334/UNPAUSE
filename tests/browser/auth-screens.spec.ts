@@ -6,14 +6,14 @@ import { join } from "node:path";
 // The pages before signing in (#737): reset, welcome, e-mail change, linking
 // an account, the app's passkey, the required second factor and the demo
 // all use the sign-in's layout – its column, the instance's name, the
-// footer with the legal links, AGPL source and language. Their forms come
+// footer with the legal links, source and language. Their forms come
 // back after a request that does not get through (#733). And a
 // publication's own accent is derived for light and dark (#732).
 const origin = process.env.TEST_BASE_URL || "http://127.0.0.1:3000";
 const sha = (value: string) => createHash("sha256").update(value).digest("hex");
 const INSTANCE = "Testinstanz Auth";
 const database = () => {
-  const db = new DatabaseSync(join(process.env.FLOWPLAN_DATA_DIR!, "flowplan.sqlite"));
+  const db = new DatabaseSync(join(process.env.UNPAUSE_DATA_DIR!, "unpause.sqlite"));
   db.exec("PRAGMA busy_timeout=5000;");
   return db;
 };
@@ -62,7 +62,7 @@ async function adminWithoutSecondFactor(page: Page) {
   } finally {
     db.close();
   }
-  await page.context().addCookies([{ name: "flowplan_session", value: token, url: origin, httpOnly: true, sameSite: "Lax" }]);
+  await page.context().addCookies([{ name: "unpause_session", value: token, url: origin, httpOnly: true, sameSite: "Lax" }]);
 }
 
 // The layout of the sign-in: the column, its heading, the instance's name
@@ -74,7 +74,6 @@ async function expectAuthLayout(page: Page, screen: string, wide: boolean) {
   await expect(page.locator(".login-card, .login-brand")).toHaveCount(0);
   const footer = page.locator("footer.login-footer");
   await expect(footer.locator(".language-switch")).toBeVisible();
-  await expect(footer.getByRole("link", { name: "AGPL-3.0" })).toBeVisible();
   await expect(footer.getByRole("link", { name: "Quellcode" })).toBeVisible();
   if (wide) {
     await expect(page.locator(".auth-panel")).toBeVisible();
@@ -90,7 +89,7 @@ async function expectAuthLayout(page: Page, screen: string, wide: boolean) {
 }
 
 test.describe("pages before signing in", () => {
-  test.skip(!process.env.FLOWPLAN_DATA_DIR, "FLOWPLAN_DATA_DIR of the test server is required.");
+  test.skip(!process.env.UNPAUSE_DATA_DIR, "UNPAUSE_DATA_DIR of the test server is required.");
   let restore: Array<() => void> = [];
   test.beforeEach(() => {
     restore = [setting("name", INSTANCE)];

@@ -13,14 +13,14 @@ import { join } from "node:path";
 // that it fits a phone. Screenshots light and dark.
 async function signInAdmin(page: Page) {
   const origin = process.env.TEST_BASE_URL || "http://127.0.0.1:3000";
-  const db = new DatabaseSync(join(process.env.FLOWPLAN_DATA_DIR!, "flowplan.sqlite"));
+  const db = new DatabaseSync(join(process.env.UNPAUSE_DATA_DIR!, "unpause.sqlite"));
   db.exec("PRAGMA busy_timeout=5000;");
   const uid = randomUUID(),
     token = randomBytes(32).toString("hex");
   db.prepare("INSERT INTO users(id,subject,name,email,onboarded_at) VALUES(?,?,?,?,?)").run(uid, `litestream-admin:${uid}`, "Litestream Admin", `${uid}@example.test`, Date.now());
-  db.prepare("INSERT INTO sessions(token,user_id,groups_json,expires) VALUES(?,?,?,?)").run(createHash("sha256").update(token).digest("hex"), uid, JSON.stringify(["flowplan-admins"]), Date.now() + 600000);
+  db.prepare("INSERT INTO sessions(token,user_id,groups_json,expires) VALUES(?,?,?,?)").run(createHash("sha256").update(token).digest("hex"), uid, JSON.stringify(["unpause-admins"]), Date.now() + 600000);
   db.close();
-  await page.context().addCookies([{ name: "flowplan_session", value: token, url: origin, httpOnly: true, sameSite: "Lax" }]);
+  await page.context().addCookies([{ name: "unpause_session", value: token, url: origin, httpOnly: true, sameSite: "Lax" }]);
   return origin;
 }
 
@@ -38,7 +38,7 @@ test("a stuck replica: warning, rebuild on the next start, restart now", async (
       if (action === "litestream.rebuild") {
         state.marker = "remote";
         incident.repair = "scheduled";
-        incident.backup = { at: Date.now(), name: "flowplan-2026-11-18T12-00-00.sqlite.enc", error: null };
+        incident.backup = { at: Date.now(), name: "unpause-2026-11-18T12-00-00.sqlite.enc", error: null };
       }
       return route.fulfill({ json: { litestream: state, restarting: action === "litestream.restart" } });
     }
@@ -58,8 +58,8 @@ test("a stuck replica: warning, rebuild on the next start, restart now", async (
   await expect(warning).toHaveAttribute("role", "alert");
   await expect(warning).toContainText("Die Litestream-Replik im Bucket hängt");
   await expect(warning).toContainText("1.000+ Änderungsdateien");
-  await expect(warning).toContainText("Die automatische Reparatur ist aus (FLOWPLAN_LITESTREAM_AUTOHEAL=off).");
-  await expect(warning.getByRole("link", { name: "Litestream-Zustand reparieren" })).toHaveAttribute("href", "https://docs.flowplan.org/de/restore#litestream-zustand-reparieren");
+  await expect(warning).toContainText("Die automatische Reparatur ist aus (UNPAUSE_LITESTREAM_AUTOHEAL=off).");
+  await expect(warning.getByRole("link", { name: "Litestream-Zustand reparieren" })).toHaveAttribute("href", "https://github.com/Aryan012334/UNPAUSE");
   await warning.scrollIntoViewIfNeeded();
   await warning.screenshot({ path: `test-results/litestream-replica/${testInfo.project.name}-stuck.png` });
 
@@ -68,11 +68,11 @@ test("a stuck replica: warning, rebuild on the next start, restart now", async (
   let question = "";
   await warning.getByRole("button", { name: "Replik jetzt neu aufbauen" }).click();
   const ask = page.getByRole("alertdialog");
-  await expect(ask).toContainText("löscht Flowplan den Ordner db/");
+  await expect(ask).toContainText("löscht Unpause den Ordner db/");
   await ask.getByRole("button", { name: "Neu aufbauen" }).click();
   await expect(warning).toContainText("wird beim nächsten Neustart repariert");
   expect(posted).toEqual(["litestream.rebuild"]);
-  await expect(warning).toContainText("Vorher gesichert: flowplan-2026-11-18T12-00-00.sqlite.enc");
+  await expect(warning).toContainText("Vorher gesichert: unpause-2026-11-18T12-00-00.sqlite.enc");
   const restart = warning.getByRole("button", { name: "Jetzt neu starten" });
   await expect(restart).toBeVisible();
   await expect(warning.getByRole("button", { name: "Reparatur abbrechen" })).toBeVisible();
@@ -97,7 +97,7 @@ test("a stuck replica: warning, rebuild on the next start, restart now", async (
     void dialog.accept();
   });
   await restart.click();
-  await expect(page.getByText("Flowplan startet neu und repariert dabei die Litestream-Replik.")).toBeVisible();
+  await expect(page.getByText("Unpause startet neu und repariert dabei die Litestream-Replik.")).toBeVisible();
   expect(question).toContain("Neustart-Richtlinie");
   expect(posted).toEqual(["litestream.rebuild", "litestream.restart"]);
   await page.unrouteAll({ behavior: "ignoreErrors" });
