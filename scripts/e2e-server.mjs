@@ -1,0 +1,75 @@
+// One server of the browser specs' build (scripts/build-e2e.mjs) on an
+// empty data directory: playwright.config.ts starts one per worker with
+// TEST_SERVERS=n (PORT, UNPAUSE_DATA_DIR and APP_URL from there). Its log
+// goes to a file next to the data directory (<data dir>.log), for CI to show
+// when a spec failed.
+// Usage: PORT=3800 UNPAUSE_DATA_DIR=/tmp/unpause-inline-e2e.x node scripts/e2e-server.mjs
+// UNPAUSE_PROCESSES=3 runs it as three processes behind the port
+// (scripts/processes.mjs), as the image does with that setting.
+import { spawn } from "node:child_process";
+import { appendFileSync, existsSync, mkdirSync, openSync, readFileSync, rmSync } from "node:fs";
+import { createServer } from "node:http";
+import { join } from "node:path";
+
+const root = process.cwd();
+const app = join(root, ".next-e2e/standalone");
+const data = process.env.UNPAUSE_DATA_DIR;
+const port = process.env.PORT;
+if (!data || !port) {
+  console.error("PORT and UNPAUSE_DATA_DIR are required.");
+  process.exit(2);
+}
+if (!existsSync(join(app, "server.js"))) {
+  console.error("No build for the browser specs – run `node scripts/build-e2e.mjs` first.");
+  process.exit(2);
+}
+rmSync(data, { recursive: true, force: true });
+mkdirSync(data, { recursive: true });
+const log = openSync(`${data}.log`, "w");
+// A local stand-in for GitHub's Releases API (lib/update-check.ts): the
+// server never asks GitHub itself. It answers with <data dir>.release.json
+// when a spec wrote one (404 otherwise) and notes each request's path and
+// headers in <data dir>.release-requests.jsonl (update-notice.spec.ts).
+const releaseFile = `${data}.release.json`;
+const releaseLog = `${data}.release-requests.jsonl`;
+rmSync(releaseFile, { force: true });
+rmSync(releaseLog, { force: true });
+const releases = createServer((req, res) => {
+  appendFileSync(releaseLog, JSON.stringify({ url: req.url, headers: req.headers }) + "\n");
+  const body = existsSync(releaseFile) ? readFileSync(releaseFile, "utf8") : "";
+  res.writeHead(body ? 200 : 404, { "Content-Type": "application/json" });
+  res.end(body || '{"message":"Not Found"}');
+});
+await new Promise((resolve) => releases.listen(0, "127.0.0.1", resolve));
+const releasesUrl = `http://127.0.0.1:${releases.address().port}/repos/Aryan012334/UNPAUSE/releases/latest`;
+const origin = `http://127.0.0.1:${port}`;
+const several = !["", "1"].includes(String(process.env.UNPAUSE_PROCESSES ?? "").trim());
+const child = spawn(process.execPath, several ? [join(root, "scripts/processes.mjs"), "server.js"] : ["server.js"], {
+  cwd: app,
+  env: {
+    ...process.env,
+    NODE_ENV: "production",
+    HOSTNAME: "127.0.0.1",
+    PORT: port,
+    APP_URL: process.env.APP_URL || origin,
+    UNPAUSE_DATA_DIR: data,
+    NEXT_TELEMETRY_DISABLED: "1",
+    // The runtime half of the demo sign-in's switch (lib/e2e-build.ts).
+    UNPAUSE_E2E_DEMO: "1",
+    // The update check asks the stand-in above, never GitHub.
+    UNPAUSE_UPDATE_URL: process.env.UNPAUSE_UPDATE_URL || releasesUrl,
+    // The BookStack import's spec asks a mock on 127.0.0.1 (#329).
+    UNPAUSE_IMPORT_ALLOW_PRIVATE: "true",
+    // The CalDAV calendar sync's spec connects to a mock on 127.0.0.1 (#460).
+    UNPAUSE_CALDAV_ALLOW_PRIVATE: "true",
+    // Idle connections stay open for 65 s instead of Node's 5 s. The specs'
+    // API requests (page.request) reuse connections; one sent just as the
+    // server closed its connection after 5 s idle failed with "read
+    // ECONNRESET" (page-tabs.spec.ts in CI, a busy runner). No spec's
+    // request context sits idle that long. Read by Next's standalone server.
+    KEEP_ALIVE_TIMEOUT: process.env.KEEP_ALIVE_TIMEOUT || "65000",
+  },
+  stdio: ["ignore", log, log],
+});
+for (const signal of ["SIGINT", "SIGTERM"]) process.on(signal, () => child.kill(signal));
+child.on("exit", (code, signal) => process.exit(code ?? (signal ? 1 : 0)));

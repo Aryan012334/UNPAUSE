@@ -1,0 +1,339 @@
+// Quality budgets for the production build: accessibility (axe-core), focus
+// inside aria-hidden, horizontal overflow, JavaScript sent per page and the
+// largest contentful paint. The sign-in page and pages of a seeded workspace
+// are opened at 1280 and 390 px wide in Chromium; the script fails when one
+// of them breaks a rule or a budget.
+//
+//   npm run build && npm run quality
+//
+// It starts the standalone server with an empty data directory and signs up
+// an account with example content through the API
+// (scripts/production-server.mjs). The browser is Playwright's Chromium;
+// QUALITY_CHROMIUM names another binary, otherwise /opt/pw-browsers/chromium
+// is used when it exists. With QUALITY_OPTIONAL=1 a missing browser skips
+// the check instead of failing it (the own CI runner downloads nothing).
+import { createRequire } from "node:module";
+import { request as playwrightRequest } from "@playwright/test";
+import { launchChromium } from "./chromium.mjs";
+import { hasBuild, seedAccount, startProductionServer } from "./production-server.mjs";
+
+// ---------------------------------------------------------------- settings
+// Measured 2026-10-22 (gzip): sign-in and sign-up 375.3 KB, a document
+// 2017.5 KB, a database 1534.9 KB – the workspace loads the editor and the
+// database views with its first page. Settings and administration (landing
+// pages and a section, 2026-10-22): 1573.9 KB; the start page (2026-10-25)
+// 1652.4 KB, its editor (about 10 KB) loads only when customizing. LCP on localhost: sign-in 140–280 ms,
+// database 250–500 ms, document 1.0–1.7 s. The JS budgets are about 10 %
+// above the measured values. Since the French catalogue left the shared
+// JavaScript (2026-10-31, lib/i18n-catalogs.ts) sign-in and registration
+// measure 262.1 KB, the signed-in pages about 170 KB less than before.
+// 2026-11-14: a document 2221.5 KB after the editor gained the Tabs block,
+// block selection/copy/paste rules, meeting time chips and the motion
+// setting (0.9.6) – the document budget moves to 2300 KB; the other pages
+// did not grow.
+// 2026-11-15: a database 1692.7 KB, a workflow 1833.7 KB after the
+// workspace bundle gained the toolbar layout (#292), the settings levels
+// (#294), the start screen on phones and the onboarding's checklist hooks
+// (#295) – the database budget moves to 1720 KB, the workflow's to 1860 KB.
+// Later on 2026-11-15: a database 1719.0 KB, a workflow 1860.0 KB, the
+// other signed-in pages 1719.0 KB after indent/outdent, record property
+// order, formatted form descriptions, checklist reset, the drawing touch
+// shield and optional ID prefixes (#302–#313) – database 1760, workflow
+// 1900, the other signed-in pages 1760. The bundle needs trimming rather
+// than further raises.
+// 2026-11-16, after trimming the workspace bundle: a database and the start
+// page 962.1 KB, a workflow 1143.5 KB, a document 1936.9 KB, the settings
+// 978.2 KB (a section 1046.4 KB), the administration 983.3 KB (monitoring
+// 1000.3, push 992.0). Settings, the administration and each of their
+// sections, the presentation (KaTeX, the read-only renderer), the Ask panel,
+// the AI summaries, the space manager, the share dialog, "Meine Aufgaben",
+// the database views other than table/board/gallery/list and the "…" tools
+// of a database now load when opened; the workspace no longer pulls in
+// TipTap, ProseMirror and Yjs for small helpers (link icon store, link
+// rules, block lookup, due labels). The budgets are about 3 % above.
+// 2026-11-17, the emoji data loading with the picker and the English of the
+// server messages on first use: sign-in 244.9 KB, a database and the start
+// page 924.4 KB, the settings 940.6 KB (a section 1008.8 KB), the
+// administration 948.1 KB (monitoring 970.4, push 956.8), a workflow
+// 1153.2 KB; a document about 1706 KB with KaTeX and mathjs still in it.
+// The budgets move down to about 3 % above (the workflow's stays).
+// Then KaTeX and mathjs loading with the first formula or calculation: a
+// document 1447.4 KB, its budget 1490 KB.
+// 2026-11-19, after trimming the shell again (each step a commit of its
+// own with its measurement): the icons keep only the weights the app draws
+// (scripts/icon-weights-loader.cjs: regular, bold, fill, duotone; thin and
+// light were a third of every icon, -75 KB); the database view with its
+// toolbar, tools and records loads with the first database, started with
+// the page's data and on hover (-121 KB on every other page); an embedded
+// whiteboard loads its renderer with the first board (-43 KB in a
+// document); the root page's sign-in and second-factor screen load only
+// for visitors (components/sign-in-entry.tsx, -15 KB). Measured: document
+// 1227.8, database 883.9, workflow 998.2, home 764.7, settings 777.7,
+// settings section 854.1, administration 785.3, monitoring 812.8, push
+// 793.7 KB (before: 1497.8, 977.4, 1214.2, 977.4, 993.5, 1065.8, 1001.3,
+// 1029.6, 1010.1). The offline copy still holds every chunk; what stays in
+// the shell for offline use (components/offline-local-data.ts, the new-page
+// dialog and the built-in templates) stayed. The budgets are about 3 %
+// above.
+// 2026-11-23 again, 0.11.3: the tab bar with pinned tabs and tab groups
+// (#444), the board's move retry (#445) and the $-formula input (#446) –
+// all in the shell, +2-6 KB per page. Measured: document 1264.1, database
+// 927.5, workflow 1032.5, home 790.5, settings 804.0, settings section
+// 890.3, administration 811.4, monitoring 839.2, push 819.7 KB; every
+// budget is about 3 % above.
+// 2026-11-26: upload progress (#561) and the office card (#562) in the
+// editor chunk the workflow page shares – measured 1063.0 KB, its budget
+// moves to 1070 KB; the sidebar tools menu and the chart accent (#589, #590) add
+// about 2 KB to the workspace: 1074 KB, monitoring 901 KB.
+// 2026-11-27: after #610/#612/#613 monitoring measured 901.0 KB: 905 KB.
+// The quick capture start screen renders the workspace look (#626), which
+// puts lib/workspace-theme into the shared start chunk: measured workflow
+// 1073.7, settings 868.1, settings section 955.1, instance 868.1, push
+// 876.0 KB; each budget +4 KB.
+// 2026-11-28: issue link previews (#654), the forward swipe and history list
+// (#647), the shared page chrome of the split view (#652) and the offline
+// sync status (#644) in the shared start chunk: measured database 992.4,
+// workflow 1082.9, home 842.8, settings 878.1, settings section 965.1,
+// instance 878.1, monitoring 911.1, push 886.0 KB; each budget about 4 KB
+// above.
+// 2026-11-29: the shared pre-login layout and footer (#737 #742), the themed
+// confirm dialog (#696), the viewers' loading frame (#725) and the folding
+// settings groups (#744): measured login/register 255.1, database 996.4,
+// settings 882.3, settings section 970.2, instance 882.3, monitoring 917.3,
+// push 890.7 KB; login and register +3 KB, the rest about 4 KB above.
+// 2026-11-29 (later): shared menu keys for whiteboard menus (#770), the
+// clipboard helper (#747), the settings back target (#775) and the journal
+// rule (#547) in the shared chunks: measured document 1340.5, database 999.9,
+// workflow 1089.9, home 849.7, settings 885.8, settings section 973.7,
+// instance 885.8, monitoring 920.8, push 894.3 KB; each budget about 4 KB above.
+// 2026-11-30: the meeting block's six new summary languages and the language
+// choice (#778): measured document 1345.4 KB; document raised to 1349.
+// 2026-12-01: reporting content on public pages and the comments module
+// (#794): measured database 1004.3, workflow 1094.3 KB; both raised by 3 KB.
+const PAGES = [
+  { path: "/login", jsKb: 258 },
+  { path: "/register", jsKb: 258 },
+  { path: (ids) => `/#page=${ids.documentId}`, name: "document", signedIn: true, jsKb: 1349 },
+  // The signed-in pages were raised on 2026-11-19 by 7-15 KB (under 1.5 %):
+  // offline creation (#370: the queue of new pages and uploads, the "not yet
+  // synced" marks), the library (#329), passkeys from the apps and the
+  // automation tasks (#380) sit in the shell. Before that, the offline page
+  // data, the ink model and the database setups were moved out of it
+  // (loaded on demand; the offline copy holds every chunk). Measured:
+  // database/home 958.5, workflow 1194.5, settings 974.6, settings section
+  // 1046.7, administration 982.2, monitoring 1010.4, push 990.9 KB.
+  // Raised again the same day: the builder of pages made offline
+  // (components/offline-local-data.ts) has to be in the shell – loaded on
+  // demand its chunk is missing once the connection is gone
+  // (offline-create.spec) – and the features switch (#378) reads in every
+  // view. Measured: document 1494.5, database/home 970.0, workflow 1206.0,
+  // settings 985.9, settings section 1058.0, administration 993.7,
+  // monitoring 1021.9, push 1002.4 KB.
+  // 2026-11-19 again, +1-5 KB in the shell: public page navigation (#393),
+  // the library's book/chapter addresses and create dialog hook (#329) and
+  // the timeline's shared scale code (#390) – the timeline frame, drawing
+  // viewer (#384) and public timeline load on demand. Measured: database/
+  // home 976.0, workflow 1212.5, settings 992.0, settings section 1064.2,
+  // administration 999.8, monitoring 1028.0, push 1008.5 KB.
+  // 2026-11-23, 0.11.3: the design batch (the date range menu as an option
+  // list, the group chip with one-tap choices, the kind of a new database
+  // as a select) and the limits notice in the shell. Measured: database
+  // 920.3, settings section 884.3 KB; both budgets are about 3 % above.
+  { path: (ids) => `/#page=${ids.databaseId}`, name: "database", signedIn: true, jsKb: 1007 },
+  // A workflow page with its canvas (@xyflow/react, components/workflow):
+  // at most a database page + 120 KB (docs/specs/workflows.md §10.1);
+  // 1830 since 0.9.6: measured 1818.7 KB with tabs and frames (#279) and
+  // the inactivity message (#282) in the workspace bundle; 1860 since 0.9.7;
+  // 1175 since the trimming of 2026-11-16 (the canvas is now about 180 KB
+  // more than a database page, the shared part shrank); 1185 since
+  // 2026-11-18 (flashcards phase 5: 1175.2 KB after the offline sending
+  // moved out of the shell; that is 3 % above the 1153.2 KB of 2026-11-17,
+  // the margin the other pages have).
+  { path: (ids) => `/#page=${ids.workflowId}`, name: "workflow", signedIn: true, jsKb: 1097, ready: ".react-flow__node, .wf-list-node" },
+  // The landing pages of the settings and the administration (tiles), and a
+  // settings section on a phone (components/settings/shell.tsx).
+  // The start page with its widgets; customizing loads on demand
+  // (components/home/home-editor.tsx).
+  { path: "/#home", name: "home", signedIn: true, jsKb: 854, ready: ".home-grid" },
+  { path: "/#settings", name: "settings", signedIn: true, jsKb: 890, ready: ".sv-start .sv-start-ring, .sv-start .sv-start-setup a" },
+  { path: "/#settings/account", name: "settings section", signedIn: true, jsKb: 978, ready: ".settings-detail .setting-group" },
+  // The start page of an admin: the instance at a glance (#532, the former
+  // administration landing page).
+  { path: "/#settings/instance", name: "settings: instance", signedIn: true, jsKb: 890, ready: ".sv-glance-grid:not(.placeholder)" },
+  // The live dashboard with every chart (components/settings/admin/monitoring.tsx).
+  { path: "/#settings/instance/monitoring", name: "monitoring", signedIn: true, jsKb: 925, ready: ".mon-health" },
+  // The push relay's state (components/settings/admin/push.tsx).
+  { path: "/#settings/instance/push", name: "push status", signedIn: true, jsKb: 899, ready: "#relay" },
+];
+const BUDGET = { jsKb: 255, lcpMs: 2500 };
+const LOCALE = "de-DE";
+// --------------------------------------------------------------------------
+
+const VIEWPORTS = [
+  { name: "1280", viewport: { width: 1280, height: 800 } },
+  { name: "390", viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true },
+];
+const require = createRequire(import.meta.url);
+const AXE = require.resolve("axe-core/axe.min.js");
+// WCAG 2.x A/AA plus axe's best practices; only serious and critical
+// findings fail the check (color-contrast is one of them).
+const AXE_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa", "best-practice"];
+
+async function launch() {
+  const { browser, error } = await launchChromium();
+  if (browser) return browser;
+  const message = `quality: no Chromium available (${error}). Install it with "npx playwright install chromium" or set QUALITY_CHROMIUM.`;
+  if (process.env.QUALITY_OPTIONAL === "1") {
+    console.log(`${message}\nquality: skipped (QUALITY_OPTIONAL=1).`);
+    process.exit(0);
+  }
+  console.error(message);
+  process.exit(1);
+}
+
+async function checkPage(browser, base, path, vp, options = {}) {
+  const context = await browser.newContext({
+    viewport: vp.viewport,
+    isMobile: vp.isMobile,
+    hasTouch: vp.hasTouch,
+    deviceScaleFactor: 1,
+    locale: options.locale || LOCALE,
+    // axe is injected as an inline script; a strict CSP would block it.
+    bypassCSP: true,
+    // Reveal and scroll animations would be caught half-way (text at 30 %
+    // opacity); with reduced motion the page shows its settled state.
+    reducedMotion: "reduce",
+    storageState: options.storageState,
+  });
+  const page = await context.newPage();
+  await page.addInitScript(() => {
+    window.__qualityLcp = 0;
+    try {
+      new PerformanceObserver((list) => {
+        for (const entry of list.getEntries()) window.__qualityLcp = Math.max(window.__qualityLcp, entry.startTime);
+      }).observe({ type: "largest-contentful-paint", buffered: true });
+    } catch {}
+  });
+  const sizes = [];
+  page.on("requestfinished", (request) => {
+    if (request.resourceType() === "script") sizes.push(request.sizes().then((s) => s.responseBodySize).catch(() => 0));
+  });
+  const response = await page.goto(base + path, { waitUntil: "load" });
+  await page.waitForLoadState("networkidle", { timeout: 15000 }).catch(() => {});
+  if (options.ready) await options.ready(page);
+  // Paint once more before reading LCP.
+  await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+  const lcp = await page.evaluate(() => window.__qualityLcp);
+  const jsBytes = (await Promise.all(sizes)).reduce((a, b) => a + b, 0);
+
+  const overflow = await page.evaluate(() => {
+    const width = document.documentElement.clientWidth;
+    const scrollWidth = document.documentElement.scrollWidth;
+    if (scrollWidth <= width) return null;
+    const describe = (el) => `${el.tagName.toLowerCase()}${el.id ? "#" + el.id : ""}${el.classList.length ? "." + [...el.classList].slice(0, 3).join(".") : ""}`;
+    const offenders = [...document.body.querySelectorAll("*")]
+      .filter((el) => el.getBoundingClientRect().right > width + 1 && el.getBoundingClientRect().width > 0)
+      .slice(0, 5)
+      .map(describe);
+    return { width, scrollWidth, offenders };
+  });
+
+  const hiddenFocus = await page.evaluate(() => {
+    const focusable =
+      'a[href],area[href],button,input,select,textarea,iframe,summary,[tabindex],[contenteditable=""],[contenteditable="true"],audio[controls],video[controls]';
+    const describe = (el) => el.outerHTML.slice(0, 120);
+    const out = [];
+    for (const root of document.querySelectorAll('[aria-hidden="true"]'))
+      for (const el of [root, ...root.querySelectorAll(focusable)]) {
+        if (!el.matches(focusable) || el.closest("[inert]") || el.disabled) continue;
+        const tabindex = el.getAttribute("tabindex");
+        if (tabindex !== null && Number(tabindex) < 0) continue;
+        if (el.type === "hidden" || !el.checkVisibility({ visibilityProperty: true })) continue;
+        out.push(describe(el));
+      }
+    return [...new Set(out)];
+  });
+
+  await page.addScriptTag({ path: AXE });
+  const violations = await page.evaluate(async (tags) => {
+    const result = await window.axe.run(document, { runOnly: { type: "tag", values: tags }, resultTypes: ["violations"] });
+    return result.violations
+      .filter((v) => v.impact === "serious" || v.impact === "critical")
+      .map((v) => ({
+        id: v.id,
+        impact: v.impact,
+        help: v.help,
+        nodes: v.nodes.slice(0, 5).map((n) => `${n.target.join(" ")}${n.failureSummary ? " – " + n.failureSummary.split("\n").slice(1, 2).join("").trim() : ""}`),
+        count: v.nodes.length,
+      }));
+  }, AXE_TAGS);
+
+  await context.close();
+  return { status: response?.status() ?? 0, jsKb: jsBytes / 1024, lcp, overflow, hiddenFocus, violations };
+}
+
+function report(rows, budget) {
+  const failures = [];
+  console.log(`\n${"page".padEnd(34)} ${"width".padStart(5)} ${"JS KB".padStart(7)} ${"LCP ms".padStart(7)}  axe  aria-hidden  overflow`);
+  for (const { path, vp, r, jsBudget } of rows) {
+    const limit = jsBudget ?? budget.jsKb;
+    console.log(
+      `${path.padEnd(34)} ${vp.name.padStart(5)} ${r.jsKb.toFixed(1).padStart(7)} ${Math.round(r.lcp).toString().padStart(7)}  ${String(r.violations.length).padStart(3)}  ${String(r.hiddenFocus.length).padStart(11)}  ${r.overflow ? r.overflow.scrollWidth + "px" : "–"}`,
+    );
+    const where = `${path} @ ${vp.name}px`;
+    if (r.status >= 400) failures.push(`${where}: HTTP ${r.status}`);
+    if (r.jsKb > limit) failures.push(`${where}: ${r.jsKb.toFixed(1)} KB JavaScript (gzip), budget ${limit} KB`);
+    if (!(r.lcp > 0)) failures.push(`${where}: no largest-contentful-paint entry`);
+    else if (r.lcp > budget.lcpMs) failures.push(`${where}: LCP ${Math.round(r.lcp)} ms, budget ${budget.lcpMs} ms`);
+    if (r.overflow) failures.push(`${where}: page is ${r.overflow.scrollWidth}px wide in a ${r.overflow.width}px viewport (${r.overflow.offenders.join(", ")})`);
+    for (const el of r.hiddenFocus) failures.push(`${where}: focusable inside aria-hidden: ${el}`);
+    for (const v of r.violations) failures.push(`${where}: axe ${v.impact} ${v.id} (${v.count}×) – ${v.help}\n      ${v.nodes.join("\n      ")}`);
+  }
+  if (failures.length) {
+    console.error(`\nquality: ${failures.length} problem(s)\n  - ${failures.join("\n  - ")}`);
+    return false;
+  }
+  console.log(`\nquality: all ${rows.length} checks within budget (JavaScript within each page's budget, LCP ≤ ${budget.lcpMs} ms, no serious axe findings).`);
+  return true;
+}
+
+async function main() {
+  if (!hasBuild()) {
+    console.error("quality: no production build – run `npm run build` first.");
+    process.exit(1);
+  }
+  const browser = await launch();
+  const server = await startProductionServer();
+  const rows = [];
+  try {
+    const api = await playwrightRequest.newContext({ baseURL: server.origin, extraHTTPHeaders: { "Accept-Language": "de-DE,de;q=0.9" } });
+    const ids = await seedAccount(api, server.origin);
+    const storageState = await api.storageState();
+    await api.dispose();
+    for (const entry of PAGES) {
+      const path = typeof entry.path === "function" ? entry.path(ids) : entry.path;
+      const options = {
+        storageState: entry.signedIn ? storageState : undefined,
+        // The workspace renders on the client: wait for the page tree.
+        ready: entry.signedIn
+          ? async (page) => {
+              await page.locator(".sidebar").first().waitFor({ state: "attached", timeout: 30000 });
+              if (entry.ready) await page.locator(entry.ready).first().waitFor({ state: "visible", timeout: 30000 });
+            }
+          : undefined,
+      };
+      for (const vp of VIEWPORTS) {
+        // A first visit warms the server (rendering, file cache); the
+        // numbers come from the second.
+        if (vp === VIEWPORTS[0]) await checkPage(browser, server.origin, path, vp, options).catch(() => {});
+        rows.push({ path: entry.name ? `${entry.name} (${path.slice(0, 18)}…)` : path, vp, jsBudget: entry.jsKb, r: await checkPage(browser, server.origin, path, vp, options) });
+      }
+    }
+  } finally {
+    await browser.close();
+    await server.stop();
+  }
+  process.exit(report(rows, BUDGET) ? 0 : 1);
+}
+
+await main();
