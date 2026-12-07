@@ -1,0 +1,61 @@
+{
+  "name": "n8n-nodes-unpause",
+  "version": "0.1.0",
+  "description": "n8n nodes for Unpause: workspaces, pages, database records and search, plus a trigger on Unpause webhooks.",
+  "license": "MIT",
+  "homepage": "https://github.com/Aryan012334/UNPAUSE",
+  "keywords": [
+    "n8n-community-node-package",
+    "unpause",
+    "notes",
+    "wiki",
+    "database"
+  ],
+  "author": {
+    "name": "UNPAUSE maintainers",
+    "email": "maintainers@unpause.local",
+    "url": "https://github.com/aryan012334"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Aryan012334/UNPAUSE.git",
+    "directory": "integrations/n8n"
+  },
+  "bugs": {
+    "url": "https://github.com/Aryan012334/UNPAUSE/issues"
+  },
+  "scripts": {
+    "build": "n8n-node build",
+    "build:watch": "tsc --watch",
+    "dev": "n8n-node dev",
+    "lint": "n8n-node lint",
+    "lint:fix": "n8n-node lint --fix",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test test/*.test.mjs",
+    "prepublishOnly": "npm run lint && npm run build && npm test"
+  },
+  "files": [
+    "dist",
+    "!dist/tsconfig.tsbuildinfo"
+  ],
+  "n8n": {
+    "n8nNodesApiVersion": 1,
+    "strict": true,
+    "credentials": [
+      "dist/credentials/UnpauseApi.credentials.js"
+    ],
+    "nodes": [
+      "dist/nodes/Unpause/Unpause.node.js",
+      "dist/nodes/UnpauseTrigger/UnpauseTrigger.node.js"
+    ]
+  },
+  "devDependencies": {
+    "@n8n/node-cli": "0.52.6",
+    "eslint": "9.32.0",
+    "prettier": "3.6.2",
+    "typescript": "5.9.2"
+  },
+  "peerDependencies": {
+    "n8n-workflow": "*"
+  }
+}
