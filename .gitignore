@@ -1,0 +1,19 @@
+node_modules
+.next/
+.next-*/
+data/
+.env*
+!.env.example
+playwright-report/
+test-results/
+*.tsbuildinfo
+__pycache__/
+extensions/browser/dist/
+gallery-out/
+test-results-e2ee/
+# The draw.io editor Unpause ships (scripts/drawio-fetch.mjs, #454)
+vendor/
+
+test-run.log
+sdk/
+demo-shots/
