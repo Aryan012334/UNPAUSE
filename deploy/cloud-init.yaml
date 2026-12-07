@@ -1,0 +1,39 @@
+#cloud-config
+# Unpause on a new server – paste this file as "user data" / "cloud-init"
+# when creating a server with Ubuntu 24.04 or Debian 12 (Hetzner Cloud,
+# Netcup, IONOS, DigitalOcean Droplets, Vultr, Scaleway, OVHcloud …).
+#
+# ┌──────────────────────────────────────────────────────────────────────┐
+# │ SET YOUR DOMAIN: the line UNPAUSE_DOMAIN= below, e.g.               │
+# │   UNPAUSE_DOMAIN=unpause.example.com                               │
+# │ and point its DNS A/AAAA record to the new server's address.         │
+# │ Left empty, Unpause starts at http://<server address> without HTTPS │
+# │ (for trying out only).                                               │
+# └──────────────────────────────────────────────────────────────────────┘
+#
+# On first boot this runs deploy/install.sh from the repository: Docker,
+# /opt/unpause with Unpause + Caddy (automatic HTTPS), secrets generated on
+# the server, firewall (SSH, 80, 443), automatic security updates. After a few
+# minutes, sign in to the server and read /root/unpause-README.txt – it holds
+# the link for the first account. Progress: /var/log/unpause-install.log
+# Docs: https://github.com/Aryan012334/UNPAUSE
+write_files:
+  - path: /root/unpause.conf
+    permissions: "0600"
+    content: |
+      UNPAUSE_DOMAIN=
+      # Optional: e-mail for Let's Encrypt notices about the certificate.
+      UNPAUSE_ACME_EMAIL=
+      # weekly: pull the newest image every Sunday night and restart.
+      # off: update by hand (docker compose pull && docker compose up -d).
+      UNPAUSE_AUTO_UPDATE=off
+      # Image tag: latest (releases), a fixed version like 0.9.1, or beta.
+      UNPAUSE_VERSION=latest
+
+package_update: true
+packages:
+  - ca-certificates
+  - curl
+
+runcmd:
+  - [bash, -c, "umask 077 && set -a && . /root/unpause.conf && set +a && curl -fsSL https://raw.githubusercontent.com/Aryan012334/UNPAUSE/main/deploy/install.sh -o /root/unpause-install.sh && bash /root/unpause-install.sh \"$UNPAUSE_DOMAIN\" 2>&1 | tee /var/log/unpause-install.log"]
