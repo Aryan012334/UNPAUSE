@@ -1,0 +1,197 @@
+// Records from all databases of a workspace in one list: "everything open
+// that is assigned to me, in every project". Filters can be saved as named
+// views per person (shown in "My tasks").
+import { optionColor, type OptionColor } from "./option-colors";
+import { z } from "zod";
+import { all, id, one, run } from "./db";
+import { HttpError } from "./auth";
+import { requireMember, requirePage } from "./permissions";
+import { lockedPageIds } from "./journal-extras";
+import { visibleRows } from "./row-access";
+import { hiddenFieldsFor } from "./field-access";
+import { cellText } from "./cell-text";
+import { databaseSettings } from "./database-settings";
+import { doneRule, dueField, isDone } from "./database-settings-schema";
+import { ticketId } from "./ticket-ids";
+import { DUE_RANGES, inDueRange, ISO_DAY } from "./due-range";
+import type { Field, Identity, Page, Row } from "./types";
+
+export const crossFilterSchema = z.object({
+  mine: z.boolean().default(true),
+  open: z.boolean().default(true),
+  // lib/due-range.ts ("today" and "undated" since #314).
+  due: z.enum(DUE_RANGES).default("any"),
+  databases: z.array(z.uuid()).max(100).default([]),
+  query: z.string().trim().max(200).default(""),
+  // Only records that can be done – their database has a status or
+  // checkbox the reader sees (lib/database-settings-schema.ts, doneRule).
+  // "Meine Aufgaben" asks for this (#314): a record of a document, contact
+  // or reading list database has nothing to tick off and is no task.
+  tasks: z.boolean().default(false),
+  // The reader's day for the date ranges; the server's (UTC) without it,
+  // which is a different day for the hours around midnight elsewhere.
+  today: z.string().regex(ISO_DAY).optional(),
+});
+export type CrossFilter = z.infer<typeof crossFilterSchema>;
+
+const MAX = 500;
+// The date a record is due: the database's setting, else a date property
+// named like one, else the first (lib/database-settings-schema.ts).
+export { dueField };
+
+// Whether a person stands in a person property ("Assignee", "Verantwortlich"):
+// one user id, or a list of them.
+export const assignedTo = (people: Field[], cells: Record<string, unknown>, userId: string) =>
+  people.some((f) => cells[f.id] === userId || (Array.isArray(cells[f.id]) && (cells[f.id] as unknown[]).includes(userId)));
+
+// `max`: at most this many records (fewer when My tasks collects them over
+// several workspaces, lib/all-workspace-tasks.ts).
+export async function crossRecords(user: Identity, workspaceId: string, input: unknown, max = MAX) {
+  await requireMember(user, workspaceId);
+  const filter = crossFilterSchema.parse(input ?? {});
+  const today = filter.today ?? new Date().toISOString().slice(0, 10);
+  const pages = (await all<Page>("SELECT * FROM pages WHERE workspace_id=? AND kind='database' AND deleted_at IS NULL", workspaceId)).filter(
+    (p) => !filter.databases.length || filter.databases.includes(p.id),
+  );
+  const out: {
+    pageId: string;
+    database: string;
+    icon: string;
+    rowId: string;
+    key: string;
+    title: string;
+    rowIcon: string;
+    status: string;
+    // The status option's own colour (#719), as its chip in the table;
+    // null for an option without one (it keeps its fixed look).
+    statusColor: OptionColor | null;
+    due: string | null;
+    done: boolean;
+    // Whether the database knows "done" (a status or checkbox property).
+    tracked: boolean;
+    people: string[];
+    // For moving it to another day (the board of My tasks, #564): the due
+    // date property it is read from and the record's version, as row.update
+    // takes them. Null without a due date property the reader sees.
+    dueField: string | null;
+    version: number;
+  }[] = [];
+  const databases: { id: string; title: string }[] = [];
+  // Databases behind a journal PIN the person has not entered stay out.
+  const locked = await lockedPageIds(user, workspaceId);
+  for (const page of pages) {
+    try {
+      await requirePage(user, page.id);
+    } catch {
+      continue;
+    }
+    if (locked.has(page.id)) continue;
+    const raw = await one<{ fields: string }>("SELECT fields FROM databases WHERE page_id=?", page.id);
+    if (!raw) continue;
+    const fields = JSON.parse(raw.fields) as Field[];
+    // Properties hidden from the reader (lib/field-access.ts, derived ones
+    // included) count as empty: they neither show nor filter, search or
+    // sort. visibleRows() drops their cells as well.
+    const hidden = await hiddenFieldsFor(user, page, fields);
+    const shown = (f: Field | undefined) => !!f && !hidden.has(f.id);
+    // Who a record is given to, from the person properties the reader sees.
+    const people = fields.filter((f) => f.type === "person" && shown(f));
+    // "Mine" needs a person property; such databases are skipped then.
+    if (filter.mine && !people.length) continue;
+    // A hidden status or checkbox: "done" is unknown, the record counts as open.
+    const settings = await databaseSettings(page.id);
+    const found = doneRule(fields, settings);
+    const rule = found && shown(found.field) ? found : null;
+    // Without one the database holds no tasks (and is not offered to pick).
+    if (filter.tasks && !rule) continue;
+    databases.push({ id: page.id, title: page.title });
+    // A hidden due date: no date; "no due date" set: none either.
+    const foundDue = dueField(fields, settings);
+    const due = shown(foundDue) ? foundDue : undefined;
+    // A hidden ID property: no ticket key; a hidden title: none (shown as
+    // "Untitled", like everywhere else).
+    const foundId = fields.find((f) => f.type === "id");
+    const idField = shown(foundId) ? foundId : undefined;
+    const titleField = shown(fields[0]) ? fields[0] : undefined;
+    const rows = (await visibleRows(
+      user,
+      page,
+      await all<Row & { cells: string }>("SELECT * FROM rows WHERE page_id=? ORDER BY position", page.id),
+    )).map((r) => ({ ...r, cells: JSON.parse(r.cells as unknown as string) as Record<string, unknown> }));
+    for (const r of rows) {
+      if (filter.mine && !assignedTo(people, r.cells, user.id)) continue;
+      const done = isDone(rule, r.cells);
+      if (filter.open && done) continue;
+      const date = due && typeof r.cells[due.id] === "string" && r.cells[due.id] ? String(r.cells[due.id]).slice(0, 10) : null;
+      if (!inDueRange(date, done, filter.due, today)) continue;
+      const title = titleField ? cellText(r.cells[titleField.id]) : "";
+      const key = idField ? ticketId(idField, r.number) : "";
+      if (filter.query && !`${title} ${key}`.toLowerCase().includes(filter.query.toLowerCase())) continue;
+      const status = rule && rule.field.type === "select" ? cellText(r.cells[rule.field.id]) : "";
+      out.push({
+        pageId: page.id,
+        database: page.title,
+        icon: page.icon,
+        rowId: r.id,
+        key,
+        title,
+        rowIcon: r.icon || "",
+        status,
+        statusColor: status && rule ? (optionColor(rule.field, status) ?? null) : null,
+        due: date,
+        done,
+        tracked: !!rule,
+        people: [...new Set(people.flatMap((f) => {
+          const v = r.cells[f.id];
+          return (Array.isArray(v) ? v : [v]).filter((x): x is string => typeof x === "string" && !!x);
+        }))],
+        dueField: due?.id ?? null,
+        version: Number(r.version),
+      });
+      if (out.length >= max) break;
+    }
+    if (out.length >= max) break;
+  }
+  // Dated first (soonest), then the rest by database.
+  out.sort((a, b) => (a.due && b.due ? a.due.localeCompare(b.due) : a.due ? -1 : b.due ? 1 : a.database.localeCompare(b.database, "de")));
+  // Names of the people shown, for their avatars.
+  const ids = [...new Set(out.flatMap((r) => r.people))];
+  const names = new Map<string, string>();
+  for (let i = 0; i < ids.length; i += 500) {
+    const chunk = ids.slice(i, i + 500);
+    for (const u of await all<{ id: string; name: string }>(`SELECT id,name FROM users WHERE id IN (${chunk.map(() => "?").join(",")})`, ...chunk))
+      names.set(u.id, u.name);
+  }
+  return {
+    records: out.map((r) => ({ ...r, people: r.people.filter((p) => names.has(p)).map((p) => ({ id: p, name: names.get(p)! })) })),
+    databases,
+    limited: out.length >= max,
+  };
+}
+
+/* ---------- Saved views ---------- */
+
+export async function recordViews(user: Identity, workspaceId: string) {
+  return (await all<{ id: string; name: string; config: string }>(
+    "SELECT id,name,config FROM record_views WHERE user_id=? AND workspace_id=? ORDER BY created_at",
+    user.id,
+    workspaceId,
+  )).map((v) => ({ id: v.id, name: v.name, filter: crossFilterSchema.parse(JSON.parse(v.config)) }));
+}
+export async function saveRecordView(user: Identity, input: unknown) {
+  const b = z.object({ workspaceId: z.uuid(), name: z.string().trim().min(1).max(80), filter: crossFilterSchema }).parse(input);
+  await requireMember(user, b.workspaceId);
+  // A view keeps what the person chose; the day it was saved on and the
+  // "tasks only" of My tasks are the caller's, each time it is shown.
+  const { today: _today, tasks: _tasks, ...filter } = b.filter;
+  if (((await one<{ n: number }>("SELECT count(*) n FROM record_views WHERE user_id=? AND workspace_id=?", user.id, b.workspaceId))?.n || 0) >= 30)
+    throw new HttpError(400, "Höchstens 30 gespeicherte Ansichten.");
+  const vid = id();
+  await run("INSERT INTO record_views(id,user_id,workspace_id,name,config,created_at) VALUES(?,?,?,?,?,?)", vid, user.id, b.workspaceId, b.name, JSON.stringify(filter), Date.now());
+  return { id: vid };
+}
+export async function deleteRecordView(user: Identity, input: unknown) {
+  const viewId = z.uuid().parse((input as { viewId?: unknown })?.viewId);
+  await run("DELETE FROM record_views WHERE id=? AND user_id=?", viewId, user.id);
+  return { ok: true };
+}
