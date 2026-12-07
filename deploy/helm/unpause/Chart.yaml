@@ -1,0 +1,25 @@
+apiVersion: v2
+name: unpause
+description: Documents, databases, whiteboards and a daily journal for teams – self-hosted. A single instance with SQLite, or several (cluster mode) with PostgreSQL, Redis and S3.
+type: application
+# Version of the chart itself; raise it with every change to the chart.
+version: 0.3.0
+# The Unpause release the chart deploys by default (image tag).
+appVersion: "0.12.4"
+kubeVersion: ">=1.23.0-0"
+home: https://github.com/Aryan012334/UNPAUSE
+icon: https://raw.githubusercontent.com/Aryan012334/UNPAUSE/main/public/icon.svg
+sources:
+  - https://github.com/Aryan012334/UNPAUSE
+keywords:
+  - notes
+  - wiki
+  - knowledge-base
+  - project-management
+  - notion-alternative
+  - self-hosted
+maintainers:
+  - name: UNPAUSE maintainers
+    url: https://github.com/aryan012334
+annotations:
+  artifacthub.io/license: UNPAUSE
