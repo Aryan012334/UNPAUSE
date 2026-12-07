@@ -2,7 +2,12 @@
 
 **Never lose your flow.**
 
-UNPAUSE is a workspace continuity product directed by Aryan Yewale. It helps people preserve supported working context, synchronize it when online, and resume an unfinished workflow after an interruption or on another authenticated device.
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](LICENSE)
+[![Node.js](https://img.shields.io/badge/node.js-%E2%89%A524-339933.svg)](package.json)
+[![TypeScript](https://img.shields.io/badge/built%20with-TypeScript-3178C6.svg)](tsconfig.json)
+[![Platform](https://img.shields.io/badge/platform-web-6295F6.svg)](#technology)
+
+UNPAUSE is a workspace continuity product directed by **Aryan Yewale**. It helps people preserve supported working context, synchronize it when online, and resume an unfinished workflow after an interruption or on another authenticated device.
 
 > **Hackathon track: 01SNH-WD-01 — StateSync Web: Websites That Resume Themselves.** This repository contains a full workspace application and a Recovery Engine implementation. The boundaries and current limits below describe what the code does today.
 
@@ -19,8 +24,13 @@ UNPAUSE is a workspace continuity product directed by Aryan Yewale. It helps peo
 - [Security and privacy](#security-and-privacy)
 - [Technology](#technology)
 - [Development and verification](#development-and-verification)
+- [Available scripts](#available-scripts)
+- [Environment variables](#environment-variables)
+- [Deployment](#deployment)
 - [Project map](#project-map)
 - [Known boundaries](#known-boundaries)
+- [Author](#author)
+- [License](#license)
 
 ## At a glance
 
@@ -178,6 +188,55 @@ npm run build
 
 The repository has a large test suite; prefer focused tests for the area changed before running the entire suite. Browser recovery coverage is in `tests/browser/recovery-cross-device.spec.ts`; graph logic coverage is in `tests/page-graph.test.ts`.
 
+## Available scripts
+
+| Command | What it does |
+|---|---|
+| `npm run dev` | Start the development server on 127.0.0.1:3000 |
+| `npm run dev:lan` | Start the development server reachable on the local network |
+| `npm run build` | Production build of the Next.js application |
+| `npm run start` | Serve the production build |
+| `npm run typecheck` | TypeScript strict check, no emit |
+| `npm test` | Full unit and integration test suite |
+| `npm run test:browser` | Playwright end-to-end browser suite |
+| `npm run test:visual` | Playwright visual regression suite |
+| `npm run seed:demo` | Seed (idempotently) the showcase workspaces |
+| `npm run quality` | Repository quality gate |
+| `npm run facts` | Regenerate the facts document |
+| `npm run i18n` | Translation tooling |
+| `npm run gallery` | Screenshot gallery generation |
+
+## Environment variables
+
+Configuration is environment-driven; secrets never live in source control. Copy `.env.example` to `.env.local` and adjust:
+
+| Variable | Purpose |
+|---|---|
+| `APP_URL` | Exact origin the app is served from (origin mismatches are rejected) |
+| `DATABASE_URL` | SQLite by default; set a PostgreSQL URL to use Postgres |
+| `UNPAUSE_LAN_HOST` | Private IP for LAN demo hosting |
+| `UNPAUSE_PUBLIC_API_DOCS` | Publish the OpenAPI document at `/api/openapi.json` |
+| AI provider keys | Optional; required only when connecting external AI providers |
+
+## Deployment
+
+**Docker (single container):**
+
+```bash
+docker build -t unpause .
+docker run -p 3000:3000 --env-file .env.local unpause
+```
+
+**Docker Compose (app + database):**
+
+```bash
+docker compose up -d
+```
+
+**Helm (Kubernetes):** a chart with liveness/readiness probes, HPA, PDB, ingress and migration job is in `deploy/helm/unpause`. Review `values.yaml` for the required secrets and storage settings before installing.
+
+Health endpoints: `/api/health` (full check), `/api/health/live` and `/api/health/ready` for orchestrators.
+
 ## Project map
 
 | Area | Location |
@@ -190,6 +249,24 @@ The repository has a large test suite; prefer focused tests for the area changed
 | Recovery browser scenario | `tests/browser/recovery-cross-device.spec.ts` |
 | Local demo seeder | `scripts/seed-demo-workspaces.ts` |
 | Architecture diagrams | `docs/architecture/diagrams/` |
+| Kubernetes chart | `deploy/helm/unpause/` |
+| n8n integration nodes | `integrations/n8n/` |
+| Browser extension | `extensions/browser/` |
+| Deployment stacks | `docker/`, `deploy/compose/` |
+| Translation catalogs | `locales/` |
+
+```
+unpause/
+├── app/            # Next.js App Router: pages, layouts, and API routes
+├── components/     # React components by feature family
+├── lib/            # Domain services: recovery, sync, auth, whiteboard, ...
+├── tests/          # Unit, integration, browser, and visual suites
+├── scripts/        # Build, seed, gallery, and maintenance tooling
+├── docs/           # Architecture documentation and diagrams
+├── deploy/         # Helm chart and compose stacks
+├── integrations/   # n8n nodes and credentials
+└── extensions/     # Browser extension
+```
 
 ## Known boundaries
 
@@ -198,3 +275,19 @@ The repository has a large test suite; prefer focused tests for the area changed
 - The demo graph is deliberately complete and therefore visually dense; use search, hover, keyboard focus, and zoom to inspect individual nodes.
 - Optional provider integrations are not automatically connected by the sample seed. Configure and verify each provider independently.
 - This repository provides a responsive web application, not standalone native phone binaries.
+
+## Author
+
+**Aryan Yewale** — aryanyewale07@email.com
+
+Project repository: [github.com/Aryan012334/UNPAUSE](https://github.com/Aryan012334/UNPAUSE)
+
+## License
+
+Copyright (c) 2026 **Aryan Yewale**. All rights reserved.
+
+This project is proprietary. The source is published for viewing and
+evaluation only. **No permission is granted to use, copy, modify,
+distribute, sublicense, or build upon this software.** Any use requires
+the author's prior written consent. See the [LICENSE](LICENSE) file for
+the complete terms.
