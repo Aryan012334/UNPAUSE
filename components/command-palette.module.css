@@ -1,0 +1,181 @@
+.dialog {
+  --modal-bg: var(--bg);
+  width: min(760px, calc(100vw - 28px));
+  border-color: color-mix(in srgb, var(--blue) 22%, var(--border));
+  background:
+    radial-gradient(ellipse at 12% 0%, color-mix(in srgb, var(--blue) 12%, transparent), transparent 46%),
+    var(--bg);
+  box-shadow: 0 34px 110px rgb(3 10 24 / 44%), 0 0 0 1px rgb(255 255 255 / 3%);
+}
+
+.dialog :global(.modal-heading) {
+  margin-bottom: 14px;
+}
+
+.dialog :global(.modal-heading h2) {
+  font-size: 18px;
+  letter-spacing: -.025em;
+}
+
+.body {
+  display: grid;
+  gap: 9px;
+  min-width: 0;
+}
+
+.body :global(.command-search) {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0;
+  padding: 11px 14px;
+  border: 1px solid color-mix(in srgb, var(--blue) 28%, var(--border));
+  border-radius: 13px;
+  background: color-mix(in srgb, var(--surface) 78%, transparent);
+  box-shadow: inset 0 1px rgb(255 255 255 / 5%), 0 6px 22px rgb(2 8 20 / 16%);
+  transition: border-color 160ms ease, box-shadow 160ms ease;
+}
+
+.body :global(.command-search:focus-within) {
+  border-color: var(--blue);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--blue) 18%, transparent), inset 0 1px rgb(255 255 255 / 5%);
+}
+
+.body :global(.command-search > svg) {
+  color: var(--blue);
+  flex: 0 0 auto;
+}
+
+.body :global(.command-search input) {
+  min-width: 0;
+  height: 32px;
+  padding: 0;
+  background: transparent;
+  color: var(--text);
+  font-size: 17px;
+  letter-spacing: -.015em;
+}
+
+.body :global(.command-search input::placeholder) {
+  color: var(--muted);
+  opacity: .82;
+}
+
+.body :global(.command-search > kbd) {
+  padding: 3px 7px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--surface) 82%, transparent);
+  color: var(--muted);
+  font-size: 10px;
+  white-space: nowrap;
+}
+
+.body :global(.search-filters) {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 1px 0 3px;
+}
+
+.body :global(.search-filters [role="radiogroup"]) {
+  display: flex;
+  gap: 5px;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.body :global(.search-filters [role="radiogroup"]::-webkit-scrollbar) {
+  display: none;
+}
+
+.body :global(.search-filters .chip) {
+  flex: 0 0 auto;
+  border-radius: 999px;
+  padding: 4px 9px;
+  font-size: 11px;
+}
+
+.body :global(.search-filters select),
+.body :global(.search-filters .fp-select) {
+  flex: 0 0 auto;
+  max-width: 140px;
+  font-size: 11px;
+}
+
+.body :global(.palette-list) {
+  max-height: min(54vh, 500px);
+  margin: 0 -5px -4px;
+  padding: 4px;
+  border-top: 1px solid color-mix(in srgb, var(--border) 76%, transparent);
+  scrollbar-gutter: stable;
+}
+
+.body :global(.palette-option) {
+  min-height: 44px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  padding: 8px 10px;
+  transition: background 120ms ease, border-color 120ms ease, transform 120ms ease;
+}
+
+.body :global(.palette-option.active),
+.body :global(.palette-option[aria-selected="true"]) {
+  border-color: color-mix(in srgb, var(--blue) 38%, var(--border));
+  background: color-mix(in srgb, var(--blue) 12%, var(--hover));
+  box-shadow: inset 3px 0 color-mix(in srgb, var(--blue) 78%, white);
+}
+
+.body :global(.palette-option.active > kbd) {
+  padding: 3px 7px;
+  border: 1px solid color-mix(in srgb, var(--blue) 30%, var(--border));
+  border-radius: 6px;
+  color: var(--text);
+}
+
+.body :global(.palette-group-title) {
+  padding-inline: 10px;
+  letter-spacing: .1em;
+  opacity: .78;
+}
+
+.body :global(.palette-path),
+.body :global(.search-snippet) {
+  line-height: 1.4;
+}
+
+.body :global(.palette-split-hint) {
+  margin: 0;
+  padding: 7px 10px;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--blue) 8%, transparent);
+}
+
+.body :global(button:focus-visible),
+.body :global(select:focus-visible) {
+  outline: 2px solid var(--blue);
+  outline-offset: 2px;
+}
+
+@media (max-width: 600px) {
+  .dialog {
+    width: min(100vw - 16px, 760px);
+    padding-inline: 15px;
+  }
+
+  .body :global(.search-filters) {
+    flex-wrap: wrap;
+  }
+
+  .body :global(.palette-list) {
+    max-height: min(52dvh, 430px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .body :global(.command-search),
+  .body :global(.palette-option) {
+    transition: none;
+  }
+}

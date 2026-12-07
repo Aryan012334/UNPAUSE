@@ -1,0 +1,41 @@
+"use client";
+// The frame of the pages before signing in: on wide screens split in two —
+// on the left a panel with the UNPAUSE brand, on the right the page's column.
+// Phones and narrow windows show only the column (app/globals.css, "Sign-in: split layout").
+import type { ReactNode } from "react";
+import { BrandMark } from "./brand-mark";
+import { AuthScene } from "./auth-scene";
+import { useT } from "./i18n";
+export function AuthLayout({
+  children,
+  instanceName = "",
+  className = "",
+  signedOut = false,
+}: {
+  children: ReactNode;
+  instanceName?: string;
+  className?: string;
+  // data-signed-out: the offline service worker (public/sw.js) does not
+  // store this page as the app.
+  signedOut?: boolean;
+}) {
+  const t = useT();
+  return (
+    <main className={`login auth-split${className ? ` ${className}` : ""}`} data-signed-out={signedOut ? "" : undefined}>
+      <div className="auth-panel">
+        <AuthScene />
+        <div className="auth-panel-brand">
+          <BrandMark size={34} />
+          UNPAUSE
+          {instanceName && <span className="auth-panel-instance"> · {instanceName}</span>}
+        </div>
+        <p className="auth-panel-line">
+          {t("Speichere deinen Kontext.", "Save your context.")}
+          <br />
+          {t("Setze nahtlos fort.", "Resume seamlessly.")}
+        </p>
+      </div>
+      <div className="auth-side">{children}</div>
+    </main>
+  );
+}
