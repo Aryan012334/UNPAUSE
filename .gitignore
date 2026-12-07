@@ -15,3 +15,4 @@ test-results-e2ee/
 vendor/
 
 test-run.log
+sdk/
