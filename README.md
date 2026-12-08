@@ -452,9 +452,6 @@ flowchart TD
     style OFFLINE fill:#0f172a,stroke:#ef4444,color:#e2e8f0
 ```
 
-> **Speak this in the demo:** *"Device A captures your context — page, scroll, editor state — saves locally, syncs to the server. The server authenticates, validates, tracks the revision, stores it. If the revision is stale it keeps both branches — nothing is overwritten. Device B fetches that checkpoint, re-checks your permissions, and restores your exact workspace. Offline? Your changes stay local until you reconnect — Device B only sees what actually reached the server. Capture. Sync. Resume."*
-
----
 
 ## Recovery behavior and limits
 
