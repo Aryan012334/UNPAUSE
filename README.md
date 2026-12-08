@@ -82,6 +82,323 @@ The diagrams are also seeded as the **UNPAUSE System Design** page in Product St
 
 The diagrams show the main boundaries: browser UI and local storage; the Next.js application and authenticated API; permission checks; domain services; configured persistence; and optional third-party providers. In-app Mermaid diagrams add the StateSync sequence, recovery lifecycle, conflict branches, privacy boundary, and workspace data relationships.
 
+---
+
+## Architecture diagrams
+
+### 1. Platform overview
+
+```mermaid
+graph TD
+    subgraph Browser["Browser / Device"]
+        UI["Workspace UI\n(React 19 · Tiptap · Yjs)"]
+        RC["Recovery Capture\n(debounced, 2 s)"]
+        IDB["IndexedDB\nLocal checkpoint store"]
+        OQ["Offline Queue\nContent mutations"]
+        SW["Service Worker\nOffline shell"]
+        UI --> RC
+        RC --> IDB
+        UI --> OQ
+        SW -. "caches assets" .-> UI
+    end
+
+    subgraph Server["UNPAUSE Server (Next.js 16 · Node.js ≥ 24)"]
+        API["App Router\nAPI Route Handlers"]
+        AUTH["Auth layer\nsession · passkeys · OIDC"]
+        REC["Recovery Engine\nvalidate · revise · prune"]
+        DOMAIN["Domain Services\npages · databases · collab · search"]
+        DB["Persistence\nSQLite (default) · PostgreSQL"]
+        API --> AUTH
+        AUTH --> REC
+        AUTH --> DOMAIN
+        REC --> DB
+        DOMAIN --> DB
+    end
+
+    subgraph DeviceB["Browser / Device B"]
+        RESUME["Resume Panel"]
+        PERM["Permission revalidation\nworkspace · page access"]
+        RESTORE["Restored Workspace"]
+        RESUME --> PERM
+        PERM --> RESTORE
+    end
+
+    RC -- "POST /api/recovery/checkpoints\n(online · authenticated)" --> API
+    OQ -- "queued mutations\n(online · authenticated)" --> API
+    API -- "GET /api/recovery/checkpoints/latest" --> RESUME
+```
+
+---
+
+### 2. StateSync cross-device recovery flow
+
+```mermaid
+sequenceDiagram
+    participant DA as Device A (browser)
+    participant IDB as IndexedDB
+    participant SRV as UNPAUSE Server
+    participant DB as Database
+    participant DB2 as Device B (browser)
+
+    DA->>IDB: saveLocalCheckpoint(context)
+    Note over DA,IDB: always local-first, status = "local"
+    DA-->>SRV: POST /api/recovery/checkpoints (online only)
+    SRV->>SRV: Auth check · Zod validation · size guard
+    SRV->>SRV: Compare base_revision vs workspace head
+    alt revision matches
+        SRV->>DB: upsert checkpoint, advance head revision
+        SRV->>DB: prune oldest if > 20 per user
+        SRV-->>DA: { checkpointId, revision, synchronizedAt }
+        DA->>IDB: setStatus("synced")
+    else stale revision
+        SRV->>DB: store as status = "conflict"
+        SRV-->>DA: { conflict: true }
+    end
+
+    DB2->>SRV: GET /api/recovery/checkpoints/latest
+    SRV->>DB: fetch latest synced checkpoint for user
+    SRV->>SRV: validateForRestore()\ncheckWorkspaceAccess · checkPageAccess
+    SRV-->>DB2: RecoveryCandidate { context, skippedFields[] }
+    DB2->>DB2: Show Resume panel with accessible/skipped summary
+    DB2->>SRV: POST /api/recovery/checkpoints/:id/restore
+    SRV->>DB: recordRestoreEvent()
+    SRV-->>DB2: OK
+    DB2->>DB2: Navigate to route · restore scroll · editor state
+```
+
+---
+
+### 3. Recovery context capture lifecycle
+
+```mermaid
+flowchart TD
+    A([User navigates or\nchanges workspace state]) --> B[/debounce 2 s/]
+    B --> C[captureCheckpoint\nlib/recovery/capture.ts]
+    C --> D[saveLocalCheckpoint\nIndexedDB]
+    C --> E[/scheduleSync 3 s delay/]
+    E --> F{Online?}
+    F -- No --> G[Stay local\nstatus = local]
+    F -- Yes --> H[POST /api/recovery/checkpoints]
+    H --> I{Auth OK?}
+    I -- No --> J[401 — abort]
+    I -- Yes --> K{Zod + size\n≤ 64 KB?}
+    K -- No --> L[400 — abort]
+    K -- Yes --> M{base_revision\nmatches head?}
+    M -- Yes --> N[Upsert DB\nadvance head]
+    M -- No --> O[Store as conflict]
+    N --> P[Prune oldest\nif > 20]
+    P --> Q[Return checkpointId\nrevision · synchronizedAt]
+    Q --> R[setStatus synced\nSyncIndicator updates]
+    O --> S[Retain conflict branch\nfor user to resolve]
+```
+
+---
+
+### 4. Authentication and permission boundary
+
+```mermaid
+flowchart LR
+    subgraph Client
+        REQ["API Request\n(cookie)"]
+    end
+
+    subgraph SecurityLayer["Security Layer"]
+        SESS["currentUser()\nsession validation"]
+        ORIGIN["Origin check\nAPP_URL match"]
+        CSRF["CSRF guard"]
+    end
+
+    subgraph RecoveryAPI["Recovery API"]
+        WRITE["POST checkpoints\nwrite path"]
+        READ["GET checkpoints/latest\nread path"]
+        RESTORE["POST checkpoints/:id/restore\nrestore path"]
+    end
+
+    subgraph PermCheck["Permission revalidation (restore only)"]
+        WS["checkWorkspaceAccess\n(userId, workspaceId)"]
+        PAGE["checkPageAccess\n(userId, pageId, workspaceId)"]
+        SKIP["skippedFields[]\nreported to client"]
+    end
+
+    subgraph DB2["Database"]
+        CP["recovery_checkpoints\nalways scoped to user_id\nIDOR protected"]
+    end
+
+    REQ --> ORIGIN
+    ORIGIN --> CSRF
+    CSRF --> SESS
+    SESS -- "authenticated" --> WRITE
+    SESS -- "authenticated" --> READ
+    SESS -- "authenticated" --> RESTORE
+    WRITE --> CP
+    READ --> CP
+    RESTORE --> WS
+    WS --> PAGE
+    PAGE --> SKIP
+    SKIP --> CP
+```
+
+---
+
+### 5. Database schema — Recovery Engine
+
+```mermaid
+erDiagram
+    USERS {
+        text id PK
+        text email
+        text display_name
+    }
+
+    RECOVERY_CHECKPOINTS {
+        text id PK
+        text user_id FK
+        text workspace_id
+        text device_session_id
+        int schema_version
+        int revision
+        int base_revision
+        text context_json
+        int captured_at
+        int synchronized_at
+        text status
+        text source
+        text device_label
+        text device_class
+        text app_version
+        int created_at
+    }
+
+    CHECKPOINT_HEADS {
+        text user_id FK
+        text workspace_id
+        int head_revision
+        text head_checkpoint_id FK
+        int updated_at
+    }
+
+    USERS ||--o{ RECOVERY_CHECKPOINTS : "owns"
+    USERS ||--o{ CHECKPOINT_HEADS : "has"
+    CHECKPOINT_HEADS }o--|| RECOVERY_CHECKPOINTS : "points to"
+```
+
+---
+
+### 6. Workspace capabilities and data model
+
+```mermaid
+graph LR
+    subgraph WorkspaceData["Workspace data layer"]
+        WS["Workspace"]
+        PAGE["Pages\n(rich text · Tiptap · Yjs)"]
+        DB_T["Databases\n(records · fields · views)"]
+        WB["Whiteboard\n(canvas · shapes)"]
+        CAL["Calendar\n(events · sprints)"]
+        FLASH["Flashcards\n(study · review)"]
+    end
+
+    subgraph CollabLayer["Collaboration"]
+        YJS["Yjs CRDT\nreal-time sync"]
+        COMMENT["Comments\nmentions · threads"]
+        NOTIF["Notifications\nactivity feed"]
+    end
+
+    subgraph RecoveryLayer["Recovery Engine"]
+        CP2["Checkpoints\n(context snapshots)"]
+        RESUME2["Resume panel\nDevice B restore"]
+    end
+
+    subgraph ExtLayer["Optional extensions"]
+        AI["AI provider\n(configured)"]
+        GIT["Git connector"]
+        WEBHOOK["Webhooks / n8n"]
+        EMAIL["Email / calendar"]
+    end
+
+    WS --> PAGE
+    WS --> DB_T
+    WS --> WB
+    WS --> CAL
+    WS --> FLASH
+    PAGE --> YJS
+    DB_T --> YJS
+    WS --> RecoveryLayer
+    PAGE --> CP2
+    CP2 --> RESUME2
+    PAGE --> COMMENT
+    COMMENT --> NOTIF
+    WS --> ExtLayer
+```
+
+---
+
+### 7. Offline / online sync state machine
+
+```mermaid
+stateDiagram-v2
+    [*] --> Local : User makes change\ncaptureCheckpoint()
+
+    Local --> Syncing : Device comes online\nscheduleSync()
+    Syncing --> Synced : Server ACK\n{ synchronizedAt }
+    Syncing --> Conflict : Stale base_revision\nserver stores conflict branch
+    Syncing --> Local : Network error\nretry on next online event
+
+    Synced --> Local : New change captured\non same device
+    Conflict --> Synced : User resolves conflict\nPOST /restore chosen branch
+
+    Synced --> [*] : Pruned\n(> 20 checkpoints per user)
+```
+
+---
+
+### 8. High-level system architecture (ASCII — renders everywhere)
+
+```
+┌─────────────────────────────────────────────────────────────────┐
+│  Browser / Device A                                             │
+│  ┌──────────────┐   ┌──────────────┐   ┌────────────────────┐  │
+│  │ Workspace UI │   │  Recovery    │   │  IndexedDB (local) │  │
+│  │  (React/Yjs) │──▶│  Capture     │──▶│  checkpoint store  │  │
+│  └──────────────┘   └──────┬───────┘   └────────────────────┘  │
+│                            │ POST /api/recovery/checkpoints      │
+└────────────────────────────┼────────────────────────────────────┘
+                             │ (authenticated, online only)
+                             ▼
+┌─────────────────────────────────────────────────────────────────┐
+│  UNPAUSE Server (Next.js 16, Node.js ≥ 24)                     │
+│  ┌────────────────────────────────────────────────────────────┐ │
+│  │  API: /api/recovery/checkpoints                            │ │
+│  │  - Auth check (session cookie)                             │ │
+│  │  - Zod validation                                          │ │
+│  │  - Size guard (64 KB max)                                  │ │
+│  │  - Forbidden key check                                     │ │
+│  │  - Compare workspace revision, retain conflict branches    │ │
+│  │  - Prune old checkpoints (max 20 per user)                 │ │
+│  └───────────────────────┬────────────────────────────────────┘ │
+│                          │                                       │
+│  ┌───────────────────────▼────────────────────────────────────┐ │
+│  │  Database: recovery_checkpoints + checkpoint_heads         │ │
+│  │  SQLite (default) · PostgreSQL (optional)                  │ │
+│  │  Private per user_id · revision head per user/workspace    │ │
+│  └───────────────────────┬────────────────────────────────────┘ │
+└──────────────────────────┼──────────────────────────────────────┘
+                           │ GET /api/recovery/checkpoints/latest
+                           ▼
+┌─────────────────────────────────────────────────────────────────┐
+│  Browser / Device B                                             │
+│  ┌──────────────┐   ┌──────────────────────────────────────┐   │
+│  │  Resume      │◀──│  Permission revalidation              │   │
+│  │  Panel       │   │  - Workspace membership check         │   │
+│  └──────┬───────┘   │  - Page access check                 │   │
+│         │           │  - Skipped fields reported            │   │
+│         ▼           └──────────────────────────────────────┘   │
+│  ┌──────────────┐                                               │
+│  │  Restored    │                                               │
+│  │  Workspace   │                                               │
+│  └──────────────┘                                               │
+└─────────────────────────────────────────────────────────────────┘
+```
+
 ## Recovery behavior and limits
 
 ### Currently captured by the recovery UI
