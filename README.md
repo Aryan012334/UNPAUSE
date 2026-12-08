@@ -399,6 +399,63 @@ stateDiagram-v2
 └─────────────────────────────────────────────────────────────────┘
 ```
 
+### 9. UNPAUSE — Complete system at a glance
+
+```mermaid
+flowchart TD
+    subgraph DA["💻  Device A — Laptop"]
+        UI["Workspace UI\nReact 19 · Tiptap · Yjs"]
+        CAP["Recovery Capture\ndebounced 2 s"]
+        IDB["IndexedDB\nLocal checkpoint\nstatus = local"]
+        UI -->|"page · scroll · editor\nstate · draft"| CAP
+        CAP --> IDB
+    end
+
+    subgraph SRV["☁️  UNPAUSE Server — Next.js 16 · Node.js 24"]
+        direction TB
+        AUTH["① Session auth\ncookie check"]
+        VAL["② Zod validation\n+ 64 KB size guard"]
+        REV["③ Revision check\nbase_revision vs head"]
+        WRITE["④ Write checkpoint\nadvance head revision"]
+        CONFLICT["④ Store as conflict\nbranch — nothing lost"]
+        PRUNE["⑤ Prune oldest\nmax 20 per user"]
+        DB["SQLite · PostgreSQL\nrecovery_checkpoints\nscoped to user_id"]
+
+        AUTH --> VAL --> REV
+        REV -->|"revision matches"| WRITE
+        REV -->|"stale revision"| CONFLICT
+        WRITE --> PRUNE --> DB
+        CONFLICT --> DB
+    end
+
+    subgraph DB2["📱  Device B — Phone"]
+        FETCH["Fetch latest\nsynced checkpoint"]
+        PERM["Re-check permissions\nworkspace · page access"]
+        SKIP["Report skipped fields\n(deleted · revoked)"]
+        RESUME["Resume Panel"]
+        RESTORE["✅ Restored Workspace\nsame page · scroll · editor"]
+
+        FETCH --> PERM --> SKIP --> RESUME --> RESTORE
+    end
+
+    subgraph OFFLINE["📵  Offline truth"]
+        OFL["New edits stay local\nDevice B sees nothing\nuntil server ACK"]
+    end
+
+    IDB -->|"POST /api/recovery/checkpoints\nauthenticated · online only"| AUTH
+    DB -->|"GET /api/recovery/checkpoints/latest"| FETCH
+    CAP -.->|"no connection"| OFL
+
+    style DA fill:#0f172a,stroke:#6366f1,color:#e2e8f0
+    style SRV fill:#0f172a,stroke:#34d399,color:#e2e8f0
+    style DB2 fill:#0f172a,stroke:#6366f1,color:#e2e8f0
+    style OFFLINE fill:#0f172a,stroke:#ef4444,color:#e2e8f0
+```
+
+> **Speak this in the demo:** *"Device A captures your context — page, scroll, editor state — saves locally, syncs to the server. The server authenticates, validates, tracks the revision, stores it. If the revision is stale it keeps both branches — nothing is overwritten. Device B fetches that checkpoint, re-checks your permissions, and restores your exact workspace. Offline? Your changes stay local until you reconnect — Device B only sees what actually reached the server. Capture. Sync. Resume."*
+
+---
+
 ## Recovery behavior and limits
 
 ### Currently captured by the recovery UI
